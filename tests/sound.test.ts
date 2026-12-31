@@ -65,6 +65,9 @@ test("game events reach the right sounds", () => {
   assert.equal(says({ type: "lob", at }), "heavyLob");
   assert.equal(says({ type: "slash", at }), "smash");
   assert.equal(says({ type: "molt", at }), "enrage tentacleBurst");
+  assert.equal(says({ type: "lob", kind: "trooper", at }), "trooperLob");
+  assert.equal(says({ type: "dash" }) + " " + says({ type: "dash", kind: "brute", at }), "dash shieldRush");
+  assert.equal(says({ type: "stunBurst", at }), "stunBurst");
   assert.equal(says({ type: "launch", at, weapon: "needles" }), "needleShot");
   assert.equal(says({ type: "windup", kind: "torus", at, weapon: "rail", time: 1 }), "sniperAim");
   assert.equal(heard[0][1].last, 1);

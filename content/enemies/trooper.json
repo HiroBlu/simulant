@@ -17,7 +17,7 @@
   "muzzles": [[0.33, 1.63, 0.84]],
   "muzzleBones": ["fore.R"],
   "appears": { "where": "ground", "time": 1.6 },
-  "voice": { "awake": { "sound": "awakeSoldier", "gain": 1.5 }, "writhe": null, "molt": null },
+  "voice": { "awake": { "sound": "awakeSoldier", "gain": 1.5 }, "lob": { "sound": "trooperLob", "gain": 1.6 }, "writhe": null, "molt": null },
   "behaviours": {
     "attack": {
       "kind": "burst",

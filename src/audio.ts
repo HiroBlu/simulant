@@ -393,7 +393,8 @@ export class Sound {
       }
       case "jump": say("jump"); break;
       case "airJump": say("doubleJump"); break;
-      case "dash": say("dash"); break;
+      // Enemies rush too: a Knight behind its shield, with thrusters.
+      case "dash": if (e.kind) say("shieldRush", { gain: 1.6 }); else say("dash"); break;
       case "slide": say("slideStart"); break;
       case "slideEnd": say("slideEnd"); break;
       case "leap": cue("leap"); break;
@@ -547,7 +548,7 @@ export class Sound {
         cue("stunned"); break;
       case "pulseAim": say("bossAim", { gain: 2, rate: 0.8, last: e.time }); break;
       case "pulse": say("explosion", { gain: 2, rate: 0.7 }); break;
-      case "stunBurst": say("explosion", { gain: 1, rate: 1.5 }); break;
+      case "stunBurst": say("stunBurst", { gain: 1.5 }); break;
 
       // The mission
       // A box is heard as it lands, in update.

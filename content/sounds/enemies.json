@@ -87,48 +87,47 @@
       ]
     },
     "awakeDrone": {
-      "about": "Drone awake: a quick double chitter",
+      "about": "Drone awake: the rotors spin up and the scanner locks on",
       "takes": 4,
       "seed": 119,
       "level": -23,
       "layers": [
-        { "wave": "fold", "morph": 0.5, "pitch": 956.881, "fm": { "ratio": 2.41, "depth": 3.5 }, "gain": 1.14918, "at": 0, "a": 0.002, "h": 0.006, "d": 0.008, "wide": true, "filter": ["band", 2030.19, 0.8], "vary": { "pitch": 0.06, "gain": 0.205 } },
-        { "wave": "fold", "morph": 0.5, "pitch": 1012.5, "fm": { "ratio": 2.41, "depth": 3.5 }, "gain": 1.13693, "at": 0.03113, "a": 0.002, "h": 0.006, "d": 0.008, "wide": true, "filter": ["band", 2030.19, 0.8], "vary": { "pitch": 0.06, "time": 0.14, "gain": 0.205 } },
-        { "wave": "fold", "morph": 0.5, "pitch": 987.639, "fm": { "ratio": 2.41, "depth": 3.5 }, "gain": 1.11992, "at": 0.06538, "a": 0.002, "h": 0.006, "d": 0.008, "wide": true, "filter": ["band", 2030.19, 0.8], "vary": { "pitch": 0.03, "time": 0.125, "gain": 0.11 } },
-        { "wave": "fold", "morph": 0.5, "pitch": 1087.99, "fm": { "ratio": 2.41, "depth": 3.5 }, "gain": 1.0182, "at": 0.09958, "a": 0.002, "h": 0.006, "d": 0.008, "wide": true, "filter": ["band", 2030.19, 0.8], "vary": { "pitch": 0.04, "time": 0.115, "gain": 0.035 } },
-        { "wave": "fold", "morph": 0.5, "pitch": 1170.27, "fm": { "ratio": 2.41, "depth": 3.5 }, "gain": 1.18828, "at": 0.19, "a": 0.002, "h": 0.006, "d": 0.008, "wide": true, "filter": ["band", 2597.8, 0.8], "vary": { "pitch": 0.025, "gain": 0.12 } },
-        { "wave": "fold", "morph": 0.5, "pitch": 1270.92, "fm": { "ratio": 2.41, "depth": 3.5 }, "gain": 0.90551, "at": 0.22021, "a": 0.002, "h": 0.006, "d": 0.008, "wide": true, "filter": ["band", 2597.8, 0.8], "vary": { "pitch": 0.065, "time": 0.015, "gain": 0.22 } },
-        { "wave": "fold", "morph": 0.5, "pitch": 1260.89, "fm": { "ratio": 2.41, "depth": 3.5 }, "gain": 0.93164, "at": 0.24284, "a": 0.002, "h": 0.006, "d": 0.008, "wide": true, "filter": ["band", 2597.8, 0.8], "vary": { "pitch": 0.03, "time": 0.015, "gain": 0.135 } },
-        { "wave": "fold", "morph": 0.5, "pitch": 1368.67, "fm": { "ratio": 2.41, "depth": 3.5 }, "gain": 0.95628, "at": 0.27166, "a": 0.002, "h": 0.006, "d": 0.008, "wide": true, "filter": ["band", 2597.8, 0.8], "vary": { "pitch": 0.03, "time": 0.02, "gain": 0.13 } },
-        { "wave": "fold", "morph": 0.5, "pitch": 1445.17, "fm": { "ratio": 2.41, "depth": 3.5 }, "gain": 1.09652, "at": 0.30701, "a": 0.002, "h": 0.006, "d": 0.008, "wide": true, "filter": ["band", 2597.8, 0.8], "vary": { "pitch": 0.055, "time": 0.045, "gain": 0.035 } }
+        { "name": "Rotor", "wave": "saw", "morph": 0.7, "pitch": ["glide", 90, 330, 0.26], "unison": 2, "spread": 24, "gain": 0.8, "a": 0.12, "h": 0.14, "d": 0.04, "wide": true, "drive": 1.4, "am": [["glide", 14, 60, 0.26], 0.7], "filter": ["band", ["glide", 900, 2600, 0.26], 0.8], "vary": { "pitch": 0.05 } },
+        { "name": "Air", "noise": "white", "gain": 0.35, "a": 0.208, "h": 0.039, "d": 0.025, "wide": true, "rough": [70, 0.7], "filter": ["band", ["glide", 1200, 4200, 0.26], 0.9], "am": [["glide", 14, 60, 0.26], 0.7] },
+        { "name": "Scanner", "wave": "bell", "morph": 0.25, "pitch": 1760, "gain": 0.7, "at": 0.2, "a": 0.002, "h": 0.03, "d": 0.012, "wide": true, "filter": ["low", 6000], "vary": { "pitch": 0.015 } },
+        { "name": "Scanner", "wave": "bell", "morph": 0.25, "pitch": 2349, "gain": 0.8, "at": 0.27, "a": 0.002, "h": 0.04, "d": 0.012, "wide": true, "filter": ["low", 6000], "vary": { "pitch": 0.015 } }
       ]
     },
     "awakeSoldier": {
-      "about": "Soldier awake: a hollow metal bark",
+      "about": "Soldier awake: a relay closes, motors turn and the visor locks on",
       "takes": 4,
       "seed": 120,
       "level": -20,
       "layers": [
-        { "wave": "vox", "morph": ["line", 0.2, 0.8, 0.09], "pitch": ["glide", 154.444, 197.392, 0.09], "unison": 3, "spread": 34, "gain": 1, "at": 0, "a": 0.0315, "h": 0.036, "d": 0.03, "wide": true, "drive": 2.4, "rough": [55, 0.6], "filter": ["low", 6000], "comb": { "hz": 320.857, "feedback": 0.74, "damp": 0.3 }, "vary": { "pitch": 0.03 } },
-        { "wave": "fold", "morph": 0.25, "pitch": ["glide", 310.433, 396.758, 0.09], "fm": { "ratio": 1.73, "depth": ["line", 1, 4.5, 0.09] }, "gain": 0.6, "at": 0, "a": 0.045, "h": 0.027, "d": 0.021, "wide": true, "rough": [88, 0.8], "filter": ["band", 1056, 0.6], "vary": { "pitch": 0.03 } },
-        { "noise": "white", "gain": 0.2, "at": 0, "a": 0.072, "h": 0.009, "d": 0.024, "wide": true, "drive": 2, "rough": [55, 0.8], "filter": ["band", ["glide", 726, 1980, 0.09], 0.9] },
-        { "wave": "vox", "morph": ["line", 0.2, 0.8, 0.2], "pitch": ["glide", 181.946, 147.377, 0.2], "unison": 3, "spread": 34, "gain": 1, "at": 0.15, "a": 0.07, "h": 0.08, "d": 0.08, "wide": true, "drive": 2.4, "rough": [48, 0.6], "filter": ["low", 6000], "comb": { "hz": 332.294, "feedback": 0.74, "damp": 0.3 }, "vary": { "pitch": 0.045 } },
-        { "wave": "fold", "morph": 0.25, "pitch": ["glide", 365.712, 296.227, 0.2], "fm": { "ratio": 1.73, "depth": ["line", 1, 4.5, 0.2] }, "gain": 0.6, "at": 0.15, "a": 0.1, "h": 0.06, "d": 0.056, "wide": true, "rough": [76.8, 0.8], "filter": ["band", 1056, 0.6], "vary": { "pitch": 0.045 } },
-        { "noise": "white", "gain": 0.25, "at": 0.15, "a": 0.16, "h": 0.02, "d": 0.064, "wide": true, "drive": 2, "rough": [48, 0.8], "filter": ["band", ["glide", 726, 1980, 0.2], 0.9] }
+        { "name": "Relay", "modes": [[2100, 1, 0.012], [3297, 0.6, 0.008], [924, 0.6, 0.014]], "gain": 0.8, "at": 0, "a": 0.0003, "h": 0.004, "d": 0.008, "drive": 1.4, "filter": ["high", 500], "vary": { "pitch": 0.06, "time": 0.05 } },
+        { "name": "Servo", "wave": "pulse", "morph": ["line", 0.2, 0.6, 0.17], "pitch": ["glide", 95, 240, 0.17], "unison": 2, "spread": 12, "gain": 0.8, "at": 0.03, "a": 0.02, "h": 0.13, "d": 0.02, "wide": true, "drive": 1.4, "am": [["glide", 19, 48, 0.17], 0.35], "filter": ["band", 1400, 0.8], "vary": { "pitch": 0.04 } },
+        { "name": "Servo", "wave": "pulse", "morph": ["line", 0.2, 0.6, 0.09], "pitch": ["glide", 180, 130, 0.09], "unison": 2, "spread": 12, "gain": 0.6, "at": 0.23, "a": 0.02, "h": 0.05, "d": 0.02, "wide": true, "drive": 1.4, "am": [["glide", 36, 26, 0.09], 0.35], "filter": ["band", 1100, 0.8], "vary": { "pitch": 0.04 } },
+        { "name": "Scanner", "wave": "bell", "morph": 0.25, "pitch": 988, "gain": 0.45, "at": 0.24, "a": 0.002, "h": 0.04, "d": 0.012, "wide": true, "filter": ["low", 6000], "vary": { "pitch": 0.015 } },
+        { "name": "Scanner", "wave": "bell", "morph": 0.25, "pitch": 1319, "gain": 0.5, "at": 0.31, "a": 0.002, "h": 0.06, "d": 0.012, "wide": true, "filter": ["low", 6000], "vary": { "pitch": 0.015 } },
+        { "name": "Plate", "modes": [[520, 1, 0.035], [842.4, 0.7, 0.028], [1253.2, 0.5, 0.0217], [1752.4, 0.35, 0.0168], [2392, 0.25, 0.0126]], "gain": 0.5, "at": 0.33, "a": 0.0004, "h": 0.0175, "d": 0.021, "wide": true, "drive": 1.3, "filter": ["high", 380], "vary": { "pitch": 0.05 } },
+        { "name": "Weight", "noise": "pink", "gain": 0.4, "a": 0.001, "d": 0.03, "wide": true, "drive": 2.4, "rough": [90, 0.5], "filter": ["band", 380, 0.8], "vary": { "pitch": 0.08 }, "at": 0.33 }
       ]
     },
     "awakeKnight": {
-      "about": "Knight awake: a call on two low horns",
+      "about": "Knight awake: a reactor starts, pressure escapes and heavy plates lock",
       "takes": 3,
       "seed": 121,
       "level": -17,
-      "squash": 0.2,
-      "slaps": [[0.24, 0.25, 900]],
+      "squash": 0.25,
+      "slaps": [[0.24, 0.2, 900]],
       "layers": [
-        { "wave": "saw", "morph": ["line", 0.25, 0.75, 0.31], "pitch": 70.3302, "unison": 3, "spread": 18, "gain": 0.9, "at": 0, "a": 0.09, "h": 0.22, "d": 0.06, "wide": true, "drive": 1.8, "rough": [27, 0.35], "filter": ["low", ["glide", 260, 1500, 0.2], 1], "vary": { "pitch": 0.01 } },
-        { "wave": "saw", "morph": ["line", 0.25, 0.75, 0.31], "pitch": 74.4796, "unison": 3, "spread": 18, "gain": 0.63, "at": 0, "a": 0.09, "h": 0.22, "d": 0.06, "wide": true, "drive": 1.8, "rough": [27, 0.35], "filter": ["low", ["glide", 260, 1500, 0.2], 1], "vary": { "pitch": 0.01 } },
-        { "wave": "saw", "morph": ["line", 0.25, 0.75, 0.5], "pitch": 91.6454, "unison": 3, "spread": 18, "gain": 1, "at": 0.36, "a": 0.08, "h": 0.42, "d": 0.16, "wide": true, "drive": 1.8, "rough": [27, 0.35], "filter": ["low", ["glide", 260, 1500, 0.29], 1], "vary": { "pitch": 0.02 } },
-        { "wave": "saw", "morph": ["line", 0.25, 0.75, 0.5], "pitch": 97.0525, "unison": 3, "spread": 18, "gain": 0.7, "at": 0.36, "a": 0.08, "h": 0.42, "d": 0.16, "wide": true, "drive": 1.8, "rough": [27, 0.35], "filter": ["low", ["glide", 260, 1500, 0.29], 1], "vary": { "pitch": 0.02 } }
+        { "name": "Reactor", "wave": "reese", "morph": ["wobble", 0.5, 0.35, 1.3, 0], "pitch": ["glide", 41, 98, 0.8], "unison": 4, "spread": 30, "gain": 1, "a": 0.35, "h": 0.55, "d": 0.12, "wide": true, "drive": 2, "am": [["glide", 7, 30, 0.8], 0.4], "filter": ["low", ["glide", 300, 1900, 0.8], 0.9] },
+        { "name": "Turbine", "wave": "sync", "morph": 0.3, "pitch": ["glide", 120, 560, 0.85], "unison": 3, "spread": 14, "gain": 0.35, "at": 0.05, "a": 0.5, "h": 0.3, "d": 0.1, "wide": true, "filter": ["low", 3400] },
+        { "name": "Plate", "modes": [[310, 1, 0.06], [502.2, 0.7, 0.048], [747.1, 0.5, 0.0372], [1044.7, 0.35, 0.0288], [1426, 0.25, 0.0216]], "gain": 0.55, "at": 0.02, "a": 0.0004, "h": 0.03, "d": 0.036, "wide": true, "drive": 1.3, "filter": ["high", 380], "vary": { "pitch": 0.05 } },
+        { "name": "Weight", "noise": "pink", "gain": 0.6, "a": 0.001, "d": 0.05, "wide": true, "drive": 2.4, "rough": [90, 0.5], "filter": ["band", 300, 0.8], "vary": { "pitch": 0.08 }, "at": 0.02 },
+        { "name": "Pressure", "noise": "white", "gain": 0.4, "at": 0.5, "a": 0.006, "h": 0.12, "d": 0.08, "wide": true, "filter": ["band", ["drop", 3360, 2100, 0.06], 0.6], "vary": { "pitch": 0.06 } },
+        { "name": "Plate", "modes": [[270, 1, 0.08], [437.4, 0.7, 0.064], [650.7, 0.5, 0.0496], [909.9, 0.35, 0.0384], [1242, 0.25, 0.0288]], "gain": 0.8, "at": 0.84, "a": 0.0004, "h": 0.04, "d": 0.048, "wide": true, "drive": 1.3, "filter": ["high", 380], "vary": { "pitch": 0.05 } },
+        { "name": "Weight", "noise": "pink", "gain": 0.8, "a": 0.001, "d": 0.06, "wide": true, "drive": 2.4, "rough": [90, 0.5], "filter": ["band", 260, 0.8], "vary": { "pitch": 0.08 }, "at": 0.84 }
       ]
     },
     "awakeStalker": {
@@ -275,71 +274,55 @@
       ]
     },
     "seekerShot": {
-      "about": "The Lurker fires, the first you hear of it: a homing shot swells out of a hollow throat",
+      "about": "The Lurker fires, the first you hear of it: a homing energy ball is let go, warbling",
       "takes": 4,
       "seed": 130,
       "level": -18,
-      "drive": 1.3,
       "layers": [
-        { "wave": "vox", "morph": ["line", 0.2, 0.8, 0.1], "pitch": ["glide", 267.54, 453.936, 0.1], "unison": 3, "spread": 34, "gain": 1, "at": 0, "a": 0.035, "h": 0.04, "d": 0.06, "wide": true, "drive": 2.4, "rough": [74, 0.6], "filter": ["low", 6000], "comb": { "hz": 520.973, "feedback": 0.74, "damp": 0.3 }, "vary": { "pitch": 0.02 } },
-        { "wave": "fold", "morph": 0.25, "pitch": ["glide", 537.755, 912.411, 0.1], "fm": { "ratio": 1.73, "depth": ["line", 1, 4.5, 0.1] }, "gain": 0.6, "at": 0, "a": 0.05, "h": 0.03, "d": 0.042, "wide": true, "rough": [118.4, 0.8], "filter": ["band", 1664, 0.6], "vary": { "pitch": 0.02 } },
-        { "noise": "white", "gain": 0.35, "at": 0, "a": 0.08, "h": 0.01, "d": 0.048, "wide": true, "drive": 2, "rough": [74, 0.8], "filter": ["band", ["glide", 1144, 3120, 0.1], 0.9] },
-        { "noise": "white", "gain": 0.5, "at": 0.05, "a": 0.05, "h": 0.03, "d": 0.16, "wide": true, "rough": [44, 0.7], "filter": ["band", ["glide", 1300, 3200, 0.22], 1] }
+        { "name": "Snap", "noise": "white", "gain": 0.8, "at": 0, "a": 0.0004, "d": 0.006, "wide": true, "drive": 2, "filter": ["band", 3000, 0.6], "vary": { "pitch": 0.08 } },
+        { "name": "Weight", "noise": "pink", "gain": 0.5, "a": 0.001, "d": 0.03, "wide": true, "drive": 2.4, "rough": [90, 0.5], "filter": ["band", 520, 0.8], "vary": { "pitch": 0.08 } },
+        { "name": "Warble", "wave": "sync", "morph": ["line", 0.5, 0.2, 0.35], "pitch": ["glide", 260, 640, 0.3], "unison": 3, "spread": 26, "gain": 1, "a": 0.01, "h": 0.2, "d": 0.07, "wide": true, "drive": 1.6, "fm": { "ratio": 0.09, "depth": 5 }, "am": [18, 0.5], "filter": ["low", 4600], "vary": { "pitch": 0.03 } },
+        { "name": "Sizzle", "noise": "white", "gain": 0.5, "a": 0.002, "h": 0.08, "d": 0.08, "wide": true, "drive": 2, "rough": [170, 0.95], "filter": ["band", ["drop", 4200, 1900, 0.2], 0.7], "vary": { "pitch": 0.08 } }
       ]
     },
     "seekerLoop": {
-      "about": "A homing shot in the air: a throbbing whine that gets higher as it closes in (repeats)",
+      "about": "A homing shot in the air: an unsteady energy whine that gets higher as it closes in (repeats)",
       "seed": 131,
       "level": -23,
       "loop": 2,
       "layers": [
-        { "wave": "vox", "morph": ["wobble", 0.5, 0.2, 1, 0], "pitch": 330, "unison": 3, "spread": 26, "gain": 1, "d": 1, "wide": true, "drive": 1.5, "am": [9, 0.75], "filter": ["band", ["wobble", 1300, 300, 1, 0], 0.8] },
-        { "noise": "white", "gain": 0.5, "d": 1, "wide": true, "rough": [44, 0.8], "am": [9, 0.6], "filter": ["band", 2700, 1] }
+        { "name": "Whine", "wave": "sync", "morph": ["wobble", 0.3, 0.12, 1, 0], "pitch": ["wobble", 440, 26, 9, 0], "unison": 3, "spread": 24, "gain": 1, "d": 1, "wide": true, "drive": 1.4, "am": [9, 0.6], "filter": ["band", ["wobble", 1500, 260, 1, 0], 0.7] },
+        { "name": "Burn", "noise": "white", "gain": 0.4, "d": 1, "wide": true, "rough": [60, 0.8], "am": [9, 0.5], "filter": ["band", 3100, 0.9] }
       ]
     },
     "deathLurker": {
-      "about": "The small one is destroyed: its purr chokes and the shell cracks open",
+      "about": "The small one is destroyed: its field fails, it runs down and the shell cracks open",
       "takes": 3,
       "seed": 132,
       "level": -19,
       "squash": 0.25,
       "drive": 1.3,
       "layers": [
-        { "wave": "vox", "noise": "pink", "morph": 0.35, "pitch": 288.61, "unison": 2, "spread": 24, "gain": 0.47023, "at": 0.03, "a": 0.007, "h": 0.004, "d": 0.012, "wide": true, "drive": 1.6, "filter": ["band", 780, 0.8], "comb": { "hz": 290, "feedback": 0.72, "damp": 0.35 }, "vary": { "pitch": 0.01 } },
-        { "wave": "vox", "noise": "pink", "morph": 0.35, "pitch": 273.184, "unison": 2, "spread": 24, "gain": 0.53841, "at": 0.05, "a": 0.007, "h": 0.004, "d": 0.012, "wide": true, "drive": 1.6, "filter": ["band", 780, 0.8], "comb": { "hz": 290, "feedback": 0.72, "damp": 0.35 }, "vary": { "pitch": 0.01 } },
-        { "wave": "vox", "noise": "pink", "morph": 0.35, "pitch": 258.007, "unison": 2, "spread": 24, "gain": 0.60244, "at": 0.07081, "a": 0.007, "h": 0.004, "d": 0.012, "wide": true, "drive": 1.6, "filter": ["band", 780, 0.8], "comb": { "hz": 290, "feedback": 0.72, "damp": 0.35 }, "vary": { "pitch": 0.01 } },
-        { "wave": "vox", "noise": "pink", "morph": 0.35, "pitch": 243.059, "unison": 2, "spread": 24, "gain": 0.66088, "at": 0.09254, "a": 0.007, "h": 0.004, "d": 0.012, "wide": true, "drive": 1.6, "filter": ["band", 780, 0.8], "comb": { "hz": 290, "feedback": 0.72, "damp": 0.35 }, "vary": { "pitch": 0.01 } },
-        { "wave": "vox", "noise": "pink", "morph": 0.35, "pitch": 228.32, "unison": 2, "spread": 24, "gain": 0.71201, "at": 0.11532, "a": 0.007, "h": 0.004, "d": 0.012, "wide": true, "drive": 1.6, "filter": ["band", 780, 0.8], "comb": { "hz": 290, "feedback": 0.72, "damp": 0.35 }, "vary": { "pitch": 0.01 } },
-        { "wave": "vox", "noise": "pink", "morph": 0.35, "pitch": 213.76, "unison": 2, "spread": 24, "gain": 0.7538, "at": 0.13931, "a": 0.007, "h": 0.004, "d": 0.012, "wide": true, "drive": 1.6, "filter": ["band", 780, 0.8], "comb": { "hz": 290, "feedback": 0.72, "damp": 0.35 }, "vary": { "pitch": 0.01 } },
-        { "wave": "vox", "noise": "pink", "morph": 0.35, "pitch": 199.346, "unison": 2, "spread": 24, "gain": 0.78377, "at": 0.16473, "a": 0.007, "h": 0.004, "d": 0.012, "wide": true, "drive": 1.6, "filter": ["band", 780, 0.8], "comb": { "hz": 290, "feedback": 0.72, "damp": 0.35 }, "vary": { "pitch": 0.01 } },
-        { "wave": "vox", "noise": "pink", "morph": 0.35, "pitch": 185.034, "unison": 2, "spread": 24, "gain": 0.79889, "at": 0.19186, "a": 0.007, "h": 0.004, "d": 0.012, "wide": true, "drive": 1.6, "filter": ["band", 780, 0.8], "comb": { "hz": 290, "feedback": 0.72, "damp": 0.35 }, "vary": { "pitch": 0.01 } },
-        { "wave": "vox", "noise": "pink", "morph": 0.35, "pitch": 170.763, "unison": 2, "spread": 24, "gain": 0.79534, "at": 0.22108, "a": 0.007, "h": 0.004, "d": 0.012, "wide": true, "drive": 1.6, "filter": ["band", 780, 0.8], "comb": { "hz": 290, "feedback": 0.72, "damp": 0.35 }, "vary": { "pitch": 0.01 } },
-        { "wave": "vox", "noise": "pink", "morph": 0.35, "pitch": 156.448, "unison": 2, "spread": 24, "gain": 0.76811, "at": 0.25296, "a": 0.007, "h": 0.004, "d": 0.012, "wide": true, "drive": 1.6, "filter": ["band", 780, 0.8], "comb": { "hz": 290, "feedback": 0.72, "damp": 0.35 }, "vary": { "pitch": 0.01 } },
-        { "wave": "vox", "noise": "pink", "morph": 0.35, "pitch": 141.959, "unison": 2, "spread": 24, "gain": 0.7104, "at": 0.28834, "a": 0.007, "h": 0.004, "d": 0.012, "wide": true, "drive": 1.6, "filter": ["band", 780, 0.8], "comb": { "hz": 290, "feedback": 0.72, "damp": 0.35 }, "vary": { "pitch": 0.01 } },
-        { "wave": "vox", "noise": "pink", "morph": 0.35, "pitch": 127.084, "unison": 2, "spread": 24, "gain": 0.61218, "at": 0.32864, "a": 0.007, "h": 0.004, "d": 0.012, "wide": true, "drive": 1.6, "filter": ["band", 780, 0.8], "comb": { "hz": 290, "feedback": 0.72, "damp": 0.35 }, "vary": { "pitch": 0.01 } },
-        { "wave": "vox", "noise": "pink", "morph": 0.35, "pitch": 111.422, "unison": 2, "spread": 24, "gain": 0.45706, "at": 0.37653, "a": 0.007, "h": 0.004, "d": 0.012, "wide": true, "drive": 1.6, "filter": ["band", 780, 0.8], "comb": { "hz": 290, "feedback": 0.72, "damp": 0.35 }, "vary": { "pitch": 0.01 } },
-        { "pulse": 0.0025, "noise": "white", "gain": 0.8, "a": 0.0004, "d": 0.05, "drive": 3, "wide": true, "filter": ["low", ["drop", 7000, 700, 0.04]] },
-        { "noise": "dust", "gain": 0.4, "at": 0.03, "a": 0.01, "d": 0.16, "wide": true, "rough": [30, 0.8], "filter": ["band", 2601.24, 0.7], "vary": { "pitch": 0.015 } },
-        { "modes": [[1092.8, 1.25425, 0.144], [1537.78, 0.62751, 0.13152], [2246.46, 0.50223, 0.11904], [2758.74, 0.65508, 0.10656], [3573.09, 0.53338, 0.09408], [4601.45, 0.42318, 0.0816], [5949.35, 0.52033, 0.06912], [7473.16, 0.32134, 0.05664]], "gain": 0.5, "at": 0.17661, "a": 0.0003, "h": 0.0768, "d": 0.0768, "drive": 1.3, "wide": true, "filter": ["high", 480], "vary": { "pitch": 0.03, "time": 0.155 } },
-        { "modes": [[1101.57, 0.98536, 0.144], [1605.98, 0.68312, 0.13152], [2193.97, 0.7208, 0.11904], [2657.19, 0.45278, 0.10656], [3496.58, 0.4281, 0.09408], [4424.26, 0.36254, 0.0816], [5711.49, 0.51216, 0.06912], [7475.94, 0.34492, 0.05664]], "gain": 0.225, "at": 0.18862, "a": 0.0003, "h": 0.0768, "d": 0.0768, "drive": 1.3, "wide": true, "filter": ["high", 480], "vary": { "pitch": 0.02, "time": 0.135 } },
-        { "noise": "white", "gain": 0.275, "at": 0.17661, "a": 0.0002, "d": 0.003, "filter": ["high", 3200], "vary": { "time": 0.155 } },
-        { "noise": "pink", "gain": 0.2, "at": 0.17661, "a": 0.0005, "d": 0.021, "filter": ["band", 960.387, 1.1], "vary": { "pitch": 0.015, "time": 0.155 } }
+        { "name": "Snap", "noise": "white", "gain": 0.9, "at": 0, "a": 0.0004, "d": 0.008, "wide": true, "drive": 2, "filter": ["band", 3200, 0.6], "vary": { "pitch": 0.08 } },
+        { "name": "Weight", "noise": "pink", "gain": 0.7, "a": 0.001, "d": 0.04, "wide": true, "drive": 2.4, "rough": [90, 0.5], "filter": ["band", 420, 0.8], "vary": { "pitch": 0.08 } },
+        { "name": "Runs down", "wave": "sync", "morph": ["line", 0.5, 0.05, 0.42], "pitch": ["glide", 820, 96, 0.42], "unison": 3, "spread": 26, "gain": 0.8, "at": 0.02, "a": 0.006, "h": 0.3, "d": 0.06, "wide": true, "drive": 1.6, "am": [["glide", 46, 11, 0.42], 0.8], "filter": ["low", 3600] },
+        { "name": "Shards", "noise": "dust", "gain": 0.4, "at": 0.03, "a": 0.01, "d": 0.16, "wide": true, "rough": [30, 0.8], "filter": ["band", 2600, 0.7] },
+        { "name": "Plate", "modes": [[640, 1, 0.1], [1036.8, 0.7, 0.08], [1542.4, 0.5, 0.062], [2156.8, 0.35, 0.048], [2944, 0.25, 0.036]], "gain": 0.6, "at": 0.2, "a": 0.0004, "h": 0.05, "d": 0.06, "wide": true, "drive": 1.3, "filter": ["high", 380], "vary": { "pitch": 0.05 } },
+        { "name": "Plate", "modes": [[910, 1, 0.08], [1474.2, 0.7, 0.064], [2193.1, 0.5, 0.0496], [3066.7, 0.35, 0.0384], [4186, 0.25, 0.0288]], "gain": 0.35, "at": 0.29, "a": 0.0004, "h": 0.04, "d": 0.048, "wide": true, "drive": 1.3, "filter": ["high", 380], "vary": { "pitch": 0.05 } }
       ]
     },
     "charge": {
-      "about": "A blade soldier has seen you and starts to run: a torn metal cry",
+      "about": "A soldier has seen you and starts to run: its motors go to full power",
       "takes": 4,
       "seed": 134,
       "level": -16,
-      "drive": 1.6,
-      "squash": 0.4,
+      "drive": 1.4,
+      "squash": 0.35,
       "layers": [
-        { "wave": "reese", "noise": "pink", "morph": ["wobble", 0.45, 0.35, 5.3, 0], "pitch": ["line", 99.1475, 109.062, 0.42], "unison": 3, "spread": 40, "a": 0.04, "h": 0.26, "d": 0.12, "gain": 1, "at": 0, "wide": true, "rough": [38, 0.75], "drive": 2.6, "filter": ["band", ["wobble", 520, 160, 3.1, 0], 0.7], "comb": { "hz": 148.721, "feedback": 0.5 }, "vary": { "pitch": 0.045 } },
-        { "wave": "reese", "noise": "pink", "morph": ["wobble", 0.45, 0.35, 5.3, 0], "pitch": ["line", 148.035, 159.878, 0.36], "unison": 3, "spread": 40, "a": 0.06, "h": 0.2, "d": 0.1, "gain": 0.5, "at": 0, "wide": true, "rough": [38, 0.75], "drive": 2.6, "filter": ["band", ["wobble", 520, 160, 3.1, 0], 0.7], "comb": { "hz": 222.053, "feedback": 0.5 }, "vary": { "pitch": 0.02 } },
-        { "noise": "white", "gain": 0.35, "a": 0.05, "h": 0.18, "d": 0.08, "wide": true, "drive": 2, "rough": [80, 0.85], "filter": ["band", 1700, 0.6] },
-        { "modes": [[422.458, 0.66595, 0.035], [657.51, 0.59752, 0.02188], [897.918, 0.25338, 0.01591], [1125.6, 0.18885, 0.0125], [1214.81, 0.20344, 0.01029], [1483, 0.22247, 0.00875], [1720.82, 0.19977, 0.00761], [2187.25, 0.14256, 0.00673]], "gain": 0.25, "at": 0.02, "a": 0.0004, "h": 0.05, "d": 0.04, "drive": 1.5, "filter": ["low", 5200], "vary": { "pitch": 0.065 } },
-        { "noise": "pink", "gain": 0.45, "at": 0.02, "a": 0.0006, "d": 0.0245, "drive": 2, "filter": ["band", 372.913, 1.3], "vary": { "pitch": 0.06 } },
-        { "noise": "white", "gain": 0.225, "at": 0.02, "a": 0.0003, "d": 0.002, "drive": 1.5, "filter": ["band", 3300, 0.6] }
+        { "name": "Servo", "wave": "pulse", "morph": ["line", 0.2, 0.6, 0.42], "pitch": ["glide", 90, 260, 0.42], "unison": 2, "spread": 12, "gain": 1, "at": 0, "a": 0.02, "h": 0.38, "d": 0.02, "wide": true, "drive": 1.4, "am": [["glide", 18, 52, 0.42], 0.35], "filter": ["band", 1100, 0.8], "vary": { "pitch": 0.04 } },
+        { "name": "Drive", "wave": "reese", "morph": 0.5, "pitch": ["glide", 65, 130, 0.4], "unison": 3, "spread": 30, "gain": 0.8, "a": 0.12, "h": 0.26, "d": 0.08, "wide": true, "drive": 2, "filter": ["low", ["glide", 500, 2100, 0.4], 0.8] },
+        { "name": "Plate", "modes": [[480, 1, 0.04], [777.6, 0.7, 0.032], [1156.8, 0.5, 0.0248], [1617.6, 0.35, 0.0192], [2208, 0.25, 0.0144]], "gain": 0.35, "at": 0.02, "a": 0.0004, "h": 0.02, "d": 0.024, "wide": true, "drive": 1.3, "filter": ["high", 380], "vary": { "pitch": 0.05 } },
+        { "name": "Air", "noise": "white", "gain": 0.35, "a": 0.32, "h": 0.06, "d": 0.025, "wide": true, "rough": [70, 0.7], "filter": ["band", ["glide", 900, 2600, 0.4], 0.9] }
       ]
     },
     "chargeStep": {
@@ -382,60 +365,57 @@
       ]
     },
     "trooperAim": {
-      "about": "Soldier: a two-part metal growl, about to fire",
+      "about": "Soldier: its rifle fills up, about to fire",
       "takes": 4,
       "seed": 138,
       "level": -25,
       "layers": [
-        { "wave": "vox", "morph": ["line", 0.2, 0.8, 0.1], "pitch": ["glide", 119.82, 126.389, 0.1], "unison": 3, "spread": 34, "gain": 1, "at": 0, "a": 0.035, "h": 0.04, "d": 0.03, "wide": true, "drive": 2.4, "rough": [48, 0.6], "filter": ["low", 6000], "comb": { "hz": 254.332, "feedback": 0.74, "damp": 0.3 }, "vary": { "pitch": 0.03 } },
-        { "wave": "fold", "morph": 0.25, "pitch": ["glide", 240.838, 254.042, 0.1], "fm": { "ratio": 1.73, "depth": ["line", 1, 4.5, 0.1] }, "gain": 0.6, "at": 0, "a": 0.05, "h": 0.03, "d": 0.021, "wide": true, "rough": [76.8, 0.8], "filter": ["band", 832, 0.6], "vary": { "pitch": 0.03 } },
-        { "noise": "white", "gain": 0.15, "at": 0, "a": 0.08, "h": 0.01, "d": 0.024, "wide": true, "drive": 2, "rough": [48, 0.8], "filter": ["band", ["glide", 572, 1560, 0.1], 0.9] },
-        { "wave": "vox", "morph": ["line", 0.2, 0.8, 0.14], "pitch": ["glide", 141.115, 161.703, 0.14], "unison": 3, "spread": 34, "gain": 1, "at": 0.18, "a": 0.049, "h": 0.056, "d": 0.04, "wide": true, "drive": 2.4, "rough": [62, 0.6], "filter": ["low", 6000], "comb": { "hz": 337.825, "feedback": 0.74, "damp": 0.3 }, "vary": { "pitch": 0.04 } },
-        { "wave": "fold", "morph": 0.25, "pitch": ["glide", 283.642, 325.023, 0.14], "fm": { "ratio": 1.73, "depth": ["line", 1, 4.5, 0.14] }, "gain": 0.6, "at": 0.18, "a": 0.07, "h": 0.042, "d": 0.028, "wide": true, "rough": [99.2, 0.8], "filter": ["band", 1056, 0.6], "vary": { "pitch": 0.04 } },
-        { "noise": "white", "gain": 0.25, "at": 0.18, "a": 0.112, "h": 0.014, "d": 0.032, "wide": true, "drive": 2, "rough": [62, 0.8], "filter": ["band", ["glide", 726, 1980, 0.14], 0.9] }
+        { "name": "Relay", "modes": [[2700, 1, 0.012], [4239, 0.6, 0.008], [1188, 0.6, 0.014]], "gain": 0.5, "at": 0, "a": 0.0003, "h": 0.004, "d": 0.008, "drive": 1.4, "filter": ["high", 500], "vary": { "pitch": 0.06, "time": 0.05 } },
+        { "name": "Charge", "wave": "sync", "morph": ["line", 0.1, 0.55, 0.28], "pitch": ["glide", 300, 760, 0.28], "unison": 3, "spread": 16, "gain": 0.9, "a": 0.196, "h": 0.0784, "d": 0.02, "wide": true, "drive": 1.5, "am": [["line", 24, 60, 0.28], 0.5], "filter": ["low", ["glide", 1260, 4200, 0.28], 0.9], "vary": { "pitch": 0.03 } },
+        { "name": "Air", "noise": "white", "gain": 0.35, "a": 0.224, "h": 0.042, "d": 0.025, "wide": true, "rough": [70, 0.7], "filter": ["band", ["glide", 1200, 3400, 0.28], 0.9] }
       ]
     },
     "trooperShot": {
-      "about": "Soldier fires: a hollow bark that rises",
-      "takes": 6,
+      "about": "Soldier fires: a short, hard energy bolt",
+      "takes": 8,
       "seed": 139,
       "level": -19,
-      "drive": 1.4,
+      "drive": 1.3,
       "squash": 0.2,
-      "slaps": [[0.09, 0.14, 1600]],
+      "slaps": [[0.08, 0.12, 1700]],
       "layers": [
-        { "wave": "vox", "morph": ["line", 0.2, 0.8, 0.05], "pitch": ["glide", 208.62, 252.4, 0.05], "unison": 3, "spread": 34, "gain": 1, "at": 0, "a": 0.0175, "h": 0.02, "d": 0.045, "wide": true, "drive": 2.4, "rough": [105, 0.6], "filter": ["low", 6000], "comb": { "hz": 377.3, "feedback": 0.74, "damp": 0.3 }, "vary": { "pitch": 0.035 } },
-        { "wave": "fold", "morph": 0.25, "pitch": ["glide", 419.326, 507.325, 0.05], "fm": { "ratio": 1.73, "depth": ["line", 1, 4.5, 0.05] }, "gain": 0.6, "at": 0, "a": 0.025, "h": 0.015, "d": 0.0315, "wide": true, "rough": [168, 0.8], "filter": ["band", 1184, 0.6], "vary": { "pitch": 0.035 } },
-        { "noise": "white", "gain": 0.55, "at": 0, "a": 0.04, "h": 0.005, "d": 0.036, "wide": true, "drive": 2, "rough": [105, 0.8], "filter": ["band", ["glide", 814, 2220, 0.05], 0.9] }
+        { "name": "Snap", "noise": "white", "gain": 0.8, "at": 0, "a": 0.0004, "d": 0.004, "wide": true, "drive": 2, "filter": ["band", 3800, 0.6], "vary": { "pitch": 0.08 } },
+        { "name": "Discharge", "wave": "sync", "morph": ["drop", 0.6, 0.12, 0.016], "pitch": ["drop", 1900, 430, 0.016], "unison": 3, "spread": 18, "gain": 1, "a": 0.0008, "h": 0.008, "d": 0.026, "wide": true, "drive": 1.6, "filter": ["low", 7500], "vary": { "pitch": 0.04 } },
+        { "name": "Weight", "noise": "pink", "gain": 0.8, "a": 0.001, "d": 0.022, "wide": true, "drive": 2.4, "rough": [90, 0.5], "filter": ["band", 560, 0.8], "vary": { "pitch": 0.08 } },
+        { "name": "Sizzle", "noise": "white", "gain": 0.5, "a": 0.002, "h": 0.012, "d": 0.022, "wide": true, "drive": 2, "rough": [170, 0.95], "filter": ["band", ["drop", 4400, 1500, 0.03], 0.7], "vary": { "pitch": 0.08 } },
+        { "name": "Plate", "modes": [[1240, 1, 0.03], [2008.8, 0.7, 0.024], [2988.4, 0.5, 0.0186], [4178.8, 0.35, 0.0144], [5704, 0.25, 0.0108]], "gain": 0.2, "at": 0, "a": 0.0004, "h": 0.015, "d": 0.018, "wide": true, "drive": 1.3, "filter": ["high", 380], "vary": { "pitch": 0.05 } }
       ]
     },
     "droneAim": {
-      "about": "Drone: a rising insect chitter, about to fire",
+      "about": "Drone: a thin charge climbs, about to fire",
       "takes": 4,
       "seed": 140,
       "level": -26,
       "layers": [
-        { "wave": "fold", "morph": 0.5, "pitch": 772.181, "fm": { "ratio": 2.41, "depth": 3.5 }, "gain": 1.08261, "at": 0, "a": 0.002, "h": 0.006, "d": 0.008, "wide": true, "filter": ["band", 1684.02, 0.8], "vary": { "pitch": 0.035, "gain": 0.14 } },
-        { "wave": "fold", "morph": 0.5, "pitch": 799.053, "fm": { "ratio": 2.41, "depth": 3.5 }, "gain": 0.9757, "at": 0.04371, "a": 0.002, "h": 0.006, "d": 0.008, "wide": true, "filter": ["band", 1684.02, 0.8], "vary": { "pitch": 0.035, "time": 0.105, "gain": 0.17 } },
-        { "wave": "fold", "morph": 0.5, "pitch": 826.526, "fm": { "ratio": 2.41, "depth": 3.5 }, "gain": 0.81798, "at": 0.08189, "a": 0.002, "h": 0.006, "d": 0.008, "wide": true, "filter": ["band", 1684.02, 0.8], "vary": { "pitch": 0.075, "time": 0.04, "gain": 0.215 } },
-        { "wave": "fold", "morph": 0.5, "pitch": 905.779, "fm": { "ratio": 2.41, "depth": 3.5 }, "gain": 1.14458, "at": 0.14494, "a": 0.002, "h": 0.006, "d": 0.008, "wide": true, "filter": ["band", 1684.02, 0.8], "vary": { "pitch": 0.07, "time": 0.065, "gain": 0.12 } },
-        { "wave": "fold", "morph": 0.5, "pitch": 958.892, "fm": { "ratio": 2.41, "depth": 3.5 }, "gain": 0.81577, "at": 0.19564, "a": 0.002, "h": 0.006, "d": 0.008, "wide": true, "filter": ["band", 1684.02, 0.8], "vary": { "pitch": 0.035, "time": 0.125, "gain": 0.145 } },
-        { "wave": "fold", "morph": 0.5, "pitch": 967.089, "fm": { "ratio": 2.41, "depth": 3.5 }, "gain": 1.07898, "at": 0.24088, "a": 0.002, "h": 0.006, "d": 0.008, "wide": true, "filter": ["band", 1684.02, 0.8], "vary": { "pitch": 0.045, "time": 0.115, "gain": 0.165 } },
-        { "wave": "fold", "morph": 0.5, "pitch": 1014.33, "fm": { "ratio": 2.41, "depth": 3.5 }, "gain": 1.09289, "at": 0.29467, "a": 0.002, "h": 0.006, "d": 0.008, "wide": true, "filter": ["band", 1684.02, 0.8], "vary": { "pitch": 0.065, "time": 0.06, "gain": 0.12 } }
+        { "name": "Charge", "wave": "sync", "morph": ["line", 0.1, 0.55, 0.36], "pitch": ["glide", 720, 1780, 0.36], "unison": 3, "spread": 16, "gain": 0.9, "a": 0.252, "h": 0.1008, "d": 0.02, "wide": true, "drive": 1.5, "am": [["line", 30, 90, 0.36], 0.5], "filter": ["low", ["glide", 1950, 6500, 0.36], 0.9], "vary": { "pitch": 0.03 } },
+        { "name": "Air", "noise": "white", "gain": 0.3, "a": 0.288, "h": 0.054, "d": 0.025, "wide": true, "rough": [70, 0.7], "filter": ["band", ["glide", 2600, 5600, 0.36], 0.9] },
+        { "name": "Scanner", "wave": "bell", "morph": 0.25, "pitch": 2349, "gain": 0.18, "at": 0, "a": 0.002, "h": 0.015, "d": 0.012, "wide": true, "filter": ["low", 6000], "vary": { "pitch": 0.015 } },
+        { "name": "Scanner", "wave": "bell", "morph": 0.25, "pitch": 2349, "gain": 0.18, "at": 0.12, "a": 0.002, "h": 0.015, "d": 0.012, "wide": true, "filter": ["low", 6000], "vary": { "pitch": 0.015 } },
+        { "name": "Scanner", "wave": "bell", "morph": 0.25, "pitch": 2349, "gain": 0.18, "at": 0.22, "a": 0.002, "h": 0.015, "d": 0.012, "wide": true, "filter": ["low", 6000], "vary": { "pitch": 0.015 } },
+        { "name": "Scanner", "wave": "bell", "morph": 0.25, "pitch": 2349, "gain": 0.18, "at": 0.3, "a": 0.002, "h": 0.015, "d": 0.012, "wide": true, "filter": ["low", 6000], "vary": { "pitch": 0.015 } }
       ]
     },
     "droneShot": {
-      "about": "Drone fires: a short, stinging buzz",
-      "takes": 6,
+      "about": "Drone fires: a thin, quick energy bolt",
+      "takes": 8,
       "seed": 141,
       "level": -22,
       "drive": 1.2,
       "layers": [
-        { "wave": "vox", "morph": ["line", 0.2, 0.8, 0.03], "pitch": ["glide", 559.722, 736.342, 0.03], "unison": 3, "spread": 34, "gain": 1, "at": 0, "a": 0.0105, "h": 0.012, "d": 0.022, "wide": true, "drive": 2.4, "rough": [210, 0.6], "filter": ["low", 6000], "comb": { "hz": 861.833, "feedback": 0.74, "damp": 0.3 }, "vary": { "pitch": 0.03 } },
-        { "wave": "fold", "morph": 0.25, "pitch": ["glide", 1125.04, 1480.05, 0.03], "fm": { "ratio": 1.73, "depth": ["line", 1, 4.5, 0.03] }, "gain": 0.6, "at": 0, "a": 0.015, "h": 0.009, "d": 0.0154, "wide": true, "rough": [336, 0.8], "filter": ["band", 2816, 0.6], "vary": { "pitch": 0.03 } },
-        { "noise": "white", "gain": 0.5, "at": 0, "a": 0.024, "h": 0.003, "d": 0.0176, "wide": true, "drive": 2, "rough": [210, 0.8], "filter": ["band", ["glide", 1936, 5280, 0.03], 0.9] },
-        { "wave": "fold", "morph": 0.5, "pitch": 1223.52, "fm": { "ratio": 2.41, "depth": 3.5 }, "gain": 0.49737, "at": 0.025, "a": 0.002, "h": 0.006, "d": 0.008, "wide": true, "filter": ["band", 2750, 0.8], "vary": { "pitch": 0.035, "gain": 0.16 } },
-        { "wave": "fold", "morph": 0.5, "pitch": 1261.62, "fm": { "ratio": 2.41, "depth": 3.5 }, "gain": 0.45715, "at": 0.05117, "a": 0.002, "h": 0.006, "d": 0.008, "wide": true, "filter": ["band", 2750, 0.8], "vary": { "pitch": 0.05, "time": 0.06, "gain": 0.165 } }
+        { "name": "Snap", "noise": "white", "gain": 0.6, "at": 0, "a": 0.0004, "d": 0.003, "wide": true, "drive": 2, "filter": ["band", 5600, 0.6], "vary": { "pitch": 0.08 } },
+        { "name": "Discharge", "wave": "sync", "morph": ["drop", 0.6, 0.12, 0.014], "pitch": ["drop", 2600, 880, 0.014], "unison": 3, "spread": 18, "gain": 1, "a": 0.0008, "h": 0.007, "d": 0.022, "wide": true, "drive": 1.6, "filter": ["low", 6500], "vary": { "pitch": 0.04 } },
+        { "name": "Sizzle", "noise": "white", "gain": 0.22, "a": 0.002, "h": 0.008, "d": 0.016, "wide": true, "drive": 2, "rough": [170, 0.95], "filter": ["band", ["drop", 7000, 3000, 0.02], 0.7], "vary": { "pitch": 0.08 } },
+        { "name": "Weight", "noise": "pink", "gain": 0.3, "a": 0.001, "d": 0.014, "wide": true, "drive": 2.4, "rough": [90, 0.5], "filter": ["band", 900, 0.8], "vary": { "pitch": 0.08 } }
       ]
     },
     "droneDart": {
@@ -449,76 +429,72 @@
       ]
     },
     "droneLoop": {
-      "about": "Drone hovers: fast, dry wings (repeats)",
+      "about": "Drone hovers: small rotors beat the air (repeats)",
       "seed": 143,
       "level": -31,
       "loop": 3,
       "layers": [
-        { "noise": "pink", "gain": 1, "d": 1, "wide": true, "am": [38, 0.85], "filter": ["band", ["wobble", 1500, 250, 1, 0], 0.9] },
-        { "wave": "vox", "morph": ["wobble", 0.4, 0.2, 0.66667, 0], "pitch": 220, "unison": 3, "spread": 26, "gain": 0.5, "d": 1, "wide": true, "am": [38, 0.6], "filter": ["band", ["wobble", 1100, 180, 1, 0], 0.8] }
+        { "name": "Blades", "noise": "pink", "gain": 1, "d": 1, "wide": true, "am": [44, 0.8], "filter": ["band", ["wobble", 1250, 160, 1, 0], 0.8] },
+        { "name": "Motors", "wave": "saw", "morph": 0.6, "pitch": ["wobble", 176, 3, 0.66667, 0], "unison": 4, "spread": 38, "gain": 0.55, "d": 1, "wide": true, "am": [44, 0.4], "filter": ["band", 900, 0.6] },
+        { "name": "Coils", "wave": "bell", "morph": 0.2, "pitch": ["wobble", 1408, 14, 0.66667, 0], "unison": 2, "spread": 10, "gain": 0.1, "d": 1, "wide": true, "filter": ["low", 4000] }
       ]
     },
     "heavyAim": {
-      "about": "Knight: two low horns swell, about to fire its cannon",
+      "about": "Knight: the coils of its cannon fill up, about to fire",
       "takes": 3,
       "seed": 144,
       "level": -18,
       "squash": 0.2,
       "layers": [
-        { "wave": "saw", "morph": ["line", 0.25, 0.75, 0.6], "pitch": 66.7577, "unison": 3, "spread": 18, "gain": 1, "at": 0, "a": 0.5, "h": 0.1, "d": 0.04, "wide": true, "drive": 1.8, "rough": [27, 0.35], "filter": ["low", ["glide", 260, 1500, 0.55], 1], "vary": { "pitch": 0.035 } },
-        { "wave": "saw", "morph": ["line", 0.25, 0.75, 0.6], "pitch": 70.6964, "unison": 3, "spread": 18, "gain": 0.7, "at": 0, "a": 0.5, "h": 0.1, "d": 0.04, "wide": true, "drive": 1.8, "rough": [27, 0.35], "filter": ["low", ["glide", 260, 1500, 0.55], 1], "vary": { "pitch": 0.035 } },
-        { "noise": "pink", "gain": 0.4, "a": 0.56, "d": 0.04, "wide": true, "rough": [30, 0.6], "filter": ["band", ["glide", 400, 1800, 0.6], 0.8] }
+        { "name": "Charge", "wave": "sync", "morph": ["line", 0.1, 0.55, 0.6], "pitch": ["glide", 82, 247, 0.6], "unison": 3, "spread": 16, "gain": 1, "a": 0.42, "h": 0.168, "d": 0.02, "wide": true, "drive": 1.5, "am": [["line", 9, 34, 0.6], 0.5], "filter": ["low", ["glide", 780, 2600, 0.6], 0.9], "vary": { "pitch": 0.03 } },
+        { "name": "Coils", "wave": "reese", "morph": 0.5, "pitch": ["glide", 55, 110, 0.6], "unison": 3, "spread": 26, "gain": 0.7, "a": 0.42, "h": 0.17, "d": 0.03, "wide": true, "drive": 1.8, "filter": ["low", ["glide", 260, 1500, 0.55], 0.9] },
+        { "name": "Air", "noise": "white", "gain": 0.4, "a": 0.48, "h": 0.09, "d": 0.025, "wide": true, "rough": [70, 0.7], "filter": ["band", ["glide", 500, 2600, 0.6], 0.9] }
       ]
     },
     "heavyShot": {
-      "about": "Knight's cannon: a horn blast that tears the air open",
+      "about": "Knight's cannon: a heavy ball of energy tears loose",
       "takes": 4,
       "seed": 145,
       "level": -13,
-      "drive": 1.7,
+      "drive": 1.6,
       "squash": 0.4,
-      "slaps": [[0.13, 0.25, 1300], [0.29, 0.16, 850]],
+      "slaps": [[0.13, 0.22, 1300], [0.29, 0.14, 850]],
       "layers": [
-        { "wave": "saw", "morph": ["line", 0.25, 0.75, 0.14], "pitch": 90.2238, "unison": 3, "spread": 18, "gain": 1, "at": 0, "a": 0.02, "h": 0.12, "d": 0.13, "wide": true, "drive": 1.8, "rough": [27, 0.35], "filter": ["low", ["glide", 260, 1500, 0.08], 1], "vary": { "pitch": 0.035 } },
-        { "wave": "saw", "morph": ["line", 0.25, 0.75, 0.14], "pitch": 95.547, "unison": 3, "spread": 18, "gain": 0.7, "at": 0, "a": 0.02, "h": 0.12, "d": 0.13, "wide": true, "drive": 1.8, "rough": [27, 0.35], "filter": ["low", ["glide", 260, 1500, 0.08], 1], "vary": { "pitch": 0.035 } },
-        { "wave": "vox", "morph": ["line", 0.2, 0.8, 0.13], "pitch": ["glide", 101.445, 130.107, 0.13], "unison": 3, "spread": 34, "gain": 1, "at": 0, "a": 0.0455, "h": 0.052, "d": 0.12, "wide": true, "drive": 2.4, "rough": [58, 0.6], "filter": ["low", 6000], "comb": { "hz": 185.057, "feedback": 0.74, "damp": 0.3 }, "vary": { "pitch": 0.045 } },
-        { "wave": "fold", "morph": 0.25, "pitch": ["glide", 203.904, 261.515, 0.13], "fm": { "ratio": 1.73, "depth": ["line", 1, 4.5, 0.13] }, "gain": 0.6, "at": 0, "a": 0.065, "h": 0.039, "d": 0.084, "wide": true, "rough": [92.8, 0.8], "filter": ["band", 592, 0.6], "vary": { "pitch": 0.045 } },
-        { "noise": "white", "gain": 0.9, "at": 0, "a": 0.104, "h": 0.013, "d": 0.096, "wide": true, "drive": 2, "rough": [58, 0.8], "filter": ["band", ["glide", 407, 1110, 0.13], 0.9] },
-        { "noise": "pink", "gain": 0.3, "at": 0.1, "a": 0.02, "d": 0.35, "wide": true, "rough": [14, 0.55], "filter": ["low", ["drop", 1200, 240, 0.28]] }
+        { "name": "Snap", "noise": "white", "gain": 1, "at": 0, "a": 0.0004, "d": 0.01, "wide": true, "drive": 2, "filter": ["band", 2600, 0.6], "vary": { "pitch": 0.08 } },
+        { "name": "Discharge", "wave": "sync", "morph": ["drop", 0.6, 0.12, 0.05], "pitch": ["drop", 980, 150, 0.05], "unison": 3, "spread": 18, "gain": 1, "a": 0.0008, "h": 0.025, "d": 0.08, "wide": true, "drive": 1.6, "filter": ["low", 4200], "vary": { "pitch": 0.04 } },
+        { "name": "Blast", "noise": "white", "gain": 1, "a": 0.001, "h": 0.02, "d": 0.075, "wide": true, "drive": 2.6, "rough": [80, 0.6], "filter": ["low", ["drop", 5200, 520, 0.06], 0.8], "vary": { "pitch": 0.05 } },
+        { "name": "Weight", "noise": "pink", "gain": 0.9, "a": 0.001, "d": 0.08, "wide": true, "drive": 2.4, "rough": [90, 0.5], "filter": ["band", 260, 0.8], "vary": { "pitch": 0.08 } },
+        { "name": "Sizzle", "noise": "white", "gain": 0.5, "a": 0.002, "h": 0.048, "d": 0.11, "wide": true, "drive": 2, "rough": [170, 0.95], "filter": ["band", ["drop", 3600, 1200, 0.12], 0.7], "vary": { "pitch": 0.08 } },
+        { "name": "Coils", "wave": "reese", "morph": 0.5, "pitch": 73, "unison": 4, "spread": 34, "gain": 0.5, "at": 0.01, "a": 0.01, "h": 0.08, "d": 0.12, "wide": true, "drive": 2, "rough": [46, 0.6], "filter": ["low", 900, 0.9] }
       ]
     },
     "lobAim": {
-      "about": "A knight raises its grenade launchers",
+      "about": "A launcher is raised and loaded",
       "takes": 3,
       "seed": 146,
       "level": -22,
       "layers": [
-        { "noise": "pink", "gain": 0.72, "at": 0, "a": 0.15, "h": 0.3, "d": 0.06, "am": [["line", 17.9667, 28.6, 0.6], 0.75], "filter": ["band", 512.334, 1.8], "vary": { "pitch": 0.005 } },
-        { "modes": [[194.872, 0.88735, 0.0245], [306.986, 0.57102, 0.01531], [405.239, 0.42263, 0.01114], [510.546, 0.26776, 0.00875], [547.058, 0.16053, 0.00721], [657.998, 0.19045, 0.00613], [785.876, 0.12557, 0.00533], [970.821, 0.15987, 0.00471]], "gain": 0.3, "at": 0.02, "a": 0.0004, "h": 0.035, "d": 0.028, "drive": 1.5, "filter": ["low", 5200], "vary": { "pitch": 0.025 } },
-        { "noise": "pink", "gain": 0.54, "at": 0.02, "a": 0.0006, "d": 0.02075, "drive": 2, "filter": ["band", 170.029, 1.3], "vary": { "pitch": 0.025 } },
-        { "noise": "white", "gain": 0.27, "at": 0.02, "a": 0.0003, "d": 0.002, "drive": 1.5, "filter": ["band", 3300, 0.6] },
-        { "modes": [[243.419, 0.83109, 0.0245], [393.417, 0.3266, 0.01531], [514.245, 0.37687, 0.01114], [638.482, 0.24388, 0.00875], [695.177, 0.20287, 0.00721], [836.578, 0.19006, 0.00613], [978.451, 0.19801, 0.00533], [1233.36, 0.13589, 0.00471]], "gain": 0.45, "at": 0.55, "a": 0.0004, "h": 0.035, "d": 0.028, "drive": 1.5, "filter": ["low", 5200], "vary": { "pitch": 0.025 } },
-        { "noise": "pink", "gain": 0.81, "at": 0.55, "a": 0.0006, "d": 0.02075, "drive": 2, "filter": ["band", 214.97, 1.3], "vary": { "pitch": 0.02 } },
-        { "noise": "white", "gain": 0.405, "at": 0.55, "a": 0.0003, "d": 0.002, "drive": 1.5, "filter": ["band", 3300, 0.6] },
-        { "pulse": 0.00344, "wave": "fold", "morph": 0.03, "gain": 0.6, "at": 0.55, "a": 0.0006, "d": 0.05, "pitch": ["drop", 108.8, 64, 0.007], "drive": 1.6, "filter": ["low", 448] }
+        { "name": "Servo", "wave": "pulse", "morph": ["line", 0.2, 0.6, 0.42], "pitch": ["glide", 80, 150, 0.42], "unison": 2, "spread": 12, "gain": 0.9, "at": 0, "a": 0.02, "h": 0.38, "d": 0.02, "wide": true, "drive": 1.4, "am": [["glide", 16, 30, 0.42], 0.35], "filter": ["band", 1000, 0.8], "vary": { "pitch": 0.04 } },
+        { "name": "Pressure", "noise": "white", "gain": 0.3, "at": 0.02, "a": 0.006, "h": 0.03, "d": 0.03, "wide": true, "filter": ["band", ["drop", 2880, 1800, 0.06], 0.6], "vary": { "pitch": 0.06 } },
+        { "name": "Plate", "modes": [[430, 1, 0.035], [696.6, 0.7, 0.028], [1036.3, 0.5, 0.0217], [1449.1, 0.35, 0.0168], [1978, 0.25, 0.0126]], "gain": 0.6, "at": 0.52, "a": 0.0004, "h": 0.0175, "d": 0.021, "wide": true, "drive": 1.3, "filter": ["high", 380], "vary": { "pitch": 0.05 } },
+        { "name": "Weight", "noise": "pink", "gain": 0.6, "a": 0.001, "d": 0.03, "wide": true, "drive": 2.4, "rough": [90, 0.5], "filter": ["band", 380, 0.8], "vary": { "pitch": 0.08 }, "at": 0.52 },
+        { "name": "Scanner", "wave": "bell", "morph": 0.25, "pitch": 1175, "gain": 0.35, "at": 0.62, "a": 0.002, "h": 0.04, "d": 0.012, "wide": true, "filter": ["low", 6000], "vary": { "pitch": 0.015 } }
       ]
     },
     "heavyLob": {
-      "about": "Knight's launcher: a hollow gulp, then the shell howls upward",
+      "about": "Knight's launcher: pressure slams an energy shell out, and it climbs away",
       "takes": 4,
       "seed": 147,
       "level": -16,
       "drive": 1.4,
       "squash": 0.3,
-      "slaps": [[0.11, 0.2, 1000]],
+      "slaps": [[0.11, 0.18, 1000]],
       "layers": [
-        { "wave": "vox", "morph": ["line", 0.2, 0.8, 0.11], "pitch": ["glide", 87.7004, 182.266, 0.11], "unison": 3, "spread": 34, "gain": 1, "at": 0, "a": 0.0385, "h": 0.044, "d": 0.06, "wide": true, "drive": 2.4, "rough": [44, 0.6], "filter": ["low", 6000], "comb": { "hz": 149.189, "feedback": 0.74, "damp": 0.3 }, "vary": { "pitch": 0.025 } },
-        { "wave": "fold", "morph": 0.25, "pitch": ["glide", 176.278, 366.355, 0.11], "fm": { "ratio": 1.73, "depth": ["line", 1, 4.5, 0.11] }, "gain": 0.6, "at": 0, "a": 0.055, "h": 0.033, "d": 0.042, "wide": true, "rough": [70.4, 0.8], "filter": ["band", 480, 0.6], "vary": { "pitch": 0.025 } },
-        { "noise": "white", "gain": 0.4, "at": 0, "a": 0.088, "h": 0.011, "d": 0.048, "wide": true, "drive": 2, "rough": [44, 0.8], "filter": ["band", ["glide", 330, 900, 0.11], 0.9] },
-        { "noise": "pink", "gain": 0.7, "at": 0.07, "a": 0.06, "h": 0.06, "d": 0.12, "wide": true, "filter": ["band", ["glide", 500, 1500, 0.3], 1.4] },
-        { "modes": [[157.438, 0.55273, 0.035], [256.27, 0.56899, 0.02188], [341.627, 0.24488, 0.01591], [411.415, 0.28356, 0.0125], [469.694, 0.17179, 0.01029], [549.644, 0.15332, 0.00875], [652.091, 0.12619, 0.00761], [813.443, 0.11446, 0.00673]], "gain": 0.175, "at": 0, "a": 0.0004, "h": 0.05, "d": 0.04, "drive": 1.5, "filter": ["low", 5200], "vary": { "pitch": 0.045 } },
-        { "noise": "pink", "gain": 0.315, "at": 0, "a": 0.0006, "d": 0.0245, "drive": 2, "filter": ["band", 140.701, 1.3], "vary": { "pitch": 0.03 } },
-        { "noise": "white", "gain": 0.1575, "at": 0, "a": 0.0003, "d": 0.002, "drive": 1.5, "filter": ["band", 3300, 0.6] }
+        { "name": "Snap", "noise": "white", "gain": 0.7, "at": 0, "a": 0.0004, "d": 0.008, "wide": true, "drive": 2, "filter": ["band", 1900, 0.6], "vary": { "pitch": 0.08 } },
+        { "name": "Weight", "noise": "pink", "gain": 1, "a": 0.001, "d": 0.06, "wide": true, "drive": 2.4, "rough": [90, 0.5], "filter": ["band", 340, 0.8], "vary": { "pitch": 0.08 } },
+        { "name": "Pressure", "noise": "white", "gain": 0.8, "at": 0, "a": 0.006, "h": 0.03, "d": 0.07, "wide": true, "filter": ["band", ["drop", 1760, 1100, 0.06], 0.6], "vary": { "pitch": 0.06 } },
+        { "name": "Plate", "modes": [[390, 1, 0.07], [631.8, 0.7, 0.056], [939.9, 0.5, 0.0434], [1314.3, 0.35, 0.0336], [1794, 0.25, 0.0252]], "gain": 0.45, "at": 0, "a": 0.0004, "h": 0.035, "d": 0.042, "wide": true, "drive": 1.3, "filter": ["high", 380], "vary": { "pitch": 0.05 } },
+        { "name": "Rising charge", "wave": "sync", "morph": 0.3, "pitch": ["glide", 190, 620, 0.42], "unison": 3, "spread": 18, "gain": 0.55, "at": 0.05, "a": 0.05, "h": 0.22, "d": 0.07, "wide": true, "drive": 1.4, "am": [21, 0.6], "filter": ["low", 3000], "vary": { "pitch": 0.04 } }
       ]
     },
     "shellFall": {
@@ -960,31 +936,30 @@
       ]
     },
     "needleAim": {
-      "about": "Needles unfold with a dry rattle, about to stream at you",
+      "about": "Launch tubes open one after another, about to stream at you",
       "takes": 3,
       "seed": 176,
       "level": -24,
       "layers": [
-        { "wave": "fold", "morph": 0.5, "pitch": 1433.38, "fm": { "ratio": 2.41, "depth": 3.5 }, "gain": 0.74169, "at": 0, "a": 0.002, "h": 0.006, "d": 0.008, "wide": true, "filter": ["band", 3300, 0.8], "vary": { "pitch": 0.045, "gain": 0.18 } },
-        { "wave": "fold", "morph": 0.5, "pitch": 1580.64, "fm": { "ratio": 2.41, "depth": 3.5 }, "gain": 0.70054, "at": 0.0425, "a": 0.002, "h": 0.006, "d": 0.008, "wide": true, "filter": ["band", 3300, 0.8], "vary": { "pitch": 0.02, "time": 0.065, "gain": 0.055 } },
-        { "wave": "fold", "morph": 0.5, "pitch": 1716.56, "fm": { "ratio": 2.41, "depth": 3.5 }, "gain": 0.93279, "at": 0.08662, "a": 0.002, "h": 0.006, "d": 0.008, "wide": true, "filter": ["band", 3300, 0.8], "vary": { "pitch": 0.055, "time": 0.06, "gain": 0.13 } },
-        { "wave": "fold", "morph": 0.5, "pitch": 1789.2, "fm": { "ratio": 2.41, "depth": 3.5 }, "gain": 0.7135, "at": 0.15022, "a": 0.002, "h": 0.006, "d": 0.008, "wide": true, "filter": ["band", 3300, 0.8], "vary": { "pitch": 0.005, "time": 0.085, "gain": 0.17 } },
-        { "wave": "fold", "morph": 0.5, "pitch": 1798.39, "fm": { "ratio": 2.41, "depth": 3.5 }, "gain": 0.87061, "at": 0.19145, "a": 0.002, "h": 0.006, "d": 0.008, "wide": true, "filter": ["band", 3300, 0.8], "vary": { "pitch": 0.015, "time": 0.025, "gain": 0.065 } },
-        { "wave": "fold", "morph": 0.5, "pitch": 1824.98, "fm": { "ratio": 2.41, "depth": 3.5 }, "gain": 0.68594, "at": 0.22486, "a": 0.002, "h": 0.006, "d": 0.008, "wide": true, "filter": ["band", 3300, 0.8], "vary": { "pitch": 0.01, "time": 0.025, "gain": 0.145 } },
-        { "noise": "white", "gain": 0.5, "a": 0.3, "d": 0.03, "wide": true, "rough": [90, 0.6], "filter": ["band", ["glide", 1400, 3200, 0.32], 1] }
+        { "name": "Relay", "modes": [[2200, 1, 0.012], [3454, 0.6, 0.008], [968, 0.6, 0.014]], "gain": 0.55, "at": 0, "a": 0.0003, "h": 0.004, "d": 0.008, "drive": 1.4, "filter": ["high", 500], "vary": { "pitch": 0.06, "time": 0.05 } },
+        { "name": "Relay", "modes": [[2370, 1, 0.012], [3720.9, 0.6, 0.008], [1042.8, 0.6, 0.014]], "gain": 0.6, "at": 0.05, "a": 0.0003, "h": 0.004, "d": 0.008, "drive": 1.4, "filter": ["high", 500], "vary": { "pitch": 0.06, "time": 0.05 } },
+        { "name": "Relay", "modes": [[2540, 1, 0.012], [3987.8, 0.6, 0.008], [1117.6, 0.6, 0.014]], "gain": 0.65, "at": 0.1, "a": 0.0003, "h": 0.004, "d": 0.008, "drive": 1.4, "filter": ["high", 500], "vary": { "pitch": 0.06, "time": 0.05 } },
+        { "name": "Relay", "modes": [[2710, 1, 0.012], [4254.7, 0.6, 0.008], [1192.4, 0.6, 0.014]], "gain": 0.7, "at": 0.15, "a": 0.0003, "h": 0.004, "d": 0.008, "drive": 1.4, "filter": ["high", 500], "vary": { "pitch": 0.06, "time": 0.05 } },
+        { "name": "Relay", "modes": [[2880, 1, 0.012], [4521.6, 0.6, 0.008], [1267.2, 0.6, 0.014]], "gain": 0.75, "at": 0.2, "a": 0.0003, "h": 0.004, "d": 0.008, "drive": 1.4, "filter": ["high", 500], "vary": { "pitch": 0.06, "time": 0.05 } },
+        { "name": "Relay", "modes": [[3050, 1, 0.012], [4788.5, 0.6, 0.008], [1342, 0.6, 0.014]], "gain": 0.8, "at": 0.25, "a": 0.0003, "h": 0.004, "d": 0.008, "drive": 1.4, "filter": ["high", 500], "vary": { "pitch": 0.06, "time": 0.05 } },
+        { "name": "Charge", "wave": "sync", "morph": ["line", 0.1, 0.55, 0.3], "pitch": ["glide", 900, 1900, 0.3], "unison": 3, "spread": 16, "gain": 0.45, "a": 0.21, "h": 0.084, "d": 0.02, "wide": true, "drive": 1.5, "am": [["line", 40, 90, 0.3], 0.5], "filter": ["low", ["glide", 1800, 6000, 0.3], 0.9], "vary": { "pitch": 0.03 } },
+        { "name": "Air", "noise": "white", "gain": 0.35, "a": 0.24, "h": 0.045, "d": 0.025, "wide": true, "rough": [70, 0.7], "filter": ["band", ["glide", 1800, 4600, 0.3], 0.9] }
       ]
     },
     "needleShot": {
-      "about": "One homing needle of a stream: thin and sharp, hissing past",
+      "about": "One homing needle of a stream: a small jet, hissing past",
       "takes": 8,
       "seed": 177,
       "level": -23,
-      "drive": 1.2,
       "layers": [
-        { "wave": "vox", "morph": ["line", 0.2, 0.8, 0.018], "pitch": ["glide", 950.796, 1185.94, 0.018], "unison": 3, "spread": 34, "gain": 1, "at": 0, "a": 0.0063, "h": 0.0072, "d": 0.012, "wide": true, "drive": 2.4, "rough": [260, 0.6], "filter": ["low", 6000], "comb": { "hz": 1374.34, "feedback": 0.74, "damp": 0.3 }, "vary": { "pitch": 0.045 } },
-        { "wave": "fold", "morph": 0.25, "pitch": ["glide", 1911.1, 2383.74, 0.018], "fm": { "ratio": 1.73, "depth": ["line", 1, 4.5, 0.018] }, "gain": 0.6, "at": 0, "a": 0.009, "h": 0.0054, "d": 0.0084, "wide": true, "rough": [416, 0.8], "filter": ["band", 4480, 0.6], "vary": { "pitch": 0.045 } },
-        { "noise": "white", "gain": 0.4, "at": 0, "a": 0.0144, "h": 0.0018, "d": 0.0096, "wide": true, "drive": 2, "rough": [260, 0.8], "filter": ["band", ["glide", 3080, 8400, 0.018], 0.9] },
-        { "noise": "white", "gain": 0.7, "at": 0.006, "a": 0.014, "h": 0.02, "d": 0.04369, "wide": true, "rough": [150, 0.6], "filter": ["band", ["glide", 2516.27, 5200, 0.07], 1.4], "vary": { "pitch": 0.11 } }
+        { "name": "Snap", "noise": "white", "gain": 0.6, "at": 0, "a": 0.0004, "d": 0.003, "wide": true, "drive": 2, "filter": ["band", 5200, 0.6], "vary": { "pitch": 0.08 } },
+        { "name": "Discharge", "wave": "sync", "morph": ["drop", 0.6, 0.12, 0.018], "pitch": ["drop", 3900, 1700, 0.018], "unison": 3, "spread": 18, "gain": 0.7, "a": 0.0008, "h": 0.009, "d": 0.02, "wide": true, "drive": 1.6, "filter": ["band", 3600, 0.5], "vary": { "pitch": 0.04 } },
+        { "name": "Jet", "noise": "white", "gain": 0.9, "at": 0.004, "a": 0.008, "h": 0.03, "d": 0.035, "wide": true, "rough": [150, 0.6], "filter": ["band", ["glide", 2600, 5200, 0.07], 1.2], "vary": { "pitch": 0.1 } }
       ]
     },
     "hexReady": {
@@ -1036,6 +1011,49 @@
         { "pulse": 0.00355, "wave": "fold", "morph": 0.03, "gain": 0.7, "at": 0.54, "a": 0.0006, "d": 0.05, "pitch": ["drop", 105.4, 62, 0.007], "drive": 1.6, "filter": ["low", 434] },
         { "pulse": 0.00355, "wave": "fold", "morph": 0.03, "gain": 0.7, "at": 0.73, "a": 0.0006, "d": 0.05, "pitch": ["drop", 105.4, 62, 0.007], "drive": 1.6, "filter": ["low", 434] },
         { "pulse": 0.00355, "wave": "fold", "morph": 0.03, "gain": 0.7, "at": 0.87, "a": 0.0006, "d": 0.05, "pitch": ["drop", 105.4, 62, 0.007], "drive": 1.6, "filter": ["low", 434] }
+      ]
+    },
+    "trooperLob": {
+      "about": "Soldier: a small energy grenade pops out of its arm",
+      "takes": 5,
+      "seed": 401,
+      "level": -19,
+      "drive": 1.3,
+      "slaps": [[0.1, 0.14, 1400]],
+      "layers": [
+        { "name": "Snap", "noise": "white", "gain": 0.5, "at": 0, "a": 0.0004, "d": 0.005, "wide": true, "drive": 2, "filter": ["band", 2400, 0.6], "vary": { "pitch": 0.08 } },
+        { "name": "Weight", "noise": "pink", "gain": 1, "a": 0.001, "d": 0.03, "wide": true, "drive": 2.4, "rough": [90, 0.5], "filter": ["band", 480, 0.8], "vary": { "pitch": 0.08 } },
+        { "name": "Pressure", "noise": "white", "gain": 0.6, "at": 0, "a": 0.006, "h": 0.01, "d": 0.035, "wide": true, "filter": ["band", ["drop", 2400, 1500, 0.06], 0.6], "vary": { "pitch": 0.06 } },
+        { "name": "Plate", "modes": [[720, 1, 0.04], [1166.4, 0.7, 0.032], [1735.2, 0.5, 0.0248], [2426.4, 0.35, 0.0192], [3312, 0.25, 0.0144]], "gain": 0.35, "at": 0, "a": 0.0004, "h": 0.02, "d": 0.024, "wide": true, "drive": 1.3, "filter": ["high", 380], "vary": { "pitch": 0.05 } },
+        { "name": "Rising charge", "wave": "sync", "morph": 0.25, "pitch": ["glide", 420, 1150, 0.24], "unison": 2, "spread": 14, "gain": 0.45, "at": 0.03, "a": 0.02, "h": 0.12, "d": 0.04, "wide": true, "am": [34, 0.6], "filter": ["band", 1700, 0.6], "vary": { "pitch": 0.05 } }
+      ]
+    },
+    "shieldRush": {
+      "about": "A Knight rushes you behind its shield: thrusters fire",
+      "takes": 4,
+      "seed": 402,
+      "level": -16,
+      "squash": 0.25,
+      "drive": 1.3,
+      "layers": [
+        { "name": "Thrusters", "noise": "white", "gain": 1.3, "a": 0.03, "h": 0.26, "d": 0.09, "wide": true, "drive": 2, "rough": [85, 0.5], "filter": ["low", ["drop", 3800, 1100, 0.2], 0.7], "vary": { "pitch": 0.05 } },
+        { "name": "Shield hum", "wave": "reese", "morph": 0.5, "pitch": ["glide", 98, 147, 0.35], "unison": 4, "spread": 30, "gain": 0.28, "a": 0.03, "h": 0.26, "d": 0.08, "wide": true, "drive": 1.8, "filter": ["low", 1700, 0.8] },
+        { "name": "Weight", "noise": "pink", "gain": 0.7, "a": 0.001, "d": 0.06, "wide": true, "drive": 2.4, "rough": [90, 0.5], "filter": ["band", 280, 0.8], "vary": { "pitch": 0.08 } },
+        { "name": "Plate", "modes": [[360, 1, 0.05], [583.2, 0.7, 0.04], [867.6, 0.5, 0.031], [1213.2, 0.35, 0.024], [1656, 0.25, 0.018]], "gain": 0.3, "at": 0, "a": 0.0004, "h": 0.025, "d": 0.03, "wide": true, "drive": 1.3, "filter": ["high", 380], "vary": { "pitch": 0.05 } }
+      ]
+    },
+    "stunBurst": {
+      "about": "The Lurker's shot bursts beside you: a wave that jams everything",
+      "takes": 4,
+      "seed": 403,
+      "level": -14,
+      "drive": 1.3,
+      "squash": 0.3,
+      "layers": [
+        { "name": "Snap", "noise": "white", "gain": 0.8, "at": 0, "a": 0.0004, "d": 0.008, "wide": true, "drive": 2, "filter": ["band", 2800, 0.6], "vary": { "pitch": 0.08 } },
+        { "name": "Weight", "noise": "pink", "gain": 0.8, "a": 0.001, "d": 0.05, "wide": true, "drive": 2.4, "rough": [90, 0.5], "filter": ["band", 360, 0.8], "vary": { "pitch": 0.08 } },
+        { "name": "Wave", "wave": "sync", "morph": ["line", 0.7, 0.1, 0.3], "pitch": ["drop", 1300, 165, 0.09], "unison": 4, "spread": 40, "gain": 1, "a": 0.002, "h": 0.12, "d": 0.09, "wide": true, "drive": 1.8, "am": [31, 0.6], "filter": ["low", ["glide", 6000, 900, 0.35], 0.8], "vary": { "pitch": 0.04 } },
+        { "name": "Broken signal", "wave": "bit", "morph": 0.8, "pitch": 392, "gain": 0.35, "at": 0.06, "a": 0.002, "h": 0.16, "d": 0.04, "wide": true, "am": [27, 1], "filter": ["band", 1300, 0.6], "vary": { "pitch": 0.03 } }
       ]
     }
   }
