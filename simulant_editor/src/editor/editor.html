@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulant Studio — 3D Game Asset Editor</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Top Studio Header -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <span class="brand-dot"></span>
+          <span>SIMULANT STUDIO</span>
+        </div>
+        <nav class="mode-tabs" role="tablist">
+          <button class="tab-btn active" data-tab="weapons" role="tab">Weapons</button>
+          <button class="tab-btn" data-tab="enemies" role="tab">Enemies</button>
+          <button class="tab-btn" data-tab="player" role="tab">Player &amp; HUD</button>
+          <button class="tab-btn" data-tab="maps" role="tab">Map / Spire</button>
+          <button class="tab-btn" data-tab="audio" role="tab">Audio</button>
+          <button class="tab-btn" data-tab="animations" role="tab">Anim</button>
+        </nav>
+      </div>
+
+      <div class="topbar-center">
+        <div class="tool-group" title="Gizmo Transform Mode">
+          <button class="icon-btn active" data-gizmo="translate" title="Move (W)">Move <span>W</span></button>
+          <button class="icon-btn" data-gizmo="rotate" title="Rotate (E)">Rotate <span>E</span></button>
+          <button class="icon-btn" data-gizmo="scale" title="Scale (R)">Scale <span>R</span></button>
+        </div>
+        <div class="tool-group">
+          <button class="icon-btn" id="btn-snap" title="Toggle Grid & Angle Snap (G)">Snap <span>G</span></button>
+          <button class="icon-btn active" id="btn-grid" title="Toggle Floor Grid">Grid</button>
+        </div>
+        <div class="tool-group" id="mode-tools">
+          <!-- Dynamically populated per tab (FPS Cam, Test Fire, Hitbox Overlay, Playtest) -->
+        </div>
+        <div class="tool-group">
+          <button class="icon-btn" id="btn-undo" title="Undo (Ctrl+Z)" disabled>Undo</button>
+          <button class="icon-btn" id="btn-redo" title="Redo (Ctrl+Y)" disabled>Redo</button>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <span id="dirty-badge" class="dirty-badge hidden">Unsaved</span>
+        <button class="btn-primary" id="btn-save" title="Save all data to src/data/*.json (Ctrl+S)">Save</button>
+        <button class="btn-play" id="btn-play-game" title="Save changes and jump straight into Simulant alpha with your edited weapons">▶ Play</button>
+      </div>
+    </header>
+
+    <!-- Main 3-Pane Studio Workspace -->
+    <main class="workspace">
+      <!-- LEFT: Explorer (Assets + Hierarchy) -->
+      <aside class="panel panel-left">
+        <section class="pane-section pane-assets">
+          <div class="section-header">
+            <h2 id="explorer-title">Assets</h2>
+            <div class="section-actions">
+              <button class="mini-btn" id="btn-asset-new" title="Create new asset">+ New</button>
+              <button class="mini-btn" id="btn-asset-dup" title="Duplicate active asset">Dup</button>
+              <button class="mini-btn danger" id="btn-asset-del" title="Delete active asset">Del</button>
+            </div>
+          </div>
+          <div class="search-row">
+            <input type="text" id="asset-search" placeholder="Filter assets..." />
+            <button class="mini-btn" id="btn-select-all" title="Check/uncheck all assets for multi-copy">All</button>
+          </div>
+          <div id="asset-list" class="list-scroll"></div>
+        </section>
+
+        <section class="pane-section pane-hierarchy">
+          <div class="section-header">
+            <h2 id="hierarchy-title">Parts / Hierarchy</h2>
+            <div class="section-actions" id="hierarchy-add-bar"></div>
+          </div>
+          <div id="hierarchy-list" class="list-scroll"></div>
+        </section>
+      </aside>
+
+      <!-- CENTER: 3D Viewport / Audio Studio / Animation Dock -->
+      <section class="viewport-wrap" id="viewport-wrap">
+        <div id="viewport-canvas-host"></div>
+        <div id="anim-dock-host" class="hidden"></div>
+        <div id="audio-studio-host" class="hidden"></div>
+        <div class="viewport-hud-top" id="viewport-hud-top">
+          <span id="viewport-asset-badge" class="hud-pill">JOYEUSE</span>
+          <span id="viewport-selection-badge" class="hud-pill muted">Click any part in 3D to edit</span>
+        </div>
+        <div id="viewport-add-bar" class="viewport-add-bar" title="Add a new 3D shape directly to the current asset"></div>
+        <div class="viewport-hud-bottom" id="viewport-hud-bottom">
+          <span id="viewport-hint">LMB: Select / Drag Gizmo • Orbit: Drag Empty • Zoom: Scroll • W/E/R: Move/Rot/Scale • G: Snap</span>
+        </div>
+      </section>
+
+      <!-- RIGHT: Graphical Inspector + Live Code Editor -->
+      <aside class="panel panel-right">
+        <section class="pane-section pane-inspector">
+          <div class="section-header">
+            <h2>Graphical Inspector</h2>
+            <span id="inspector-target-label" class="muted-tag">Asset</span>
+          </div>
+          <div id="inspector-body" class="inspector-scroll"></div>
+        </section>
+
+        <section class="pane-section pane-code">
+          <div class="section-header">
+            <div class="code-title-group">
+              <h2>Live Code</h2>
+              <div class="code-scope-pills" role="group">
+                <button class="pill-btn active" data-scope="active" title="Show & edit active asset JSON">Active</button>
+                <button class="pill-btn" data-scope="checked" title="Show & edit all checked assets as a batch">Checked (<span id="checked-count">0</span>)</button>
+                <button class="pill-btn" data-scope="all" title="Show & edit all assets in this category">All</button>
+              </div>
+            </div>
+            <span id="code-status" class="code-status ok">Live Sync</span>
+          </div>
+          <div class="code-toolbar">
+            <button class="mini-btn accent" id="btn-copy-json" title="Copy JSON for active or checked assets">Copy JSON</button>
+            <button class="mini-btn accent" id="btn-copy-claude" title="Copy asset(s) wrapped in a Claude Code prompt">Copy for Claude Code</button>
+            <button class="mini-btn" id="btn-paste-json" title="Paste JSON from clipboard (1 or multiple assets)">Paste / Import</button>
+            <button class="mini-btn" id="btn-format-json" title="Format JSON">Format</button>
+          </div>
+          <textarea id="code-editor" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Toast notifications -->
+  <div id="toast-container"></div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

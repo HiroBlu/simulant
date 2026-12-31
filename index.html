@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Simulant alpha</title>
+<meta name="claude:search" content="A first-person shooter in the browser. The player climbs a tall spire by jumping between floating platforms, clears robot fights on the way, defeats a mid boss to drop the energy shields and fights a floating boss in a glass arena at the top. Nine guns in three slots, a loadout screen, checkpoints and a score. An early single-player FPS alpha with switchable colour themes.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+<canvas id="view"></canvas>
+
+<div id="hurt"></div>
+<div id="veil"></div>
+<div id="hud" hidden>
+  <div id="scope" hidden><b id="scopeAmmo"></b><svg viewBox="-100 -100 200 200" aria-hidden="true">
+    <path class="track" d="M-61 61A86 86 0 0 1-61-61"/><path id="scopeHealth" pathLength="100" d="M-61 61A86 86 0 0 1-61-61"/>
+    <path id="scopeAlarm" class="track" d="M-65 65A92 92 0 0 1-65-65"/><path id="scopeShield" pathLength="100" d="M-65 65A92 92 0 0 1-65-65"/>
+  </svg></div>
+  <svg id="crosshair" viewBox="-15 -10 30 20" aria-hidden="true">
+    <defs><path id="xh" d="M-8-7h-4v14h4M8-7h4v14h-4M-4 0H4M0-4V4"/></defs>
+    <use href="#xh" class="outer"/><use href="#xh" class="inner"/>
+  </svg>
+  <svg id="hitmark" viewBox="-20 -20 40 40" aria-hidden="true"><path d="M-14-14l7 7M14-14l-7 7M-14 14l7-7M14 14l-7-7"/></svg>
+  <div id="hurtFrom"></div>
+  <div id="boss" hidden><b id="bossName"></b><div class="track"><i id="bossHealth"></i><span id="phases"></span></div><div id="shieldTrack" class="track thin"><i id="bossShield"></i></div></div>
+  <p id="message" role="status"></p>
+</div>
+
+<main id="menu">
+  <h1>SIMULANT</h1>
+  <section id="result" hidden><h2 id="resultTitle"></h2><p id="resultStats"></p></section>
+  <button id="play">Play</button>
+  <p id="refused" hidden>The browser didn't capture the mouse. Wait a second and press Play again, or
+    <button id="drag" class="link">play by dragging the mouse</button> and fire with <span id="dragFire">F</span>.</p>
+  <button id="restart" class="secondary" hidden>Start over</button>
+  <button id="openSettings" class="secondary">Settings</button>
+  <p class="touch">This needs a mouse and keyboard, so open it on a computer.</p>
+</main>
+
+<dialog id="settings" aria-labelledby="settingsTitle">
+  <header><h2 id="settingsTitle">Settings</h2><button id="closeSettings" class="secondary">Done</button></header>
+  <div class="tabs" role="tablist" aria-labelledby="settingsTitle">
+    <button role="tab" id="tab-game" aria-controls="panel-game">Game</button>
+    <button role="tab" id="tab-controls" aria-controls="panel-controls">Controls</button>
+    <button role="tab" id="tab-sound" aria-controls="panel-sound">Sound</button>
+    <button role="tab" id="tab-display" aria-controls="panel-display">Display</button>
+    <button role="tab" id="tab-help" aria-controls="panel-help">Help</button>
+  </div>
+  <section role="tabpanel" id="panel-game" aria-labelledby="tab-game" hidden>
+      <label for="difficulty">Difficulty</label>
+      <select id="difficulty" aria-describedby="difficultyNote"></select>
+      <p id="difficultyNote">Changes at once, also during a run.</p>
+      <button id="explore" class="secondary">Explore without enemies</button>
+  </section>
+  <section role="tabpanel" id="panel-controls" aria-labelledby="tab-controls" hidden>
+      <label for="sensitivity">Mouse sensitivity <output id="sensitivityValue" for="sensitivity"></output></label>
+      <input id="sensitivity" type="range" min="0.2" max="3" step="0.05">
+      <h3>Key mapping</h3>
+      <p id="bindNote" role="status"></p>
+      <table id="bindings"><thead><tr><th>Action</th><th>Key</th><th>Second key</th></tr></thead><tbody></tbody></table>
+      <button id="resetKeys" class="secondary">Reset all keys</button>
+  </section>
+  <section role="tabpanel" id="panel-sound" aria-labelledby="tab-sound" hidden>
+      <label for="volume">Volume <output id="volumeValue" for="volume"></output></label>
+      <input id="volume" type="range" min="0" max="1" step="0.05">
+      <label for="music">Music <output id="musicValue" for="music"></output></label>
+      <input id="music" type="range" min="0" max="1" step="0.05">
+      <label for="ambience">Ambience <output id="ambienceValue" for="ambience"></output></label>
+      <input id="ambience" type="range" min="0" max="1" step="0.05">
+      <label for="movement">Movement <output id="movementValue" for="movement"></output></label>
+      <input id="movement" type="range" min="0" max="1" step="0.05">
+      <label for="weapons">Weapons and abilities <output id="weaponsValue" for="weapons"></output></label>
+      <input id="weapons" type="range" min="0" max="1" step="0.05">
+  </section>
+  <section role="tabpanel" id="panel-display" aria-labelledby="tab-display" hidden>
+      <label for="fov">Field of view <output id="fovValue" for="fov"></output></label>
+      <input id="fov" type="range" min="70" max="120" step="1">
+      <label for="palette">Color theme</label>
+      <select id="palette"></select>
+  </section>
+  <section role="tabpanel" id="panel-help" aria-labelledby="tab-help" hidden>
+      <p>Reach the spire and kill the server guardian. Shoot glowing cores. An enemy that loses its head rushes you, but takes more damage.</p>
+      <dl id="keys"></dl>
+  </section>
+</dialog>
+
+<div id="debug" hidden></div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

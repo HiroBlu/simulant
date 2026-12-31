@@ -1,0 +1,98 @@
+# Simulant: first alpha
+
+A single-player first-person shooter. Land on an alien planet, go down into its under areas, climb the Spire, win three fights, beat the mid boss to drop the energy shields, and destroy Torus in the glass crown. No imported 3D assets or audio files.
+
+## Play
+
+Run `npm run build` and open `dist/index.html` in a desktop browser. It is one self-contained file and works offline.
+
+| Input | Action |
+| :--- | :--- |
+| Mouse | Look, left button fires, right button aims |
+| W A S D or arrows | Move |
+| Space | Jump, and once more in the air. Hold it to float |
+| Shift | Sprint |
+| Mouse 4 or E | Dash, two stored |
+| G, V | Energy grenade and energy blast |
+| Mouse 5 or C | Slide |
+| R | Reload |
+| 1, 2, 3, Q or wheel | Primary, secondary, heavy, last or next weapon |
+| Menu, Settings | Change any key or mouse button |
+| Esc | Pause |
+| \` (backquote) | Show position and frame rate |
+
+## Work on it
+
+Needs Node 22.18 or newer.
+
+```
+npm install
+npm run dev      # live-reloading server
+npm test         # movement and collision tests
+npm run build    # writes dist/index.html, the whole game in one file
+```
+
+The editor, Simulant Studio, is in `simulant_editor/`. It is a separate project for now (`cd simulant_editor`, `npm install`, `npm run dev`) and is never part of the published game. It keeps its own copy of the assets in `simulant_editor/src/data/`, which does not match the game's: don't tune weapons with its Play button.
+
+## Publish a version
+
+```
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+`.github/workflows/publish.yml` then runs the tests, puts the build on GitHub Pages and keeps the file as a release. Pages has to be available for the repository.
+
+## Files
+
+| File | What it holds |
+| :--- | :--- |
+| `src/config.ts` | Speeds, jump, guns, health, pauses in a fight |
+| `src/data/spire_v14.json` | The map, copied from `/mnt/project-files/maps/` |
+| `src/map.ts` | What a map contains, and which gates each fight shuts and opens |
+| `src/data/enemies_v21.json` | Enemy shapes and numbers, copied from `/mnt/project-files/enemies/` |
+| `src/models.ts` | Turns the enemy file into the enemies, and scales the mid boss |
+| `src/slab.ts`, `src/slabhit.mjs` | Builds the block shape most enemy parts use, and tests shots against it |
+| `src/tentacles.mjs` | The tentacles, copied from `/mnt/project-files/enemies/` |
+| `src/weapons.ts`, `src/arsenal.ts` | Weapon numbers, and firing, reloading, aiming, grenades and rockets |
+| `src/loadout.ts`, `src/gunModels.ts` | The setup screen and the gun models |
+| `src/sky.ts`, `src/foliage.ts` | The sky with its moons and mountains, and trees and grass |
+| `src/sound/` | The synthesizer and its sounds |
+| `src/enemy.ts` | How enemies move, aim, fly, attack, cloak, teleport and rush |
+| `src/drops.ts` | Ammo boxes that enemies drop: who drops which, how often, and how they are picked up |
+| `src/game.ts` | The rules: damage, mortars, doors, fights, checkpoints, falling and winning |
+| `src/nav.ts`, `src/ray.ts` | Pathfinding and line of sight |
+| `src/body.ts`, `src/player.ts` | Movement (jumps, dash, slide) and collision |
+| `src/scene.ts`, `src/combatView.ts`, `src/weaponView.ts` | Drawing the map, the fight and the gun |
+| `src/palettes.ts` | Colour themes |
+| `src/bindings.ts` | Default keys and the rules for changing them |
+| `src/hologram.ts`, `src/armDisplay.ts`, `src/gunDisplay.ts` | The holograms: how they hover and glow, the one on the arm, and the ammo on each gun |
+| `src/enemyHealth.ts`, `src/revive.ts` | The health lines above enemies, and the orb that revives you |
+| `src/input.ts`, `src/audio.ts`, `src/main.ts` | Controls, sound, and the loop, menu and HUD |
+
+## Choices
+
+- **Colours (decided):** the 2D lab's brighter emerald, with dark outlines on green pipes and rails. Change `DEFAULT_PALETTE` or the values in `src/palettes.ts`.
+- **HUD (decided):** built into the world, as in Dead Space 2. Holograms carry it: sharp light just above the surface of things, without frames, glow or tint. On the left forearm: one green health bar, a blue shield bar, and an icon each for dash, grenade and melee. On each gun: the magazine count over the hood, facing you, and the reserve exactly parallel to its side. Everything but health and shield is a light purple gradient. The screen keeps only the `[ + ]` crosshair, the boss bar, and one line for messages: the objective for the first seconds of a run, area names and what just happened.
+- **Text (decided):** all text is white and in one simple font, Inter (`src/fonts`, SIL Open Font License), on the screen and in the menus. Numbers on the holograms use the same font in light purple. No colored text and no outlines. The menu only has Play, Start over and Settings; everything else is in the settings, by topic.
+- **Ammo (decided):** JOYEUSE has 30 / 120 with R to reload.
+- **Guesses to tune:** health that returns after 5 s without damage, and all enemy and weapon numbers.
+
+## The five enemies
+
+- **Vector** (trooper): walks in and fires three-shot bursts.
+- **Locus** (drone): circles overhead, stops to fire, and darts aside when a shot passes close. Its eyes are the weak spot.
+- **Axiom** (four-armed heavy): slow exploding bolts from its lower arms, mortars from its upper arms every 6 s, and an arm swing up close.
+- **Tangent** (sniper): after each shot it turns nearly invisible and walks to a new spot on the same level. Damage reveals it for 3 s. It hums within 10 m.
+- **Giant Axiom** (mid boss): Axiom at one and a half times the size. Calls drones at 66% health and Vectors at 33%.
+- **Torus** (final boss): floats in the middle of the crown behind turning shield panels. Shoot through the gap or break the shield, which stuns it. At 66% it gains a second ring and beams that sweep the floor: jump over them or hide. At 33% its head can be shot off, which ends the shield.
+
+Shooting off a head makes Vector, Axiom and Tangent rush you.
+
+## Rules on the way up
+
+A fight shuts its doors until it is won. When you die, an energy orb is left where you stood and the view pulls out to third person. The orb flies to the start of the area with the view behind it, and you come back there with full health and ammo. Falling 10 m puts you back on the last platform for 20% health and never kills. `tests/spire.test.ts` plays the whole route.
+
+## Not in the alpha yet
+
+Alt-fires, noise and stealth.
