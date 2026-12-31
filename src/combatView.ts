@@ -144,13 +144,13 @@ class EnemyModel {
     if (enemy.def.hex) this.root.add((this.shield = new HexView(enemy)).group);
     const visor = enemy.find(Visor);
     if (visor) this.root.add((this.visor = new HexView(enemy, visor)).group);
-    if (enemy.def.cloak) {
+    if (enemy.veil) {
       const clear = <M extends THREE.Material>(m: M) => Object.assign(m.clone(), { transparent: true }) as M;
       this.faint = { body: clear(look.body), glow: clear(look.glow), eye: clear(look.glow), lens: Object.assign(lensMaterial(tonesOf(enemy.kind).lens), { transparent: true }) };
     }
     if (enemy.def.tentacles.length) {
       // A cloaked enemy fades, so it needs a material of its own.
-      if (enemy.def.cloak) this.slick = Object.assign(tentacleMaterial(), { transparent: true });
+      if (enemy.veil) this.slick = Object.assign(tentacleMaterial(), { transparent: true });
       this.tentacles = new Tentacles(enemy.def.tentacles, tonesOf(enemy.kind).frame, tonesOf(enemy.kind).glow, this.slick ?? look.slick);
       this.tentacles.mesh.castShadow = true;
       scene.add(this.tentacles.mesh);
@@ -186,7 +186,30 @@ class EnemyModel {
     return g;
   }
 
+  /** Rings of light that run down from the modules a floating enemy hangs on, and fade. */
+  private rings: { mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>; at: Vec; shift: number }[] = [];
+  private lift() {
+    const e = this.enemy, l = e.def.lift;
+    if (!l) return;
+    if (!this.rings.length) l.at.forEach(([x, y, z], i) => {
+      for (const n of [0, 1, 2]) {
+        const mesh = new THREE.Mesh(LIFT_RING, new THREE.MeshBasicMaterial({ color: this.look.glow.color, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+        this.joint(l.bone).add(mesh);
+        this.rings.push({ mesh, at: { x, y, z }, shift: n / 3 + i / 12 });
+      }
+    });
+    const live = e.presence >= 1 ? 1 - e.rig.limp : 0, far = l.r * 3;
+    for (const { mesh, at, shift } of this.rings) {
+      const k = (e.age * 0.8 + shift) % 1, size = l.r * (1 - 0.55 * k);
+      mesh.position.set(at.x, at.y - far * k, at.z);
+      mesh.scale.set(size, size, size);
+      mesh.material.opacity = 0.75 * live * Math.min(1, k * 6) * (1 - k) ** 1.5;
+      mesh.visible = live > 0.02;
+    }
+  }
+
   dispose() {
+    for (const r of this.rings) r.mesh.material.dispose();
     this.root.removeFromParent();
     this.tentacles?.mesh.removeFromParent();
     this.tentacles?.dispose();
@@ -222,8 +245,8 @@ class EnemyModel {
     const raise = e.state === "slash" && e.def.slash ? -1.1 * Math.min(1, e.time / e.def.slash.windup) : 0;
     const blink = Math.sin(e.age * 45) > 0, dying = e.state === "dying";
     const warning = {
-      attack: e.state === "windup" && blink, mortar: e.lobbing > 0, blade: e.state === "slash" || e.gathering, needles: e.charge("needles") > 0, rail: e.charge("rail") > 0,
-      sweep: !!e.sweeping && (e.sweeping.time > e.def.sweep!.warning || blink),
+      attack: e.state === "windup" && blink, mortar: e.lobbing > 0, blade: e.state === "slash" || (e.gathering && !e.bashing), needles: e.charge("needles") > 0, rail: e.charge("rail") > 0,
+      pulse: e.gatheringPulse !== null && blink,
     };
     const smashing = e.state === "slash" && e.def.slash?.weapon === "smash";
     // A shock makes every light stutter and go out.
@@ -231,12 +254,13 @@ class EnemyModel {
     const safe = e.invulnerable > 0 && Math.sin(e.age * 30) > 0;
     this.shield?.update();
     this.visor?.update();
-    const { cloak } = e.def, hidden = cloak && e.cloaked > 0 && e.flash <= 0 ? this.faint : null;
+    const cloak = e.veil, hidden = cloak && e.cloaked > 0 && e.flash <= 0 ? this.faint : null;
     if (cloak && hidden) {
       hidden.body.opacity = hidden.glow.opacity = 1 - (1 - cloak.opacity) * e.cloaked;
       hidden.lens.opacity = hidden.eye.opacity = 1 - (1 - cloak.eyeOpacity) * e.cloaked;
     }
     this.moveTentacles(eye, floor, dt);
+    this.lift();
     // One-pixel edges would turn a small, distant figure solid black.
     const near = this.root.position.distanceTo(eye) < 16 * Math.max(1, e.height / 3) && e.cloaked === 0;
 
@@ -266,7 +290,7 @@ class EnemyModel {
     t.mesh.visible = this.root.visible && e.state !== "dying" && this.root.position.distanceTo(eye) < TENTACLE_RANGE * Math.max(1, e.height / 3);
     if (!t.mesh.visible) return;
     if (this.slick) {
-      this.slick.opacity = e.flash > 0 ? 1 : 1 - (1 - e.def.cloak!.opacity) * e.cloaked;
+      this.slick.opacity = e.flash > 0 ? 1 : 1 - (1 - e.veil!.opacity) * e.cloaked;
       t.mesh.castShadow = e.cloaked === 0;
     }
     const upset = e.flash > 0 || e.state === "windup" || e.state === "fire" || e.state === "slash" || e.state === "stunned";
@@ -325,6 +349,8 @@ class Look {
   zoneDisc = new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2);
 }
 
+const LIFT_RING = new THREE.TorusGeometry(1, 0.045, 4, 24).rotateX(Math.PI / 2);
+
 interface Bit { pos: THREE.Vector3; vel: THREE.Vector3; life: number; size: number; color: THREE.Color; gravity: number }
 interface Marker { group: THREE.Group; fill: THREE.Mesh }
 /** A railgun's shot: a straight beam with rings that widen along it. */
@@ -379,7 +405,9 @@ export class CombatView {
   private shotShape = new THREE.OctahedronGeometry(1);
   /** The energy blast: triangle rings, one behind the other. */
   private waveShape = mergeGeometries([[1, 0], [0.72, -1], [0.46, -2]].map(([size, y]) => new THREE.TorusGeometry(size, 0.09, 4, 3).rotateX(Math.PI / 2).rotateY(Math.PI / 6).translate(0, y, 0)));
-  private beams: THREE.Mesh[] = [];
+  /** The waves of a boss and of stun shots: gathering ones by their enemy, and those that run. */
+  private gathering = new Map<Enemy, Pulse>();
+  private waves: { pulse: Pulse; radius: number; time: number; rise: number }[] = [];
   private healthLines: EnemyHealth;
   private wall = new THREE.Color();
   /** Height where falling pieces bounce. */
@@ -418,13 +446,15 @@ export class CombatView {
     for (const m of this.models.values()) m.dispose();
     this.healthLines.reset();
     this.wrecks.reset();
-    for (const m of [...this.markers.map((m) => m.group), ...this.boxes.values(), ...this.streaks.map((s) => s.mesh), ...this.rounds, ...this.thrown, ...this.flares.map((f) => f.mesh), ...this.pulses.map((d) => d.root), ...[...this.charging.values()].map((d) => d.root), ...this.aims.values(), ...this.beams]) this.scene.remove(m);
+    for (const m of [...this.markers.map((m) => m.group), ...this.boxes.values(), ...this.streaks.map((s) => s.mesh), ...this.rounds, ...this.thrown, ...this.flares.map((f) => f.mesh), ...this.pulses.map((d) => d.root), ...[...this.charging.values()].map((d) => d.root), ...this.aims.values(), ...[...this.gathering.values(), ...this.waves.map((w) => w.pulse)].map((p) => p.root)]) this.scene.remove(m);
     this.models.clear();
     this.boxes.clear();
     this.aims.clear();
     this.shotView.reset();
     this.markers = [];
-    this.beams = [];
+    for (const p of [...this.gathering.values(), ...this.waves.map((w) => w.pulse)]) p.dispose();
+    this.gathering.clear();
+    this.waves = [];
     this.streaks = [];
     while (this.rails.length) this.dropRail(this.rails.pop()!);
     this.rounds = [];
@@ -489,7 +519,12 @@ export class CombatView {
         this.spray({ ...e.at, y: e.at.y + 0.15 }, 10, l.threat.color, 6, 0.08, 0.35);
         break;
       case "stunned": this.spray({ ...e.at, y: e.at.y + 1 }, 10, l.core.color, 5, 0.07, 0.5); break;
-      case "burst": this.spray(e.at, 34, l.threat.color, 9, 0.16, 0.5); break;
+      case "burst":
+        this.flares.push({ mesh: this.flare(e.at, l.threat.color), age: 0, radius: e.radius });
+        this.spray(e.at, 26, l.threat.color, 9, 0.13, 0.45);
+        break;
+      case "stunBurst": this.flares.push({ mesh: this.flare(e.at, l.threat.color), age: 0, radius: e.radius }); this.wave(e.at, e.radius * 1.3, 0.35, 0.1); break;
+      case "pulse": this.wave(e.at, e.radius, 0.45, 2.2); break;
       case "beam": this.railTrail(vec(e.from), vec(e.to), l.threat); break;
       case "awake":
         for (let i = 0; i < 22; i++) {
@@ -786,17 +821,38 @@ export class CombatView {
     });
   }
 
-  /** Beams that turn around a boss. Thin while they only warn. */
-  private drawBeams(game: Game) {
-    const list = game.enemies.flatMap((e) => e.beams().map((b) => ({ ...b, width: e.sweeping!.time < e.def.sweep!.warning ? 0.04 : e.def.sweep!.thickness })));
-    while (this.beams.length < list.length) {
-      const mesh = new THREE.Mesh(this.rod, this.look.threat);
-      this.beams.push(mesh);
-      this.scene.add(mesh);
+  private wave({ x, y, z }: Vec, radius: number, time: number, rise: number) {
+    const pulse = new Pulse(this.look.threat.color);
+    pulse.root.position.set(x, y, z);
+    this.scene.add(pulse.root);
+    this.waves.push({ pulse, radius, time, rise });
+  }
+
+  /** The waves that stun: rings run inward while a boss gathers one, and then it runs out over the ground. */
+  private drawWaves(game: Game, dt: number) {
+    for (const [e, p] of this.gathering) if (e.gatheringPulse === null || !game.enemies.includes(e)) {
+      this.scene.remove(p.root);
+      p.dispose();
+      this.gathering.delete(e);
     }
-    this.beams.forEach((mesh, i) => {
-      mesh.visible = i < list.length;
-      if (mesh.visible) this.place(mesh, vec(list[i].from), vec(wardBetween(game.ward, list[i].from, list[i].to) ?? list[i].to), list[i].width);
+    for (const e of game.enemies) {
+      if (e.gatheringPulse === null) continue;
+      let p = this.gathering.get(e);
+      if (!p) {
+        this.gathering.set(e, (p = new Pulse(this.look.threat.color)));
+        p.root.position.set(e.pos.x, e.pos.y + 0.03, e.pos.z);
+        this.scene.add(p.root);
+      }
+      p.charge(e.gatheringPulse, e.def.pulse!.radius);
+    }
+    this.waves = this.waves.filter(({ pulse, radius, time, rise }) => {
+      const k = (pulse.age += dt) / time;
+      if (k < 1) pulse.blast(Math.max(0.1, radius * (1 - (1 - k) ** 2)), k, Math.max(0.02, rise * (1 - 0.6 * k)));
+      else {
+        this.scene.remove(pulse.root);
+        pulse.dispose();
+      }
+      return k < 1;
     });
   }
 
@@ -880,7 +936,7 @@ export class CombatView {
     this.drawDanger(game);
     this.drawRounds(game, dt);
     this.drawThrown(game, dt);
-    this.drawBeams(game);
+    this.drawWaves(game, dt);
     this.superDome.update(dt, game.ward ? WARD.time - game.ward.time : 0, eye);
 
     this.drawBoxes(game, time);

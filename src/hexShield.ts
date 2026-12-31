@@ -19,17 +19,24 @@ export interface HexDef {
   stagger: number;
   /** Held in one hand: where its middle is on the unposed body, and how strongly it bends back. `turn` is how fast its owner can follow the player behind it, in radians a second. */
   pane?: { at: [number, number, number]; height: number; bend: number; turn: number };
-  /** Turning walls with a gap to shoot through. */
+  /** Stands on its own in front of its owner, as half a cylinder with a top that bends back over it. */
+  arc?: ArcDef & { y: [number, number]; turn: number };
+  /** It heals behind a shield that is not being hit: after this long, this much a second, and never more than `most` behind one shield. All as shares of its health. */
+  heals?: { after: number; rate: number; most: number };
+  /** Turning walls all around it. A gap of 0 has no hole and gets a roof. */
   rings?: { r: number; y: [number, number]; gapDeg: number; secondsPerTurn: number; fromPhase?: number }[];
 }
 
-/** A small pane over the cameras, which moves with the head. */
-export interface VisorDef {
+/** A piece of a cylinder that faces +z: how far around it goes, and how far its top bends inward. */
+export interface ArcDef { r: number; deg: number; arch: number }
+
+/** A small half cylinder around the cameras, which moves with the head. */
+export interface VisorDef extends ArcDef {
   hp: number;
   /** Seconds until it is back after it broke. */
   recharge: number;
-  /** Its middle on the unposed body, how tall it is, and how strongly it bends back. */
-  at: [number, number, number]; height: number; bend: number;
+  /** The middle of the cylinder on the unposed body, and how tall it is. */
+  at: [number, number, number]; height: number;
 }
 
 /** One hexagon. `order` is when it appears while the shield is raised, from 0 to 1. */
@@ -46,8 +53,9 @@ export interface Shell {
   hit(o: Vec, d: Vec): number;
 }
 
-/** A bent pane in the shape of a hexagon, made of 37 hexagons, or 19 with two rows around the middle one. It faces +z. */
-function pane({ at: [x0, y0, z0], height, bend }: { at: [number, number, number]; height: number; bend: number }, bone = SHIELD_JOINT, N = 3): Shell {
+/** A bent pane in the shape of a hexagon, made of 37 hexagons. It faces +z. */
+function pane({ at: [x0, y0, z0], height, bend }: { at: [number, number, number]; height: number; bend: number }): Shell {
+  const N = 3, bone = SHIELD_JOINT;
   const w = height / (2 * N + 1), s = w / Math.sqrt(3), flat: { x: number; y: number }[] = [];
   for (let q = -N; q <= N; q++) for (let r = Math.max(-N, -q - N); r <= Math.min(N, N - q); r++) flat.push({ x: 1.5 * s * q, y: w * (r + q / 2) });
   const at = (x: number, y: number) => new Vector3(x0 + x, y0 + y, z0 - bend * (x * x + y * y));
@@ -73,7 +81,73 @@ function pane({ at: [x0, y0, z0], height, bend }: { at: [number, number, number]
   };
 }
 
+/** Half a cylinder of hexagons around `at`, cut straight at its edges. A shot is tested against the very triangles that are drawn. */
+function arc({ r, deg, arch }: ArcDef, [x0, y0, z0]: [number, number, number], height: number, rows: number, bone?: string): Shell {
+  const half = (r * deg * Math.PI) / 360, s = height / (1.5 * rows - 0.5), columns = Math.max(3, Math.round((2 * half) / (s * Math.sqrt(3)))), w = (2 * half) / columns;
+  const at = (u: number, v: number) => {
+    const a = u / r, k = v / height, back = arch * Math.max(0, (k - 0.45) / 0.55) ** 2, q = r - back;
+    return new Vector3(x0 + Math.sin(a) * q, y0 + v - 0.14 * height * k * (u / half) ** 2, z0 + Math.cos(a) * q);
+  };
+  const cut = (u: number, v: number): [number, number] => [Math.max(-half, Math.min(half, u)), Math.max(0, Math.min(height, v))];
+  const cells: Cell[] = [];
+  for (let j = 0; j < rows; j++) for (let i = 0; i <= columns; i++) {
+    const u = -half + (i + (j % 2 ? 0 : 0.5)) * w, v = s * (0.5 + 1.5 * j);
+    if (u > half + 0.01 * w) continue;
+    const rim = [[0, 1], [0.5, 0.5], [0.5, -0.5], [0, -1], [-0.5, -0.5], [-0.5, 0.5]].map(([x, y]) => cut(u + x * w, v + y * s)), mid = [0, 1].map((n) => rim.reduce((t, c) => t + c[n], 0) / 6);
+    cells.push({ center: at(mid[0], mid[1]), rim: rim.map(([x, y]) => at(x, y)), order: Math.hypot(u / half, (v / height - 0.5) * 0.8) / 1.08 });
+  }
+  return { cells, spin: 0, fromPhase: 1, bone, hit: against(cells) };
+}
+
+/** Distance along a ray to the closest triangle of these cells. */
+function against(cells: Cell[]): Shell["hit"] {
+  const flat = cells.flatMap((c) => c.rim.flatMap((a, i) => {
+    const b = c.rim[(i + 1) % c.rim.length], e = a.clone().sub(c.center), f = b.clone().sub(c.center);
+    return e.clone().cross(f).lengthSq() < 1e-12 ? [] : [...c.center.toArray(), ...e.toArray(), ...f.toArray()];
+  }));
+  const middle = cells.reduce((t, c) => t.addScaledVector(c.center, 1 / cells.length), new Vector3());
+  const far = Math.max(...cells.flatMap((c) => c.rim.map((p) => p.distanceTo(middle)))) ** 2;
+  return (o, d) => {
+    const x = middle.x - o.x, y = middle.y - o.y, z = middle.z - o.z, t = x * d.x + y * d.y + z * d.z;
+    if (x * x + y * y + z * z - t * t > far) return Infinity;
+    let best = Infinity;
+    for (let i = 0; i < flat.length; i += 9) {
+      const ex = flat[i + 3], ey = flat[i + 4], ez = flat[i + 5], fx = flat[i + 6], fy = flat[i + 7], fz = flat[i + 8];
+      const px = d.y * fz - d.z * fy, py = d.z * fx - d.x * fz, pz = d.x * fy - d.y * fx, det = ex * px + ey * py + ez * pz;
+      if (Math.abs(det) < 1e-12) continue;
+      const sx = o.x - flat[i], sy = o.y - flat[i + 1], sz = o.z - flat[i + 2], u = (sx * px + sy * py + sz * pz) / det;
+      if (u < -1e-6 || u > 1 + 1e-6) continue;
+      const qx = sy * ez - sz * ey, qy = sz * ex - sx * ez, qz = sx * ey - sy * ex, v = (d.x * qx + d.y * qy + d.z * qz) / det;
+      if (v < -1e-6 || u + v > 1 + 1e-6) continue;
+      const far = (fx * qx + fy * qy + fz * qz) / det;
+      if (far >= 0 && far < best) best = far;
+    }
+    return best;
+  };
+}
+
+/** A wall all around without any hole, and a low roof over it. */
+function closed(r: number, low: number, high: number, secondsPerTurn: number, fromPhase: number): Shell {
+  const columns = Math.round((2 * Math.PI * r) / 1.15), w = (2 * Math.PI * r) / columns, rows = Math.max(2, Math.round((high - low) / (w * 0.87))), s = (high - low) / (1.5 * rows - 0.5);
+  const at = (along: number, y: number, q = r) => new Vector3(Math.sin(along / r) * q, y, Math.cos(along / r) * q), cells: Cell[] = [];
+  for (let j = 0; j < rows; j++) for (let i = 0; i < columns; i++) {
+    const u = (i + (j % 2) / 2) * w, v = low + s * (0.5 + 1.5 * j), y = (k: number) => Math.max(low, Math.min(high, v + k * s));
+    cells.push({ center: at(u, (y(1) + y(-1)) / 2), rim: [[0, 1], [0.5, 0.5], [0.5, -0.5], [0, -1], [-0.5, -0.5], [-0.5, 0.5]].map(([x, k]) => at(u + x * w, y(k))), order: j / rows });
+  }
+  // The roof: rings of plates up to its middle.
+  const levels = 4, rise = r * 0.22, top = (q: number) => high + rise * (1 - (q / r) ** 2);
+  for (let j = 0; j < levels; j++) {
+    const a = r * (1 - j / levels), b = r * (1 - (j + 1) / levels), n = columns;
+    for (let i = 0; i < n; i++) {
+      const p = (k: number, q: number) => at((k / n) * 2 * Math.PI * r, top(q), q);
+      cells.push({ center: p(i + 0.5, (a + b) / 2), rim: [p(i, a), p(i + 0.5, a), p(i + 1, a), ...(b > 0.01 ? [p(i + 1, b), p(i, b)] : [p(i, 0)])], order: 1 });
+    }
+  }
+  return { cells, spin: (2 * Math.PI) / secondsPerTurn, fromPhase, hit: against(cells) };
+}
+
 function ring({ r, y: [low, high], gapDeg, secondsPerTurn, fromPhase = 1 }: NonNullable<HexDef["rings"]>[number]): Shell {
+  if (!gapDeg) return closed(r, low, high, secondsPerTurn, fromPhase);
   const columns = Math.round((2 * Math.PI * r) / 1.15), w = (2 * Math.PI * r) / columns;
   const rows = Math.round(((high - low) / (w / Math.sqrt(3)) - 2) / 1.5) + 1, s = (high - low) / (1.5 * (rows - 1) + 2);
   const open = (gapDeg * Math.PI) / 360, flat: { along: number; y: number }[] = [];
@@ -110,11 +184,12 @@ function ring({ r, y: [low, high], gapDeg, secondsPerTurn, fromPhase = 1 }: NonN
   };
 }
 
-export const shells = (def: HexDef): Shell[] => [...(def.pane ? [pane(def.pane)] : []), ...(def.rings ?? []).map(ring)];
+export const shells = (def: HexDef): Shell[] => [...(def.pane ? [pane(def.pane)] : []), ...(def.arc ? [arc(def.arc, [0, def.arc.y[0], 0], def.arc.y[1] - def.arc.y[0], 7)] : []), ...(def.rings ?? []).map(ring)];
 
-export const visorShell = (def: VisorDef): Shell => pane(def, "head", 2);
-export const scaledVisor = (def: VisorDef, k: number): VisorDef => ({ ...def, at: def.at.map((n) => n * k) as [number, number, number], height: def.height * k, bend: def.bend / k });
+export const visorShell = (def: VisorDef): Shell => arc(def, [def.at[0], def.at[1] - def.height / 2, def.at[2]], def.height, 4, "head");
+export const scaledVisor = (def: VisorDef, k: number): VisorDef => ({ ...def, at: def.at.map((n) => n * k) as [number, number, number], height: def.height * k, r: def.r * k, arch: def.arch * k });
 
 export const scaledHex = (def: HexDef, k: number): HexDef => ({
   ...def, pane: def.pane && { ...def.pane, at: def.pane.at.map((n) => n * k) as [number, number, number], height: def.pane.height * k, bend: def.pane.bend / k },
+  arc: def.arc && { ...def.arc, r: def.arc.r * k, arch: def.arc.arch * k, y: [def.arc.y[0] * k, def.arc.y[1] * k] },
 });

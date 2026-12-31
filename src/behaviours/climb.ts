@@ -23,6 +23,10 @@ const smooth = (l: number) => l * l * (3 - 2 * l);
 export class Climb extends Behaviour<ClimbData> {
   /** The wall it is on: how far along it and how high it goes, how high it is now, and whether it is on its way down. */
   wall: (Spot & { up: number; leaving: boolean }) | null = null;
+  /** It lives on this wall and never comes down by itself. */
+  held = false;
+  /** Where along the wall it crawls to. */
+  private aside = 0;
   /** The wall it walks to. */
   next: Spot | null = null;
   private way: Way | null = null;
@@ -31,7 +35,7 @@ export class Climb extends Behaviour<ClimbData> {
   private waited = 0;
   private lateAt = 0;
   /** Running back to a wall after a hit. */
-  private fleeing = false;
+  fleeing = false;
   /** How far over it lies onto the wall, and which way it faces there. */
   private lean = 0;
   private heading = 0;
@@ -136,6 +140,50 @@ export class Climb extends Behaviour<ClimbData> {
 
   // ---------- On the wall ----------
 
+  /** Puts it on a wall for good. It needs no floor and no area: it fires from there, and between shots it crawls somewhere else on the same wall. */
+  cling(face: Face) {
+    const { e, d: c } = this, high = Math.max(c.body, face.y1 - face.y0);
+    this.held = true;
+    this.next = { face, along: 0, top: high / 2 + c.body };
+    this.mount();
+    this.lean = 1;
+    this.heading = 0;
+    this.aside = 0;
+    this.wall!.up = Math.max(0, high / 2 - c.body);
+    const at = this.foot(this.wall!, 0);
+    e.teleport({ x: at.x, y: face.y0 + c.body + this.wall!.up, z: at.z });
+  }
+
+  /** Picks another place on its wall. */
+  crawl(game: Game) {
+    const w = this.wall;
+    if (!w) return;
+    const { d: c } = this, { face: f } = w, side = Math.max(0, f.w / 2 - c.margin - 0.6), high = f.y1 - f.y0, was = { along: w.along, top: w.top };
+    for (let i = 0; i < 8; i++) {
+      this.aside = (game.random() * 2 - 1) * side;
+      w.top = Math.min(high, 2 * c.body + game.random() * Math.max(0, high - 2 * c.body));
+      if (Math.hypot(this.aside - was.along, w.top - was.top) > Math.min(2, side)) return;
+    }
+  }
+
+  /** Crawls over its wall under its cloak, then turns to the player and fires. */
+  private live(dt: number, s: Sight, turn: (goal: number, rate: number) => boolean, across: () => number) {
+    const { e, d: c } = this, w = this.wall!;
+    if (e.state !== "cloak") {
+      turn(across(), 5);
+      return e.fight(dt, s);
+    }
+    const x = this.aside - w.along, y = w.top - c.body - w.up, far = Math.hypot(x, y), step = Math.min(far, c.speed * dt);
+    if (far > 0.05) {
+      turn(Math.atan2(-x, y), 9);
+      w.along += (x / far) * step;
+      w.up += (y / far) * step;
+    } else if (turn(across(), 7) && (e.sees || e.time > 4)) {
+      e.cooldown = 0.3;
+      e.enter("move");
+    }
+  }
+
   /** Up the wall, a rest there to fire, and down again. It moves without the usual collisions, on a face the map says is free. */
   override takes(dt: number, s: Sight) {
     if (!this.wall) return false;
@@ -147,7 +195,13 @@ export class Climb extends Behaviour<ClimbData> {
     };
     /** Which way it has to face on the wall to look at the player. */
     const across = () => { const s = Math.sin(e.yaw), k = Math.cos(e.yaw); return Math.atan2(to.x * k - to.z * s, to.y); };
-    if (w.leaving) {
+    if (e.state === "arrive") {
+      if (e.arrived) {
+        e.enter("cloak");
+        this.crawl(game);
+      }
+    } else if (this.held) this.live(dt, s, turn, across);
+    else if (w.leaving) {
       turn(Math.PI, 9);
       if (w.up > 0) w.up = Math.max(0, w.up - c.speed * dt);
       else if (Math.abs(wrap(Math.PI - this.heading)) < 0.15) this.lean = Math.max(0, this.lean - dt / LEAN);
@@ -202,6 +256,7 @@ export class Climb extends Behaviour<ClimbData> {
   /** Stunned on a wall, it drops off. */
   letGo() {
     if (!this.wall) return;
+    this.held = false;
     const { e } = this, at = this.foot(this.wall, this.d.stand);
     e.pos = { ...at, y: e.pos.y };
     e.vel = { x: 0, y: 0, z: 0 };
@@ -223,5 +278,5 @@ export class Climb extends Behaviour<ClimbData> {
     this.letGo();
     this.settle(dt);
   }
-  override calm() { this.wall = null; }
+  override calm() { if (!this.held) this.wall = null; }
 }

@@ -22,9 +22,10 @@
   },
   "behaviours": {
     "extras": { "needles": { "count": 10 } },
-    "slash": { "windup": 1, "lands": 0.16, "cooldown": 3.4 },
+    "slash": { "windup": 1, "lands": 0.16, "cooldown": 2.6, "stuns": true },
+    "dash": { "range": [4, 17], "warn": 0.7, "speed": 18, "most": 14, "cooldown": [4, 6.5], "bash": { "damage": 34, "push": 13, "stuns": true } },
     "visor": { "hp": 270 },
-    "hex": { "hp": 800, "hurt": 0.2, "energyShots": 4 },
+    "hex": { "hp": 800, "hurt": 0.12, "energyShots": 4 },
     "phases": [
       { "at": 0.66, "adds": { "drone": 2, "lurker": 1 } },
       { "at": 0.33, "adds": { "sniper": 1, "trooper": 1, "rusher": 2 } }

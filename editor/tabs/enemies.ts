@@ -49,6 +49,7 @@ export class Alive {
     this.enemy = new Enemy(kind, [], { x, y: 0, z: 0 }, () => 0.5);
     this.enemy.state = "move";
     this.enemy.grounded = true;
+    this.enemy.cloaked = 0; // some come in unseen
     this.model = showEnemy(this.enemy, scene as THREE.Scene, PALETTE);
   }
   /** `t` is how long the moment has lasted. The skeleton settles even while time stands still. */

@@ -71,8 +71,9 @@ export interface World {
     /** Running at the player with a blade. */
     charging?: boolean;
     kind: string; pos: Place; presence: number; shield: number; stride: number; cloaked: number;
-    sweeping: { time: number } | null;
-    def: { attack?: { windup: number; lock?: number }; sweep?: { warning: number } };
+    /** How far it has gathered its wave, from 0 to 1. */
+    gatheringPulse?: number | null;
+    def: { attack?: { windup: number; lock?: number } };
   }[];
 }
 
@@ -118,10 +119,10 @@ const BOXES: Record<string, SoundId> = { regen: "dropRegen", secondary: "dropSec
 const JUMP = 8;
 /** The sounds of an enemy, from its file and its faction. */
 const voiceOf = (kind?: string): Voice => ENEMIES[kind!]?.voice ?? Object.values(FACTIONS)[0].voice;
-/** What a silent enemy would otherwise give away, from teleporting in to the warning before an attack. */
 /** Which of them an enemy makes, for events that only say where. */
 const OWN = ["slash", "launch", "lob", "molt", "fuse", "stunned", "smash"];
-const APPROACH = ["teleport", "awake", "charge", "windup", "leap", "dash", "dodge", "climb"];
+/** What a silent enemy keeps to itself, up to the warning before an attack. Only its arrival is heard. */
+const APPROACH = ["awake", "charge", "windup", "leap", "dash", "dodge", "climb"];
 const apart = (a: Place, b: Place) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 
 export class Sound {
@@ -267,7 +268,7 @@ export class Sound {
     for (const s of world.shots ?? []) if (s.weapon === "seeker" && (!seeker || apart(s.pos, pos) < apart(seeker, pos))) seeker = s.pos;
     if (seeker) mixer.keep("seekerLoop", { at: seeker, gain: 1.9, rate: 0.85 + 0.6 * Math.max(0, 1 - apart(seeker, pos) / 25) });
     follow("hexLoop", (e) => e.shield > 0, 1.6);
-    follow("bossBeamLoop", (e) => !!e.sweeping && e.sweeping.time >= (e.def.sweep?.warning ?? 0), 2);
+    follow("bossBeamLoop", (e) => typeof e.gatheringPulse === "number", 2);
 
     for (const e of world.enemies) {
       const { silent, step, lobAim } = voiceOf(e.kind);
@@ -490,7 +491,7 @@ export class Sound {
       // Enemies
       case "windup": {
         const a = this.whoIsAt(at)?.def.attack, time = e.time ?? (a ? a.windup + (a.lock ?? 0) : undefined);
-        if (e.weapon === "blade" || e.weapon === "smash") cue("blowAim", time);
+        if (e.weapon === "blade" || e.weapon === "smash" || e.weapon === "bash") cue("blowAim", time);
         else if (e.weapon === "needles") say("needleAim", { gain: 1.6, last: time });
         else if (e.weapon === "rail") say("sniperAim", { gain: 1.8, last: time });
         else cue("aim", time);
@@ -541,7 +542,9 @@ export class Sound {
         // A robot that seizes up doesn't finish its warning.
         if (kind && voice.blowAim) mixer.cut((id) => id === voice.blowAim!.sound);
         cue("stunned"); break;
-      case "sweep": say("bossAim", { gain: 2, rate: 0.6 }); break;
+      case "pulseAim": say("bossAim", { gain: 2, rate: 0.8, last: e.time }); break;
+      case "pulse": say("explosion", { gain: 2, rate: 0.7 }); break;
+      case "stunBurst": say("explosion", { gain: 1, rate: 1.5 }); break;
 
       // The mission
       // A box is heard as it lands, in update.

@@ -54,7 +54,7 @@ export interface Part {
   /** Pitches about this point to follow the player. */
   aim?: Aim;
   /** Turns crimson before this kind of attack. Nothing else on the body does. */
-  warn?: "attack" | "mortar" | "sweep" | "needles" | "rail" | "blade";
+  warn?: "attack" | "mortar" | "pulse" | "needles" | "rail" | "blade";
 }
 
 export interface Aim { pivot: V3; maxPitch: number }
@@ -100,6 +100,10 @@ interface Body {
   halfWidth: number;
   /** Clear floor it needs around it when it appears. */
   room: number;
+  /** How quickly it gets to its pace and stops. Heavy ones take longer. 10 is at once. */
+  grip: number;
+  /** Modules that hold it up with rings of light below them: their joint, their radius and where they are. */
+  lift?: { bone: string; r: number; at: [number, number, number][] };
   /** The player can't walk closer to its centre than this. 0 for enemies you can brush past. */
   solid: number;
   /** Floats up and down. */
@@ -160,7 +164,7 @@ function scaled(def: EnemyDef, k: number): EnemyDef {
     rig: scaledRig(def.rig, k),
     clips: def.clips && Object.fromEntries(Object.entries(def.clips).map(([m, c]) => [m, { ...c, tracks: Object.fromEntries(Object.entries(c.tracks).map(([t, keys]) => [t, keys.map((key) => ({ ...key, ...(key.move && { move: v(key.move) }) }))])) }])),
     mortar: def.mortar && { ...def.mortar, muzzles: def.mortar.muzzles.map(v) },
-    hex: def.hex && scaledHex(def.hex, k), visor: def.visor && scaledVisor(def.visor, k), extras: def.extras?.map((x) => ({ ...x, muzzles: x.muzzles.map(v) })),
+    hex: def.hex && scaledHex(def.hex, k), visor: def.visor && scaledVisor(def.visor, k), dash: def.dash && { ...def.dash, bash: def.dash.bash && { ...def.dash.bash, reach: def.dash.bash.reach * k } }, extras: def.extras?.map((x) => ({ ...x, muzzles: x.muzzles.map(v) })),
     slash: def.slash && { ...def.slash, range: def.slash.range * k },
     parts: def.parts.map((p) => ({
       // A cylinder's fourth number is how many sides it has.
@@ -182,7 +186,7 @@ export function readEnemies(files: Record<string, EnemyFile>): Record<EnemyKind,
     const { basedOn, scale = 1, behaviours = {}, moreTentacles = [], ...own } = file;
     if (!basedOn) {
       const { extras: x, ...does } = behaviours as { extras?: ExtraFiles }, voice = over(FACTIONS[own.faction!].voice, own.voice ?? {});
-      return { headHp: Infinity, room: 1.25, solid: 0, ...own, ...does, ...(x && { extras: extras(x) }), voice, gunAim: own.parts!.find((p) => p.aim)?.aim } as EnemyDef;
+      return { headHp: Infinity, room: 1.25, solid: 0, grip: 10, ...own, ...does, ...(x && { extras: extras(x) }), voice, gunAim: own.parts!.find((p) => p.aim)?.aim } as EnemyDef;
     }
     const base = read(files[basedOn]), { extras: more, ...does } = behaviours as { extras?: ExtraFiles };
     const big = scaled({ ...base, tentacles: [...base.tentacles, ...moreTentacles] }, scale), def = over(over(big, own), does);

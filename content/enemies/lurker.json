@@ -27,27 +27,29 @@
     "attack": {
       "kind": "bolt",
       "weapon": "seeker",
-      "damage": 10,
-      "speed": 10,
+      "damage": 8,
+      "speed": 11,
       "splash": 0,
       "homing": 95,
-      "windup": 0.7,
+      "windup": 0.6,
       "recover": 0.3,
-      "cooldown": 1.6,
-      "range": [4, 34]
+      "cooldown": 0.8,
+      "range": [4, 34],
+      "near": 1.3
     },
     "cloak": {
       "fadeOut": 0.35,
       "fadeIn": 0.4,
       "maxTime": 6,
-      "speed": 6.5,
+      "speed": 7,
       "relocate": [4, 16],
       "opacity": 0.1,
       "eyeOpacity": 0.35,
       "hum": 8,
       "revealedFor": 2,
-      "shots": 2,
-      "wait": [0.2, 0.7]
+      "shots": 1,
+      "wait": [0.2, 0.6],
+      "arrives": true
     },
     "climb": { "speed": 4.5, "height": [2.4, 6], "fall": 0.5, "stand": 0.75, "body": 0.5, "margin": 0, "away": [6, 28] }
   },
@@ -75,8 +77,8 @@
     }
   },
   "parts": [
-    { "id": "headTop", "shape": "plate", "plate": "crest", "size": [0.6629, 0.118, 0.5832], "pos": [0, 0.693, 0.234], "rot": [20, 0, 0], "color": "shell", "bone": "head", "zone": "head", "molt": "remove" },
-    { "id": "headRidge", "shape": "plate", "plate": "shard", "size": [0.1989, 0.0496, 0.3616], "pos": [0, 0.7817, 0.2042], "rot": [20, 0, 0], "color": "shell", "bone": "head", "zone": "head", "molt": "remove" },
+    { "id": "headTop", "shape": "plate", "plate": "crest", "size": [0.6629, 0.118, 0.7582], "pos": [0, 0.6631, 0.3162], "rot": [20, 0, 0], "color": "shell", "bone": "head", "zone": "head", "molt": "remove" },
+    { "id": "headRidge", "shape": "plate", "plate": "shard", "size": [0.1989, 0.0496, 0.4666], "pos": [0, 0.7578, 0.2699], "rot": [20, 0, 0], "color": "shell", "bone": "head", "zone": "head", "molt": "remove" },
     { "id": "gemMount", "shape": "slab", "size": [0.354, 0.0472, 0.3717], "pos": [0, 0.6399, 0.349], "color": "frame", "bone": "head", "zone": "head", "molt": "remove", "bottom": [[0, 0.1233], [0.0826, 0.0572], [0.1239, -0.0378], [0.0743, -0.1369], [-0.0743, -0.1369], [-0.1239, -0.0378], [-0.0826, 0.0572]], "top": [[0, 0.0443], [0.059, -0.003], [0.0885, -0.0708], [0.0531, -0.1416], [-0.0531, -0.1416], [-0.0885, -0.0708], [-0.059, -0.003]] },
     { "id": "eyeCrown", "shape": "slab", "size": [0.354, 0.0708, 0.3717], "pos": [0, 0.5868, 0.349], "color": "lens", "bone": "head", "zone": "head", "molt": "remove", "bottom": [[0, 0.2183], [0.118, 0.1239], [0.177, -0.0118], [0.1062, -0.1534], [-0.1062, -0.1534], [-0.177, -0.0118], [-0.118, 0.1239]], "top": [[0, 0.1056], [0.0826, 0.0395], [0.1239, -0.0555], [0.0743, -0.1546], [-0.0743, -0.1546], [-0.1239, -0.0555], [-0.0826, 0.0395]] },
     { "id": "eyeGem", "shape": "slab", "size": [0.354, 0.0708, 0.3717], "pos": [0, 0.516, 0.349], "color": "lens", "bone": "head", "zone": "head", "molt": "remove", "bottom": [[0, 0.1745], [0.0991, 0.0952], [0.1487, -0.0188], [0.0892, -0.1377], [-0.0892, -0.1377], [-0.1487, -0.0188], [-0.0991, 0.0952]], "top": [[0, 0.2183], [0.118, 0.1239], [0.177, -0.0118], [0.1062, -0.1534], [-0.1062, -0.1534], [-0.177, -0.0118], [-0.118, 0.1239]] },
@@ -126,6 +128,17 @@
     { "id": "lidarCap", "shape": "cyl", "size": [0.0182, 0.026, 0.0091, 6], "pos": [0, 0.6819, -0.28], "color": "shell", "bone": "hull", "spin": { "pivot": [0, 0.65, -0.28], "degPerSec": 420 }, "ghost": true },
     { "id": "whipFoot", "shape": "cyl", "size": [0.009, 0.013, 0.0493, 6], "pos": [0.1042, 0.6228, -0.3084], "rot": [-19.926, 1.728, -9.811], "color": "plate", "bone": "hull", "ghost": true },
     { "id": "whip", "shape": "cyl", "size": [0.0023, 0.005, 0.3699, 4], "pos": [0.1385, 0.809, -0.377], "rot": [-19.926, 1.728, -9.811], "color": "frame", "bone": "hull", "ghost": true },
+    { "id": "sensorSeat", "shape": "cyl", "size": [0.069, 0.075, 0.0375, 5], "pos": [0, 0.4062, 0.2823], "rot": [109.29, 0, 0], "color": "plate", "bone": "hull" },
+    { "id": "sensorRim", "shape": "cyl", "size": [0.055, 0.061, 0.0105, 5], "pos": [0, 0.3991, 0.3026], "rot": [109.29, 0, 0], "color": "frame", "bone": "hull" },
+    { "id": "sensorGem", "shape": "cyl", "size": [0.03, 0.049, 0.014, 5], "pos": [0, 0.3954, 0.3132], "rot": [109.29, 0, 0], "color": "lens", "bone": "hull" },
+    { "id": "sensorGlow1", "shape": "cyl", "size": [0.015, 0.015, 0.003, 8], "pos": [0, 0.4022, 0.3119], "rot": [109.29, 0, 0], "color": "glow", "bone": "hull", "ghost": true },
+    { "id": "sensorPupil1", "shape": "cyl", "size": [0.0075, 0.009, 0.002, 8], "pos": [0, 0.4014, 0.3143], "rot": [109.29, 0, 0], "color": "frame", "bone": "hull", "ghost": true },
+    { "id": "sensorGlow2", "shape": "cyl", "size": [0.0085, 0.0085, 0.003, 8], "pos": [0.021, 0.4031, 0.3122], "rot": [109.29, 0, 0], "color": "glow", "bone": "hull", "ghost": true },
+    { "id": "sensorPupil2", "shape": "cyl", "size": [0.0043, 0.0051, 0.002, 8], "pos": [0.021, 0.4023, 0.3146], "rot": [109.29, 0, 0], "color": "frame", "bone": "hull", "ghost": true },
+    { "id": "sensorGlow3", "shape": "cyl", "size": [0.0085, 0.0085, 0.003, 8], "pos": [-0.021, 0.4031, 0.3122], "rot": [109.29, 0, 0], "color": "glow", "bone": "hull", "ghost": true },
+    { "id": "sensorPupil3", "shape": "cyl", "size": [0.0043, 0.0051, 0.002, 8], "pos": [-0.021, 0.4023, 0.3146], "rot": [109.29, 0, 0], "color": "frame", "bone": "hull", "ghost": true },
+    { "id": "sensorGlow4", "shape": "cyl", "size": [0.0075, 0.0075, 0.003, 8], "pos": [0, 0.3767, 0.303], "rot": [109.29, 0, 0], "color": "glow", "bone": "hull", "ghost": true },
+    { "id": "sensorPupil4", "shape": "cyl", "size": [0.0038, 0.0045, 0.002, 8], "pos": [0, 0.3759, 0.3053], "rot": [109.29, 0, 0], "color": "frame", "bone": "hull", "ghost": true },
     { "id": "gunBall", "shape": "ball", "size": [0.12, 0.12, 0.12], "pos": [0, 1.4, -0.5], "color": "frame", "bone": "gun" },
     { "id": "gun", "shape": "slab", "size": [0.2, 0.014, 1.22], "pos": [0, 1.467, -0.19], "rot": [1.409, 0, 0], "bottom": [[0.004, 0.61], [0.1, -0.29], [0.03, -0.61], [-0.03, -0.61], [-0.1, -0.29], [-0.004, 0.61]], "top": [[0.004, 0.61], [0.1, -0.29], [0.03, -0.61], [-0.03, -0.61], [-0.1, -0.29], [-0.004, 0.61]], "color": "shell", "bone": "gun" },
     { "id": "gunRidge", "shape": "slab", "size": [0.2, 0.03, 1.22], "pos": [0, 1.489, -0.189], "rot": [1.409, 0, 0], "bottom": [[0.004, 0.61], [0.1, -0.29], [0.03, -0.61], [-0.03, -0.61], [-0.1, -0.29], [-0.004, 0.61]], "top": [[0.001, 0.567], [0.03, -0.27], [0.009, -0.567], [-0.009, -0.567], [-0.03, -0.27], [-0.001, 0.567]], "color": "shell", "bone": "gun" },
@@ -149,5 +162,6 @@
     { "id": "gunCellLight", "shape": "slab", "size": [0.09, 0.066, 0.1], "pos": [0, 1.325, -0.48], "rot": [0, 0, -90], "bottom": [[-0.045, -0.05], [-0.045, 0.05], [0.045, 0.015]], "top": [[-0.045, -0.05], [-0.045, 0.05], [0.045, 0.015]], "color": "glow", "bone": "gun" },
     { "id": "gunFin", "shape": "slab", "size": [0.17, 0.02, 0.34], "pos": [0, 1.585, -0.73], "rot": [0, 0, -90], "bottom": [[0.085, -0.07], [0.065, 0.17], [-0.085, -0.13], [-0.065, -0.17]], "top": [[0.085, -0.07], [0.065, 0.17], [-0.085, -0.13], [-0.065, -0.17]], "color": "shell", "bone": "gun" }
   ],
-  "tentacles": []
+  "tentacles": [],
+  "grip": 7
 }

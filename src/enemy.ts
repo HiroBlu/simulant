@@ -12,7 +12,8 @@ import { Rail } from "./behaviours/rail.ts";
 import { Shield } from "./behaviours/shield.ts";
 import { SideGuns, type Extra } from "./behaviours/sideGuns.ts";
 import { Slash } from "./behaviours/slash.ts";
-import { Sweep } from "./behaviours/sweep.ts";
+import { Prowl } from "./behaviours/prowl.ts";
+import { Pulse } from "./behaviours/pulse.ts";
 import { Visor } from "./behaviours/visor.ts";
 import type { Box } from "./map.ts";
 import { Body, type Vec } from "./body.ts";
@@ -147,10 +148,14 @@ export class Enemy extends Body {
 
   /** The curtain it comes or goes through: how far it is open, and how far it has folded away again. */
   get passage(): { open: number; close: number } | null {
+    if (this.unseen) return null;
     if (this.state === "arrive") return { open: clamp(this.time / this.appear / OPEN), close: clamp((this.time / this.appear - 0.7) / 0.3) };
     if (this.state === "leave") return { open: clamp(this.time / VANISH / 0.3), close: clamp((this.time / VANISH - 0.6) / 0.4) };
     return null;
   }
+
+  /** It comes and goes under its cloak: only the sound tells. */
+  get unseen() { return !!this.veil?.arrives && !this.molted; }
 
   /** Seconds until it is there and wakes up. */
   get arrivesIn() { return Math.max(0, SOLID * this.appear - this.time); }
@@ -170,13 +175,16 @@ export class Enemy extends Body {
   get struck() { return this.find(Shield)?.struck ?? null; }
   set struck(at) { const s = this.find(Shield); if (s) s.struck = at; }
   /** 0 in plain sight, 1 when fully cloaked. */
-  get cloaked() { return this.find(Cloak)?.much ?? 0; }
-  set cloaked(much) { const c = this.find(Cloak); if (c) c.much = much; }
+  get cloaked() { return (this.find(Cloak) ?? this.find(Prowl))?.much ?? 0; }
+  set cloaked(much) { const c = this.find(Cloak) ?? this.find(Prowl); if (c) c.much = much; }
+  /** How well its cloak hides it, if it has one. */
+  get veil() { return this.def.cloak ?? this.def.prowl; }
   /** Seconds left before a mortar leaves the raised arm, or 0. */
   get lobbing() { return this.find(Mortar)?.left ?? 0; }
-  /** Turning beams, and where they start and end now. */
-  get sweeping() { return this.find(Sweep)?.now ?? null; }
-  beams() { return this.find(Sweep)?.beams() ?? []; }
+  /** The wave it gathers to stun whoever is close: how far along it is, from 0 to 1, or null. */
+  get gatheringPulse() { return this.find(Pulse)?.now ?? null; }
+  /** Rushing at the player behind its shield. */
+  get bashing() { const d = this.find(Dash); return !!d?.d.bash && !!d.lunge; }
   /** Where a beam is pointing while it aims, the gun it comes from, and whether it is about to fire. */
   get aim() { return this.rail.aim; }
   get aimFrom() { return this.rail.from; }
@@ -202,7 +210,7 @@ export class Enemy extends Body {
   }
 
   /** A spider running at the player. */
-  get charging() { return !!this.def.leap && this.state === "move" && this.shocked <= 0 && this.grounded && Math.hypot(this.vel.x, this.vel.z) > 2; }
+  get charging() { return !!this.def.leap && this.cloaked < 0.5 && this.state === "move" && this.shocked <= 0 && this.grounded && Math.hypot(this.vel.x, this.vel.z) > 2; }
 
   /** How many phases of a boss fight are over. */
   get phase() { return this.find(Phases)?.over ?? 0; }
@@ -256,7 +264,7 @@ export class Enemy extends Body {
     let best: { distance: number; zone: Zone } | null = null;
     const wall = this.shieldHit(lo, ld, against);
     // Through the front of a held shield nothing can be hit, not even a gun that sticks out of it.
-    if (wall < Infinity && this.def.hex!.pane && against(SHIELD_JOINT).d.z < 0) return { distance: wall, zone: "shield" };
+    if (wall < Infinity && (this.def.hex!.pane || this.def.hex!.arc) && against(SHIELD_JOINT).d.z < 0) return { distance: wall, zone: "shield" };
     let gun = Infinity;
     const around = reach(BUILT[this.kind]), along = -(lo.x * ld.x + lo.y * ld.y + lo.z * ld.z), far = around.far * 1.4 + 1;
     // It goes by too far away, however the body bends.
@@ -280,8 +288,9 @@ export class Enemy extends Body {
     if (gun < (best?.distance ?? Infinity) && best?.zone !== "head") best = { distance: gun, zone: "body" };
     // The visor only covers the head behind it, and only from the front. A gun held up before it is hit as usual.
     if (best?.zone === "head" && this.find(Visor)?.up) {
-      const ray = against("head"), pane = ray.d.z < 0 ? VISORS[this.kind]!.hit(ray.o, ray.d) : Infinity;
-      if (pane < best.distance) best = { distance: pane, zone: "visor" };
+      const ray = against("head"), pane = VISORS[this.kind]!.hit(ray.o, ray.d);
+      // The peak of the head may reach out over it. A shot from the front that would pass it is stopped all the same.
+      if (pane < best.distance || (pane < Infinity && ray.d.z < 0)) best = { distance: pane, zone: "visor" };
     }
     return wall < (best?.distance ?? Infinity) ? { distance: wall, zone: "shield" } : best;
   }
@@ -439,7 +448,7 @@ export class Enemy extends Body {
       }
     }
     if (!this.behaviours.some((b) => b.propel(dt, wish))) {
-      const k = 1 - Math.exp(-(this.grounded ? 10 : 2) * dt);
+      const k = 1 - Math.exp(-(this.grounded ? this.def.grip : 2) * dt);
       this.vel.x += (wish.x - this.vel.x) * k;
       this.vel.z += (wish.z - this.vel.z) * k;
     }
@@ -454,7 +463,8 @@ export class Enemy extends Body {
       this.comeIn(dt, s);
       if (this.arrived) {
         this.enter("move");
-        if (this.def.leap) game.emit({ type: "charge", at: { ...this.pos }, kind: this.kind });
+        for (const b of this.behaviours) b.arrived(game);
+        if (this.def.leap && !this.unseen) game.emit({ type: "charge", at: { ...this.pos }, kind: this.kind });
       }
       return still;
     }
@@ -470,7 +480,12 @@ export class Enemy extends Body {
     }
     for (const b of this.behaviours) b.react(dt, s);
     if (!this.find(Slash)?.committed) this.turnTo(Math.atan2(to.x, to.z), dt);
-    if (this.state !== "move") return this.behaviours.find((b) => b.states.includes(this.state))?.during(dt, s) ?? still;
+    if (this.state !== "move") {
+      const wish = this.behaviours.find((b) => b.states.includes(this.state))?.during(dt, s) ?? still, share = this.def.attack?.walks;
+      if (!share || !["windup", "fire", "recover"].includes(this.state)) return wish;
+      const on = this.manoeuvre(dt, s);
+      return { x: on.x * share, z: on.z * share };
+    }
     const wish = this.manoeuvre(dt, s);
     if (!this.find(Climb)?.wall) this.consider(s); // it may have grabbed a wall just now
     return wish;
@@ -508,7 +523,7 @@ export class Enemy extends Body {
   comeIn(dt: number, { game, to }: Sight) {
     this.yaw = Math.atan2(to.x, to.z);
     const wakes = SOLID * this.appear;
-    if (this.time >= wakes && this.time - dt < wakes) game.emit({ type: "awake", at: { ...this.pos }, kind: this.kind, height: this.height });
+    if (!this.unseen && this.time >= wakes && this.time - dt < wakes) game.emit({ type: "awake", at: { ...this.pos }, kind: this.kind, height: this.height });
   }
 
   /** Shocked: no thinking, only sliding to a halt and falling. */
@@ -542,7 +557,7 @@ export class Enemy extends Body {
   }
 
   turnTo(yaw: number, dt: number) {
-    const diff = wrap(yaw - this.yaw), pane = this.shield > 0 ? this.def.hex!.pane : undefined;
+    const diff = wrap(yaw - this.yaw), pane = this.shield > 0 ? this.def.hex!.pane ?? this.def.hex!.arc : undefined;
     // Behind a held shield it turns slowly, so you can get around it.
     const max = (pane ? pane.turn : this.def.turn * (this.molted ? 2 : 1)) * dt;
     this.yaw += Math.max(-max, Math.min(max, diff));
@@ -561,8 +576,9 @@ export class Enemy extends Body {
     // Under a block the player stands on it sees nothing, so it steps back until it does.
     if (above > 1.2 && !this.sees && flat < 4 + above * 2.5) this.backOff = 0.7;
     if (this.backOff > 0) return this.back(s);
-    // Close in until it has a clear shot at mid range, then sidestep.
-    if (this.sees && flat < 13 - 5 * this.hurry) {
+    // Close in until it has a clear shot at mid range, then sidestep. Behind its shield a knight comes near enough to rush at the player.
+    const enough = this.def.dash?.bash && this.shield > 0 ? 6 : 13 - 5 * this.hurry;
+    if (this.sees && flat < enough) {
       this.strafe = Math.floor(this.stride / 5) % 2 ? -Math.abs(this.strafe) : Math.abs(this.strafe);
       const v = (this.strafe * this.walk * 0.6) / (flat || 1);
       return { x: to.z * v, z: -to.x * v };
@@ -611,12 +627,12 @@ export class Enemy extends Body {
     this.rig.recoil(muzzleBones[n % muzzleBones.length], strength);
   }
 
-  fireBolt(game: Game, from: Vec, at: Vec, { speed, damage, spread, splash, homing, weapon }: { speed: number; damage: number; spread: number; splash: number; homing: number; weapon: WeaponName }) {
+  fireBolt(game: Game, from: Vec, at: Vec, { speed, damage, spread, splash, homing, weapon, near }: { speed: number; damage: number; spread: number; splash: number; homing: number; weapon: WeaponName; near?: number }) {
     const d = unit(sub(at, from));
     d.x += (game.random() - 0.5) * spread;
     d.y += (game.random() - 0.5) * spread;
     d.z += (game.random() - 0.5) * spread;
-    game.launch(this.kind, from, d, speed, damage, splash, homing, weapon);
+    game.launch(this.kind, from, d, speed, damage, splash, homing, weapon, near);
   }
 
   /** Where a point on the gun is after the gun has pitched. */

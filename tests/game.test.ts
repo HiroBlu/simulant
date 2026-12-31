@@ -18,6 +18,7 @@ const run = (g: Game, seconds: number, input: Partial<Input> = {}) => {
 const dummy = (g: Game, kind: EnemyKind, z = 12) => {
   const e = new Enemy(kind, COLLIDERS, { x: 0, y: 0, z }, seeded(3));
   e.state = "move";
+  e.cloaked = 0; // some come in unseen
   g.enemies.push(e);
   return e;
 };
@@ -27,8 +28,9 @@ const chestOf = (e: Enemy) => {
   return e.pointOn(bone, [(b.minX + b.maxX) / 2, (b.minY + b.maxY) / 2, b.maxZ]);
 };
 const headOf = (e: Enemy) => {
-  // The part furthest forward, which is the eye on a tower.
-  const { bounds: b, bone } = BUILT[e.kind].filter((p) => p.zone === "head" && !p.mirror).sort((a, c) => c.bounds.maxZ - a.bounds.maxZ)[0];
+  // The cameras, or whatever part of the head reaches furthest forward.
+  const parts = BUILT[e.kind].filter((p) => p.zone === "head" && !p.mirror);
+  const { bounds: b, bone } = parts.find((p) => p.id === "eyeGem") ?? parts.sort((a, c) => c.bounds.maxZ - a.bounds.maxZ)[0];
   return e.pointOn(bone, [(b.minX + b.maxX) / 2, (b.minY + b.maxY) / 2, (b.minZ + b.maxZ) / 2]);
 };
 

@@ -1,10 +1,32 @@
 import type { Vec } from "../body.ts";
+import type { Enemy } from "../enemy.ts";
 import type { Game } from "../game.ts";
 import { along, canSee, castWalls, length, sub, unit } from "../ray.ts";
 import { Behaviour, VIEW, type Sight, type Wish } from "./behaviour.ts";
 import { Climb, type Way } from "./climb.ts";
 import { Gun } from "./gun.ts";
 import { Shield } from "./shield.ts";
+
+/** Says that something hidden is near, now and then. Returns the seconds until the next time. */
+export function hum(much: number, wait: number, at: Vec, reach: number, game: Game): number {
+  if (much <= 0.5 || wait > 0 || length(sub(at, game.player.pos)) >= reach) return wait;
+  game.emit({ type: "hum", at: { ...at } });
+  return 0.8;
+}
+
+/** A place behind cover on the floor, out of the player's sight and away from where it is. */
+export function hideFrom(e: Enemy, game: Game): Way | null {
+  if (!game.area) return null;
+  const p = game.player.pos;
+  const taken = game.enemies.flatMap((o) => { const c = o === e ? undefined : o.find(Cloak); return c?.d.wait ? [c.goal?.goal ?? o.pos] : []; });
+  const here = game.routeTo(e.pos);
+  const good = game.hides().filter((s) => length(sub(s, e.pos)) > 5 && length(sub(s, e.pos)) < 30 && length(sub(s, p)) > 7 && length(sub(s, p)) < 32
+    && taken.every((t) => length(sub(t, s)) > 3) && here.direction(s.x, s.z));
+  const out = game.hidden(good), behind = out.filter((s) => game.watched(s) < VIEW), pool = behind.length ? behind : out;
+  if (!pool.length) return null;
+  const goal = pool[Math.floor(game.random() * pool.length)];
+  return { goal, field: game.routeTo(goal) };
+}
 
 /** After a shot it turns nearly invisible and walks to a new spot. */
 export interface CloakData {
@@ -14,6 +36,8 @@ export interface CloakData {
   leap?: number[];
   /** Goes behind cover after each shot and waits there for this many seconds, then comes out somewhere else. */
   wait?: number[];
+  /** It is already cloaked when it comes in, so only the sound tells. */
+  arrives?: boolean;
   /** How many shots it fires from one place before it moves on. */
   shots?: number;
 }
@@ -21,12 +45,14 @@ export interface CloakData {
 export class Cloak extends Behaviour<CloakData> {
   override readonly states = ["cloak"] as const;
   /** 0 in plain sight, 1 when fully cloaked. */
-  much = 0;
+  much = this.d.arrives ? 1 : 0;
   private revealed = 0;
   /** Seconds it still waits behind cover, or null when it is not going to hide. */
   private hiding: number | null = null;
   private untilHum = 0;
   private spent = 0;
+  /** In a test map it stands still, in plain sight. */
+  private still = false;
   /** Where it walks to. */
   goal: Way | null = null;
 
@@ -46,14 +72,15 @@ export class Cloak extends Behaviour<CloakData> {
   override before(dt: number, game: Game) {
     const { e, d } = this;
     this.revealed -= dt;
-    const hide = e.state === "cloak" && this.revealed <= 0 && !e.molted;
+    const hide = (e.state === "cloak" || (!!d.arrives && (e.state === "arrive" || e.state === "leave"))) && this.revealed <= 0 && !e.molted && !this.still;
+    this.still = false;
     this.much = hide ? Math.min(1, this.much + dt / d.fadeOut) : Math.max(0, this.much - dt / (e.state === "slash" ? 0.15 : d.fadeIn));
-    this.untilHum -= dt;
-    if (this.much > 0.5 && this.untilHum <= 0 && length(sub(e.pos, game.player.pos)) < d.hum) {
-      this.untilHum = 0.8;
-      game.emit({ type: "hum", at: { ...e.pos } });
-    }
+    this.untilHum = hum(this.much, this.untilHum - dt, e.pos, d.hum, game);
   }
+
+  /** One that comes in cloaked goes to a place of its own before it shows itself. */
+  override arrived(game: Game) { if (this.d.arrives && !this.e.molted && !this.e.find(Climb)?.held) this.start(game); }
+  override calm() { this.still = true; }
 
   /** It moves only while cloaked. */
   override wish(): Wish { return { x: 0, z: 0 }; }
@@ -79,31 +106,22 @@ export class Cloak extends Behaviour<CloakData> {
   private start(game: Game) {
     const { e, d } = this, climb = e.find(Climb);
     e.enter("cloak");
+    if (climb?.held) {
+      this.spent = 0;
+      this.goal = null;
+      return climb.crawl(game);
+    }
     if (d.wait) {
       this.hiding = d.wait[0] + game.random() * (d.wait[1] - d.wait[0]);
       this.spent = 0;
       if (climb) climb.next = null;
-      this.goal = climb?.find(game) ?? this.findHide(game);
+      this.goal = climb?.find(game) ?? hideFrom(e, game);
       if (climb?.wall) climb.wall.leaving = true;
       return;
     }
     // From block to block where there are any. It never walks down.
     if (d.leap && e.grounded && e.jump.tops(game, d.leap).slice(0, 6).some((top) => e.jump.start(top, d.fadeOut))) return;
     this.goal = this.findSpot(game);
-  }
-
-  /** A place behind cover on the floor, out of the player's sight and away from where it is. */
-  private findHide(game: Game): Way | null {
-    if (!game.area) return null;
-    const { e } = this, p = game.player.pos;
-    const taken = game.enemies.flatMap((o) => { const c = o === e ? undefined : o.find(Cloak); return c?.d.wait ? [c.goal?.goal ?? o.pos] : []; });
-    const here = game.routeTo(e.pos);
-    const good = game.hides().filter((s) => length(sub(s, e.pos)) > 5 && length(sub(s, e.pos)) < 30 && length(sub(s, p)) > 7 && length(sub(s, p)) < 32
-      && taken.every((t) => length(sub(t, s)) > 3) && here.direction(s.x, s.z));
-    const out = game.hidden(good), behind = out.filter((s) => game.watched(s) < VIEW), pool = behind.length ? behind : out;
-    if (!pool.length) return null;
-    const goal = pool[Math.floor(game.random() * pool.length)];
-    return { goal, field: game.routeTo(goal) };
   }
 
   /** Somewhere it can walk to on this level, best with a view of the player. */

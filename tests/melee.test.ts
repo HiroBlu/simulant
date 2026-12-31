@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { ARENA } from "./arena.ts";
 import { Climb } from "../src/behaviours/climb.ts";
 import { Dash } from "../src/behaviours/dash.ts";
+import { Prowl } from "../src/behaviours/prowl.ts";
 import { LOOP, STUN, type EnemyKind } from "../src/config.ts";
 import { ENEMIES } from "../src/models.ts";
 import { Enemy } from "../src/enemy.ts";
@@ -45,23 +46,30 @@ const run = (g: Game, seconds: number, each?: (events: GameEvent[]) => void, inp
 };
 const flat = (a: Vec, b: Vec) => Math.hypot(a.x - b.x, a.z - b.z);
 
-test("a spider runs at the player at once, warns, cuts, and never shoots", () => {
+test("a spider comes in unseen, shows itself before it strikes, and hides again after a blow", () => {
   const { g, e } = start("rusher", { x: 0, y: 0, z: -12 }, { x: 0, y: 0, z: 12 });
-  const early = run(g, 2.6);
-  assert.equal(early.filter((v) => v.type === "charge").length, 1);
-  assert.ok(e.charging);
-  assert.ok(flat(e.pos, g.player.pos) < 21, "already well on its way");
-  const later = run(g, 3), names = later.map((v) => v.type);
-  assert.ok(names.indexOf("windup") >= 0 && names.indexOf("windup") < names.indexOf("slash"));
-  assert.deepEqual(later.filter((v) => v.type === "windup").map((v) => (v as { weapon: string }).weapon).filter((w) => w !== "blade" && w !== "dash"), []);
-  assert.ok(!names.includes("launch"));
-  assert.ok(g.health < 100 || g.shield < 60);
+  let now = 0, warned = -1, struck = -1, seen = 0, hidden = 0;
+  const names = run(g, 20, (events) => {
+    now += LOOP.step;
+    g.health = 100;
+    if (e.cloaked > 0.5) hidden++; else seen++;
+    if (e.state === "arrive") assert.equal(e.cloaked, 1);
+    for (const v of events) {
+      if (v.type === "windup" && v.weapon === "dash" && warned < 0) { warned = now; assert.ok(e.gathering); }
+      if (v.type === "slash" && struck < 0) { struck = now; assert.equal(e.cloaked, 0); }
+    }
+  }).map((v) => v.type);
+  assert.ok(warned > 0 && struck - warned > 0.9, `${struck - warned} s to react`);
+  assert.ok(hidden > seen, "unseen most of the time");
+  assert.ok(names.filter((n) => n === "slash").length >= 2, "it comes back");
+  assert.ok(!names.includes("launch") && !names.includes("awake") && !names.includes("charge"));
 });
 
 test("a spider hits a player who walks away, but not one who sprints", () => {
   const hurt = (sprint: boolean) => {
     const { g, e } = start("rusher", { x: 0, y: 0, z: -17 }, { x: 0, y: 0, z: -13.5 });
     e.state = "move";
+    e.find(Prowl)!.phase = "fight";
     return run(g, 3, undefined, { forward: 1, yaw: Math.PI, sprint }).some((v) => v.type === "hurt" || v.type === "shieldHit");
   };
   assert.ok(hurt(false));
@@ -73,7 +81,7 @@ test("a spider jumps onto the block the player stands on", () => {
    for (const at of [{ x: 0, y: 0, z: 4 }, { x: x - Math.sign(x) * 2.9, y: 0, z }]) { // from afar, and from the foot of it
     const { g, e } = start("rusher", at, { x, y, z }, i + 5);
     let up = false;
-    const seen = run(g, 6, () => { g.health = 100; up ||= e.grounded && e.pos.y > y - 0.1; });
+    const seen = run(g, 12, () => { g.health = 100; up ||= e.grounded && e.pos.y > y - 0.1; });
     assert.ok(up, `block ${i}: it stayed at ${JSON.stringify(e.pos)}`);
     assert.ok(seen.some((v) => v.type === "slash"), `block ${i}: never cut`);
    }
@@ -177,10 +185,11 @@ test("a lurker fires two homing shots, hides where the player can't see it, and 
 
 test("a stalker and a knight strike whoever comes too close, after a warning and never in quick succession", () => {
   for (const kind of ["sniper", "brute", "giant"] as const) {
-    const s = ENEMIES[kind].slash!, { g } = start(kind, { x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: s.range - 0.4 });
+    const s = ENEMIES[kind].slash!, { g, e } = start(kind, { x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: s.range - 0.4 });
     const warned: number[] = [], struck: number[] = [], hit: number[] = [];
     let now = 0;
-    run(g, 9, (events) => {
+    e.state = "move";
+    run(g, 12, (events) => {
       now += LOOP.step;
       g.health = 100;
       for (const v of events) {
@@ -191,13 +200,14 @@ test("a stalker and a knight strike whoever comes too close, after a warning and
     });
     assert.ok(hit.length >= 2, `${kind} hit ${hit.length} times`);
     assert.ok(Math.abs(struck[0] - warned[0] - s.windup) < 0.05 && Math.abs(hit[0] - struck[0] - s.lands!) < 0.05, `${kind}: warning, swing, hit`);
-    assert.ok(hit.every((t, i) => !i || t - hit[i - 1] > 3), `${kind} leaves time to get away: ${hit}`);
+    assert.ok(hit.every((t, i) => !i || t - hit[i - 1] > 2.4), `${kind} leaves time to get away: ${hit}`);
   }
 });
 
 test("stepping back or around a blow avoids it, and nobody is struck from further away", () => {
   for (const kind of ["sniper", "brute", "giant"] as const) for (const way of ["back", "around", "far"] as const) {
-    const s = ENEMIES[kind].slash!, { g } = start(kind, { x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: way === "far" ? s.range + 0.5 : s.range - 0.4 });
+    const s = ENEMIES[kind].slash!, { g, e } = start(kind, { x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: way === "far" ? s.range + 0.5 : s.range - 0.4 });
+    e.state = "move";
     let hits = 0, moving = 0;
     const seen: GameEvent[] = [];
     for (let i = 0; i < 1.5 / LOOP.step; i++) {
@@ -273,7 +283,7 @@ test("a spider rushes at the player in a straight line after a flash, and a stun
   e.state = "move";
   e.find(Dash)!.until = 0;
   let warned = -1, went = -1, now = 0;
-  run(g, 1, (events) => {
+  run(g, 1.25, (events) => {
     now += LOOP.step;
     for (const v of events) {
       if (v.type === "windup" && v.weapon === "dash") { warned = now; assert.ok(e.gathering); }
@@ -311,7 +321,7 @@ test("a spider jumps aside from some shots, never from all of them, and never in
 
 test("a bigger enemy never has fewer tentacles, and they are always longer", () => {
   for (const k of ["drone", "lurker", "rusher", "trooper"] as const) assert.deepEqual(ENEMIES[k].tentacles, [], `${k} is too small for any`);
-  const order = ["sniper", "brute", "giant", "torus"] as const;
+  const order = ["sniper", "brute", "giant"] as const; // gravity modules carry the Sentry
   const of = order.map((k) => ENEMIES[k].tentacles.filter((t) => t.when !== "broken"));
   const count = of.map((l) => l.reduce((n, t) => n + (t.mirror ? 2 : 1), 0)), longest = of.map((l) => Math.max(...l.map((t) => t.len)));
   for (let i = 1; i < order.length; i++) assert.ok(count[i] >= count[i - 1] && longest[i] > longest[i - 1], `${order[i]}: ${count[i]}, ${longest[i]} m`);
@@ -376,4 +386,72 @@ test("a spider that has just grabbed a wall doesn't start a dash and turn into i
     });
   }
   assert.ok(grabbed > 0);
+});
+
+test("a knight rushes at the player behind its shield, throws them back, and only a giant one stuns with it", () => {
+  for (const kind of ["brute", "giant"] as const) {
+    const { g, e } = start(kind, { x: 0, y: 0, z: 2 }, { x: 0, y: 0, z: 10 }), dash = e.find(Dash)!;
+    e.state = "move";
+    dash.until = 0;
+    assert.ok(!run(g, 1.5, () => { g.shots = []; }).some((v) => v.type === "windup" && v.weapon === "bash"), "not without a shield");
+    g.player.teleport({ x: 0, y: 0, z: 10 });
+    Object.assign(e, { state: "move", pos: { x: 0, y: 0, z: 2 } });
+    e.shield = e.def.hex!.hp;
+    dash.until = 0;
+    let warned = 0, hit = 0, now = 0, far = 0;
+    const seen = run(g, 4, (events) => {
+      now += LOOP.step;
+      g.shots = [];
+      g.mortars = [];
+      for (const v of events) {
+        if (v.type === "windup" && v.weapon === "bash") warned ||= now;
+        if (v.type === "meleeHit") { hit ||= now; far = flat(e.pos, g.player.pos); }
+      }
+    });
+    assert.ok(warned && hit - warned > dash.d.warn, `${kind}: ${warned} ${hit}`);
+    assert.equal(seen.some((v) => v.type === "playerStunned"), kind === "giant");
+    assert.ok(far < dash.d.bash!.reach + 0.5 && flat(e.pos, g.player.pos) > 1);
+  }
+});
+
+test("a soldier hardly ever stops shooting, and throws grenades", () => {
+  const { g, e } = start("trooper", { x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 10 });
+  e.state = "move";
+  let last = 0, now = 0, longest = 0, moved = 0;
+  const seen = run(g, 20, (events) => {
+    now += LOOP.step;
+    g.health = 100;
+    if (e.state === "fire") moved = Math.max(moved, Math.hypot(e.vel.x, e.vel.z));
+    if (events.some((v) => v.type === "launch")) { longest = Math.max(longest, now - last); last = now; }
+  });
+  assert.ok(longest < 2, `${longest} s without a shot`);
+  assert.ok(moved > 1, "it walks while it fires");
+  assert.ok(seen.filter((v) => v.type === "lob").length >= 2);
+});
+
+test("a lurker's shot stuns when it comes close, and it fires each one from another place", () => {
+  const { g, e } = start("lurker", { x: 0, y: 0, z: -6 }, { x: 0, y: 0, z: 10 });
+  const from: Vec[] = [];
+  const seen = run(g, 16, (events) => { g.health = 100; for (const v of events) if (v.type === "launch") { from.push({ ...e.pos }); assert.ok(e.cloaked < 0.1); } });
+  assert.ok(from.length >= 3);
+  assert.ok(from.every((p, i) => !i || flat(p, from[i - 1]) > 2), JSON.stringify(from));
+  assert.ok(seen.some((v) => v.type === "stunBurst") && seen.some((v) => v.type === "playerStunned"));
+});
+
+test("a lurker can live on a wall above nothing: it fires from there and crawls to another place", () => {
+  const face = { x: 0, z: -4, nx: 0, nz: 1, w: 8, y0: 0, y1: 7 };
+  const map = { ...room, blocks: [...room.blocks, { ...ARENA.blocks[0], x: 0, y: 4, z: -5, w: 10, h: 8, d: 2, solid: true }] };
+  const { g, e } = start("lurker", { x: 0, y: 1, z: 2 }, { x: 0, y: 0, z: 10 }, 3, map);
+  (g as unknown as { area: null }).area = null;
+  e.find(Climb)!.cling(face);
+  const from: Vec[] = [];
+  run(g, 16, (events) => {
+    g.health = 100;
+    assert.ok(e.surface!.lean === 1 && Math.abs(e.pos.z - face.z) < 0.6 && Math.abs(e.pos.x) <= 4 && e.pos.y >= 0 && e.pos.y <= 7, JSON.stringify(e.pos));
+    for (const v of events) if (v.type === "launch") from.push({ ...e.pos });
+  });
+  assert.ok(from.length >= 3 && from.some((p, i) => i && Math.hypot(p.x - from[i - 1].x, p.y - from[i - 1].y) > 1.5), JSON.stringify(from));
+  e.shock(2);
+  run(g, 1);
+  assert.ok(e.pos.y < 0.2, "a stun knocks it off");
 });

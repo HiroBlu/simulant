@@ -32,7 +32,7 @@ export type GameEvent =
   | { type: "hum"; at: Vec }
   | { type: "hurt"; from: Vec; amount: number; health: number } // health: what got past the shield
   | { type: "shieldHit"; from: Vec } | { type: "shieldBreak"; from: Vec } | { type: "shieldBack" }
-  | { type: "windup"; kind: EnemyKind; at: Vec; weapon: WeaponName | "dash"; time: number }
+  | { type: "windup"; kind: EnemyKind; at: Vec; weapon: WeaponName | "dash" | "bash"; time: number }
   | { type: "launch"; at: Vec; heavy: boolean; kind: EnemyKind; weapon: WeaponName }
   | { type: "burst"; at: Vec; radius: number }
   | { type: "beam"; from: Vec; to: Vec; weapon: WeaponName }
@@ -66,7 +66,10 @@ export type GameEvent =
   | { type: "cleared"; area: Area }
   | { type: "boss"; name: string }
   | { type: "phase"; at: Vec; kind: EnemyKind; invulnerableFor: number }
-  | { type: "sweep"; at: Vec; warning: number; duration: number }
+  /** A boss gathers a wave that stuns whoever is close, and lets it go. */
+  | { type: "pulseAim"; at: Vec; time: number; radius: number } | { type: "pulse"; at: Vec; radius: number }
+  /** A shot that stuns bursts beside the player. */
+  | { type: "stunBurst"; at: Vec; radius: number }
   | { type: "fell" }
   | { type: "respawn"; yaw: number }
   | { type: "orb"; at: Vec } | { type: "revive"; at: Vec } | { type: "risen" }
@@ -85,12 +88,13 @@ export interface Input extends MoveInput, Partial<Record<AbilityId, boolean>> {
   select: number | "last" | "next" | null;
 }
 
-export interface Shot { pos: Vec; dir: Vec; speed: number; damage: number; splash: number; life: number; homing: number; weapon: WeaponName }
-/** A shell in the air. It lands at `to` when `time` reaches `flight`. */
-export interface Mortar { from: Vec; to: Vec; time: number; flight: number; radius: number; damage: number }
+/** One that stuns bursts as soon as it is within `near` metres of the player. */
+export interface Shot { pos: Vec; dir: Vec; speed: number; damage: number; splash: number; life: number; homing: number; weapon: WeaponName; near?: number }
+/** A shell in the air. It lands at `to` when `time` reaches `flight`. `arc` is how high it rises. */
+export interface Mortar { from: Vec; to: Vec; time: number; flight: number; radius: number; damage: number; arc?: number }
 /** Where a shell is on its arc. */
-export function shellAt({ from, to, time, flight }: Mortar): Vec {
-  const k = time / flight, arc = 7;
+export function shellAt({ from, to, time, flight, arc = 7 }: Mortar): Vec {
+  const k = time / flight;
   return { x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k + arc * 4 * k * (1 - k), z: from.z + (to.z - from.z) * k };
 }
 /** `dry` is how long you have been out of primary ammo with nobody around who drops it. `time` is how long it has lasted, `sent` counts the backups, and `pressure` goes from 0 to 1. */
@@ -446,7 +450,7 @@ export class Game {
       for (const [x, y, z] of at) this.place(kind ?? "drone", { x, y, z });
       for (const w of walls) {
         const e = this.place("lurker", { x: w.x + w.nx, y: (w.y0 + w.y1) / 2, z: w.z + w.nz });
-        (e.find(OnWall) as unknown as { cling?(face: Climb): void } | undefined)?.cling?.(w);
+        e.find(OnWall)?.cling(w);
       }
     }
   }
@@ -523,6 +527,23 @@ export class Game {
     this.untilStun = STUN.every;
     this.player.stunned = STUN.time;
     this.emit({ type: "playerStunned", time: STUN.time });
+  }
+
+  /** Pushes the player away from `from`, at this many metres a second. */
+  shove(from: Vec, speed: number) {
+    const p = this.player, x = p.pos.x - from.x, z = p.pos.z - from.z, d = Math.hypot(x, z) || 1;
+    if (this.down > 0 || this.rising > 0 || p.climbing) return;
+    p.vel = { x: p.vel.x + (x / d) * speed, y: Math.max(p.vel.y, speed * 0.3), z: p.vel.z + (z / d) * speed };
+    p.grounded = false;
+  }
+
+  /** A wave of a boss: it hurts and stuns whoever is within reach with nothing in between. */
+  pulse(at: Vec, radius: number, damage: number) {
+    this.emit({ type: "pulse", at, radius });
+    const chest = this.playerChest(), from = { ...at, y: chest.y };
+    if (Math.hypot(chest.x - at.x, chest.z - at.z) > radius || Math.abs(chest.y - at.y) > 6 || !canSee(from, chest, this.walls) || this.shielded(from, chest)) return;
+    this.hurtPlayer(damage, at);
+    this.stunPlayer();
   }
 
   /** Keeps the player from walking through the bosses. */
@@ -643,16 +664,16 @@ export class Game {
   // ---------- Enemy shots ----------
 
   /** `homing` is how many degrees a second the shot can turn toward the player. */
-  launch(kind: EnemyKind, from: Vec, dir: Vec, speed: number, damage: number, splash: number, homing = 0, weapon: WeaponName = "bolts") {
-    this.shots.push({ pos: { ...from }, dir: unit(dir), speed, damage, splash, life: 5, homing, weapon });
+  launch(kind: EnemyKind, from: Vec, dir: Vec, speed: number, damage: number, splash: number, homing = 0, weapon: WeaponName = "bolts", near?: number) {
+    this.shots.push({ pos: { ...from }, dir: unit(dir), speed, damage, splash, life: 5, homing, weapon, near });
     this.emit({ type: "launch", at: { ...from }, heavy: splash > 0, kind, weapon });
   }
 
   /** Fires a shell at the spot the player is on now. */
-  lob(from: Vec, shell: { flight: number; radius: number; damage: number }) {
+  lob(from: Vec, shell: { flight: number; radius: number; damage: number; arc?: number }) {
     const { x, y, z } = this.player.pos;
-    const { flight, radius, damage } = shell;
-    this.mortars.push({ from, to: { x, y: this.floorBelow(x, y + 1, z), z }, time: 0, flight, radius, damage });
+    const { flight, radius, damage, arc } = shell;
+    this.mortars.push({ from, to: { x, y: this.floorBelow(x, y + 1, z), z }, time: 0, flight, radius, damage, arc });
     this.emit({ type: "lob", at: { ...from } });
   }
 
@@ -685,6 +706,16 @@ export class Game {
         this.emit({ type: "wardHit", at });
         if (s.splash) this.emit({ type: "burst", at, radius: s.splash });
         return false;
+      }
+      if (s.near) {
+        // The closest it comes in this step.
+        const v = sub(chest, s.pos), t = Math.max(0, Math.min(reach, wall, v.x * s.dir.x + v.y * s.dir.y + v.z * s.dir.z)), at = along(s.pos, s.dir, t);
+        if (length(sub(chest, at)) < s.near && canSee(at, chest, this.walls) && !this.shielded(at)) {
+          this.emit({ type: "stunBurst", at, radius: s.near });
+          this.hurtPlayer(s.damage, along(s.pos, s.dir, -5));
+          this.stunPlayer();
+          return false;
+        }
       }
       if (player <= wall && player <= reach) {
         const from = along(s.pos, s.dir, -5);

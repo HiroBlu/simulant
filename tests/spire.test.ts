@@ -154,25 +154,19 @@ test("enemies stay inside the area while the player runs around", () => {
   }
 });
 
-test("Torus: a panel stops shots, a gap lets them through, and phase two adds a second ring", () => {
-  const { g, e } = torusFight();
-  const eye = { x: 0, y: 51.65, z: 18 };
-  const share = () => {
-    let open = 0;
-    for (let i = 0; i < 720; i++) {
-      e.age = i / 6;
-      if (e.hit(eye, unit(sub(e.pointOn("hull", [0, 4.4, 0.7]), eye)))!.zone !== "shield") open++;
+test("Torus: its shield has no hole, from any side or from above, and phase two calls helpers", () => {
+  const { g, e } = torusFight(), aim = e.pointOn("hull", [0, 4.4, 0.7]);
+  for (let turn = 0; turn < 12; turn++) {
+    e.age = turn * 1.7;
+    for (let a = 0; a < 6.28; a += 0.2) for (const y of [0.6, 1.65, 5, 9, 16]) {
+      const eye = { x: e.pos.x + Math.sin(a) * 14, y: e.pos.y + y, z: e.pos.z + Math.cos(a) * 14 };
+      assert.equal(e.hit(eye, unit(sub(aim, eye)))?.zone, "shield", `${a} ${y}`);
     }
-    return open / 720;
-  };
-  const one = share();
-  assert.ok(one > 0.2 && one < 0.3, `one ring is open ${one}`);
+  }
   g.damageEnemy(e, 99999, "head", e.pos);
   assert.equal(e.hp, ENEMIES.torus.hp * 0.66, "one blow can't skip a phase");
   g.damageEnemy(e, 500, "head", e.pos);
   assert.equal(e.hp, ENEMIES.torus.hp * 0.66, "invulnerable for a moment");
-  const two = share();
-  assert.ok(two > 0.02 && two < 0.12, `two rings are open ${two}`);
   run(g, 1.5);
   assert.equal(g.enemies.filter((o) => o.kind === "drone").length, 2);
 });
@@ -190,38 +184,37 @@ test("Torus: breaking the shield stuns it, and the shield returns once it has re
   assert.equal(e.shield, hp);
 });
 
-test("Torus: the turning beams hit a player who stands still, and miss one who jumps or hides", () => {
-  const hurts = (where: { x: number; z: number }, jumps: boolean) => {
-    const { g, e } = torusFight();
-    e.shield = 0;
-    g.damageEnemy(e, 99999, "body", e.pos);
-    run(g, 2.1);
-    let hits = 0, swept = false;
-    for (let i = 0; i < 60 / LOOP.step; i++) {
-      if (!e.sweeping) {
-        if (swept) return hits;
-        g.player.teleport({ ...where, y: 50 });
-      }
-      swept ||= !!e.sweeping;
+test("Torus: whoever comes too close is stunned after a warning, unless they get away", () => {
+  const stunned = (leaves: boolean) => {
+    const { g, e } = torusFight(), d = e.def.pulse!;
+    const put = (r: number) => g.player.teleport({ x: e.pos.x, y: 50, z: e.pos.z + r });
+    put(d.radius + 3);
+    run(g, 3);
+    put(d.range - 1);
+    let warned = 0, now = 0;
+    for (let i = 0; i < 12 / LOOP.step; i++) {
+      now += LOOP.step;
       g.enemies = [e];
       g.shots = [];
       g.mortars = [];
       g.health = HEALTH.max;
       g.events.length = 0;
-      // Jump when a beam is about a fifth of a second away.
-      const near = e.beams().some(({ from, to }) => {
-        const beam = Math.atan2(to.x - from.x, to.z - from.z), me = Math.atan2(g.player.pos.x - from.x, g.player.pos.z - from.z);
-        const gap = (me - beam) * e.sweeping!.turn;
-        return Math.atan2(Math.sin(gap), Math.cos(gap)) > 0 && Math.atan2(Math.sin(gap), Math.cos(gap)) < 0.35;
-      });
-      g.step(LOOP.step, { ...idle, jump: jumps && near && g.player.grounded });
-      hits += g.events.filter((v) => v.type === "hurt" && v.amount === e.def.sweep!.damage).length;
+      g.step(LOOP.step, idle);
+      for (const v of g.events) {
+        if (v.type === "pulseAim") {
+          warned = now;
+          if (leaves) put(d.radius + 1);
+        }
+        if (v.type === "pulse") {
+          assert.ok(warned && Math.abs(now - warned - d.warning) < 0.05);
+          return g.events.some((o) => o.type === "playerStunned");
+        }
+      }
     }
-    return assert.fail("no sweep");
+    return assert.fail("no wave");
   };
-  assert.equal(hurts({ x: 6, z: 16 }, false), 2);
-  assert.equal(hurts({ x: 6, z: 16 }, true), 0);
-  assert.equal(hurts({ x: 0, z: 10.5 }, false), 0, "cover stops the beams");
+  assert.equal(stunned(false), true);
+  assert.equal(stunned(true), false);
 });
 
 test("Torus: its head comes off only in the last phase, then it fires blind, and its end wins the mission", () => {

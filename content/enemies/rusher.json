@@ -9,7 +9,7 @@
   "score": 95,
   "ultimate": 0.015,
   "drops": { "primary": 0.6 },
-  "walk": 11.5,
+  "walk": 10,
   "brokenSpeed": 13,
   "turn": 9,
   "height": 1.5,
@@ -26,9 +26,9 @@
   },
   "behaviours": {
     "leap": { "range": 7, "up": 6, "crouch": 0.35, "cooldown": 1.5 },
-    "dash": { "range": [4.5, 13], "warn": 0.25, "speed": 26, "most": 9, "cooldown": [3.5, 5.5] },
+    "dash": { "range": [4.5, 14], "warn": 0.75, "speed": 24, "most": 10, "cooldown": [2.5, 4] },
     "dodge": { "distance": 2.8, "time": 0.22, "cooldown": 2.6, "chance": 0.55, "hitChance": 0.3 },
-    "slash": { "damage": 16, "range": 2.4, "windup": 0.3, "cooldown": 0.9, "stuns": true, "always": true },
+    "slash": { "damage": 24, "range": 2.6, "windup": 0.4, "cooldown": 0.9, "stuns": true, "always": true },
     "climb": {
       "speed": 7.5,
       "height": [3.5, 7],
@@ -37,7 +37,21 @@
       "body": 0.95,
       "margin": 0.4,
       "away": [4, 15],
-      "pounce": { "chance": 0.85, "every": [4, 7], "patience": 2.4, "range": [2.5, 16], "warn": 0.25, "retreat": 0.45 }
+      "pounce": { "chance": 0.85, "every": [4, 7], "patience": 2.4, "range": [2.5, 16], "warn": 0.75, "retreat": 0.45 }
+    },
+    "prowl": {
+      "fadeOut": 0.35,
+      "fadeIn": 0.25,
+      "opacity": 0.1,
+      "eyeOpacity": 0.35,
+      "hum": 9,
+      "revealedFor": 1,
+      "arrives": true,
+      "creep": 6.5,
+      "near": 8,
+      "fights": 2.6,
+      "hides": [1, 2],
+      "patience": 6
     }
   },
   "rig": {
@@ -51,8 +65,8 @@
       "arm.L": ["hull", -0.146, 0.877, 0.378],
       "fore.R": ["arm.R", 0.275, 0.722, 0.636],
       "fore.L": ["arm.L", -0.275, 0.722, 0.636],
-      "claw.R": ["fore.R", 0.138, 0.654, 1.066],
-      "claw.L": ["fore.L", -0.138, 0.654, 1.066],
+      "claw.R": ["fore.R", 0.08, 0.66, 1.56],
+      "claw.L": ["fore.L", -0.08, 0.66, 1.56],
       "femurF.R": ["hull", 0.189, 0.912, 0.224],
       "tibiaF.R": ["femurF.R", 0.636, 1.428, 0.568],
       "tipF.R": ["tibiaF.R", 1.032, 0, 0.963],
@@ -68,8 +82,8 @@
     }
   },
   "parts": [
-    { "id": "headTop", "shape": "plate", "plate": "crest", "size": [0.6966, 0.124, 0.6129], "pos": [0, 1.409, 0.2531], "rot": [20, 0, 0], "color": "shell", "bone": "head", "zone": "head", "molt": "remove" },
-    { "id": "headRidge", "shape": "plate", "plate": "shard", "size": [0.209, 0.0521, 0.38], "pos": [0, 1.5022, 0.2218], "rot": [20, 0, 0], "color": "shell", "bone": "head", "zone": "head", "molt": "remove" },
+    { "id": "headTop", "shape": "plate", "plate": "crest", "size": [0.6966, 0.124, 0.7967], "pos": [0, 1.3776, 0.3395], "rot": [20, 0, 0], "color": "shell", "bone": "head", "zone": "head", "molt": "remove" },
+    { "id": "headRidge", "shape": "plate", "plate": "shard", "size": [0.209, 0.0521, 0.4903], "pos": [0, 1.4771, 0.2909], "rot": [20, 0, 0], "color": "shell", "bone": "head", "zone": "head", "molt": "remove" },
     { "id": "gemMount", "shape": "slab", "size": [0.372, 0.0496, 0.3906], "pos": [0, 1.3532, 0.374], "color": "frame", "bone": "head", "zone": "head", "molt": "remove", "bottom": [[0, 0.1296], [0.0868, 0.0601], [0.1302, -0.0397], [0.0781, -0.1438], [-0.0781, -0.1438], [-0.1302, -0.0397], [-0.0868, 0.0601]], "top": [[0, 0.0465], [0.062, -0.0031], [0.093, -0.0744], [0.0558, -0.1488], [-0.0558, -0.1488], [-0.093, -0.0744], [-0.062, -0.0031]] },
     { "id": "eyeCrown", "shape": "slab", "size": [0.372, 0.0744, 0.3906], "pos": [0, 1.2974, 0.374], "color": "lens", "bone": "head", "zone": "head", "molt": "remove", "bottom": [[0, 0.2294], [0.124, 0.1302], [0.186, -0.0124], [0.1116, -0.1612], [-0.1116, -0.1612], [-0.186, -0.0124], [-0.124, 0.1302]], "top": [[0, 0.111], [0.0868, 0.0415], [0.1302, -0.0583], [0.0781, -0.1624], [-0.0781, -0.1624], [-0.1302, -0.0583], [-0.0868, 0.0415]] },
     { "id": "eyeGem", "shape": "slab", "size": [0.372, 0.0744, 0.3906], "pos": [0, 1.223, 0.374], "color": "lens", "bone": "head", "zone": "head", "molt": "remove", "bottom": [[0, 0.1834], [0.1042, 0.1001], [0.1562, -0.0197], [0.0937, -0.1447], [-0.0937, -0.1447], [-0.1562, -0.0197], [-0.1042, 0.1001]], "top": [[0, 0.2294], [0.124, 0.1302], [0.186, -0.0124], [0.1116, -0.1612], [-0.1116, -0.1612], [-0.186, -0.0124], [-0.124, 0.1302]] },
@@ -116,12 +130,25 @@
     { "id": "cupB", "shape": "cyl", "size": [0.0535, 0.0429, 0.101, 8], "pos": [1.0521, 0.1055, -0.9649], "rot": [-96.65, 72.512, -66.277], "color": "plate", "bone": "tipB.R", "mirror": true },
     { "id": "footB", "shape": "ball", "size": [0.1247, 0.1247, 0.1247], "pos": [1.066, 0.0594, -0.98], "color": "frame", "bone": "tipB.R", "mirror": true },
     { "id": "armPlate", "shape": "plate", "plate": "shroud", "size": [0.0893, 0.0808, 0.2161], "pos": [0.2105, 0.7995, 0.507], "rot": [30.996, 23.2, -63.705], "color": "shell", "bone": "arm.R", "mirror": true },
+    { "id": "sensorSeat", "shape": "cyl", "size": [0.0828, 0.09, 0.045, 5], "pos": [0, 0.9322, 0.4376], "rot": [95.711, 0, 0], "color": "plate", "bone": "hull" },
+    { "id": "sensorRim", "shape": "cyl", "size": [0.066, 0.0732, 0.0126, 5], "pos": [0, 0.9297, 0.4633], "rot": [95.711, 0, 0], "color": "frame", "bone": "hull" },
+    { "id": "sensorGem", "shape": "cyl", "size": [0.036, 0.0588, 0.0168, 5], "pos": [0, 0.9283, 0.4767], "rot": [95.711, 0, 0], "color": "lens", "bone": "hull" },
+    { "id": "sensorGlow1", "shape": "cyl", "size": [0.018, 0.018, 0.0036, 8], "pos": [0, 0.9359, 0.4733], "rot": [95.711, 0, 0], "color": "glow", "bone": "hull", "ghost": true },
+    { "id": "sensorPupil1", "shape": "cyl", "size": [0.009, 0.0108, 0.0024, 8], "pos": [0, 0.9356, 0.4762], "rot": [95.711, 0, 0], "color": "frame", "bone": "hull", "ghost": true },
+    { "id": "sensorGlow2", "shape": "cyl", "size": [0.0102, 0.0102, 0.0036, 8], "pos": [0.0252, 0.9371, 0.4734], "rot": [95.711, 0, 0], "color": "glow", "bone": "hull", "ghost": true },
+    { "id": "sensorPupil2", "shape": "cyl", "size": [0.0051, 0.0061, 0.0024, 8], "pos": [0.0252, 0.9368, 0.4764], "rot": [95.711, 0, 0], "color": "frame", "bone": "hull", "ghost": true },
+    { "id": "sensorGlow3", "shape": "cyl", "size": [0.0102, 0.0102, 0.0036, 8], "pos": [-0.0252, 0.9371, 0.4734], "rot": [95.711, 0, 0], "color": "glow", "bone": "hull", "ghost": true },
+    { "id": "sensorPupil3", "shape": "cyl", "size": [0.0051, 0.0061, 0.0024, 8], "pos": [-0.0252, 0.9368, 0.4764], "rot": [95.711, 0, 0], "color": "frame", "bone": "hull", "ghost": true },
+    { "id": "sensorGlow4", "shape": "cyl", "size": [0.009, 0.009, 0.0036, 8], "pos": [0, 0.9037, 0.47], "rot": [95.711, 0, 0], "color": "glow", "bone": "hull", "ghost": true },
+    { "id": "sensorPupil4", "shape": "cyl", "size": [0.0045, 0.0054, 0.0024, 8], "pos": [0, 0.9034, 0.473], "rot": [95.711, 0, 0], "color": "frame", "bone": "hull", "ghost": true },
+    { "id": "blade", "shape": "plate", "plate": "shard", "size": [0.17, 0.05, 0.9653], "pos": [0.1678, 0.6879, 1.1442], "rot": [3.839, -11.891, -19.359], "color": "shell", "bone": "fore.R", "mirror": true },
+    { "id": "bladeSpine", "shape": "plate", "plate": "shard", "size": [0.06, 0.05, 0.6625], "pos": [0.207, 0.7272, 1.0056], "rot": [3.839, -11.891, -19.359], "color": "frame", "bone": "fore.R", "mirror": true },
+    { "id": "bladeLightA", "shape": "cyl", "size": [0.005, 0.007, 0.5683, 4], "pos": [0.1892, 0.6686, 1.2227], "rot": [87.31, 16.177, 16.943], "color": "glow", "bone": "fore.R", "mirror": true, "warn": "blade" },
+    { "id": "bladeLightB", "shape": "cyl", "size": [0.005, 0.007, 0.5523, 4], "pos": [0.1132, 0.6966, 1.2227], "rot": [94.455, 8.068, 7.466], "color": "glow", "bone": "fore.R", "mirror": true, "warn": "blade" },
     { "id": "shoulder", "shape": "ball", "size": [0.12, 0.12, 0.12], "pos": [0.146, 0.877, 0.378], "color": "frame", "mirror": true, "bone": "arm.R" },
     { "id": "upperArm", "shape": "cyl", "size": [0.034, 0.04, 0.328, 6], "pos": [0.211, 0.8, 0.507], "rot": [102.747, -36.096, -29.188], "color": "frame", "mirror": true, "bone": "arm.R" },
-    { "id": "elbow", "shape": "ball", "size": [0.1, 0.1, 0.1], "pos": [0.275, 0.722, 0.636], "color": "plate", "mirror": true, "bone": "fore.R" },
-    { "id": "blade", "shape": "slab", "size": [0.086, 0.038, 0.431], "pos": [0.202, 0.686, 0.863], "rot": [9.09, -17.536, 92.76], "bottom": [[0.003, 0.216], [0.043, -0.049], [0.029, -0.216], [-0.029, -0.216], [-0.043, -0.049], [-0.003, 0.216]], "top": [[0.002, 0.206], [0.026, -0.047], [0.017, -0.206], [-0.017, -0.206], [-0.026, -0.047], [-0.002, 0.206]], "color": "shell", "mirror": true, "bone": "fore.R" },
-    { "id": "bladeLightA", "shape": "cyl", "size": [0.011, 0.011, 0.258, 4], "pos": [0.178, 0.699, 0.941], "rot": [-21.499, 68.562, 126.994], "color": "glow", "mirror": true, "warn": "blade", "bone": "fore.R" },
-    { "id": "bladeLightB", "shape": "cyl", "size": [0.011, 0.011, 0.258, 4], "pos": [0.18, 0.649, 0.934], "rot": [24.967, 70.653, 66.915], "color": "glow", "mirror": true, "warn": "blade", "bone": "fore.R" }
+    { "id": "elbow", "shape": "ball", "size": [0.1, 0.1, 0.1], "pos": [0.275, 0.722, 0.636], "color": "plate", "mirror": true, "bone": "fore.R" }
   ],
-  "tentacles": []
+  "tentacles": [],
+  "grip": 7
 }

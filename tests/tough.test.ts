@@ -30,7 +30,7 @@ const run = (g: Game, seconds: number, input: Partial<Input> = {}) => {
 test("a badly hurt heavy raises a shield that stops shots and stuns, stays up until it is broken, then has to recharge", () => {
   const { g, e } = facing("brute"), h = e.def.hex!;
   assert.ok(!run(g, 1).includes("hexUp"), "not before it is hurt");
-  g.damageEnemy(e, e.def.hp * 0.2, "body", e.pos);
+  g.damageEnemy(e, e.def.hp * 0.12, "body", e.pos);
   assert.ok(!run(g, 1).includes("hexUp"), "not after a scratch");
   g.damageEnemy(e, e.def.hp * 0.12, "body", e.pos);
   assert.ok(run(g, h.raise + 0.1).includes("hexUp"));
@@ -173,5 +173,27 @@ test("an enemy teleports in: nothing hits it before its body is there, and it do
     run(g, came.time);
     assert.equal(e.passage, null);
     assert.notEqual(e.state, "arrive");
+  }
+});
+
+test("a stalker mends itself behind a shield that is left alone, up to a limit, and half a cylinder covers its front", () => {
+  const { g, e } = facing("sniper"), { heals, hp } = e.def.hex!;
+  g.damageEnemy(e, e.def.hp * 0.6, "body", e.pos);
+  run(g, 1);
+  assert.equal(e.shield, hp);
+  const low = e.hp;
+  run(g, heals!.after - 1.5);
+  assert.equal(e.hp, low, "not at once");
+  run(g, 2);
+  assert.ok(e.hp > low);
+  run(g, 20);
+  assert.ok(Math.abs(e.hp - low - heals!.most * e.def.hp) < 0.01 && e.hp < e.def.hp);
+  e.yaw = 0;
+  e.rig.update(LOOP.step, e, { x: 0, y: 1, z: 20 });
+  for (let a = 0; a < 360; a += 15) {
+    const s = Math.sin(a / 57.2958), c = Math.cos(a / 57.2958), eye = { x: e.pos.x + s * 12, y: 1.4, z: e.pos.z + c * 12 };
+    const zone = e.hit(eye, unit(sub({ x: e.pos.x, y: 1.4, z: e.pos.z + 0.01 }, eye)))?.zone;
+    if (c > 0.1) assert.equal(zone, "shield", `from ${a} degrees`);
+    if (c < -0.1) assert.notEqual(zone, "shield", `from ${a} degrees`);
   }
 });

@@ -4,6 +4,7 @@ import { Behaviour, type Sight, type Wish } from "./behaviour.ts";
 import { Climb } from "./climb.ts";
 import { Cloak } from "./cloak.ts";
 import { Mortar } from "./mortar.ts";
+import { Prowl } from "./prowl.ts";
 
 /** An attack up close. */
 export interface SlashData {
@@ -116,11 +117,12 @@ export class Slash extends Behaviour<SlashData> {
   private cut({ game, to, flat }: Sight) {
     const { e, d } = this;
     if (e.time < d.windup) return;
-    if (flat < d.range + 0.4 && Math.abs(to.y) < 2.5) this.wound(game);
+    const hit = flat < d.range + 0.4 && Math.abs(to.y) < 2.5 && this.wound(game);
     game.emit({ type: "slash", at: { ...e.pos }, kind: e.kind, weapon: e.def.leap ? "blade" : undefined });
     e.rig.strike();
     e.cooldown = d.cooldown;
-    e.find(Climb)?.afterBlow();
     e.enter("move");
+    if (hit) e.find(Climb)?.afterBlow();
+    if (hit) e.find(Prowl)?.afterBlow(game);
   }
 }

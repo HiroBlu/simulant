@@ -17,7 +17,7 @@ export class Dodge extends Behaviour<DodgeData> {
   /** Able to dart aside now. */
   private get free() {
     const { e } = this;
-    return e.shocked <= 0 && e.state === "move" && this.until <= 0 && !e.jump.now && !e.find(Dash)?.lunge && !e.find(Climb)?.wall;
+    return e.shocked <= 0 && (e.state === "move" || (!!e.def.fly && e.state === "recover")) && this.until <= 0 && !e.jump.now && !e.find(Dash)?.lunge && !e.find(Climb)?.wall;
   }
 
   override propel(dt: number) {
@@ -44,7 +44,7 @@ export class Dodge extends Behaviour<DodgeData> {
 
   /** It was hit from `from`, and sometimes jumps aside. Then this is true. */
   flinch(from: Vec, random: () => number): boolean {
-    if (this.d.hitChance === undefined || !this.free || !this.e.grounded) return false;
+    if (this.d.hitChance === undefined || !this.free || !(this.e.grounded || this.e.def.fly)) return false;
     return this.aside(unit(sub(this.e.middle(), from)), this.d.hitChance, random() < 0.5 ? 1 : -1);
   }
 
@@ -52,7 +52,7 @@ export class Dodge extends Behaviour<DodgeData> {
   private aside(d: Vec, chance: number, side: number): boolean {
     const { e } = this, l = Math.hypot(d.x, d.z) || 1;
     this.until = 0.7;
-    if (!e.grounded || e.dice() > chance) return false;
+    if (!(e.grounded || e.def.fly) || e.dice() > chance) return false;
     for (const s of [side, -side]) {
       const x = (-d.z / l) * s, z = (d.x / l) * s, to = (n: number) => ({ x: e.pos.x + x * n, y: e.pos.y + 0.05, z: e.pos.z + z * n });
       if (e.overlaps(to(this.d.distance * 0.5)) || e.overlaps(to(this.d.distance))) continue;

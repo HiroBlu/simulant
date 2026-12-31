@@ -16,13 +16,16 @@ export class Shield extends Behaviour<HexDef> {
   private wait = 0;
   /** The health its owner had when it last broke. */
   private since = this.e.def.hp;
+  /** What it may still heal behind this shield. */
+  private spare = 0;
 
   /** Whether it is between its owner and a blast at this point. A held shield leaves the sides and the back open. */
   covers(p: Vec): boolean {
     if (this.left <= 0) return false;
-    if (!this.d.pane) return true;
+    const { pane, arc } = this.d;
+    if (!pane && !arc) return true;
     const { pos, yaw } = this.e, x = p.x - pos.x, z = p.z - pos.z;
-    return x * Math.sin(yaw) + z * Math.cos(yaw) > 0.25 * Math.hypot(x, z);
+    return x * Math.sin(yaw) + z * Math.cos(yaw) > (arc ? Math.cos((arc.deg * Math.PI) / 360) + 0.01 : 0.25) * Math.hypot(x, z);
   }
 
   take(amount: number) {
@@ -52,6 +55,7 @@ export class Shield extends Behaviour<HexDef> {
   override before(dt: number, game: Game) {
     const { e, d } = this;
     if (this.struck) this.struck.age += dt;
+    if (this.left > 0) this.heal(dt);
     if (this.left > 0 || e.shocked > 0 || e.molted || e.presence < 1 || e.state === "arrive") return;
     const at = { ...e.pos };
     if (this.raising > 0) {
@@ -59,6 +63,7 @@ export class Shield extends Behaviour<HexDef> {
       if (this.raising < d.raise) return;
       this.raising = 0;
       this.left = d.hp;
+      this.spare = (d.heals?.most ?? 0) * e.def.hp;
       this.struck = null;
       return;
     }
@@ -72,6 +77,15 @@ export class Shield extends Behaviour<HexDef> {
     if (this.since - e.hp < e.def.hp * d.hurt) return;
     this.raising = dt;
     game.emit({ type: "hexUp", at, kind: e.kind });
+  }
+
+  /** Left alone behind its shield, it mends itself a little. */
+  private heal(dt: number) {
+    const { e } = this, { heals } = this.d;
+    if (!heals || e.molted || e.shocked > 0 || e.sinceDamage < heals.after || e.hp >= e.def.hp) return;
+    const more = Math.min(this.spare, heals.rate * e.def.hp * dt, e.def.hp - e.hp);
+    this.spare -= more;
+    e.hp += more;
   }
 
   override interrupt() {

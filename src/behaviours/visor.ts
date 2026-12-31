@@ -3,8 +3,8 @@ import type { VisorDef } from "../hexShield.ts";
 import { Behaviour } from "./behaviour.ts";
 
 /**
- * A small pane of energy in front of the cameras, for robots that fight up close. It stops shots at the face, but the plate on top
- * of the head, the sides and the back stay open. It breaks after a few hits, or at once in a stun, and comes back later.
+ * A small half cylinder of energy around the cameras, for robots that fight up close. It stops shots from the front, but the plate on top
+ * of the head and the back stay open. It breaks after a few hits, or at once in a stun, and comes back later.
  */
 export class Visor extends Behaviour<VisorDef> {
   /** What it can still take. */

@@ -50,6 +50,8 @@ export abstract class Behaviour<Data> {
   /** The last word on the velocity. */
   brake(_s: Sight) {}
 
+  /** It has just come in, and is about to move for the first time. */
+  arrived(_game: Game) {}
   /** It was hit. */
   noticed() {}
   /** Its weapons stop, because it is stunned, lost its head or is dying. */

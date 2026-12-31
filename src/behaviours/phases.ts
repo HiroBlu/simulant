@@ -10,7 +10,6 @@ export interface Phase {
   adds?: Squad;
   shieldRefills?: boolean;
   invulnerableFor?: number;
-  sweeps?: boolean;
   headBreakable?: boolean;
   /** Multiplies the wait between attacks. */
   cooldownScale?: number;

@@ -6,7 +6,12 @@ import { Cloak } from "./cloak.ts";
 import { SideGuns } from "./sideGuns.ts";
 
 /** Its main weapon: a burst of bolts, a single bolt or shell, or a beam that locks on. */
-export type Attack = { weapon: WeaponName; damage: number; windup: number; recover: number; cooldown: number; range: number[] } & (
+export type Attack = { weapon: WeaponName; damage: number; windup: number; recover: number; cooldown: number; range: number[];
+  /** It keeps walking while it fires, at this share of its pace. */
+  walks?: number;
+  /** Its shots burst this close to the player, and stun. */
+  near?: number;
+} & (
   | { kind: "burst"; count: number; spacing: number; speed: number; splash: number; homing: number }
   | { kind: "bolt"; speed: number; splash: number; homing: number }
   | { kind: "beam"; lock: number; follow: number }
@@ -48,7 +53,7 @@ export class Gun extends Behaviour<Attack> {
         e.kick(this.shots, 0.55);
         if (++this.shots >= a.count) e.enter("recover");
       } else {
-        game.launch(e.kind, muzzle, unit(sub(target, muzzle)), a.speed, a.damage, a.splash, a.homing, a.weapon);
+        game.launch(e.kind, muzzle, unit(sub(target, muzzle)), a.speed, a.damage, a.splash, a.homing, a.weapon, a.near);
         e.kick(this.volleys++, 1.3);
         this.firedAt = { ...e.pos };
         e.enter("recover");

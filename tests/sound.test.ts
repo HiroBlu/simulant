@@ -54,7 +54,7 @@ test("game events reach the right sounds", () => {
   const at = { x: 0, y: 0, z: 0 };
   const world = {
     player: { pos: at, vel: { x: 15, y: 0, z: 0 }, grounded: true, sliding: 0.1 }, health: 20,
-    enemies: [{ kind: "brute", pos: at, presence: 1, shield: 0, stride: 0, cloaked: 0, sweeping: null, def: { attack: { windup: 0.6 } } }],
+    enemies: [{ kind: "brute", pos: at, presence: 1, shield: 0, stride: 0, cloaked: 0, def: { attack: { windup: 0.6 } } }],
   };
   sound.update(world, 0, 0.016);
   assert.deepEqual(kept, ["fieldLoop", "windLoop", "slideLoopGrass", "lowHealthLoop"]);
@@ -194,7 +194,7 @@ test("Spiders and Lurkers are silent until they attack", () => {
   const heard: SoundId[] = [], kept = new Map<string, PlayOptions>();
   const mixer = { play: (id: SoundId) => { if (BANK[id].group !== "places") heard.push(id); }, keep: (id: SoundId, o = {}) => kept.set(id, o), cut() {}, listen() {}, setRoom() {} } as unknown as Mixer;
   const sound = new Sound(mixer), at = { x: 0, y: 0, z: 0 }, far = { x: 0, y: 0, z: 9 };
-  const enemies = ["rusher", "lurker"].map((kind) => ({ kind, pos: { x: 3, y: 0, z: 0 }, presence: 1, shield: 0, stride: 0, cloaked: 0, charging: true, sweeping: null, def: { attack: { windup: 0.7 } } }));
+  const enemies = ["rusher", "lurker"].map((kind) => ({ kind, pos: { x: 3, y: 0, z: 0 }, presence: 1, shield: 0, stride: 0, cloaked: 0, charging: true, def: { attack: { windup: 0.7 } } }));
   const shots: { pos: typeof at; weapon: string }[] = [];
   const step = () => sound.update({ player: { pos: at, vel: at, grounded: true }, health: 100, enemies, shots }, 0, 0.02);
   // They run, climb, hide and show themselves for ten seconds, right beside the player.
@@ -203,10 +203,13 @@ test("Spiders and Lurkers are silent until they attack", () => {
     step();
   }
   for (const kind of ["rusher", "lurker"])
-    for (const type of ["teleport", "awake", "charge", "leap", "windup", "dash", "dodge", "climb"]) sound.play({ type, kind, at, time: 0.7, weapon: kind === "lurker" ? "seeker" : "blade" });
+    for (const type of ["awake", "charge", "leap", "windup", "dash", "dodge", "climb"]) sound.play({ type, kind, at, time: 0.7, weapon: kind === "lurker" ? "seeker" : "blade" });
   sound.play({ type: "land", kind: "rusher", at: far });
   assert.deepEqual(heard, []);
   assert.deepEqual([...kept.keys()], ["fieldLoop"]);
+  sound.play({ type: "teleport", kind: "rusher", at, time: 1.6 });
+  assert.equal(heard.length, 1, "only its arrival is heard");
+  heard.length = 0;
 
   sound.play({ type: "land", kind: "rusher", at });
   sound.play({ type: "slash", kind: "rusher", at, weapon: "blade" });

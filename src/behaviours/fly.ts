@@ -10,12 +10,15 @@ export class Fly extends Behaviour<FlyData> {
   private orbit: Vec | null = null;
   private untilTurn = 0;
   private up = 0;
+  /** Seconds since it last saw the player. */
+  private blind = 0;
 
   override react() { this.up = 0; }
 
   override wish(dt: number, { game }: Sight): Wish {
     const { e, d } = this, p = game.player.pos;
     this.untilTurn -= dt;
+    this.blind = e.sees ? 0 : this.blind + dt;
     if (!this.orbit || this.untilTurn <= 0) {
       this.untilTurn = d.changeEvery[0] + game.random() * (d.changeEvery[1] - d.changeEvery[0]);
       for (let i = 0; i < 16; i++) {
@@ -26,6 +29,12 @@ export class Fly extends Behaviour<FlyData> {
         this.orbit = sub(at, p);
         break;
       }
+    }
+    // Without a clear way to any place around the player it follows the path of those that walk, until it sees them.
+    const path = !this.orbit || this.blind > 1 ? game.route(e.halfWidth, e.pos.x, e.pos.z) : null;
+    if (path) {
+      this.up = 0;
+      return { x: path.x * d.speed, z: path.z * d.speed };
     }
     this.up = this.orbit ? Math.max(-4, Math.min(4, (p.y + this.orbit.y - e.pos.y) * 3)) : 0;
     if (!this.orbit) return { x: 0, z: 0 };

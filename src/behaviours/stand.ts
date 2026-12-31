@@ -1,7 +1,7 @@
 import { Behaviour, type Sight } from "./behaviour.ts";
 import { Shield } from "./shield.ts";
+import { Pulse } from "./pulse.ts";
 import { SideGuns } from "./sideGuns.ts";
-import { Sweep } from "./sweep.ts";
 
 export interface StandData {
   /** What it does without its head: bolts at the last noise it heard, then a rest. */
@@ -25,7 +25,6 @@ export class Stand extends Behaviour<StandData> {
         if (e.arrived) e.enter("move");
         return;
       case "stunned":
-        e.find(Sweep)?.disarm();
         if (e.time < (e.molted ? 0.5 : e.find(Shield)?.d.stagger ?? 0)) return;
         this.shots = 0;
         return e.enter(e.molted && spray ? "spray" : "move");
@@ -46,10 +45,8 @@ export class Stand extends Behaviour<StandData> {
         return;
     }
     e.turnTo(Math.atan2(to.x, to.z), dt);
-    const sweep = e.find(Sweep);
-    sweep?.turn(dt, s);
-    // The guns wait while the beams turn.
-    if (sweep?.now) return e.find(SideGuns)?.stop();
+    // The guns wait while it gathers its wave.
+    if (e.find(Pulse)?.gather(dt, s)) return e.find(SideGuns)?.stop();
     e.beside(dt, s);
     e.fight(dt, s);
   }

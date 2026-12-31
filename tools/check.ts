@@ -17,7 +17,7 @@ export const CLASSES: readonly string[] = OBJECT_CLASSES;
 export const ENEMY_TONES = ["shell", "frame", "plate", "glow", "lens", "moltCore", "shield", "shieldEdge"];
 // The names in src/fire/index.ts and src/behaviours/index.ts. This file can't read those, because it also has to work while content/index.ts is out of date.
 export const FIRE_MODES = ["repeat", "charge", "spin"], SHOTS = ["ray", "bullet", "shell"];
-export const BEHAVIOURS = ["phases", "stand", "leap", "climb", "dash", "slash", "mortar", "attack", "extras", "dodge", "fly", "cloak", "hex", "visor", "sweep"];
+export const BEHAVIOURS = ["phases", "stand", "prowl", "leap", "climb", "dash", "slash", "mortar", "attack", "extras", "dodge", "fly", "cloak", "hex", "visor", "pulse"];
 // From src/clips.ts.
 export const MOMENTS_OF = { gun: ["idle", "run", "shot", "reload", "draw"], hands: ["idle", "run", "grenade", "melee"], enemy: ["idle", "run", "aim", "shot", "blow", "stunned"], object: ["idle", "open"] };
 export const TARGETS_OF = { gun: ["all", "gun", "slide", "lid", "mag", "right", "left"], hands: ["all", "right", "left"] };

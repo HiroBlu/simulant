@@ -5,6 +5,8 @@ import { Behaviour, type Sight } from "./behaviour.ts";
 /** Arms on its back that fire shells on their own timer, whatever the main gun is doing. */
 export interface MortarData {
   muzzles: V3[]; bones: string[]; count: number; spacing: number; flight: number; radius: number; damage: number; windup: number; cooldown: number; range: number[];
+  /** How high it flies, in metres. */
+  arc?: number;
 }
 
 export class Mortar extends Behaviour<MortarData> {
@@ -17,7 +19,7 @@ export class Mortar extends Behaviour<MortarData> {
 
   override beside(dt: number, { game, to }: Sight) {
     const { e, d: m } = this, distance = length(to);
-    if (e.molted || e.presence < 1 || e.state === "arrive") return;
+    if (e.molted || e.presence < 1 || e.state === "arrive" || e.shocked > 0) return;
     this.until -= dt;
     if (this.left > 0) {
       this.left -= dt;

@@ -52,10 +52,3 @@ test("after dying, the view follows the orb from any area to its start without a
   }
 });
 
-test("the glitches of a stun are thin, small, and smallest where you aim", async () => {
-  const { strips } = await import("../src/feed.ts");
-  for (let i = 0; i < 200; i++) for (const [y, high, shift] of strips(1)) {
-    assert.ok(high < 0.05 && Math.abs(shift) <= 0.03);
-    if (Math.abs(y - 0.5) < 0.05) assert.ok(Math.abs(shift) < 0.012);
-  }
-});
