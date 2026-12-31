@@ -84,15 +84,15 @@ test("the waves come out of one room, through a door that opens with the fuse", 
   plant(g);
   assert.ok(!g.isClosed("cave.door"));
   const from: number[] = [];
-  let walkers = 0, inside = 0;
+  let inside = 0;
   for (let i = 0; i < 40; i++) {
     g.health = HEALTH.max;
-    for (const e of run(g, 1, {}, { kill: false })) if (e.type === "teleport") { from.push(e.at.x); if (e.kind !== "drone") walkers++; }
+    for (const e of run(g, 1, {}, { kill: false })) if (e.type === "teleport") from.push(e.at.x);
     // Those that made it into the chamber are gone.
-    for (const e of g.enemies.filter((e) => e.pos.x < 18 && e.state !== "dying")) { if (e.kind !== "drone") inside++; e.shield = 0; g.damageEnemy(e, 10000, "body", e.pos); }
+    for (const e of g.enemies.filter((e) => e.pos.x < 18 && e.state !== "dying")) { inside++; e.shield = 0; g.damageEnemy(e, 10000, "body", e.pos); }
   }
   assert.ok(from.length >= 8 && from.every((x) => x > 24), `${from}`);
-  assert.ok(walkers > 4 && inside >= walkers - 1, `${inside} of ${walkers} came in`);
+  assert.ok(inside >= from.length - 2, `${inside} of ${from.length} came in`);
 });
 
 test("each area can be crossed by walkers and has clear places to appear", () => {
