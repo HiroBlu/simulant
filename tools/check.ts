@@ -1,11 +1,10 @@
 import { FORMATIONS } from "../src/formations.ts";
 import { PIECE_TYPES } from "../src/shapes.ts";
-import { BANK } from "../src/sound/bank.ts";
 
 // Finds what is wrong in the asset files: a sound that does not exist, a part on an unknown bone, a number in the wrong unit.
 // The editor runs this before it saves, `npm test` and the build run it too, and the dev server shows it on the page.
 
-export interface Content { weapons: Record<string, any>; enemies: Record<string, any>; factions: Record<string, any>; maps: Record<string, any>; player: any; abilities: any }
+export interface Content { weapons: Record<string, any>; enemies: Record<string, any>; factions: Record<string, any>; maps: Record<string, any>; sounds: Record<string, any>; player: any; abilities: any }
 
 const TONES = ["shell", "gray", "dark", "ink", "trim", "glow", "cell"];
 const GROUPS = ["body", "slide", "lid", "mag"];
@@ -24,7 +23,11 @@ const HEX = /^#[0-9a-fA-F]{6}$/;
 class Report {
   readonly problems: string[] = [];
   private file: string;
-  constructor(file: string) { this.file = file; }
+  private sounds: Set<string>;
+  constructor(file: string, all: Content) {
+    this.file = file;
+    this.sounds = new Set(Object.values(all.sounds).flatMap((f) => Object.keys(f.sounds ?? {})));
+  }
 
   say(where: string, what: string) { this.problems.push(`content/${this.file}: ${where} ${what}`); }
 
@@ -42,7 +45,7 @@ class Report {
     if (!of.includes(v as string)) this.say(where, `is ${JSON.stringify(v)}, which is not ${what}. There is ${of.join(", ")}`);
   }
 
-  sound(where: string, id: unknown) { if (!(typeof id === "string" && id in BANK)) this.say(where, `names the sound ${JSON.stringify(id)}, which does not exist`); }
+  sound(where: string, id: unknown) { if (!this.sounds.has(id as string)) this.say(where, `names the sound ${JSON.stringify(id)}, which does not exist`); }
 
   unique(where: string, list: { id?: string }[]) {
     const seen = new Set<string>();
@@ -123,6 +126,49 @@ function weapon(r: Report, w: any) {
   r.point("tilt.move", w.tilt?.move);
   pieces(r, w.parts ?? [], GROUPS);
   if (!w.parts?.some((p: any) => p.pulse !== undefined)) r.say("parts", "need at least one with a pulse, which lights up with a shot");
+}
+
+export const WAVES = ["fold", "sync", "glass", "bell", "pulse", "reese", "bit", "vox", "saw"], NOISES = ["white", "pink", "dust"], CHANNELS = ["ambience", "movement", "weapons", "rest"];
+/** The shapes a value can follow, and how many numbers each has. */
+export const CURVES: Record<string, number> = { drop: 3, glide: 3, line: 3, rise: 3, wobble: 4, beat: 4 };
+
+function sounds(r: Report, f: any) {
+  r.one("channel", f.channel, CHANNELS, "a volume slider");
+  for (const [id, s] of Object.entries<any>(f.sounds ?? {})) {
+    if (!/^[a-z][A-Za-z0-9_]*$/.test(id)) r.say(`sound "${id}"`, "must start with a small letter and have only letters, numbers and _");
+    r.number(`${id}: level`, s.level, -60, -6, "dB");
+    r.number(`${id}: seed`, s.seed, 0);
+    if (s.takes !== undefined && !(Number.isInteger(s.takes) && s.takes >= 1 && s.takes <= 12)) r.say(`${id}: takes`, "must be a whole number from 1 to 12");
+    if (s.channel) r.one(`${id}: channel`, s.channel, CHANNELS, "a volume slider");
+    if (s.loop !== undefined) r.number(`${id}: loop`, s.loop, 0.5, 30, "seconds");
+    for (const [i, t] of (s.recorded ?? []).entries()) { r.number(`${id}: recorded[${i}] start`, t[0], 0); r.number(`${id}: recorded[${i}] length`, t[1], 0.02, 10, "seconds"); }
+    if (!s.layers?.length) { r.say(`sound "${id}"`, "needs at least one layer"); continue; }
+    s.layers.forEach((l: any, i: number) => {
+      const at = `${id}: layer ${i + 1}${l.name ? ` "${l.name}"` : ""}`;
+      const curve = (what: string, c: any, low: number, high: number, unit: string) => {
+        if (c === undefined) return;
+        if (!Array.isArray(c)) return r.number(`${at} ${what}`, c, low, high, unit);
+        r.one(`${at} ${what}`, c[0], Object.keys(CURVES), "a shape");
+        if (c.length - 1 !== CURVES[c[0]]) return r.say(`${at} ${what}`, `needs ${CURVES[c[0]]} numbers after "${c[0]}"`);
+        c.slice(1).forEach((n: unknown) => r.number(`${at} ${what}`, n));
+        if (["drop", "glide", "line", "rise"].includes(c[0])) { r.number(`${at} ${what} time`, c[3], 0.0005, 60, "seconds"); if (c[0] === "glide" && (c[1] <= 0 || c[2] <= 0)) r.say(`${at} ${what}`, "can only glide between numbers above 0"); }
+      };
+      if (l.wave !== undefined) r.one(`${at} wave`, l.wave, WAVES, "a wave");
+      if (l.noise !== undefined) r.one(`${at} noise`, l.noise, NOISES, "a noise");
+      if (!l.wave && !l.noise && !l.modes?.length && !l.pulse) r.say(at, "makes no sound: give it a wave, a noise, ringing or a push");
+      r.number(`${at} gain`, l.gain, 0, 4);
+      r.number(`${at} d`, l.d, 0.0005, 20, "seconds");
+      for (const k of ["at", "a", "h"]) if (l[k] !== undefined) r.number(`${at} ${k}`, l[k], 0, 20, "seconds");
+      if (l.unison !== undefined) r.number(`${at} unison`, l.unison, 1, 9);
+      curve("pitch", l.pitch, 5, 20000, "Hz");
+      curve("morph", l.morph, 0, 1, "");
+      if (l.filter) { r.one(`${at} filter`, l.filter[0], ["low", "band", "high"], "a filter"); curve("filter", l.filter[1], 10, 20000, "Hz"); if (l.filter[2] !== undefined) r.number(`${at} filter q`, l.filter[2], 0.1, 30); }
+      if (l.comb) { curve("comb", l.comb.hz, 11, 20000, "Hz"); r.number(`${at} comb feedback`, l.comb.feedback, 0, 0.97); }
+      if (l.am) { curve("am", l.am[0], 0, 400, "times a second"); r.number(`${at} am depth`, l.am[1], 0, 1); }
+      if (l.rough) { r.number(`${at} rough`, l.rough[0], 0.5, 2000); r.number(`${at} rough depth`, l.rough[1], 0, 1); }
+      for (const [k, v] of Object.entries(l.vary ?? {})) r.number(`${at} vary.${k}`, v, 0, 0.6);
+    });
+  }
 }
 
 function voice(r: Report, v: any, complete: boolean) {
@@ -260,13 +306,13 @@ function abilities(r: Report, { id: _, name: __, ...all }: any) {
 
 /** Checks one file, given as its path in content/. */
 export function checkFile(path: string, asset: any, all: Content): string[] {
-  const r = new Report(path), [folder, file] = path.split("/");
+  const r = new Report(path, all), [folder, file] = path.split("/");
   try {
     r.gaps("", asset, /^rig\.joints\.[^.]+\.0$|^voice\.[a-zA-Z]+$/);
     if (file && asset.id !== file.slice(0, -5)) r.say("id", `is "${asset.id}", but the file is called ${file}`);
     if (file) r.number("order", asset.order);
     if (file && !asset.name) r.say("name", "is missing");
-    ({ weapons: weapon, enemies: enemy, factions: faction, maps: map } as Record<string, (r: Report, a: any, all: Content) => void>)[folder]?.(r, asset, all);
+    ({ weapons: weapon, enemies: enemy, factions: faction, maps: map, sounds: sounds } as Record<string, (r: Report, a: any, all: Content) => void>)[folder]?.(r, asset, all);
     if (folder === "player.json") player(r, asset);
     if (folder === "abilities.json") abilities(r, asset);
   } catch (error) {
@@ -276,10 +322,15 @@ export function checkFile(path: string, asset: any, all: Content): string[] {
 }
 
 export function check(content: Content): string[] {
-  const { weapons, enemies, factions, maps, player: arm, abilities } = content, out: string[] = [];
-  for (const [folder, assets] of Object.entries({ weapons, enemies, factions, maps })) for (const [id, a] of Object.entries(assets)) out.push(...checkFile(`${folder}/${id}.json`, a, content));
+  const { weapons, enemies, factions, maps, sounds, player: arm, abilities } = content, out: string[] = [];
+  for (const [folder, assets] of Object.entries({ weapons, enemies, factions, maps, sounds })) for (const [id, a] of Object.entries(assets)) out.push(...checkFile(`${folder}/${id}.json`, a, content));
   out.push(...checkFile("player.json", arm, content), ...checkFile("abilities.json", abilities, content));
   for (const slot of ["primary", "secondary", "heavy"]) if (!Object.values(weapons).some((w) => w.slot === slot)) out.push(`content/weapons: there is no ${slot} weapon`);
+  const heard = new Map<string, string>();
+  for (const f of Object.values(sounds)) for (const id of Object.keys(f.sounds ?? {})) {
+    if (heard.has(id)) out.push(`content/sounds/${f.id}.json: the sound "${id}" is also in ${heard.get(id)}.json. Every sound needs a name of its own`);
+    heard.set(id, f.id);
+  }
   if (!Object.values(maps).some((m) => !m.test)) out.push("content/maps: there is no map to publish");
   return out;
 }

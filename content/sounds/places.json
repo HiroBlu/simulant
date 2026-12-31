@@ -1,0 +1,141 @@
+{
+  "id": "places",
+  "order": 8,
+  "name": "Places",
+  "channel": "ambience",
+  "sounds": {
+    "fieldLoop": {
+      "about": "Landing field: wind moving through the grass",
+      "seed": 190,
+      "level": -31,
+      "loop": 16,
+      "layers": [
+        { "noise": "pink", "gain": 1, "d": 1, "wide": true, "am": [0.1875, 0.55], "filter": ["band", ["wobble", 330, 130, 0.125, 0], 0.5] },
+        { "noise": "white", "gain": 0.2, "d": 1, "wide": true, "rough": [6, 0.7], "am": [0.125, 0.75], "filter": ["band", ["wobble", 3000, 700, 0.1875, 2], 0.6] },
+        { "noise": "pink", "gain": 0.5, "d": 1, "wide": true, "filter": ["low", 110] }
+      ]
+    },
+    "underLoop": {
+      "about": "The under areas: still air, and something large humming behind the walls",
+      "seed": 191,
+      "level": -31,
+      "loop": 16,
+      "layers": [
+        { "wave": "reese", "morph": ["wobble", 0.5, 0.45, 0.0625, 0], "pitch": 36.7, "unison": 4, "spread": 12, "gain": 0.8, "d": 1, "wide": true, "am": [0.125, 0.5], "filter": ["low", ["wobble", 170, 60, 0.125, 0], 0.8] },
+        { "noise": "pink", "gain": 0.9, "d": 1, "wide": true, "am": [0.1875, 0.35], "filter": ["low", 210] },
+        { "noise": "pink", "gain": 0.22, "d": 1, "wide": true, "am": [0.0625, 0.7], "filter": ["band", 950, 0.9], "comb": { "hz": 73, "feedback": 0.7 } }
+      ]
+    },
+    "spireLoop": {
+      "about": "The alien city around the spire: air between towers and distant machinery",
+      "seed": 192,
+      "level": -31,
+      "loop": 16,
+      "layers": [
+        { "noise": "pink", "gain": 1, "d": 1, "wide": true, "am": [0.1875, 0.45], "filter": ["band", ["wobble", 260, 90, 0.1875, 0], 0.6] },
+        { "wave": "reese", "morph": ["wobble", 0.5, 0.45, 0.0625, 0], "pitch": 41.2, "unison": 4, "spread": 14, "gain": 0.55, "d": 1, "wide": true, "filter": ["low", ["wobble", 230, 80, 0.125, 0], 0.9] },
+        { "noise": "pink", "gain": 0.4, "d": 1, "wide": true, "am": [1.125, 0.8], "filter": ["band", 480, 1] }
+      ]
+    },
+    "summitLoop": {
+      "about": "Glass arena at the top: thin, high wind",
+      "seed": 193,
+      "level": -31,
+      "loop": 16,
+      "layers": [
+        { "noise": "pink", "gain": 1, "d": 1, "wide": true, "am": [0.3125, 0.45], "filter": ["band", ["wobble", 560, 190, 0.1875, 0], 0.9] },
+        { "noise": "white", "gain": 0.16, "d": 1, "wide": true, "am": [0.1875, 0.8], "filter": ["band", ["wobble", 2300, 500, 0.125, 0], 1.6] },
+        { "noise": "pink", "gain": 0.5, "d": 1, "wide": true, "filter": ["low", 130] }
+      ]
+    },
+    "rotorLoop": {
+      "about": "A large rotating machine, heard as you come near (repeats)",
+      "seed": 194,
+      "level": -29,
+      "loop": 6,
+      "layers": [
+        { "noise": "pink", "gain": 1, "d": 1, "wide": true, "am": [0.66667, 0.85], "filter": ["low", ["wobble", 420, 160, 0.66667, 0], 0.7] },
+        { "wave": "reese", "morph": ["wobble", 0.5, 0.4, 0.33333, 0], "pitch": 49, "unison": 4, "spread": 18, "gain": 0.7, "d": 1, "wide": true, "am": [0.66667, 0.4], "filter": ["low", 300] },
+        { "noise": "pink", "gain": 0.4, "d": 1, "wide": true, "am": [24, 0.7], "rough": [8, 0.5], "filter": ["band", 780, 1.2] }
+      ]
+    },
+    "machineLoop": {
+      "about": "A small, fast machine, heard as you come near (repeats)",
+      "seed": 195,
+      "level": -32,
+      "loop": 4,
+      "layers": [
+        { "noise": "pink", "gain": 1, "d": 1, "wide": true, "am": [16, 0.6], "filter": ["band", 520, 1] },
+        { "wave": "reese", "morph": ["wobble", 0.4, 0.3, 0.5, 0], "pitch": 98, "unison": 3, "spread": 12, "gain": 0.45, "d": 1, "wide": true, "am": [16, 0.3], "filter": ["low", 520] },
+        { "noise": "dust", "gain": 0.25, "d": 1, "wide": true, "rough": [14, 0.8], "filter": ["band", 2100, 0.8] }
+      ]
+    },
+    "gust": {
+      "about": "A gust passes",
+      "takes": 4,
+      "seed": 196,
+      "level": -29,
+      "layers": [
+        { "noise": "pink", "gain": 1, "a": 1.10173, "h": 0.3, "d": 0.6, "wide": true, "rough": [7, 0.5], "filter": ["band", ["wobble", 371.513, 130, 0.35, 5.63376], 0.6], "vary": { "pitch": 0.165 } },
+        { "noise": "white", "gain": 0.2, "a": 1.4, "h": 0.2, "d": 0.5, "wide": true, "rough": [12, 0.8], "filter": ["band", 3133.43, 0.7], "vary": { "pitch": 0.135 } }
+      ]
+    },
+    "creature": {
+      "about": "Something alive, far off in the field",
+      "takes": 6,
+      "seed": 197,
+      "level": -34,
+      "slaps": [[0.21, 0.4, 1200], [0.47, 0.25, 800]],
+      "layers": [
+        { "wave": "fold", "noise": "pink", "morph": 0.1, "pitch": ["wobble", 201.748, 9.60706, 2.5, -1.5708], "gain": 0.9, "at": 0, "a": 0.12, "h": 0.12, "d": 0.09, "rough": [34, 0.6], "filter": ["band", 422.711, 1.1], "vary": { "pitch": 0.06 } },
+        { "wave": "fold", "noise": "pink", "morph": 0.1, "pitch": ["wobble", 201.748, 9.60706, 2.5, -1.5708], "gain": 0.7, "at": 0.5245, "a": 0.12, "h": 0.12, "d": 0.09, "rough": [34, 0.6], "filter": ["band", 422.711, 1.1], "vary": { "pitch": 0.06 } }
+      ]
+    },
+    "insects": {
+      "about": "Insects in the grass",
+      "takes": 4,
+      "seed": 198,
+      "level": -37,
+      "layers": [
+        { "noise": "white", "gain": 1, "a": 0.5, "h": 0.87196, "d": 0.35, "wide": true, "am": [22.7245, 0.9], "filter": ["band", 4043.61, 5], "vary": { "pitch": 0.08 } }
+      ]
+    },
+    "drip": {
+      "about": "Water falls somewhere in the dark",
+      "takes": 5,
+      "seed": 199,
+      "level": -34,
+      "slaps": [[0.13, 0.5, 2000], [0.29, 0.35, 1400], [0.5, 0.22, 900]],
+      "layers": [
+        { "modes": [[1061.31, 1, 0.018], [1605.99, 0.4, 0.012]], "gain": 1, "d": 0.02, "vary": { "pitch": 0.28 } },
+        { "noise": "pink", "gain": 0.4, "at": 0, "a": 0.0006, "d": 0.012, "drive": 2, "filter": ["band", 338.531, 1.3], "vary": { "pitch": 0.185 } }
+      ]
+    },
+    "farGroan": {
+      "about": "The structure shifts, far away",
+      "takes": 5,
+      "seed": 200,
+      "level": -30,
+      "slaps": [[0.3, 0.4, 500], [0.7, 0.28, 380]],
+      "layers": [
+        { "modes": [[52.4118, 1, 6], [52.6215, 0.8, 6], [104.981, 0.45, 6], [105.4, 0.3, 6], [156.711, 0.16, 6], [210.696, 0.1, 6]], "gain": 0.9, "at": 0, "a": 0.7, "h": 0.4, "d": 0.7, "wide": true, "am": [3.1, 0.18], "filter": ["low", 600], "vary": { "pitch": 0.19 } },
+        { "noise": "pink", "gain": 0.6, "a": 0.5, "h": 0.3, "d": 0.5, "wide": true, "rough": [22, 0.9], "filter": ["band", 215.606, 1.6], "vary": { "pitch": 0.18 } },
+        { "pulse": 0.00531, "wave": "fold", "morph": 0.03, "gain": 0.6, "at": 0.45363, "a": 0.0006, "d": 0.25, "pitch": ["drop", 70.4184, 41.4226, 0.007], "drive": 1.6, "filter": ["low", 289.958], "vary": { "pitch": 0.025, "time": 0.26 } }
+      ]
+    },
+    "farMachine": {
+      "about": "A distant machine turns over",
+      "takes": 4,
+      "seed": 201,
+      "level": -31,
+      "slaps": [[0.26, 0.4, 600], [0.55, 0.25, 420]],
+      "layers": [
+        { "noise": "pink", "gain": 0.8, "at": 0, "a": 0.35, "h": 0.7, "d": 0.14, "am": [["line", 14.1227, 17.6, 1.4], 0.75], "filter": ["band", 466.904, 1.8], "vary": { "pitch": 0.075 } },
+        { "pulse": 0.00487, "wave": "fold", "morph": 0.03, "gain": 0.9, "at": 1.35, "a": 0.0006, "d": 0.18, "pitch": ["drop", 76.8525, 45.2073, 0.007], "drive": 1.6, "filter": ["low", 316.451], "vary": { "pitch": 0.03 } },
+        { "modes": [[96.8684, 0.96467, 0.063], [159.95, 0.44717, 0.03938], [214.898, 0.34987, 0.02864], [260.358, 0.28827, 0.0225], [290.015, 0.16609, 0.01853], [353.337, 0.15668, 0.01575], [400.073, 0.21297, 0.0137], [510.845, 0.12788, 0.01212]], "gain": 0.3, "at": 1.36, "a": 0.0004, "h": 0.09, "d": 0.072, "drive": 1.5, "filter": ["low", 5200], "vary": { "pitch": 0.175 } },
+        { "noise": "pink", "gain": 0.54, "at": 1.36, "a": 0.0006, "d": 0.0345, "drive": 2, "filter": ["band", 87.4414, 1.3], "vary": { "pitch": 0.16 } },
+        { "noise": "white", "gain": 0.27, "at": 1.36, "a": 0.0003, "d": 0.002, "drive": 1.5, "filter": ["band", 3300, 0.6] }
+      ]
+    }
+  }
+}

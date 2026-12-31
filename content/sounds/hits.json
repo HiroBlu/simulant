@@ -1,0 +1,139 @@
+{
+  "id": "hits",
+  "order": 4,
+  "name": "Hits",
+  "channel": "rest",
+  "sounds": {
+    "hit": {
+      "about": "Your shot burns into armour",
+      "takes": 6,
+      "seed": 105,
+      "level": -26,
+      "layers": [
+        { "noise": "white", "gain": 0.8, "at": 0, "a": 0.0003, "d": 0.005, "drive": 1.5, "filter": ["band", 2357.47, 0.6], "vary": { "pitch": 0.07 } },
+        { "noise": "pink", "gain": 1, "at": 0, "a": 0.0006, "d": 0.022, "drive": 2, "filter": ["band", 489.718, 1.3], "vary": { "pitch": 0.16 } },
+        { "noise": "white", "gain": 0.55, "a": 0.001, "h": 0.006, "d": 0.03, "wide": true, "rough": [160, 0.95], "filter": ["band", 3474, 0.8], "vary": { "pitch": 0.12 } }
+      ]
+    },
+    "hitHead": {
+      "about": "Critical hit, your shot hits the head: a hard snap and a short ring of metal",
+      "takes": 5,
+      "seed": 106,
+      "level": -20,
+      "squash": 0.2,
+      "layers": [
+        { "noise": "white", "gain": 1.4, "at": 0, "a": 0.0003, "d": 0.012, "drive": 1.5, "filter": ["band", 3800, 0.6] },
+        { "modes": [[399.079, 0.69098, 0.049], [648.886, 0.32835, 0.03063], [852.391, 0.44276, 0.02227], [1058.96, 0.30548, 0.0175], [1161.58, 0.18821, 0.01441], [1416.38, 0.14707, 0.01225], [1619.79, 0.2061, 0.01065], [2099.8, 0.18331, 0.00942]], "gain": 0.45, "at": 0, "a": 0.0004, "h": 0.07, "d": 0.056, "drive": 1.5, "filter": ["low", 5200], "vary": { "pitch": 0.035 } },
+        { "noise": "pink", "gain": 0.81, "at": 0, "a": 0.0006, "d": 0.0295, "drive": 2, "filter": ["band", 360.04, 1.3], "vary": { "pitch": 0.05 } },
+        { "noise": "white", "gain": 0.405, "at": 0, "a": 0.0003, "d": 0.002, "drive": 1.5, "filter": ["band", 3300, 0.6] },
+        { "noise": "pink", "gain": 0.7, "at": 0, "a": 0.0006, "d": 0.022, "drive": 2, "filter": ["band", 612.683, 1.3], "vary": { "pitch": 0.015 } },
+        { "noise": "dust", "gain": 0.45, "at": 0.004, "a": 0.002, "d": 0.06, "wide": true, "rough": [30, 0.8], "filter": ["band", 3600, 0.7] }
+      ]
+    },
+    "hitShield": {
+      "about": "Your shot is stopped by an energy shield",
+      "takes": 6,
+      "seed": 107,
+      "level": -26,
+      "layers": [
+        { "noise": "white", "gain": 0.8, "a": 0.001, "d": 0.03, "wide": true, "filter": ["band", 1330.44, 0.7], "vary": { "pitch": 0.105 } },
+        { "pulse": 0.00261, "wave": "fold", "morph": 0.03, "gain": 0.6, "at": 0, "a": 0.0006, "d": 0.03, "pitch": ["drop", 143.387, 84.3455, 0.007], "drive": 1.6, "filter": ["low", 590.418], "vary": { "pitch": 0.045 } },
+        { "modes": [[231.481, 1, 6], [232.407, 0.8, 6], [463.656, 0.45, 6], [465.508, 0.3, 6], [692.127, 0.16, 6], [930.552, 0.1, 6]], "gain": 0.25, "at": 0, "a": 0.003, "h": 0.01, "d": 0.06, "wide": true, "am": [3.1, 0.18], "filter": ["low", 1800], "vary": { "pitch": 0.02 } }
+      ]
+    },
+    "wallHit": {
+      "about": "A shot burns into a wall",
+      "takes": 6,
+      "seed": 108,
+      "level": -29,
+      "layers": [
+        { "noise": "pink", "gain": 0.9, "at": 0, "a": 0.0006, "d": 0.02, "drive": 2, "filter": ["band", 332.758, 1.3], "vary": { "pitch": 0.25 } },
+        { "noise": "white", "gain": 0.7, "a": 0.001, "h": 0.01, "d": 0.06, "wide": true, "rough": [150, 0.95], "filter": ["band", ["drop", 4780.82, 1500, 0.06], 0.7], "vary": { "pitch": 0.175 } }
+      ]
+    },
+    "kill": {
+      "about": "Kill confirmed: a short, final thud",
+      "takes": 4,
+      "seed": 109,
+      "level": -20,
+      "squash": 0.25,
+      "layers": [
+        { "pulse": 0.0037, "wave": "fold", "morph": 0.03, "gain": 1, "at": 0, "a": 0.0006, "d": 0.1, "pitch": ["drop", 101.101, 59.4713, 0.007], "drive": 1.6, "filter": ["low", 416.299], "vary": { "pitch": 0.03 } },
+        { "noise": "pink", "gain": 0.8, "at": 0, "a": 0.0006, "d": 0.03, "drive": 2, "filter": ["band", 343.38, 1.3], "vary": { "pitch": 0.025 } },
+        { "noise": "white", "gain": 0.6, "at": 0, "a": 0.0003, "d": 0.005, "drive": 1.5, "filter": ["band", 2400, 0.6] },
+        { "noise": "dust", "gain": 0.25, "at": 0.02, "a": 0.01, "d": 0.1, "wide": true, "rough": [30, 0.8], "filter": ["band", 2200, 0.7] }
+      ]
+    },
+    "killCore": {
+      "about": "Headshot kill: the kill's thud, with the head ringing as it bursts",
+      "takes": 4,
+      "seed": 110,
+      "level": -17,
+      "squash": 0.35,
+      "drive": 1.2,
+      "layers": [
+        { "pulse": 0.00449, "wave": "fold", "morph": 0.03, "gain": 0.8, "at": 0, "a": 0.0006, "d": 0.13, "pitch": ["drop", 83.2375, 48.9633, 0.007], "drive": 1.6, "filter": ["low", 342.743], "vary": { "pitch": 0.035 } },
+        { "noise": "white", "gain": 1.2, "at": 0, "a": 0.0003, "d": 0.009, "drive": 1.5, "filter": ["band", 3400, 0.6] },
+        { "noise": "pink", "gain": 0.8, "at": 0, "a": 0.0006, "d": 0.04, "drive": 2, "filter": ["band", 407.123, 1.3], "vary": { "pitch": 0.045 } },
+        { "modes": [[382.636, 0.92889, 0.077], [611.785, 0.63719, 0.04813], [817.457, 0.34356, 0.035], [996.963, 0.36273, 0.0275], [1103.25, 0.247, 0.02265], [1351.5, 0.20379, 0.01925], [1576.72, 0.211, 0.01674], [1954.26, 0.1187, 0.01481]], "gain": 0.35, "at": 0.004, "a": 0.0004, "h": 0.11, "d": 0.088, "drive": 1.5, "filter": ["low", 5200], "vary": { "pitch": 0.05 } },
+        { "noise": "pink", "gain": 0.63, "at": 0.004, "a": 0.0006, "d": 0.0395, "drive": 2, "filter": ["band", 338.474, 1.3], "vary": { "pitch": 0.05 } },
+        { "noise": "white", "gain": 0.315, "at": 0.004, "a": 0.0003, "d": 0.002, "drive": 1.5, "filter": ["band", 3300, 0.6] },
+        { "noise": "white", "gain": 0.6, "a": 0.003, "d": 0.1, "wide": true, "rough": [70, 0.7], "filter": ["low", ["drop", 7000, 800, 0.08]] },
+        { "modes": [[147.498, 1, 6], [148.088, 0.8, 6], [295.438, 0.45, 6], [296.618, 0.3, 6], [441.018, 0.16, 6], [592.94, 0.1, 6]], "gain": 0.2, "at": 0.01, "a": 0.02, "h": 0.05, "d": 0.25, "wide": true, "am": [3.1, 0.18], "filter": ["low", 1300], "vary": { "pitch": 0.005 } }
+      ]
+    },
+    "hurt": {
+      "about": "You are hit",
+      "takes": 5,
+      "seed": 111,
+      "level": -17,
+      "squash": 0.35,
+      "drive": 1.4,
+      "layers": [
+        { "pulse": 0.00381, "wave": "fold", "morph": 0.03, "gain": 1, "at": 0, "a": 0.0006, "d": 0.09, "pitch": ["drop", 98.0491, 57.6759, 0.007], "drive": 1.6, "filter": ["low", 403.732], "vary": { "pitch": 0.045 } },
+        { "noise": "pink", "gain": 1, "at": 0, "a": 0.0006, "d": 0.05, "drive": 2, "filter": ["band", 224.349, 1.3], "vary": { "pitch": 0.01 } },
+        { "noise": "pink", "gain": 0.5, "a": 0.001, "d": 0.05, "drive": 3, "filter": ["low", 1800] }
+      ]
+    },
+    "lowHealthLoop": {
+      "about": "Health is low (repeats)",
+      "seed": 112,
+      "level": -26,
+      "loop": 1.7,
+      "layers": [
+        { "wave": "fold", "morph": 0.05, "gain": 1, "d": 1, "drive": 1.6, "pitch": 47, "filter": ["low", ["beat", 20, 300, 0.42, 1.7]] },
+        { "wave": "fold", "morph": 0.05, "gain": 0.7, "d": 1, "drive": 1.6, "pitch": 47, "filter": ["low", ["beat", 20, 300, 0.72, 1.7]] },
+        { "noise": "pink", "gain": 0.12, "d": 1, "wide": true, "am": [0.58823, 0.8], "filter": ["band", 420, 0.8] }
+      ]
+    },
+    "regen": {
+      "about": "Health starts to return",
+      "seed": 113,
+      "level": -30,
+      "layers": [
+        { "modes": [[110, 1, 6], [110.44, 0.8, 6], [220.33, 0.45, 6], [221.21, 0.3, 6], [328.9, 0.16, 6], [442.2, 0.1, 6]], "gain": 0.8, "at": 0, "a": 0.5, "h": 0.1, "d": 0.35, "wide": true, "am": [3.1, 0.18], "filter": ["low", 900] },
+        { "noise": "pink", "gain": 0.4, "at": 0, "a": 0.27, "h": 0.072, "d": 0.198, "wide": true, "filter": ["band", ["glide", 260, 520, 0.9], 0.7] }
+      ]
+    },
+    "dazed": {
+      "about": "You are stunned for two seconds: a crack of electricity, then your armour hums and stutters until the current sinks away",
+      "takes": 3,
+      "seed": 133,
+      "level": -19,
+      "squash": 0.2,
+      "layers": [
+        { "noise": "white", "gain": 1.3, "a": 0.0006, "d": 0.022, "drive": 3, "wide": true, "filter": ["high", 1100] },
+        { "noise": "white", "gain": 1, "at": 0.045, "a": 0.0008, "d": 0.03, "drive": 3, "wide": true, "rough": [140, 0.9], "filter": ["band", 3448.29, 0.6], "vary": { "pitch": 0.01 } },
+        { "wave": "reese", "morph": ["wobble", 0.5, 0.35, 1.7, 0], "pitch": ["glide", 196.25, 87, 2], "unison": 4, "spread": 36, "gain": 0.8, "a": 0.03, "h": 1.15, "d": 0.27, "wide": true, "rough": [23, 0.8], "drive": 1.6, "filter": ["low", ["glide", 2400, 380, 1.9], 0.9], "vary": { "pitch": 0.01 } },
+        { "noise": "white", "gain": 0.3, "a": 0.005, "h": 0.9, "d": 0.3, "wide": true, "rough": [31, 0.97], "filter": ["band", ["glide", 2600, 1300, 1.8], 0.7] },
+        { "noise": "white", "gain": 0.89339, "at": 0.21499, "a": 0.001, "h": 0.012, "d": 0.03, "wide": true, "drive": 2.5, "rough": [109.132, 0.95], "filter": ["band", 2761.93, 0.7], "vary": { "pitch": 0.115, "time": 0.125, "gain": 0.14 } },
+        { "noise": "white", "gain": 0.72914, "at": 0.40379, "a": 0.001, "h": 0.012, "d": 0.03, "wide": true, "drive": 2.5, "rough": [152.766, 0.95], "filter": ["band", 2875.69, 0.7], "vary": { "pitch": 0.13, "time": 0.055, "gain": 0.09 } },
+        { "noise": "white", "gain": 0.60614, "at": 0.69241, "a": 0.001, "h": 0.012, "d": 0.03, "wide": true, "drive": 2.5, "rough": [110.68, 0.95], "filter": ["band", 3062.55, 0.7], "vary": { "pitch": 0.08, "time": 0.06, "gain": 0.11 } },
+        { "noise": "white", "gain": 0.55587, "at": 0.83622, "a": 0.001, "h": 0.012, "d": 0.03, "wide": true, "drive": 2.5, "rough": [123.244, 0.95], "filter": ["band", 3004.28, 0.7], "vary": { "pitch": 0.095, "time": 0.1, "gain": 0.21 } },
+        { "noise": "white", "gain": 0.31907, "at": 1.20801, "a": 0.001, "h": 0.012, "d": 0.03, "wide": true, "drive": 2.5, "rough": [123.985, 0.95], "filter": ["band", 2805.77, 0.7], "vary": { "pitch": 0.14, "time": 0.085, "gain": 0.105 } },
+        { "noise": "white", "gain": 0.2412, "at": 1.42055, "a": 0.001, "h": 0.012, "d": 0.03, "wide": true, "drive": 2.5, "rough": [147.001, 0.95], "filter": ["band", 3023.7, 0.7], "vary": { "pitch": 0.145, "time": 0.01, "gain": 0.175 } },
+        { "modes": [[1174.7, 1, 6], [1179.4, 0.8, 6], [2352.92, 0.45, 6], [2362.32, 0.3, 6], [3512.35, 0.16, 6], [4722.29, 0.1, 6]], "gain": 0.12, "at": 0.02, "a": 0.05, "h": 0.6, "d": 0.4, "wide": true, "am": [3.1, 0.18], "filter": ["low", 3000] }
+      ]
+    }
+  }
+}

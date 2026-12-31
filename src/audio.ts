@@ -1,8 +1,8 @@
 import { ABILITIES, type AbilityId } from "./abilities/files.ts";
 import { FACTIONS, type Moment, type Voice } from "./factions.ts";
 import { ENEMIES } from "./models.ts";
-import { BANK, type SoundId } from "./sound/bank.ts";
-import { Mixer, type Channel, type Place, type PlayOptions } from "./sound/mixer.ts";
+import { BANK, type Channel, type SoundId } from "./sound/bank.ts";
+import { Mixer, type Place, type PlayOptions } from "./sound/mixer.ts";
 import { Music, type Mood } from "./sound/music.ts";
 import { WEAPONS, type Weapon, type WeaponId } from "./weapons.ts";
 

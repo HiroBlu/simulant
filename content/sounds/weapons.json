@@ -1,0 +1,347 @@
+{
+  "id": "weapons",
+  "order": 0,
+  "name": "Weapons",
+  "channel": "weapons",
+  "sounds": {
+    "tizona": {
+      "about": "TIZONA, paired hand cannons: a heavy, burning bolt from each hand",
+      "takes": 5,
+      "seed": 27,
+      "level": -10.5,
+      "drive": 1.4,
+      "squash": 0.4,
+      "slaps": [[0.09, 0.26, 1700], [0.2, 0.17, 1100], [0.35, 0.1, 750]],
+      "layers": [
+        { "wave": "glass", "morph": ["drop", 0.55, 0.1, 0.042], "pitch": ["drop", 1954.49, 370.466, 0.042], "unison": 3, "spread": 16, "gain": 0.65, "a": 0.0008, "h": 0.042, "d": 0.063, "wide": true, "drive": 1.3, "filter": ["low", 9500], "vary": { "pitch": 0.02 } },
+        { "modes": [[555.048, 1, 0.1008], [1286.08, 0.625, 0.0861], [2349.39, 0.45455, 0.0714], [3657.43, 0.35714, 0.0567]], "gain": 0.3, "a": 0.0008, "h": 0.084, "d": 0.0756, "wide": true, "filter": ["high", 700], "vary": { "pitch": 0.03 } },
+        { "pulse": 0.00236, "gain": 0.8, "a": 0.0015, "d": 0.0765, "drive": 2, "filter": ["low", 900] },
+        { "pulse": 0.00325, "wave": "fold", "morph": 0.03, "gain": 0.9, "at": 0, "a": 0.0006, "d": 0.1105, "pitch": ["drop", 115.043, 67.6725, 0.007], "drive": 1.6, "filter": ["low", 473.708], "vary": { "pitch": 0.02 } },
+        { "wave": "reese", "noise": "pink", "morph": 0.47923, "pitch": 109.577, "unison": 5, "spread": 55, "gain": 1, "a": 0.0015, "h": 0.02975, "d": 0.085, "wide": true, "drive": 2.4, "rough": [75, 0.5], "filter": ["low", ["drop", 5200, 550, 0.0595], 0.8], "vary": { "pitch": 0.01 } },
+        { "wave": "fold", "morph": 0.3, "pitch": 327.733, "fm": { "ratio": 1.414, "depth": ["drop", 6, 1, 0.051] }, "gain": 0.55, "a": 0.001, "h": 0.006, "d": 0.0425, "wide": true, "rough": [140, 0.7], "filter": ["band", 1955, 0.5], "vary": { "pitch": 0.075 } },
+        { "noise": "white", "gain": 0.55, "a": 0.002, "h": 0.034, "d": 0.085, "wide": true, "drive": 2, "rough": [170, 0.95], "filter": ["band", ["drop", 4979.77, 1300, 0.085], 0.6], "vary": { "pitch": 0.09 } },
+        { "noise": "pink", "gain": 0.36, "at": 0.015, "a": 0.02, "d": 0.255, "wide": true, "rough": [60, 0.9], "filter": ["band", ["drop", 2000, 520, 0.2125], 0.7] },
+        { "wave": "reese", "morph": ["wobble", 0.5, 0.4, 2.3, 0], "pitch": 53.2832, "unison": 4, "spread": 34, "gain": 0.3, "at": 0.005, "a": 0.01, "h": 0.085, "d": 0.17, "wide": true, "rough": [46, 0.6], "drive": 2, "filter": ["low", 900, 0.9], "vary": { "pitch": 0.04 } }
+      ]
+    },
+    "joyeuse": {
+      "about": "JOYEUSE, auto rifle: a steady stream of bright bolts",
+      "takes": 8,
+      "seed": 28,
+      "level": -15,
+      "drive": 1.3,
+      "squash": 0.25,
+      "slaps": [[0.08, 0.14, 1400]],
+      "layers": [
+        { "wave": "glass", "morph": ["drop", 0.55, 0.1, 0.028], "pitch": ["drop", 2532.53, 654.141, 0.028], "unison": 3, "spread": 16, "gain": 0.7, "a": 0.0008, "h": 0.028, "d": 0.042, "wide": true, "drive": 1.3, "filter": ["low", 9500], "vary": { "pitch": 0.03 } },
+        { "modes": [[974.505, 1, 0.0672], [2282.24, 0.625, 0.0574], [4143.95, 0.45455, 0.0476], [6451.54, 0.35714, 0.0378]], "gain": 0.28, "a": 0.0008, "h": 0.056, "d": 0.0504, "wide": true, "filter": ["high", 700], "vary": { "pitch": 0.03 } },
+        { "pulse": 0.00167, "gain": 0.8, "a": 0.0015, "d": 0.0306, "drive": 2, "filter": ["low", 900] },
+        { "pulse": 0.00225, "wave": "fold", "morph": 0.03, "gain": 0.9, "at": 0, "a": 0.0006, "d": 0.0442, "pitch": ["drop", 166.288, 97.8164, 0.007], "drive": 1.6, "filter": ["low", 684.714], "vary": { "pitch": 0.045 } },
+        { "wave": "reese", "noise": "pink", "morph": 0.46596, "pitch": 153.62, "unison": 5, "spread": 55, "gain": 1, "a": 0.0015, "h": 0.0119, "d": 0.034, "wide": true, "drive": 2.4, "rough": [75, 0.5], "filter": ["low", ["drop", 6500, 778, 0.0238], 0.8], "vary": { "pitch": 0.015 } },
+        { "wave": "fold", "morph": 0.3, "pitch": 476.598, "fm": { "ratio": 1.414, "depth": ["drop", 6, 1, 0.0204] }, "gain": 0.4, "a": 0.001, "h": 0.006, "d": 0.017, "wide": true, "rough": [140, 0.7], "filter": ["band", 2022.83, 0.5], "vary": { "pitch": 0.08 } },
+        { "noise": "white", "gain": 0.4, "a": 0.002, "h": 0.0136, "d": 0.034, "wide": true, "drive": 2, "rough": [170, 0.95], "filter": ["band", ["drop", 4926.2, 1300, 0.034], 0.6], "vary": { "pitch": 0.07 } },
+        { "noise": "pink", "gain": 0.18, "at": 0.015, "a": 0.02, "d": 0.102, "wide": true, "rough": [60, 0.9], "filter": ["band", ["drop", 2000, 520, 0.085], 0.7] },
+        { "wave": "reese", "morph": ["wobble", 0.5, 0.4, 2.3, 0], "pitch": 77.9089, "unison": 4, "spread": 34, "gain": 0.15, "at": 0.005, "a": 0.01, "h": 0.034, "d": 0.068, "wide": true, "rough": [46, 0.6], "drive": 2, "filter": ["low", 900, 0.9], "vary": { "pitch": 0.04 } }
+      ]
+    },
+    "colada": {
+      "about": "COLADA, pulse rifle: one sharp, electric pew of the burst",
+      "takes": 8,
+      "seed": 29,
+      "level": -14,
+      "drive": 1.4,
+      "squash": 0.3,
+      "slaps": [[0.09, 0.2, 2000], [0.21, 0.1, 1200]],
+      "layers": [
+        { "wave": "glass", "morph": ["drop", 0.55, 0.1, 0.025], "pitch": ["drop", 3030.89, 836.944, 0.025], "unison": 3, "spread": 16, "gain": 0.8, "a": 0.0008, "h": 0.025, "d": 0.0375, "wide": true, "drive": 1.3, "filter": ["low", 9500], "vary": { "pitch": 0.055 } },
+        { "modes": [[1259.41, 1, 0.06], [2906.82, 0.625, 0.05125], [5381.53, 0.45455, 0.0425], [8310.21, 0.35714, 0.03375]], "gain": 0.45, "a": 0.0008, "h": 0.05, "d": 0.045, "wide": true, "filter": ["high", 700], "vary": { "pitch": 0.03 } },
+        { "pulse": 0.00133, "gain": 0.8, "a": 0.0015, "d": 0.0288, "drive": 2, "filter": ["low", 900] },
+        { "pulse": 0.00177, "wave": "fold", "morph": 0.03, "gain": 0.9, "at": 0, "a": 0.0006, "d": 0.0416, "pitch": ["drop", 211.073, 124.161, 0.007], "drive": 1.6, "filter": ["low", 869.124], "vary": { "pitch": 0.04 } },
+        { "wave": "reese", "noise": "pink", "morph": 0.47743, "pitch": 195.806, "unison": 5, "spread": 55, "gain": 1, "a": 0.0015, "h": 0.0112, "d": 0.032, "wide": true, "drive": 2.4, "rough": [75, 0.5], "filter": ["low", ["drop", 9500, 980, 0.0224], 0.8], "vary": { "pitch": 0.015 } },
+        { "wave": "fold", "morph": 0.3, "pitch": 594.887, "fm": { "ratio": 1.414, "depth": ["drop", 6, 1, 0.0192] }, "gain": 1, "a": 0.001, "h": 0.006, "d": 0.016, "wide": true, "rough": [140, 0.7], "filter": ["band", 1944.47, 0.5], "vary": { "pitch": 0.075 } },
+        { "noise": "white", "gain": 0.75, "a": 0.002, "h": 0.0128, "d": 0.032, "wide": true, "drive": 2, "rough": [170, 0.95], "filter": ["band", ["drop", 4933.15, 1300, 0.032], 0.6], "vary": { "pitch": 0.085 } },
+        { "noise": "pink", "gain": 0.24, "at": 0.015, "a": 0.02, "d": 0.096, "wide": true, "rough": [60, 0.9], "filter": ["band", ["drop", 2000, 520, 0.08], 0.7] },
+        { "wave": "reese", "morph": ["wobble", 0.5, 0.4, 2.3, 0], "pitch": 95.4103, "unison": 4, "spread": 34, "gain": 0.2, "at": 0.005, "a": 0.01, "h": 0.032, "d": 0.064, "wide": true, "rough": [46, 0.6], "drive": 2, "filter": ["low", 900, 0.9], "vary": { "pitch": 0.045 } }
+      ]
+    },
+    "curtana": {
+      "about": "CURTANA, SMG: fast, high and glassy, a quick pew over a tight spark",
+      "takes": 8,
+      "seed": 30,
+      "level": -17.5,
+      "drive": 1.3,
+      "squash": 0.2,
+      "layers": [
+        { "wave": "glass", "morph": ["drop", 0.55, 0.1, 0.02], "pitch": ["drop", 3656.56, 996.72, 0.02], "unison": 3, "spread": 16, "gain": 0.85, "a": 0.0008, "h": 0.02, "d": 0.03, "wide": true, "drive": 1.3, "filter": ["low", 9500], "vary": { "pitch": 0.035 } },
+        { "modes": [[1496.54, 1, 0.048], [3471.74, 0.625, 0.041], [6347.13, 0.45455, 0.034], [9945.85, 0.35714, 0.027]], "gain": 0.4, "a": 0.0008, "h": 0.04, "d": 0.036, "wide": true, "filter": ["high", 700], "vary": { "pitch": 0.035 } },
+        { "pulse": 0.00118, "gain": 0.8, "a": 0.0015, "d": 0.0171, "drive": 2, "filter": ["low", 900] },
+        { "pulse": 0.00158, "wave": "fold", "morph": 0.03, "gain": 0.9, "at": 0, "a": 0.0006, "d": 0.0247, "pitch": ["drop", 236.595, 139.173, 0.007], "drive": 1.6, "filter": ["low", 974.213], "vary": { "pitch": 0.035 } },
+        { "wave": "reese", "noise": "pink", "morph": 0.36804, "pitch": 218.964, "unison": 5, "spread": 55, "gain": 1, "a": 0.0015, "h": 0.00665, "d": 0.019, "wide": true, "drive": 2.4, "rough": [75, 0.5], "filter": ["low", ["drop", 9000, 1100, 0.0133], 0.8], "vary": { "pitch": 0.015 } },
+        { "wave": "fold", "morph": 0.3, "pitch": 665.863, "fm": { "ratio": 1.414, "depth": ["drop", 6, 1, 0.0114] }, "gain": 0.6, "a": 0.001, "h": 0.006, "d": 0.0095, "wide": true, "rough": [140, 0.7], "filter": ["band", 2047.16, 0.5], "vary": { "pitch": 0.08 } },
+        { "noise": "white", "gain": 0.7, "a": 0.002, "h": 0.0076, "d": 0.019, "wide": true, "drive": 2, "rough": [170, 0.95], "filter": ["band", ["drop", 4676.55, 1300, 0.019], 0.6], "vary": { "pitch": 0.045 } },
+        { "noise": "pink", "gain": 0.09, "at": 0.015, "a": 0.02, "d": 0.057, "wide": true, "rough": [60, 0.9], "filter": ["band", ["drop", 2000, 520, 0.0475], 0.7] },
+        { "wave": "reese", "morph": ["wobble", 0.5, 0.4, 2.3, 0], "pitch": 112.975, "unison": 4, "spread": 34, "gain": 0.075, "at": 0.005, "a": 0.01, "h": 0.019, "d": 0.038, "wide": true, "rough": [46, 0.6], "drive": 2, "filter": ["low", 900, 0.9], "vary": { "pitch": 0.045 } }
+      ]
+    },
+    "tilida": {
+      "about": "TILIDA, scout rifle: one hard crack with a deep push under it",
+      "takes": 5,
+      "seed": 31,
+      "level": -11,
+      "drive": 1.35,
+      "squash": 0.35,
+      "slaps": [[0.1, 0.2, 1500], [0.24, 0.12, 900]],
+      "layers": [
+        { "wave": "saw", "morph": 1, "pitch": ["glide", 505.37, 64, 0.24], "gain": 0.72, "a": 0.002, "d": 0.03, "filter": ["low", 1650, 1.8], "vary": { "pitch": 0.035 } },
+        { "noise": "white", "gain": 0.52, "a": 0.001, "d": 0.011, "wide": true, "filter": ["band", 2481.04, 1.3], "vary": { "pitch": 0.055 } },
+        { "wave": "fold", "morph": 0, "pitch": ["glide", 135, 38, 0.32], "gain": 0.55, "a": 0.003, "d": 0.04, "filter": ["low", 280, 1] }
+      ]
+    },
+    "durendal": {
+      "about": "DURENDAL, shotgun: a wide wall of plasma tears loose",
+      "takes": 5,
+      "seed": 32,
+      "level": -9,
+      "drive": 1.8,
+      "squash": 0.5,
+      "slaps": [[0.07, 0.28, 1600], [0.17, 0.2, 1000], [0.31, 0.12, 700]],
+      "layers": [
+        { "wave": "glass", "morph": ["drop", 0.55, 0.1, 0.05], "pitch": ["drop", 1615.61, 308.268, 0.05], "unison": 3, "spread": 16, "gain": 0.5, "a": 0.0008, "h": 0.05, "d": 0.075, "wide": true, "drive": 1.3, "filter": ["low", 9500], "vary": { "pitch": 0.04 } },
+        { "modes": [[466.796, 1, 0.12], [1074.76, 0.625, 0.1025], [1966.76, 0.45455, 0.085], [3085.73, 0.35714, 0.0675]], "gain": 0.25, "a": 0.0008, "h": 0.1, "d": 0.09, "wide": true, "filter": ["high", 700], "vary": { "pitch": 0.03 } },
+        { "pulse": 0.00298, "gain": 0.8, "a": 0.0015, "d": 0.108, "drive": 2, "filter": ["low", 900] },
+        { "pulse": 0.00409, "wave": "fold", "morph": 0.03, "gain": 0.9, "at": 0, "a": 0.0006, "d": 0.156, "pitch": ["drop", 91.4181, 53.7753, 0.007], "drive": 1.6, "filter": ["low", 376.427], "vary": { "pitch": 0.045 } },
+        { "wave": "reese", "noise": "pink", "morph": 0.38177, "pitch": 87.8032, "unison": 5, "spread": 55, "gain": 1, "a": 0.0015, "h": 0.042, "d": 0.12, "wide": true, "drive": 2.4, "rough": [75, 0.5], "filter": ["low", ["drop", 7000, 436.5, 0.084], 0.8], "vary": { "pitch": 0.005 } },
+        { "wave": "fold", "morph": 0.3, "pitch": 264.163, "fm": { "ratio": 1.414, "depth": ["drop", 6, 1, 0.072] }, "gain": 0.6, "a": 0.001, "h": 0.006, "d": 0.06, "wide": true, "rough": [140, 0.7], "filter": ["band", 1986.83, 0.5], "vary": { "pitch": 0.075 } },
+        { "noise": "white", "gain": 0.8, "a": 0.002, "h": 0.048, "d": 0.12, "wide": true, "drive": 2, "rough": [170, 0.95], "filter": ["band", ["drop", 4575.23, 1300, 0.12], 0.6], "vary": { "pitch": 0.08 } },
+        { "noise": "pink", "gain": 0.42, "at": 0.015, "a": 0.02, "d": 0.36, "wide": true, "rough": [60, 0.9], "filter": ["band", ["drop", 2000, 520, 0.3], 0.7] },
+        { "wave": "reese", "morph": ["wobble", 0.5, 0.4, 2.3, 0], "pitch": 43.4273, "unison": 4, "spread": 34, "gain": 0.35, "at": 0.005, "a": 0.01, "h": 0.12, "d": 0.24, "wide": true, "rough": [46, 0.6], "drive": 2, "filter": ["low", 900, 0.9], "vary": { "pitch": 0.025 } },
+        { "noise": "white", "gain": 0.6, "at": 0.00779, "a": 0.0008, "d": 0.016, "wide": true, "drive": 3, "rough": [200, 0.8], "filter": ["band", 3303.14, 0.8], "vary": { "pitch": 0.39, "time": 0.335 } },
+        { "noise": "white", "gain": 0.6, "at": 0.00975, "a": 0.0008, "d": 0.016, "wide": true, "drive": 3, "rough": [200, 0.8], "filter": ["band", 2568.64, 0.8], "vary": { "pitch": 0.23, "time": 0.305 } },
+        { "noise": "white", "gain": 0.6, "at": 0.02149, "a": 0.0008, "d": 0.016, "wide": true, "drive": 3, "rough": [200, 0.8], "filter": ["band", 2027.97, 0.8], "vary": { "pitch": 0.325, "time": 0.26 } },
+        { "noise": "white", "gain": 0.6, "at": 0.03602, "a": 0.0008, "d": 0.016, "wide": true, "drive": 3, "rough": [200, 0.8], "filter": ["band", 2143.61, 0.8], "vary": { "pitch": 0.355, "time": 0.315 } }
+      ]
+    },
+    "hauteclere": {
+      "about": "HAUTECLERE, railgun: the air splits, and the charge burns off across the valley",
+      "takes": 4,
+      "seed": 33,
+      "level": -8.5,
+      "drive": 1.9,
+      "squash": 0.5,
+      "slaps": [[0.13, 0.36, 2400], [0.29, 0.2, 1500]],
+      "layers": [
+        { "wave": "glass", "morph": ["drop", 0.55, 0.1, 0.04025], "pitch": ["drop", 3801.94, 525.838, 0.04025], "unison": 3, "spread": 16, "gain": 0.5, "a": 0.0008, "h": 0.04025, "d": 0.06038, "wide": true, "drive": 1.3, "filter": ["low", 9500], "vary": { "pitch": 0.015 } },
+        { "modes": [[794.517, 1, 0.0966], [1822.05, 0.625, 0.08251], [3357.48, 0.45455, 0.06843], [5212.78, 0.35714, 0.05434]], "gain": 0.45, "a": 0.0008, "h": 0.0805, "d": 0.07245, "wide": true, "filter": ["high", 700], "vary": { "pitch": 0.015 } },
+        { "pulse": 0.00322, "noise": "white", "gain": 1, "a": 0.0001, "d": 0.03, "drive": 4, "filter": ["low", ["drop", 16000, 700, 0.03]] },
+        { "noise": "white", "gain": 0.7, "a": 0.0001, "d": 0.005, "drive": 4, "filter": ["high", 3000] },
+        { "pulse": 0.00568, "wave": "fold", "morph": 0.03, "gain": 1, "at": 0, "a": 0.0006, "d": 0.207, "pitch": ["drop", 65.8424, 38.7308, 0.007], "drive": 1.6, "filter": ["low", 271.116], "vary": { "pitch": 0.045 } },
+        { "wave": "reese", "noise": "pink", "morph": 0.4, "pitch": 72.1979, "unison": 5, "spread": 40, "gain": 0.8, "a": 0.001, "h": 0.05, "d": 0.1495, "wide": true, "drive": 2.6, "rough": [95, 0.7], "filter": ["low", ["drop", 6500, 420, 0.1], 0.8], "vary": { "pitch": 0.015 } },
+        { "noise": "white", "gain": 0.45, "at": 0.015, "a": 0.01, "h": 0.1, "d": 0.253, "wide": true, "drive": 2, "rough": [135, 0.96], "filter": ["band", ["drop", 3800, 850, 0.28], 0.6] },
+        { "noise": "pink", "gain": 0.4, "at": 0.015, "a": 0.02, "d": 0.805, "wide": true, "rough": [14, 0.55], "filter": ["low", ["drop", 1000, 200, 0.644]] }
+      ]
+    },
+    "hauteclere_charge": {
+      "about": "HAUTECLERE's rails charge for a moment, ending at the shot",
+      "seed": 34,
+      "level": -21,
+      "layers": [
+        { "modes": [[1147.88, 1, 0.0846], [1687.39, 0.81967, 0.07727], [2399.07, 0.69444, 0.06994], [2938.58, 0.60241, 0.0626], [3799.49, 0.53192, 0.05527], [4786.67, 0.47619, 0.04794], [6233, 0.43103, 0.04061], [7794.12, 0.3937, 0.03328]], "gain": 0.5, "at": 0, "a": 0.0003, "h": 0.04512, "d": 0.04512, "drive": 1.3, "wide": true, "filter": ["high", 480] },
+        { "modes": [[1147.88, 1, 0.0846], [1687.39, 0.81967, 0.07727], [2399.07, 0.69444, 0.06994], [2938.58, 0.60241, 0.0626], [3799.49, 0.53192, 0.05527], [4786.67, 0.47619, 0.04794], [6233, 0.43103, 0.04061], [7794.12, 0.3937, 0.03328]], "gain": 0.225, "at": 0.011, "a": 0.0003, "h": 0.04512, "d": 0.04512, "drive": 1.3, "wide": true, "filter": ["high", 480] },
+        { "noise": "white", "gain": 0.275, "at": 0, "a": 0.0002, "d": 0.003, "filter": ["high", 3200] },
+        { "noise": "pink", "gain": 0.2, "at": 0, "a": 0.0005, "d": 0.0156, "filter": ["band", 1033.09, 1.1] },
+        { "wave": "reese", "morph": ["line", 0.2, 0.8, 0.29], "pitch": ["glide", 233, 466, 0.29], "unison": 4, "spread": 26, "gain": 0.9, "a": 0.23, "h": 0.05, "d": 0.012, "wide": true, "rough": [95, 0.5], "drive": 1.6, "filter": ["band", ["glide", 700, 2600, 0.29], 0.8] },
+        { "noise": "white", "gain": 0.5, "a": 0.26, "h": 0.03, "d": 0.012, "wide": true, "rough": [120, 0.7], "filter": ["band", ["glide", 1200, 4200, 0.3], 1] }
+      ]
+    },
+    "almace": {
+      "about": "ALMACE, grenade launcher: a heavy ball of plasma is pushed out",
+      "takes": 4,
+      "seed": 35,
+      "level": -13,
+      "drive": 1.4,
+      "squash": 0.3,
+      "slaps": [[0.11, 0.18, 900]],
+      "layers": [
+        { "wave": "glass", "morph": ["drop", 0.55, 0.1, 0.07], "pitch": ["drop", 966.364, 213.869, 0.07], "unison": 3, "spread": 16, "gain": 0.55, "a": 0.0008, "h": 0.07, "d": 0.105, "wide": true, "drive": 1.3, "filter": ["low", 9500], "vary": { "pitch": 0.015 } },
+        { "modes": [[322.579, 1, 0.168], [747.771, 0.625, 0.1435], [1371.84, 0.45455, 0.119], [2138.71, 0.35714, 0.0945]], "gain": 0.18, "a": 0.0008, "h": 0.14, "d": 0.126, "wide": true, "filter": ["high", 700], "vary": { "pitch": 0.015 } },
+        { "pulse": 0.00398, "wave": "fold", "morph": 0.03, "gain": 1, "at": 0, "a": 0.0006, "d": 0.15, "pitch": ["drop", 94.045, 55.3206, 0.007], "drive": 1.6, "filter": ["low", 387.244], "vary": { "pitch": 0.03 } },
+        { "wave": "reese", "morph": 0.5, "pitch": 78.7401, "unison": 5, "spread": 40, "gain": 0.9, "a": 0.012, "h": 0.05, "d": 0.09, "wide": true, "drive": 2.4, "rough": [38, 0.7], "filter": ["low", ["drop", 1900, 260, 0.11], 1], "vary": { "pitch": 0.005 } },
+        { "noise": "white", "gain": 0.35, "a": 0.01, "h": 0.03, "d": 0.07, "wide": true, "rough": [130, 0.95], "filter": ["band", 1700, 0.6] },
+        { "noise": "pink", "gain": 0.5, "at": 0.03, "a": 0.105, "h": 0.028, "d": 0.077, "wide": true, "filter": ["band", ["glide", 500, 260, 0.35], 0.7] }
+      ]
+    },
+    "balmung": {
+      "about": "BALMUNG, rocket launcher: a deep discharge, then the drive burns away from you",
+      "takes": 3,
+      "seed": 36,
+      "level": -9,
+      "drive": 1.9,
+      "squash": 0.5,
+      "slaps": [[0.12, 0.26, 1300], [0.31, 0.18, 800], [0.58, 0.11, 500]],
+      "layers": [
+        { "wave": "glass", "morph": ["drop", 0.55, 0.1, 0.11], "pitch": ["drop", 1085.68, 165.141, 0.11], "unison": 3, "spread": 16, "gain": 0.45, "a": 0.0008, "h": 0.11, "d": 0.165, "wide": true, "drive": 1.3, "filter": ["low", 9500], "vary": { "pitch": 0.03 } },
+        { "modes": [[249.918, 1, 0.264], [578.97, 0.625, 0.2255], [1042.9, 0.45455, 0.187], [1656.37, 0.35714, 0.1485]], "gain": 0.12, "a": 0.0008, "h": 0.22, "d": 0.198, "wide": true, "filter": ["high", 700], "vary": { "pitch": 0.015 } },
+        { "pulse": 0.00473, "gain": 0.8, "a": 0.0015, "d": 0.153, "drive": 2, "filter": ["low", 900] },
+        { "pulse": 0.00624, "wave": "fold", "morph": 0.03, "gain": 0.9, "at": 0, "a": 0.0006, "d": 0.221, "pitch": ["drop", 59.9505, 35.265, 0.007], "drive": 1.6, "filter": ["low", 246.855], "vary": { "pitch": 0.015 } },
+        { "wave": "reese", "noise": "pink", "morph": 0.39462, "pitch": 54.6431, "unison": 5, "spread": 55, "gain": 1, "a": 0.0015, "h": 0.0595, "d": 0.17, "wide": true, "drive": 2.4, "rough": [75, 0.5], "filter": ["low", ["drop", 4200, 275, 0.119], 0.8], "vary": { "pitch": 0.015 } },
+        { "wave": "fold", "morph": 0.3, "pitch": 166.901, "fm": { "ratio": 1.414, "depth": ["drop", 6, 1, 0.102] }, "gain": 0.4, "a": 0.001, "h": 0.006, "d": 0.085, "wide": true, "rough": [140, 0.7], "filter": ["band", 1875.08, 0.5], "vary": { "pitch": 0.05 } },
+        { "noise": "white", "gain": 0.5, "a": 0.002, "h": 0.068, "d": 0.17, "wide": true, "drive": 2, "rough": [170, 0.95], "filter": ["band", ["drop", 5093.68, 1300, 0.17], 0.6], "vary": { "pitch": 0.055 } },
+        { "noise": "pink", "gain": 0.48, "at": 0.015, "a": 0.02, "d": 0.51, "wide": true, "rough": [60, 0.9], "filter": ["band", ["drop", 2000, 520, 0.425], 0.7] },
+        { "wave": "reese", "morph": ["wobble", 0.5, 0.4, 2.3, 0], "pitch": 27.1912, "unison": 4, "spread": 34, "gain": 0.4, "at": 0.005, "a": 0.01, "h": 0.17, "d": 0.34, "wide": true, "rough": [46, 0.6], "drive": 2, "filter": ["low", 900, 0.9], "vary": { "pitch": 0.025 } },
+        { "noise": "white", "gain": 0.8, "at": 0.05, "a": 0.06, "h": 0.14, "d": 0.26, "drive": 3, "wide": true, "rough": [70, 0.8], "filter": ["low", ["drop", 3400, 600, 0.3], 0.6] },
+        { "wave": "reese", "morph": ["wobble", 0.5, 0.4, 2.3, 0], "pitch": 49, "unison": 4, "spread": 34, "gain": 0.7, "at": 0.05, "a": 0.05, "h": 0.2, "d": 0.28, "wide": true, "rough": [46, 0.6], "drive": 2, "filter": ["low", 1100, 0.9] }
+      ]
+    },
+    "hrunting": {
+      "about": "HRUNTING, heavy machine gun: chest-deep plasma, hammering without a pause",
+      "takes": 8,
+      "seed": 37,
+      "level": -13.5,
+      "drive": 1.8,
+      "squash": 0.4,
+      "slaps": [[0.09, 0.18, 1100], [0.2, 0.1, 700]],
+      "layers": [
+        { "wave": "glass", "morph": ["drop", 0.55, 0.1, 0.032], "pitch": ["drop", 1682.16, 419.83, 0.032], "unison": 3, "spread": 16, "gain": 0.6, "a": 0.0008, "h": 0.032, "d": 0.048, "wide": true, "drive": 1.3, "filter": ["low", 9500], "vary": { "pitch": 0.03 } },
+        { "modes": [[633.576, 1, 0.0768], [1470.85, 0.625, 0.0656], [2698.32, 0.45455, 0.0544], [4202.45, 0.35714, 0.0432]], "gain": 0.18, "a": 0.0008, "h": 0.064, "d": 0.0576, "wide": true, "filter": ["high", 700], "vary": { "pitch": 0.025 } },
+        { "pulse": 0.00265, "gain": 0.8, "a": 0.0015, "d": 0.045, "drive": 2, "filter": ["low", 900] },
+        { "pulse": 0.00353, "wave": "fold", "morph": 0.03, "gain": 0.9, "at": 0, "a": 0.0006, "d": 0.065, "pitch": ["drop", 105.99, 62.3473, 0.007], "drive": 1.6, "filter": ["low", 436.431], "vary": { "pitch": 0.045 } },
+        { "wave": "reese", "noise": "pink", "morph": 0.46327, "pitch": 98.7457, "unison": 5, "spread": 55, "gain": 1, "a": 0.0015, "h": 0.0175, "d": 0.05, "wide": true, "drive": 2.4, "rough": [75, 0.5], "filter": ["low", ["drop", 6000, 490, 0.035], 0.8], "vary": { "pitch": 0.015 } },
+        { "wave": "fold", "morph": 0.3, "pitch": 296.728, "fm": { "ratio": 1.414, "depth": ["drop", 6, 1, 0.03] }, "gain": 0.45, "a": 0.001, "h": 0.006, "d": 0.025, "wide": true, "rough": [140, 0.7], "filter": ["band", 1778.28, 0.5], "vary": { "pitch": 0.09 } },
+        { "noise": "white", "gain": 0.55, "a": 0.002, "h": 0.02, "d": 0.05, "wide": true, "drive": 2, "rough": [170, 0.95], "filter": ["band", ["drop", 5178.88, 1300, 0.05], 0.6], "vary": { "pitch": 0.09 } },
+        { "noise": "pink", "gain": 0.24, "at": 0.015, "a": 0.02, "d": 0.15, "wide": true, "rough": [60, 0.9], "filter": ["band", ["drop", 2000, 520, 0.125], 0.7] },
+        { "wave": "reese", "morph": ["wobble", 0.5, 0.4, 2.3, 0], "pitch": 50.8034, "unison": 4, "spread": 34, "gain": 0.2, "at": 0.005, "a": 0.01, "h": 0.05, "d": 0.1, "wide": true, "rough": [46, 0.6], "drive": 2, "filter": ["low", 900, 0.9], "vary": { "pitch": 0.04 } }
+      ]
+    },
+    "hauteclere_cool": {
+      "about": "HAUTECLERE cools down after a shot: heat hisses off, the coils wind down, and the last charge crackles away",
+      "takes": 3,
+      "seed": 38,
+      "level": -24,
+      "layers": [
+        { "noise": "white", "gain": 0.8, "a": 0.07, "h": 0.12, "d": 0.17, "wide": true, "filter": ["band", ["drop", 6495.54, 2600, 0.45], 0.7], "vary": { "pitch": 0.055 } },
+        { "wave": "glass", "morph": ["line", 0.5, 0.1, 0.6], "pitch": ["drop", 1254.79, 392, 0.4], "unison": 3, "spread": 18, "gain": 0.35, "a": 0.05, "h": 0.2, "d": 0.14, "wide": true, "am": [23, 0.3], "filter": ["low", 4200], "vary": { "pitch": 0.025 } },
+        { "wave": "reese", "morph": 0.4, "pitch": ["drop", 470.653, 233, 0.4], "unison": 4, "spread": 26, "gain": 0.4, "a": 0.06, "h": 0.2, "d": 0.14, "wide": true, "rough": [70, 0.5], "filter": ["band", 1100, 0.6], "vary": { "pitch": 0.005 } },
+        { "noise": "white", "gain": 0.50073, "at": 0.07513, "a": 0.0004, "d": 0.004, "wide": true, "filter": ["band", 6033.26, 1.2], "vary": { "pitch": 0.18, "time": 0.15, "gain": 0.235 } },
+        { "noise": "white", "gain": 0.44635, "at": 0.11132, "a": 0.0004, "d": 0.004, "wide": true, "filter": ["band", 5111.96, 1.2], "vary": { "pitch": 0.21, "time": 0.185, "gain": 0.4 } },
+        { "noise": "white", "gain": 0.25776, "at": 0.18894, "a": 0.0004, "d": 0.004, "wide": true, "filter": ["band", 5478.78, 1.2], "vary": { "pitch": 0.225, "time": 0.01, "gain": 0.195 } },
+        { "noise": "white", "gain": 0.35353, "at": 0.27374, "a": 0.0004, "d": 0.004, "wide": true, "filter": ["band", 6073.32, 1.2], "vary": { "pitch": 0.19, "time": 0.18, "gain": 0.185 } },
+        { "noise": "white", "gain": 0.50536, "at": 0.30815, "a": 0.0004, "d": 0.004, "wide": true, "filter": ["band", 3886.08, 1.2], "vary": { "pitch": 0.245, "time": 0.08, "gain": 0.4 } },
+        { "noise": "white", "gain": 0.47431, "at": 0.37478, "a": 0.0004, "d": 0.004, "wide": true, "filter": ["band", 5421.77, 1.2], "vary": { "pitch": 0.02, "time": 0.16, "gain": 0.355 } },
+        { "noise": "white", "gain": 0.29594, "at": 0.45966, "a": 0.0004, "d": 0.004, "wide": true, "filter": ["band", 6213.83, 1.2], "vary": { "pitch": 0.195, "time": 0.2, "gain": 0.185 } },
+        { "noise": "white", "gain": 0.35607, "at": 0.47919, "a": 0.0004, "d": 0.004, "wide": true, "filter": ["band", 4426.71, 1.2], "vary": { "pitch": 0.255, "time": 0.02, "gain": 0.23 } },
+        { "noise": "white", "gain": 0.14553, "at": 0.53408, "a": 0.0004, "d": 0.004, "wide": true, "filter": ["band", 5468.12, 1.2], "vary": { "pitch": 0.085, "time": 0.11, "gain": 0.4 } }
+      ]
+    },
+    "empty": {
+      "about": "Trigger pulled with no charge left",
+      "takes": 3,
+      "seed": 39,
+      "level": -28,
+      "recorded": [[28.6618, 0.037], [28.7583, 0.115], [28.9334, 0.086]],
+      "layers": [
+        { "modes": [[1330.89, 1.27885, 0.0648], [1868.24, 0.95344, 0.05918], [2744.26, 0.82685, 0.05357], [3402.7, 0.46426, 0.04795], [4273.66, 0.4448, 0.04234], [5548.69, 0.50271, 0.03672], [7112.48, 0.43542, 0.0311], [8486.91, 0.39897, 0.02549]], "gain": 0.8, "at": 0, "a": 0.0003, "h": 0.03456, "d": 0.03456, "drive": 1.3, "wide": true, "filter": ["high", 480], "vary": { "pitch": 0.035 } },
+        { "modes": [[1310.18, 1.19165, 0.0648], [1840.65, 0.93495, 0.05918], [2799.72, 0.80007, 0.05357], [3266.67, 0.73244, 0.04795], [4301.31, 0.43161, 0.04234], [5574.34, 0.37939, 0.03672], [6884.7, 0.55093, 0.0311], [8910.26, 0.38263, 0.02549]], "gain": 0.36, "at": 0.01473, "a": 0.0003, "h": 0.03456, "d": 0.03456, "drive": 1.3, "wide": true, "filter": ["high", 480], "vary": { "pitch": 0.01, "time": 0.35 } },
+        { "noise": "white", "gain": 0.44, "at": 0, "a": 0.0002, "d": 0.003, "filter": ["high", 3200] },
+        { "noise": "pink", "gain": 0.32, "at": 0, "a": 0.0005, "d": 0.0138, "filter": ["band", 1165.28, 1.1] }
+      ]
+    },
+    "lowAmmo": {
+      "about": "Added to each of the last shots of a cell: the charge sputters",
+      "takes": 3,
+      "seed": 40,
+      "level": -25,
+      "layers": [
+        { "noise": "white", "gain": 1, "at": 0.02, "a": 0.004, "h": 0.03, "d": 0.04, "wide": true, "rough": [55, 0.98], "filter": ["band", 2639.43, 0.9], "vary": { "pitch": 0.03 } },
+        { "wave": "reese", "morph": ["wobble", 0.5, 0.4, 2.3, 0], "pitch": 104.603, "unison": 4, "spread": 34, "gain": 0.5, "at": 0.02, "a": 0.005, "h": 0.03, "d": 0.04, "wide": true, "rough": [46, 0.6], "drive": 2, "filter": ["low", 1500, 0.9], "vary": { "pitch": 0.015 } }
+      ]
+    },
+    "swap": {
+      "about": "Switch weapon",
+      "takes": 4,
+      "seed": 41,
+      "level": -28,
+      "recorded": [[29.079, 0.235], [29.3744, 0.244], [29.6787, 0.335]],
+      "layers": [
+        { "noise": "pink", "gain": 0.6, "at": 0, "a": 0.048, "h": 0.0128, "d": 0.0352, "wide": true, "filter": ["band", ["glide", 420, 800, 0.16], 0.7] },
+        { "modes": [[986.155, 0.96532, 0.0846], [1522.36, 0.93792, 0.07727], [2105.56, 0.83499, 0.06994], [2560.56, 0.46884, 0.0626], [3380.7, 0.62977, 0.05527], [4178.04, 0.44344, 0.04794], [5489.93, 0.47468, 0.04061], [6678.8, 0.40392, 0.03328]], "gain": 0.45, "at": 0.1, "a": 0.0003, "h": 0.04512, "d": 0.04512, "drive": 1.3, "wide": true, "filter": ["high", 480], "vary": { "pitch": 0.085 } },
+        { "modes": [[1040.09, 1.10175, 0.0846], [1484.18, 0.72091, 0.07727], [2180.32, 0.51639, 0.06994], [2517.66, 0.55603, 0.0626], [3255.63, 0.63558, 0.05527], [4217.45, 0.43495, 0.04794], [5415.87, 0.3801, 0.04061], [6712.4, 0.46429, 0.03328]], "gain": 0.2025, "at": 0.11451, "a": 0.0003, "h": 0.04512, "d": 0.04512, "drive": 1.3, "wide": true, "filter": ["high", 480], "vary": { "pitch": 0.05, "time": 0.025 } },
+        { "noise": "white", "gain": 0.2475, "at": 0.1, "a": 0.0002, "d": 0.003, "filter": ["high", 3200] },
+        { "noise": "pink", "gain": 0.18, "at": 0.1, "a": 0.0005, "d": 0.0156, "filter": ["band", 908.663, 1.1], "vary": { "pitch": 0.05 } }
+      ]
+    },
+    "swapHeavy": {
+      "about": "Pull out the heavy weapon",
+      "takes": 3,
+      "seed": 42,
+      "level": -22,
+      "recorded": [[30.0735, 0.468], [30.601, 0.483]],
+      "layers": [
+        { "noise": "pink", "gain": 0.6, "at": 0, "a": 0.09, "h": 0.024, "d": 0.066, "wide": true, "filter": ["band", ["glide", 260, 480, 0.3], 0.7] },
+        { "modes": [[652.067, 1.23233, 0.21], [938.486, 1.04741, 0.1918], [1307.05, 0.59431, 0.1736], [1593.45, 0.56705, 0.1554], [2125.99, 0.40616, 0.1372], [2636.2, 0.59921, 0.119], [3354.27, 0.30994, 0.1008], [4387.5, 0.39879, 0.0826]], "gain": 0.8, "at": 0.17, "a": 0.0003, "h": 0.112, "d": 0.112, "drive": 1.3, "wide": true, "filter": ["high", 480], "vary": { "pitch": 0.005 } },
+        { "modes": [[625.829, 1.01545, 0.21], [918.074, 1.02351, 0.1918], [1331.77, 0.6829, 0.1736], [1589.72, 0.71381, 0.1554], [2098, 0.46367, 0.1372], [2682.93, 0.37246, 0.119], [3406.16, 0.55677, 0.1008], [4192.98, 0.41399, 0.0826]], "gain": 0.36, "at": 0.18339, "a": 0.0003, "h": 0.112, "d": 0.112, "drive": 1.3, "wide": true, "filter": ["high", 480], "vary": { "pitch": 0.025, "time": 0.02 } },
+        { "noise": "white", "gain": 0.44, "at": 0.17, "a": 0.0002, "d": 0.003, "filter": ["high", 3200] },
+        { "noise": "pink", "gain": 0.32, "at": 0.17, "a": 0.0005, "d": 0.027, "filter": ["band", 571.708, 1.1], "vary": { "pitch": 0.02 } },
+        { "modes": [[832.202, 1.28589, 0.144], [1192.89, 0.62716, 0.13152], [1689.1, 0.65293, 0.11904], [2032.42, 0.53174, 0.10656], [2779.27, 0.42513, 0.09408], [3502.83, 0.61535, 0.0816], [4563.71, 0.36905, 0.06912], [5484.02, 0.31106, 0.05664]], "gain": 0.4, "at": 0.27, "a": 0.0003, "h": 0.0768, "d": 0.0768, "drive": 1.3, "wide": true, "filter": ["high", 480], "vary": { "pitch": 0.01 } },
+        { "modes": [[819.961, 1.2369, 0.144], [1207.6, 0.61412, 0.13152], [1729.36, 0.76674, 0.11904], [2166.56, 0.46546, 0.10656], [2803.12, 0.55132, 0.09408], [3312.8, 0.40438, 0.0816], [4344.84, 0.50658, 0.06912], [5509.82, 0.42813, 0.05664]], "gain": 0.18, "at": 0.27855, "a": 0.0003, "h": 0.0768, "d": 0.0768, "drive": 1.3, "wide": true, "filter": ["high", 480], "vary": { "pitch": 0.025, "time": 0.01 } },
+        { "noise": "white", "gain": 0.22, "at": 0.27, "a": 0.0002, "d": 0.003, "filter": ["high", 3200] },
+        { "noise": "pink", "gain": 0.16, "at": 0.27, "a": 0.0005, "d": 0.021, "filter": ["band", 737.129, 1.1], "vary": { "pitch": 0.015 } },
+        { "wave": "reese", "morph": ["wobble", 0.5, 0.4, 2.3, 0], "pitch": 164, "unison": 4, "spread": 34, "gain": 0.25, "at": 0.2, "a": 0.12, "h": 0.05, "d": 0.14, "wide": true, "rough": [46, 0.6], "drive": 2, "filter": ["low", 1800, 0.9] }
+      ]
+    },
+    "explosion": {
+      "about": "Explosion",
+      "takes": 4,
+      "seed": 43,
+      "level": -9.5,
+      "drive": 2,
+      "squash": 0.55,
+      "slaps": [[0.11, 0.25, 1000], [0.27, 0.18, 650]],
+      "layers": [
+        { "pulse": 0.00736, "noise": "white", "gain": 1, "a": 0.0003, "d": 0.1, "drive": 3, "wide": true, "filter": ["low", ["drop", 8000, 240, 0.07]] },
+        { "pulse": 0.00498, "wave": "fold", "morph": 0.03, "gain": 1, "at": 0, "a": 0.0006, "d": 0.24, "pitch": ["drop", 75.1407, 44.2004, 0.007], "drive": 1.6, "filter": ["low", 309.403], "vary": { "pitch": 0.085 } },
+        { "noise": "pink", "gain": 0.9, "a": 0.01, "h": 0.05, "d": 0.24, "wide": true, "drive": 2.5, "rough": [26, 0.7], "filter": ["low", ["drop", 1100, 170, 0.25]] },
+        { "noise": "dust", "gain": 0.3, "at": 0.08, "a": 0.05, "d": 0.35, "wide": true, "rough": [30, 0.8], "filter": ["band", 1791.29, 0.7], "vary": { "pitch": 0.11 } },
+        { "noise": "pink", "gain": 0.6, "at": 0.015, "a": 0.02, "d": 0.6, "wide": true, "rough": [14, 0.55], "filter": ["low", ["drop", 420, 84, 0.48]] }
+      ]
+    },
+    "explosionBig": {
+      "about": "Rocket explosion: the ground moves",
+      "takes": 3,
+      "seed": 44,
+      "level": -7.5,
+      "drive": 2.4,
+      "squash": 0.65,
+      "slaps": [[0.14, 0.32, 900], [0.35, 0.24, 550], [0.66, 0.15, 380]],
+      "layers": [
+        { "pulse": 0.01204, "noise": "white", "gain": 1, "a": 0.0003, "d": 0.15, "drive": 4, "wide": true, "filter": ["low", ["drop", 9000, 180, 0.1]] },
+        { "pulse": 0.00695, "wave": "fold", "morph": 0.03, "gain": 1, "at": 0, "a": 0.0006, "d": 0.42, "pitch": ["drop", 53.789, 31.6406, 0.007], "drive": 1.6, "filter": ["low", 221.484], "vary": { "pitch": 0.06 } },
+        { "pulse": 0.006, "noise": "white", "gain": 0.6, "at": 0.06952, "a": 0.001, "d": 0.12, "wide": true, "drive": 3, "filter": ["low", 1600], "vary": { "time": 0.19 } },
+        { "noise": "pink", "gain": 1, "a": 0.02, "h": 0.12, "d": 0.42, "wide": true, "drive": 3, "rough": [18, 0.75], "filter": ["low", ["drop", 900, 130, 0.4]] },
+        { "noise": "dust", "gain": 0.3, "at": 0.15, "a": 0.12, "d": 0.6, "wide": true, "rough": [30, 0.8], "filter": ["band", 1440.25, 0.7], "vary": { "pitch": 0.12 } },
+        { "noise": "pink", "gain": 0.7, "at": 0.015, "a": 0.02, "d": 1.05, "wide": true, "rough": [14, 0.55], "filter": ["low", ["drop", 340, 68, 0.84]] }
+      ]
+    },
+    "grenadeBounce": {
+      "about": "Grenade bounces",
+      "takes": 5,
+      "seed": 45,
+      "level": -27,
+      "layers": [
+        { "modes": [[971.738, 0.99295, 0.1275], [1430.29, 1.02794, 0.11645], [1976.2, 0.65164, 0.1054], [2419.46, 0.44307, 0.09435], [3123.11, 0.60594, 0.0833], [4121.49, 0.38189, 0.07225], [5400.01, 0.40106, 0.0612], [6478.86, 0.45817, 0.05015]], "gain": 1, "at": 0, "a": 0.0003, "h": 0.068, "d": 0.068, "drive": 1.3, "wide": true, "filter": ["high", 480], "vary": { "pitch": 0.04 } },
+        { "modes": [[935.824, 0.8928, 0.1275], [1424.82, 0.7752, 0.11645], [1985.58, 0.50331, 0.1054], [2520.98, 0.49398, 0.09435], [3288.97, 0.46412, 0.0833], [3918.37, 0.47327, 0.07225], [5397.64, 0.40586, 0.0612], [6758.69, 0.40323, 0.05015]], "gain": 0.45, "at": 0.01409, "a": 0.0003, "h": 0.068, "d": 0.068, "drive": 1.3, "wide": true, "filter": ["high", 480], "vary": { "pitch": 0.065, "time": 0.22 } },
+        { "noise": "white", "gain": 0.55, "at": 0, "a": 0.0002, "d": 0.003, "filter": ["high", 3200] },
+        { "noise": "pink", "gain": 0.4, "at": 0, "a": 0.0005, "d": 0.0195, "filter": ["band", 867.763, 1.1], "vary": { "pitch": 0.04 } }
+      ]
+    },
+    "rocketLoop": {
+      "about": "Rocket in flight (repeats)",
+      "seed": 46,
+      "level": -20,
+      "loop": 2,
+      "layers": [
+        { "noise": "white", "gain": 0.9, "d": 1, "wide": true, "drive": 2, "rough": [48, 0.65], "filter": ["low", ["wobble", 1300, 200, 1.5, 0], 0.6] },
+        { "wave": "reese", "morph": ["wobble", 0.5, 0.4, 2.3, 0], "pitch": 49, "unison": 4, "spread": 34, "gain": 0.5, "at": 0, "a": 0, "h": 1, "d": 1, "wide": true, "rough": [46, 0.6], "drive": 2, "filter": ["low", 600, 0.9] }
+      ]
+    }
+  }
+}

@@ -1,7 +1,6 @@
-import { BANK, type SoundId } from "./bank.ts";
-import { RECORDED } from "./recorded.ts";
+import { BANK, SOUND_IDS, everything, ingredients, seedsOf, type Channel, type SoundId } from "./bank.ts";
 import { loudness, renderSteps, seeded } from "./synth.ts";
-import { everything, ingredients } from "./worker.ts";
+import type { Job } from "./worker.ts";
 import { RATE } from "./wavetable.ts";
 
 export interface Place { x: number; y: number; z: number }
@@ -21,19 +20,9 @@ export interface PlayOptions {
   delay?: number;
 }
 
-/** What the player can turn up and down by itself. Everything else only follows the main volume. */
-export type Channel = "ambience" | "movement" | "weapons" | "rest";
 const CHANNELS: Channel[] = ["ambience", "movement", "weapons", "rest"];
 /** The balance between them, in decibels, with every slider in its starting place. */
 export const BALANCE: Record<Channel | "music", number> = { music: -1.5, ambience: 3, movement: 0, weapons: -1.5, rest: 0 };
-export function channelOf(id: SoundId): Channel {
-  const { group } = BANK[id];
-  if (group === "Places") return "ambience";
-  if (group === "Movement" || id === "glideLoop") return "movement";
-  // What happens to your own shield is a warning, and so is the end of the dome, so no slider hides them.
-  if (group === "Weapons" || group === "Reloads" || (group === "Gear" && !id.startsWith("shield") && id !== "domeEnding")) return "weapons";
-  return "rest";
-}
 /** Sliders feel even when the gain follows their square. 60% is the level everything is balanced for. */
 export const gainOf = (slider: number, balance = 0) => (slider / 0.6) ** 2 * 10 ** (balance / 20);
 
@@ -57,10 +46,24 @@ export function hall(seconds: number, rate: number, soft = false): AudioBuffer {
   return buffer;
 }
 
+/** The mp3 with all recordings, as samples. It opens with a burst, and everything is counted from there, because decoders differ in the silence they add in front. */
+export async function tape(url: string): Promise<Float32Array> {
+  const text = atob(url.slice(url.indexOf(",") + 1)), bytes = Uint8Array.from(text, (c) => c.charCodeAt(0));
+  const wave = (await new OfflineAudioContext(1, 1, RATE).decodeAudioData(bytes.buffer)).getChannelData(0), first = wave.findIndex((v) => Math.abs(v) > 0.3);
+  if (first < 0) throw new Error("The recordings have no burst to count from");
+  return wave.slice(first);
+}
+/** One take of a recording, as loud as its sound asks. */
+export function cutFrom(wave: Float32Array, [at, long]: [number, number], level: number): Float32Array {
+  const cut = wave.slice(Math.round(at * RATE), Math.round((at + long) * RATE)), gain = 10 ** ((level - loudness(cut)) / 20);
+  return cut.map((v) => v * gain);
+}
+
 export class Mixer {
   /** Finished sounds, by name and take. */
   readonly takes = new Map<SoundId, AudioBuffer[]>();
   private recorded = new Map<SoundId, AudioBuffer[]>();
+  private tape: Float32Array | null = null;
   private ctx: BaseAudioContext | null = null;
   private master!: GainNode;
   private hits!: GainNode;
@@ -84,13 +87,15 @@ export class Mixer {
     const doItHere = () => { if (!here) { here = true; this.prepare(); } };
     try {
       const worker = helper();
-      let left = everything().length;
+      const jobs = everything().map(([id, take]): Job => ({ id, take, recipe: BANK[id], seeds: seedsOf(BANK[id], take) }));
+      let left = jobs.length;
       worker.onerror = doItHere;
       worker.onmessage = ({ data: [id, n, sides] }: MessageEvent<[SoundId, number, Float32Array[]]>) => {
         this.store(id, n, sides);
         clearTimeout(silent);
         if (--left === 0) worker.terminate();
       };
+      worker.postMessage(jobs);
       const silent = setTimeout(doItHere, 4000);
     } catch {
       doItHere();
@@ -119,24 +124,29 @@ export class Mixer {
    */
   async addRecordings(url: string) {
     try {
-      const text = atob(url.slice(url.indexOf(",") + 1)), bytes = Uint8Array.from(text, (c) => c.charCodeAt(0));
-      const all = await new OfflineAudioContext(1, 1, RATE).decodeAudioData(bytes.buffer), wave = all.getChannelData(0);
-      // Decoders differ in the silence they add in front, so count from the burst.
-      const first = wave.findIndex((v) => Math.abs(v) > 0.3);
-      if (first < 0) return;
-      for (const [id, takes] of Object.entries(RECORDED) as [SoundId, [number, number][]][]) {
-        const { level } = BANK[id].make(() => 0.5);
-        this.recorded.set(id, takes.map(([at, long]) => {
-          const cut = wave.slice(first + Math.round(at * RATE), first + Math.round((at + long) * RATE));
-          const gain = 10 ** ((level - loudness(cut)) / 20);
-          const buffer = new AudioBuffer({ length: cut.length, numberOfChannels: 1, sampleRate: RATE });
-          buffer.getChannelData(0).set(cut.map((v) => v * gain));
-          return buffer;
-        }));
-      }
+      this.tape = await tape(url);
+      for (const id of SOUND_IDS) this.record(id);
     } catch (error) {
       console.warn("Playing without recordings", error);
     }
+  }
+
+  /** Cuts the takes of one sound from the recordings, if it has any there. */
+  private record(id: SoundId) {
+    const { recorded, level } = BANK[id];
+    if (!recorded?.length || !this.tape) return void this.recorded.delete(id);
+    this.recorded.set(id, recorded.map((take) => {
+      const cut = cutFrom(this.tape!, take, level), buffer = new AudioBuffer({ length: cut.length, numberOfChannels: 1, sampleRate: RATE });
+      buffer.getChannelData(0).set(cut);
+      return buffer;
+    }));
+  }
+
+  /** Forgets the finished takes of a sound whose recipe has changed, so that the next one is new. */
+  changed(id: SoundId) {
+    this.takes.delete(id);
+    this.levels.delete(id);
+    this.record(id);
   }
 
   private store(id: SoundId, n: number, sides: Float32Array[]): AudioBuffer {
@@ -284,10 +294,10 @@ export class Mixer {
     let end: AudioNode = source;
     if (near < 0.95 || behind) end = end.connect(new BiquadFilterNode(ctx, { type: "lowpass", frequency: this.toneFor(near, behind), Q: 0.4 }));
     if (pan) end = end.connect(new StereoPannerNode(ctx, { pan }));
-    const channel = this.channels.get(channelOf(id))!;
+    const channel = this.channels.get(BANK[id].channel)!;
     end.connect(out).connect(channel.hits);
     // The hall gets louder against the sound itself as it moves away.
-    if (BANK[id].group !== "Menu" && this.roomy > 0) out.connect(new GainNode(ctx, { gain: 0.16 + 0.3 * (1 - near) })).connect(channel.echo);
+    if (BANK[id].group !== "menu" && this.roomy > 0) out.connect(new GainNode(ctx, { gain: 0.16 + 0.3 * (1 - near) })).connect(channel.echo);
     const skip = o.last === undefined ? 0 : Math.max(0, buffer.duration - o.last * rate);
     if (skip) {
       out.gain.setValueAtTime(0, now);
@@ -298,7 +308,7 @@ export class Mixer {
     source.start(now + wait, skip);
     this.voices.push({ id, source, out, loud, end: now + wait + (buffer.duration - skip) / rate });
     // Big sounds push the background down for a moment.
-    if (loud > 0.5 && BANK[id].group !== "Menu") this.duck(id);
+    if (loud > 0.5 && BANK[id].group !== "menu") this.duck(id);
     return (buffer.duration - skip) / rate;
   }
 
@@ -314,7 +324,7 @@ export class Mixer {
   private levels = new Map<SoundId, number>();
   private loudest(id: SoundId) {
     let l = this.levels.get(id);
-    if (l === undefined) this.levels.set(id, (l = BANK[id].make(() => 0.5).level));
+    if (l === undefined) this.levels.set(id, (l = BANK[id].level));
     return l;
   }
 
@@ -347,7 +357,7 @@ export class Mixer {
       if (!buffer && ctx instanceof AudioContext) return void setTimeout(() => this.take(id, 0), 0);
       const source = new AudioBufferSourceNode(ctx, { buffer: buffer ?? this.take(id, 0), loop: true });
       l = { source, out: new GainNode(ctx, { gain: 0 }), pan: new StereoPannerNode(ctx), tone: new BiquadFilterNode(ctx, { type: "lowpass", Q: 0.4 }) };
-      source.connect(l.tone).connect(l.pan).connect(l.out).connect(this.channels.get(channelOf(id))!.bed);
+      source.connect(l.tone).connect(l.pan).connect(l.out).connect(this.channels.get(BANK[id].channel)!.bed);
       source.start(t, Math.random() * source.buffer!.duration);
       this.loops.set(name, l);
     }

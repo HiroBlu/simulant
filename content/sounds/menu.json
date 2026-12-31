@@ -1,0 +1,88 @@
+{
+  "id": "menu",
+  "order": 10,
+  "name": "Menu",
+  "channel": "rest",
+  "sounds": {
+    "uiHover": {
+      "about": "Pointer moves over a button",
+      "takes": 2,
+      "seed": 223,
+      "level": -40,
+      "layers": [
+        { "noise": "pink", "gain": 1, "at": 0, "a": 0.0006, "d": 0.006, "drive": 2, "filter": ["band", 930.323, 1.3], "vary": { "pitch": 0.005 } },
+        { "noise": "pink", "gain": 0.3, "a": 0.004, "d": 0.012, "filter": ["band", 1800, 0.8] }
+      ]
+    },
+    "uiClick": {
+      "about": "Button pressed",
+      "takes": 2,
+      "seed": 224,
+      "level": -31,
+      "layers": [
+        { "noise": "pink", "gain": 1, "at": 0, "a": 0.0006, "d": 0.012, "drive": 2, "filter": ["band", 426.083, 1.3], "vary": { "pitch": 0.035 } },
+        { "pulse": 0.002, "wave": "fold", "morph": 0.03, "gain": 0.6, "at": 0, "a": 0.0006, "d": 0.02, "pitch": ["drop", 187, 110, 0.007], "drive": 1.6, "filter": ["low", 770] },
+        { "noise": "white", "gain": 0.4, "at": 0, "a": 0.0003, "d": 0.0025, "drive": 1.5, "filter": ["band", 2200, 0.6] }
+      ]
+    },
+    "uiBack": {
+      "about": "Back or pause",
+      "takes": 2,
+      "seed": 225,
+      "level": -32,
+      "layers": [
+        { "noise": "pink", "gain": 1, "at": 0, "a": 0.0006, "d": 0.018, "drive": 2, "filter": ["band", 254.807, 1.3], "vary": { "pitch": 0.035 } },
+        { "pulse": 0.00268, "wave": "fold", "morph": 0.03, "gain": 0.7, "at": 0, "a": 0.0006, "d": 0.03, "pitch": ["drop", 139.4, 82, 0.007], "drive": 1.6, "filter": ["low", 574] }
+      ]
+    },
+    "uiEquip": {
+      "about": "Weapon placed in a slot",
+      "takes": 3,
+      "seed": 226,
+      "level": -23,
+      "layers": [
+        { "modes": [[250.218, 0.567, 0.021], [400.73, 0.4498, 0.01313], [534.268, 0.38142, 0.00955], [671.167, 0.22205, 0.0075], [724.194, 0.26284, 0.00618], [872.498, 0.18099, 0.00525], [1013.32, 0.14037, 0.00457], [1309.2, 0.19635, 0.00404]], "gain": 0.45, "at": 0, "a": 0.0004, "h": 0.03, "d": 0.024, "drive": 1.5, "filter": ["low", 5200], "vary": { "pitch": 0.05 } },
+        { "noise": "pink", "gain": 0.81, "at": 0, "a": 0.0006, "d": 0.0195, "drive": 2, "filter": ["band", 223.588, 1.3], "vary": { "pitch": 0.04 } },
+        { "noise": "white", "gain": 0.405, "at": 0, "a": 0.0003, "d": 0.002, "drive": 1.5, "filter": ["band", 3300, 0.6] },
+        { "pulse": 0.00355, "wave": "fold", "morph": 0.03, "gain": 0.8, "at": 0, "a": 0.0006, "d": 0.07, "pitch": ["drop", 105.4, 62, 0.007], "drive": 1.6, "filter": ["low", 434] },
+        { "modes": [[392.478, 0.96451, 0.014], [621.104, 0.38115, 0.00875], [831.558, 0.24693, 0.00636], [1014.94, 0.19751, 0.005], [1126.01, 0.26602, 0.00412], [1360.56, 0.1874, 0.0035], [1587.5, 0.22636, 0.00304], [1931.62, 0.18359, 0.00269]], "gain": 0.25, "at": 0.09, "a": 0.0004, "h": 0.02, "d": 0.016, "drive": 1.5, "filter": ["low", 5200], "vary": { "pitch": 0.03 } },
+        { "noise": "pink", "gain": 0.45, "at": 0.09, "a": 0.0006, "d": 0.017, "drive": 2, "filter": ["band", 340.293, 1.3], "vary": { "pitch": 0.035 } },
+        { "noise": "white", "gain": 0.225, "at": 0.09, "a": 0.0003, "d": 0.002, "drive": 1.5, "filter": ["band", 3300, 0.6] },
+        { "noise": "pink", "gain": 0.3, "at": 0.02, "a": 0.06, "h": 0.016, "d": 0.044, "wide": true, "filter": ["band", ["glide", 300, 600, 0.2], 0.7] }
+      ]
+    },
+    "uiBind": {
+      "about": "Key assigned in settings",
+      "seed": 227,
+      "level": -29,
+      "layers": [
+        { "modes": [[478.622, 0.76087, 0.007], [755.922, 0.42418, 0.00438], [1055.95, 0.42875, 0.00318], [1265.74, 0.21308, 0.0025], [1442.44, 0.20454, 0.00206], [1683.64, 0.15346, 0.00175], [2008.06, 0.1519, 0.00152], [2427.57, 0.18554, 0.00135]], "gain": 0.35, "at": 0, "a": 0.0004, "h": 0.01, "d": 0.008, "drive": 1.5, "filter": ["low", 5200] },
+        { "noise": "pink", "gain": 0.63, "at": 0, "a": 0.0006, "d": 0.0145, "drive": 2, "filter": ["band", 429, 1.3] },
+        { "noise": "white", "gain": 0.315, "at": 0, "a": 0.0003, "d": 0.002, "drive": 1.5, "filter": ["band", 3300, 0.6] },
+        { "noise": "pink", "gain": 0.8, "at": 0.05, "a": 0.0006, "d": 0.02, "drive": 2, "filter": ["band", 360, 1.3] }
+      ]
+    },
+    "uiDeny": {
+      "about": "Not allowed",
+      "seed": 228,
+      "level": -29,
+      "layers": [
+        { "noise": "pink", "gain": 1, "at": 0, "a": 0.0006, "d": 0.03, "drive": 2, "filter": ["band", 170, 1.3] },
+        { "noise": "pink", "gain": 0.9, "at": 0.1, "a": 0.0006, "d": 0.035, "drive": 2, "filter": ["band", 150, 1.3] }
+      ]
+    },
+    "start": {
+      "about": "Mission starts",
+      "seed": 229,
+      "level": -15,
+      "squash": 0.25,
+      "layers": [
+        { "pulse": 0.00667, "wave": "fold", "morph": 0.03, "gain": 1, "at": 0, "a": 0.0006, "d": 0.55, "pitch": ["drop", 56.1, 33, 0.007], "drive": 1.6, "filter": ["low", 231] },
+        { "noise": "pink", "gain": 0.6, "at": 0, "a": 0.0006, "d": 0.12, "drive": 2, "filter": ["band", 100, 1.3] },
+        { "noise": "pink", "gain": 0.5, "at": 0, "a": 0.39, "h": 0.104, "d": 0.286, "wide": true, "filter": ["band", ["glide", 900, 220, 1.3], 0.7] },
+        { "modes": [[73.4, 1, 6], [73.6936, 0.8, 6], [147.02, 0.45, 6], [147.607, 0.3, 6], [219.466, 0.16, 6], [295.068, 0.1, 6]], "gain": 0.6, "at": 0, "a": 0.3, "h": 0.7, "d": 1, "wide": true, "am": [3.1, 0.18], "filter": ["low", 1000] },
+        { "modes": [[110, 1, 6], [110.44, 0.8, 6], [220.33, 0.45, 6], [221.21, 0.3, 6], [328.9, 0.16, 6], [442.2, 0.1, 6]], "gain": 0.45, "at": 0, "a": 0.5, "h": 0.6, "d": 1, "wide": true, "am": [3.1, 0.18], "filter": ["low", 1200] }
+      ]
+    }
+  }
+}

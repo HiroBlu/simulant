@@ -2,17 +2,16 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Sound, surfaceAt, type Soundscape } from "../src/audio.ts";
 import { SPIRE } from "../src/map.ts";
-import { BANK, SOUND_IDS, type SoundId } from "../src/sound/bank.ts";
+import { BANK, SOUND_IDS, ingredients, type SoundId } from "../src/sound/bank.ts";
 import { readFileSync } from "node:fs";
-import { RECORDED } from "../src/sound/recorded.ts";
 import type { Mixer, PlayOptions } from "../src/sound/mixer.ts";
-import { loudness, render, seeded } from "../src/sound/synth.ts";
+import { loudness, render } from "../src/sound/synth.ts";
 
 test("every take of every sound is clean and as loud as its recipe asks", () => {
   for (const id of SOUND_IDS) {
-    const { takes = 1, make } = BANK[id];
+    const { takes = 1 } = BANK[id];
     for (let n = 0; n < takes; n++) {
-      const recipe = make(seeded(n + 1)), sides = render(recipe, seeded(n + 50));
+      const [recipe, random] = ingredients(id, n), sides = render(recipe, random);
       const s = sides.reduce((a, b) => (loudness(a) >= loudness(b) ? a : b));
       let peak = 0, sum = 0;
       for (const v of s) { peak = Math.max(peak, Math.abs(v)); sum += v; }
@@ -27,9 +26,9 @@ test("every take of every sound is clean and as loud as its recipe asks", () => 
 
 test("repeating sounds have no click where they join", () => {
   for (const id of SOUND_IDS) {
-    const recipe = BANK[id].make(seeded(1));
+    const recipe = BANK[id];
     if (!recipe.loop) continue;
-    for (const s of render(recipe, seeded(2))) {
+    for (const s of render(...ingredients(id, 0))) {
     const n = s.length;
     let biggest = 0;
     for (let i = 1; i < n; i++) biggest = Math.max(biggest, Math.abs(s[i] - s[i - 1]));
@@ -163,11 +162,9 @@ test("every recording belongs to a sound and lies inside the file", () => {
   // 56 kbit/s, so 7000 bytes a second.
   const seconds = readFileSync(new URL("../src/sound/samples/reloads.mp3", import.meta.url)).length / 7000;
   let end = 0;
-  for (const [id, takes] of Object.entries(RECORDED)) {
-    assert.ok(id in BANK, `${id} is not a sound`);
-    for (const [at, long] of takes) { assert.ok(at >= end && long > 0.02 && at + long < seconds, `${id} is cut wrongly`); end = at + long; }
-  }
-  for (const id of SOUND_IDS) if (BANK[id].group === "Reloads") assert.ok(RECORDED[id], `${id} has no recording`);
+  const cuts = SOUND_IDS.flatMap((id) => (BANK[id].recorded ?? []).map(([at, long]) => ({ id, at, long }))).sort((a, b) => a.at - b.at);
+  for (const { id, at, long } of cuts) { assert.ok(at >= end && long > 0.02 && at + long < seconds, `${id} is cut wrongly`); end = at + long; }
+  for (const id of SOUND_IDS) if (BANK[id].group === "reloads") assert.ok(BANK[id].recorded, `${id} has no recording`);
 });
 
 test("the dome hums while it stands and thins out a volley", () => {
@@ -196,7 +193,7 @@ test("the dome hums while it stands and thins out a volley", () => {
 
 test("Spiders and Lurkers are silent until they attack", () => {
   const heard: SoundId[] = [], kept = new Map<string, PlayOptions>();
-  const mixer = { play: (id: SoundId) => { if (BANK[id].group !== "Places") heard.push(id); }, keep: (id: SoundId, o = {}) => kept.set(id, o), cut() {}, listen() {}, setRoom() {} } as unknown as Mixer;
+  const mixer = { play: (id: SoundId) => { if (BANK[id].group !== "places") heard.push(id); }, keep: (id: SoundId, o = {}) => kept.set(id, o), cut() {}, listen() {}, setRoom() {} } as unknown as Mixer;
   const sound = new Sound(mixer), at = { x: 0, y: 0, z: 0 }, far = { x: 0, y: 0, z: 9 };
   const enemies = ["rusher", "lurker"].map((kind) => ({ kind, pos: { x: 3, y: 0, z: 0 }, presence: 1, shield: 0, stride: 0, cloaked: 0, charging: true, sweeping: null, def: { attack: { windup: 0.7 } } }));
   const shots: { pos: typeof at; weapon: string }[] = [];

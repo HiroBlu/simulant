@@ -3,12 +3,34 @@ import { octaveFor, RATE, read, table, type TableName } from "./wavetable.ts";
 // The synthesizer. A recipe is a stack of layers, and rendering one gives plain samples. Nothing here touches
 // the browser, so sounds can be made and measured in tests.
 
-/** A fixed value, or one that changes with the seconds since its layer began. */
-export type Curve = number | ((t: number) => number);
+/**
+ * A fixed value, or one that changes with the seconds since its layer began. Written as a name and its numbers, so that it fits in a file:
+ * - drop: falls from `a` toward `b`, fast at first; two thirds of the way after `time`
+ * - glide: slides from `a` to `b` in `time`, evenly to the ear
+ * - line: goes from `a` to `b` in `time`, evenly in numbers
+ * - rise: goes from `a` to `b` in `time`, slowly at first
+ * - wobble: swings by `depth` around `mid`, `rate` times a second, starting `phase` into the swing
+ * - beat: jumps from `a` by `b` for a moment, `at` seconds into every `length`
+ */
+export type Curve = number | Shape;
+export type Shape = ["drop" | "glide" | "line" | "rise", a: number, b: number, time: number] | ["wobble", mid: number, depth: number, rate: number, phase: number] | ["beat", a: number, b: number, at: number, length: number];
+export const curve = (c: Curve): ((t: number) => number) => {
+  if (typeof c === "number") return () => c;
+  switch (c[0]) {
+    case "drop": { const [, a, b, time] = c; return (t) => b + (a - b) * Math.exp(-t / time); }
+    case "glide": { const [, a, b, time] = c; return (t) => a * (b / a) ** Math.min(1, t / time); }
+    case "line": { const [, a, b, time] = c; return (t) => a + (b - a) * Math.min(1, t / time); }
+    case "rise": { const [, a, b, time] = c; return (t) => a + (b - a) * Math.min(1, t / time) ** 2; }
+    case "wobble": { const [, mid, depth, rate, phase] = c; return (t) => mid + depth * Math.sin(2 * Math.PI * rate * t + phase); }
+    case "beat": { const [, a, b, at, length] = c; return (t) => a + b * Math.exp(-(((t % length) - at) ** 2) / 0.0028); }
+  }
+};
 /** One ringing frequency of a struck object. */
 export type Mode = [hz: number, gain: number, decay: number];
 
 export interface Layer {
+  /** What it adds to the sound, for whoever edits it. */
+  name?: string;
   /** What makes the sound: a wavetable, noise, or a struck object. */
   wave?: TableName;
   noise?: "white" | "pink" | "dust";
@@ -36,6 +58,8 @@ export interface Layer {
   filter?: [type: "low" | "band" | "high", cutoff: Curve, q?: number];
   /** A tuned echo, which gives noise the ring of a tube or barrel. */
   comb?: { hz: Curve; feedback: number; damp?: number };
+  /** How much it differs from take to take, as shares: 0.05 is up to 5% higher or lower, later or earlier, louder or softer. */
+  vary?: { pitch?: number; time?: number; gain?: number };
 }
 
 export interface Recipe {
@@ -53,6 +77,26 @@ export interface Recipe {
   loop?: number;
 }
 
+/** Another take of a sound: the same layers, each a little different, by as much as its `vary` says. The first take is the recipe itself. */
+export function varied(recipe: Recipe, random: Random): Recipe {
+  const by = (spread = 0) => 1 + (random() * 2 - 1) * spread;
+  const tune = (c: Curve, k: number): Curve => typeof c === "number" ? c * k
+    : c[0] === "beat" ? c : c[0] === "wobble" ? ["wobble", c[1] * k, c[2] * k, c[3], c[4]] : [c[0], c[1] * k, c[2] * k, c[3]];
+  return {
+    ...recipe,
+    layers: recipe.layers.map((l) => {
+      if (!l.vary) return l;
+      const pitch = by(l.vary.pitch), time = by(l.vary.time), out = { ...l, gain: l.gain * by(l.vary.gain) };
+      if (l.at) out.at = l.at * time;
+      if (l.pitch !== undefined) out.pitch = tune(l.pitch, pitch);
+      if (l.modes) out.modes = l.modes.map(([hz, gain, decay]): Mode => [hz * pitch, gain, decay]);
+      if (l.filter) out.filter = [l.filter[0], tune(l.filter[1], pitch), ...l.filter.slice(2) as [number?]];
+      if (l.comb) out.comb = { ...l.comb, hz: tune(l.comb.hz, pitch) };
+      return out;
+    }),
+  };
+}
+
 export type Random = () => number;
 export function seeded(seed: number): Random {
   let a = (seed * 2654435761) >>> 0;
@@ -66,7 +110,6 @@ export function seeded(seed: number): Random {
 
 /** Curves are read this many samples apart and smoothed between. */
 const BLOCK = 16;
-const at = (c: Curve | undefined, t: number, otherwise: number) => (c === undefined ? otherwise : typeof c === "number" ? c : c(t));
 
 export const layerLength = (l: Layer) => (l.at ?? 0) + (l.a ?? 0.001) + (l.h ?? 0) + l.d * 5.5;
 
@@ -74,6 +117,9 @@ export const layerLength = (l: Layer) => (l.at ?? 0) + (l.a ?? 0.001) + (l.h ?? 
 const bend = (x: number) => (x > 4.97 ? 1 : x < -4.97 ? -1 : (x * (135135 + x * x * (17325 + x * x * (378 + x * x)))) / (135135 + x * x * (62370 + x * x * (3150 + 28 * x * x))));
 
 function renderLayer(l: Layer, seconds: number, loop: boolean, random: Random): Float32Array {
+  const fixed = { pitch: 220, morph: 0, depth: 0, cutoff: 1000, hz: 200, am: 0 };
+  const pitchAt = curve(l.pitch ?? fixed.pitch), morphAt = curve(l.morph ?? fixed.morph), depthAt = curve(l.fm?.depth ?? fixed.depth);
+  const cutoffAt = curve(l.filter?.[1] ?? fixed.cutoff), combAt = curve(l.comb?.hz ?? fixed.hz), amAt = curve(l.am?.[0] ?? fixed.am);
   const n = Math.max(1, Math.round((loop ? seconds : Math.min(seconds, layerLength(l) - (l.at ?? 0))) * RATE));
   const out = new Float32Array(n);
 
@@ -83,10 +129,10 @@ function renderLayer(l: Layer, seconds: number, loop: boolean, random: Random): 
       const cents = voices > 1 ? (v / (voices - 1) - 0.5) * spread : 0;
       const tune = 2 ** (cents / 1200) / RATE;
       let phase = voices > 1 ? random() : 0, mod = 0;
-      let step = at(l.pitch, 0, 220) * tune, morph = at(l.morph, 0, 0), depth = at(l.fm?.depth, 0, 0);
+      let step = pitchAt(0) * tune, morph = morphAt(0), depth = depthAt(0);
       for (let i = 0; i < n; i += BLOCK) {
         const time = (i + BLOCK) / RATE;
-        const step1 = at(l.pitch, time, 220) * tune, morph1 = at(l.morph, time, 0), depth1 = at(l.fm?.depth, time, 0);
+        const step1 = pitchAt(time) * tune, morph1 = morphAt(time), depth1 = depthAt(time);
         const ds = (step1 - step) / BLOCK, dm = (morph1 - morph) / BLOCK, dd = (depth1 - depth) / BLOCK;
         // FM widens the spectrum, so it borrows a duller octave of the table.
         const octave = octaveFor(Math.max(step, step1) * (1 + (l.fm ? depth * l.fm.ratio : 0)));
@@ -134,12 +180,12 @@ function renderLayer(l: Layer, seconds: number, loop: boolean, random: Random): 
   if (l.drive) for (let i = 0; i < n; i++) out[i] = bend(out[i] * l.drive);
 
   if (l.filter) {
-    const [type, cutoff, q = 0.7] = l.filter;
+    const [type, , q = 0.7] = l.filter;
     // Each kind of filter is a different mix of the same three signals.
     const direct = type === "high" ? 1 : 0, first = type === "high" ? -1 / q : type === "band" ? 1 / q : 0, second = type === "low" ? 1 : type === "high" ? -1 : 0;
     let s1 = 0, s2 = 0;
     for (let i = 0; i < n; i += BLOCK) {
-      const g = Math.tan(Math.PI * Math.min(0.45, Math.max(10, at(cutoff, i / RATE, 1000)) / RATE)), k = 1 / q, a = 1 / (1 + g * (g + k));
+      const g = Math.tan(Math.PI * Math.min(0.45, Math.max(10, cutoffAt(i / RATE)) / RATE)), k = 1 / q, a = 1 / (1 + g * (g + k));
       for (let j = i, end = Math.min(n, i + BLOCK); j < end; j++) {
         const v3 = out[j] - s2, v1 = a * (s1 + g * v3), v2 = s2 + g * v1;
         s1 = 2 * v1 - s1; s2 = 2 * v2 - s2;
@@ -148,10 +194,10 @@ function renderLayer(l: Layer, seconds: number, loop: boolean, random: Random): 
     }
   }
   if (l.comb) {
-    const { hz, feedback, damp = 0.4 } = l.comb, line = new Float32Array(4096);
+    const { feedback, damp = 0.4 } = l.comb, line = new Float32Array(4096);
     let dull = 0;
     for (let i = 0; i < n; i++) {
-      const back = Math.min(4000, RATE / at(hz, i / RATE, 200)), from = i - back, k = Math.floor(from), f = from - k;
+      const back = Math.min(4000, RATE / combAt(i / RATE)), from = i - back, k = Math.floor(from), f = from - k;
       const tap = line[k & 4095] * (1 - f) + line[(k + 1) & 4095] * f;
       dull += (tap - dull) * (1 - damp);
       out[i] += dull * feedback;
@@ -172,7 +218,7 @@ function renderLayer(l: Layer, seconds: number, loop: boolean, random: Random): 
     if (l.am) {
       if (i % BLOCK === 0) {
         if (!i) wave = 1;
-        turn += (at(l.am[0], i / RATE, 0) * BLOCK) / RATE;
+        turn += (amAt(i / RATE) * BLOCK) / RATE;
         waveStep = (1 - l.am[1] * (0.5 - 0.5 * Math.cos(2 * Math.PI * turn)) - wave) / BLOCK;
       }
       e *= wave += waveStep;

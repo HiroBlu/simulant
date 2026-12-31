@@ -1,0 +1,164 @@
+{
+  "id": "drafts",
+  "order": 11,
+  "name": "Drafts",
+  "channel": "rest",
+  "sounds": {
+    "draft_map_spire_music": {
+      "about": "From the old editor: Spire Exploration Pad",
+      "seed": 300,
+      "level": -31,
+      "loop": 4,
+      "layers": [
+        { "name": "Root Drone", "wave": "saw", "morph": 1, "pitch": 110, "gain": 0.36, "a": 0.4, "d": 1, "filter": ["low", 580, 1.6] },
+        { "name": "Fifth Pad", "wave": "fold", "morph": 0.06, "pitch": ["glide", 165, 164.5, 2], "gain": 0.28, "at": 0.05, "a": 0.45, "d": 1, "filter": ["low", 1100, 1.2] },
+        { "name": "Glass Air", "wave": "fold", "morph": 0, "pitch": ["glide", 440, 438, 1.9], "gain": 0.16, "at": 0.15, "a": 0.5, "d": 1, "filter": ["band", 920, 2] }
+      ]
+    },
+    "draft_map_spire_wind": {
+      "about": "From the old editor: Spire Valley Ambience",
+      "seed": 301,
+      "level": -31,
+      "loop": 4,
+      "layers": [
+        { "name": "Valley Wind", "noise": "pink", "gain": 0.65, "a": 0.35, "d": 1, "filter": ["band", 380, 2.2] },
+        { "name": "High Spire Air", "noise": "pink", "gain": 0.26, "at": 0.1, "a": 0.4, "d": 1, "filter": ["band", 1600, 3.5] }
+      ]
+    },
+    "draft_walk_grass": {
+      "about": "From the old editor: Walk - Grass",
+      "seed": 302,
+      "level": -34,
+      "layers": [
+        { "name": "Grass Rustle", "noise": "pink", "gain": 0.6, "a": 0.008, "d": 0.01571, "filter": ["band", 1850, 1.2] },
+        { "name": "Soft Heel", "wave": "fold", "morph": 0, "pitch": ["glide", 95, 42, 0.084], "gain": 0.4, "a": 0.004, "d": 0.01143, "filter": ["low", 220, 1] }
+      ]
+    },
+    "draft_walk_stone": {
+      "about": "From the old editor: Walk - Concrete / Stone",
+      "seed": 303,
+      "level": -34,
+      "drive": 1.24,
+      "layers": [
+        { "name": "Boot Tap", "noise": "white", "gain": 0.52, "a": 0.002, "d": 0.00786, "filter": ["band", 1200, 1.8] },
+        { "name": "Stone Thud", "wave": "fold", "morph": 0.06, "pitch": ["glide", 140, 55, 0.067], "gain": 0.55, "a": 0.002, "d": 0.00929, "filter": ["low", 340, 1.1] }
+      ]
+    },
+    "draft_walk_glass": {
+      "about": "From the old editor: Walk - Glass Arena",
+      "seed": 304,
+      "level": -34,
+      "layers": [
+        { "name": "Glass Click", "wave": "fold", "morph": 0, "pitch": ["glide", 2480, 2120, 0.142], "gain": 0.38, "a": 0.002, "d": 0.02, "filter": ["high", 1200, 2.2] },
+        { "name": "Harmonic Ring", "wave": "fold", "morph": 0.06, "pitch": ["glide", 3620, 3580, 0.183], "gain": 0.22, "at": 0.005, "a": 0.003, "d": 0.02571, "filter": ["band", 3400, 4] }
+      ]
+    },
+    "draft_enemy_spawn": {
+      "about": "From the old editor: Enemy - Warp Spawn",
+      "seed": 305,
+      "level": -16,
+      "drive": 1.44,
+      "layers": [
+        { "name": "Warp Rise", "wave": "saw", "morph": 1, "pitch": ["glide", 140, 920, 0.38], "gain": 0.48, "a": 0.04, "d": 0.04857, "filter": ["band", 1100, 3.2] },
+        { "name": "Sub Drop", "wave": "fold", "morph": 0, "pitch": ["glide", 180, 48, 0.245], "gain": 0.65, "at": 0.18, "a": 0.005, "d": 0.03429, "filter": ["low", 320, 1.2] },
+        { "name": "Static Burst", "noise": "white", "gain": 0.32, "at": 0.16, "a": 0.005, "d": 0.02, "filter": ["high", 2800, 1] }
+      ]
+    },
+    "draft_enemy_hit": {
+      "about": "From the old editor: Enemy - Armor Hit",
+      "seed": 306,
+      "level": -16,
+      "drive": 1.56,
+      "layers": [
+        { "name": "Armor Ping", "wave": "pulse", "morph": 0, "pitch": ["glide", 1320, 640, 0.081], "gain": 0.45, "a": 0.001, "d": 0.01143, "filter": ["band", 1800, 3.5] },
+        { "name": "Impact Crack", "noise": "white", "gain": 0.55, "a": 0.001, "d": 0.00786, "filter": ["band", 2900, 1.4] }
+      ]
+    },
+    "draft_enemy_ability_charge": {
+      "about": "From the old editor: Enemy - Ability Charge",
+      "seed": 307,
+      "level": -16,
+      "drive": 1.36,
+      "layers": [
+        { "name": "Glass Grind A", "wave": "saw", "morph": 1, "pitch": ["glide", 466, 1120, 0.8], "gain": 0.4, "a": 0.15, "d": 0.09286, "filter": ["band", 2200, 4.2] },
+        { "name": "Glass Grind B", "wave": "saw", "morph": 1, "pitch": ["glide", 494, 1180, 0.8], "gain": 0.36, "a": 0.18, "d": 0.08857, "filter": ["band", 2400, 4.2] },
+        { "name": "Charge Air", "noise": "white", "gain": 0.25, "at": 0.1, "a": 0.3, "d": 0.06429, "filter": ["high", 3400, 1.5] }
+      ]
+    },
+    "draft_enemy_shoot_drone": {
+      "about": "From the old editor: Enemy - Drone Plasma Shot",
+      "seed": 308,
+      "level": -16,
+      "drive": 1.5,
+      "layers": [
+        { "name": "Bolt Sweep", "wave": "saw", "morph": 1, "pitch": ["glide", 1650, 260, 0.132], "gain": 0.62, "a": 0.002, "d": 0.01857, "filter": ["low", 3600, 2] },
+        { "name": "Bolt Crisp", "noise": "white", "gain": 0.3, "a": 0.001, "d": 0.00857, "filter": ["band", 2800, 1.6] }
+      ]
+    },
+    "draft_weapon_tilida_fire": {
+      "about": "From the old editor: TILIDA - Scout Shot",
+      "seed": 309,
+      "level": -13,
+      "drive": 1.7,
+      "layers": [
+        { "name": "Punch Core", "wave": "saw", "morph": 1, "pitch": ["glide", 520, 64, 0.242], "gain": 0.72, "a": 0.002, "d": 0.03429, "filter": ["low", 1650, 1.8] },
+        { "name": "Snap Transient", "noise": "white", "gain": 0.52, "a": 0.001, "d": 0.01286, "filter": ["band", 2600, 1.3] },
+        { "name": "Sub Tail", "wave": "fold", "morph": 0, "pitch": ["glide", 135, 38, 0.323], "gain": 0.55, "a": 0.003, "d": 0.04571, "filter": ["low", 280, 1] }
+      ]
+    },
+    "draft_weapon_hauteclere_fire": {
+      "about": "From the old editor: HAUTECLERE - Railgun Crack",
+      "seed": 310,
+      "level": -13,
+      "drive": 1.9,
+      "layers": [
+        { "name": "Rail Split", "wave": "saw", "morph": 1, "pitch": ["glide", 4200, 220, 0.222], "gain": 0.6, "a": 0.002, "d": 0.03143, "filter": ["low", 7200, 2.4] },
+        { "name": "Shockwave", "noise": "white", "gain": 0.72, "at": 0.004, "a": 0.001, "d": 0.04857, "filter": ["low", 4800, 1.1] },
+        { "name": "Valley Boom", "wave": "fold", "morph": 0, "pitch": ["glide", 160, 34, 0.423], "gain": 0.75, "a": 0.003, "d": 0.06, "filter": ["low", 260, 1] }
+      ]
+    },
+    "draft_weapon_reload_rack": {
+      "about": "From the old editor: Weapon - Bolt Rack",
+      "seed": 311,
+      "level": -13,
+      "drive": 1.3,
+      "layers": [
+        { "name": "Slide Pull", "noise": "white", "gain": 0.42, "a": 0.005, "d": 0.01071, "filter": ["band", 2100, 2.8] },
+        { "name": "Metal Clack", "wave": "pulse", "morph": 0, "pitch": ["glide", 1720, 1350, 0.056], "gain": 0.45, "at": 0.07, "a": 0.001, "d": 0.00786, "filter": ["band", 2400, 4] }
+      ]
+    },
+    "draft_player_dash": {
+      "about": "From the old editor: Player - Air Dash",
+      "seed": 312,
+      "level": -19,
+      "drive": 1.36,
+      "layers": [
+        { "name": "Whoosh", "noise": "pink", "gain": 0.65, "a": 0.015, "d": 0.03429, "filter": ["band", 1450, 1.8] },
+        { "name": "Boost Pitch", "wave": "fold", "morph": 0.06, "pitch": ["glide", 240, 760, 0.19], "gain": 0.35, "a": 0.01, "d": 0.02571, "filter": ["low", 1800, 1.4] }
+      ]
+    },
+    "draft_player_shield_break": {
+      "about": "From the old editor: Player - Shield Shatter",
+      "seed": 313,
+      "level": -19,
+      "drive": 1.64,
+      "layers": [
+        { "name": "Shatter Glass A", "wave": "saw", "morph": 1, "pitch": ["glide", 1980, 340, 0.322], "gain": 0.5, "a": 0.002, "d": 0.04571, "filter": ["high", 950, 2.4] },
+        { "name": "Shatter Noise", "noise": "white", "gain": 0.62, "a": 0.002, "d": 0.03714, "filter": ["band", 3600, 1.4] },
+        { "name": "Low Drop", "wave": "fold", "morph": 0, "pitch": ["glide", 140, 38, 0.283], "gain": 0.65, "at": 0.01, "a": 0.003, "d": 0.04, "filter": ["low", 280, 1] }
+      ]
+    },
+    "draft_weapon_joyeuse_fire": {
+      "about": "From the old editor: JOYEUSE - Fire",
+      "seed": 314,
+      "level": -13,
+      "drive": 1.7,
+      "layers": [
+        { "name": "Punch Core", "wave": "saw", "morph": 1, "pitch": ["glide", 50, 20, 0.797], "gain": 0.72, "a": 0.002, "d": 0.11357, "filter": ["band", 5660, 1.8] },
+        { "name": "Sub Tail", "wave": "fold", "morph": 0, "pitch": ["glide", 50, 20, 1.018], "gain": 0.55, "a": 0.416, "d": 0.086, "filter": ["low", 280, 1] },
+        { "name": "Noise 4", "noise": "white", "gain": 0.45, "a": 0.005, "d": 0.08529, "filter": ["band", 2400, 1.5] },
+        { "name": "Osc 5", "wave": "saw", "morph": 1, "pitch": ["glide", 47.27557, 18.91023, 1.401], "gain": 1.27, "a": 0.251, "d": 0.16429, "filter": ["high", 2800, 1.4] }
+      ]
+    }
+  }
+}
