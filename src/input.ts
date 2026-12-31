@@ -31,7 +31,7 @@ export class Input {
       if (!this.playing) return;
       if (e.code === "Escape" && this.dragMode) return this.setPlaying(false);
       // Leave browser shortcuts alone, unless Ctrl itself is a game key.
-      const shortcut = e.metaKey || (e.ctrlKey && !this.held.has("ControlLeft") && !this.held.has("ControlRight") && !e.code.startsWith("Control"));
+      const shortcut = e.metaKey || (e.ctrlKey && !this.ctrlHeld() && !e.code.startsWith("Control"));
       if (!shortcut && this.press(e.code, e.repeat)) e.preventDefault();
     });
     addEventListener("keyup", (e) => this.held.delete(e.code));
@@ -56,12 +56,24 @@ export class Input {
     });
     // Some browsers go back a page on these instead.
     for (const type of ["auxclick", "contextmenu"]) addEventListener(type, (e) => { if (this.playing) e.preventDefault(); });
-    addEventListener("wheel", (e) => { if (this.playing && e.deltaY) this.select = "next"; }, { passive: true });
+    addEventListener("wheel", (e) => {
+      if (!this.playing) return;
+      // Ctrl with the wheel would zoom the page.
+      if (e.ctrlKey) e.preventDefault();
+      if (e.deltaY) this.select = "next";
+    }, { passive: false });
+    // A page can't stop Ctrl with W from closing the tab, but it can have the browser ask first.
+    addEventListener("beforeunload", (e) => { if (this.playing && this.ctrlHeld()) e.preventDefault(); });
     document.addEventListener("pointerlockchange", () => {
       const locked = document.pointerLockElement === canvas;
       if (locked) this.dragMode = false;
       this.setPlaying(locked);
     });
+  }
+
+  /** Whether Ctrl is down as a game key. */
+  private ctrlHeld(): boolean {
+    return this.held.has("ControlLeft") || this.held.has("ControlRight");
   }
 
   /** Returns whether the code does anything in the game. */

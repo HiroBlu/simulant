@@ -11,12 +11,14 @@ Run `npm run build` and open `dist/index.html` in a desktop browser. It is one s
 | Mouse | Look, left button fires, right button aims |
 | W A S D or arrows | Move |
 | Space | Jump, and once more in the air. Hold it to float |
-| Shift | Sprint |
-| Mouse 4 or E | Dash, two stored |
-| G, V | Energy grenade and energy blast |
-| Mouse 5 or C | Slide |
+| Caps Lock or Right Shift | Sprint |
+| Mouse 5 or Left Shift | Dash, two stored |
+| Mouse 4 or Left Ctrl | Slide |
+| Q | Energy grenade |
+| Middle mouse or E | Energy blast (melee) |
+| X | Ultimate: protective dome |
 | R | Reload |
-| 1, 2, 3, Q or wheel | Primary, secondary, heavy, last or next weapon |
+| 1, 2, 3, C or wheel | Primary, secondary, heavy, last or next weapon |
 | Menu, Settings | Change any key or mouse button |
 | Esc | Pause |
 | \` (backquote) | Show position and frame rate |

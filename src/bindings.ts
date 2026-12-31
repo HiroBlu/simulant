@@ -12,9 +12,9 @@ export type Bindings = Record<Action, [string, string]>;
 
 export const DEFAULTS: Bindings = {
   forward: ["KeyW", "ArrowUp"], back: ["KeyS", "ArrowDown"], left: ["KeyA", "ArrowLeft"], right: ["KeyD", "ArrowRight"],
-  jump: ["Space", ""], sprint: ["ShiftLeft", "ShiftRight"], dash: ["Mouse3", "KeyE"], slide: ["Mouse4", "KeyC"],
-  fire: ["Mouse0", "KeyF"], aim: ["Mouse2", ""], reload: ["KeyR", ""], grenade: ["KeyG", ""], melee: ["KeyV", ""], ultimate: ["KeyX", ""],
-  primary: ["Digit1", ""], secondary: ["Digit2", ""], heavy: ["Digit3", ""], last: ["KeyQ", ""],
+  jump: ["Space", ""], sprint: ["CapsLock", "ShiftRight"], dash: ["Mouse4", "ShiftLeft"], slide: ["Mouse3", "ControlLeft"],
+  fire: ["Mouse0", "KeyF"], aim: ["Mouse2", ""], reload: ["KeyR", ""], grenade: ["KeyQ", ""], melee: ["Mouse1", "KeyE"], ultimate: ["KeyX", ""],
+  primary: ["Digit1", ""], secondary: ["Digit2", ""], heavy: ["Digit3", ""], last: ["KeyC", ""],
 };
 
 /** Browsers keep these for themselves, or the game needs them. */
@@ -62,7 +62,7 @@ export function parse(saved: string | null): Bindings {
 const MOUSE = ["Left mouse", "Middle mouse", "Right mouse", "Mouse 4", "Mouse 5"];
 const NAMED: Record<string, string> = {
   Space: "Space", ShiftLeft: "Left Shift", ShiftRight: "Right Shift", ControlLeft: "Left Ctrl", ControlRight: "Right Ctrl",
-  AltLeft: "Left Alt", AltRight: "Right Alt", ArrowUp: "Up", ArrowDown: "Down", ArrowLeft: "Left", ArrowRight: "Right",
+  CapsLock: "Caps Lock", AltLeft: "Left Alt", AltRight: "Right Alt", ArrowUp: "Up", ArrowDown: "Down", ArrowLeft: "Left", ArrowRight: "Right",
 };
 
 export function label(code: string): string {
