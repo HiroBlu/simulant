@@ -1,0 +1,36 @@
+{
+  "id": "player",
+  "name": "Player arm and display",
+  "arm": { "wrist": [-0.04, -0.03, 0.05], "mount": { "pos": [-0.04, 0.007, 0.165], "rot": [-0.05, 0, 0], "scale": 1 } },
+  "display": {
+    "plate": false,
+    "health": { "x": 89, "y": 28, "w": 26, "h": 538, "color": "#57f2af" },
+    "shield": { "x": 30, "y": 30, "w": 36, "h": 538, "color": "#6bebff" },
+    "ultimate": { "x": 240, "y": 103, "w": 40, "h": 427, "color": "#f5c2e7" },
+    "dash": { "x": 180, "y": 140, "size": 60, "color": "#b794f4" },
+    "grenade": { "x": 180, "y": 320, "size": 60, "color": "#b794f4" },
+    "melee": { "x": 180, "y": 500, "size": 60, "color": "#b794f4" }
+  },
+  "crosshair": { "color": "#ffffff", "scale": 1 },
+  "parts": [
+    { "id": "palm-shell", "type": "box", "tone": "shell", "pos": [-0.036, -0.002, 0.012], "rot": [0, 0, -0.12], "scale": [0.026, 0.078, 0.07] },
+    { "id": "finger-1-base", "type": "box", "tone": "dark", "pos": [-0.016, 0.026, -0.034], "scale": [0.04, 0.015, 0.018] },
+    { "id": "finger-1-tip", "type": "box", "tone": "shell", "pos": [0.026, 0.026, -0.022], "scale": [0.015, 0.016, 0.034] },
+    { "id": "finger-2-base", "type": "box", "tone": "dark", "pos": [-0.016, 0.006, -0.034], "scale": [0.04, 0.015, 0.018] },
+    { "id": "finger-2-tip", "type": "box", "tone": "shell", "pos": [0.026, 0.006, -0.02], "scale": [0.015, 0.016, 0.034] },
+    { "id": "finger-3-base", "type": "box", "tone": "dark", "pos": [-0.016, -0.014, -0.034], "scale": [0.04, 0.015, 0.018] },
+    { "id": "finger-3-tip", "type": "box", "tone": "shell", "pos": [0.026, -0.014, -0.018], "scale": [0.015, 0.016, 0.034] },
+    { "id": "finger-4-base", "type": "box", "tone": "dark", "pos": [-0.016, -0.034, -0.034], "scale": [0.04, 0.015, 0.018] },
+    { "id": "finger-4-tip", "type": "box", "tone": "shell", "pos": [0.026, -0.034, -0.016], "scale": [0.015, 0.016, 0.034] },
+    { "id": "thumb-shell", "type": "box", "tone": "shell", "pos": [0.018, 0.035, 0.029], "rot": [0.061, 0.027, 0.109], "scale": [0.018, 0.02, 0.05] },
+    { "id": "wrist-joint", "group": "arm", "type": "tube", "tone": "ink", "pos": [-0.04, -0.03, 0.025], "rot": [-1.5708, 0, 0], "radiusBottom": 0.026, "radiusTop": 0.026, "height": 0.05, "segments": 6 },
+    { "id": "forearm-shell", "group": "arm", "type": "tube", "tone": "shell", "pos": [-0.04, -0.03, 0.37], "rot": [-1.5708, 0, 0], "radiusBottom": 0.062, "radiusTop": 0.032, "height": 0.62, "segments": 6 },
+    { "id": "forearm-band", "group": "arm", "type": "tube", "tone": "dark", "pos": [-0.04, -0.03, 0.27], "rot": [-1.5708, 0, 0], "radiusBottom": 0.049, "radiusTop": 0.046, "height": 0.04, "segments": 6 },
+    { "id": "thumb-shell-2", "type": "box", "tone": "shell", "pos": [-0.023, 0.036, 0.042], "rot": [2.985, -1.236, 2.934], "scale": [0.023, 0.028, 0.039] },
+    { "id": "finger-1-tip-2", "type": "box", "tone": "shell", "pos": [0.016, 0.026, -0.031], "rot": [0, 1.445, 0], "scale": [0.015, 0.016, 0.034] },
+    { "id": "finger-2-tip-2", "type": "box", "tone": "shell", "pos": [0.016, 0.006, -0.036], "rot": [0, 1.399, 0], "scale": [0.015, 0.016, 0.034] },
+    { "id": "finger-3-tip-2", "type": "box", "tone": "shell", "pos": [0.014, -0.014, -0.032], "rot": [0.058, 1.394, -0.038], "scale": [0.015, 0.016, 0.034] },
+    { "id": "finger-4-tip-2", "type": "box", "tone": "shell", "pos": [0.014, -0.034, -0.031], "rot": [-0.001, 1.448, 0.001], "scale": [0.015, 0.016, 0.034] },
+    { "id": "thumb-shell-3", "type": "box", "tone": "shell", "pos": [0.011, 0.036, 0.046], "rot": [0.223, -1.423, 0.168], "scale": [0.023, 0.028, 0.039] }
+  ]
+}

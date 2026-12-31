@@ -1,9 +1,11 @@
 import * as THREE from "three";
-import { bar, Hologram, lilac, trace, type Points } from "./hologram.ts";
+import { bar, Hologram, trace, type Points } from "./hologram.ts";
 import type { Palette } from "./palettes.ts";
+import { PLAYER_FILE } from "../content/index.ts";
 
 // Health, shield and what is ready to use, just above the player's left forearm.
 // On the arm: x runs across it, y out of it and z back to the elbow.
+// content/player.json says where everything is on it, in a picture of 300 by 600 with the wrist at the bottom.
 
 export interface ArmReading {
   /** Shares from 0 to 1. */
@@ -40,8 +42,7 @@ const ICONS: Record<"dash" | "grenade" | "melee", Points[]> = {
   melee: [[[-1, -0.42], [-0.42, 0], [-1, 0.42]], ...[0.55, 0.95, 1.35].map((r) => wave(-0.55, r))],
 };
 const HEXAGON: Points = Array.from({ length: 6 }, (_, i) => [Math.sin(i * Math.PI / 3), Math.cos(i * Math.PI / 3)]);
-/** The shield's blue. It is the same in every color set. */
-export const SHIELD_BLUE = "#4AA8FF";
+const LAYOUT = PLAYER_FILE.display;
 const W = 300, H = 600;
 /** How far the display sits from its mount toward the elbow, clear of the gun, in metres. */
 const BACK = 0.034;
@@ -58,7 +59,7 @@ export class ArmDisplay {
   private panel = new THREE.MeshBasicMaterial();
   private night = new THREE.Color();
   private threat = new THREE.Color();
-  private tint = { mint: "#fff", threat: "#fff" };
+  private threatTone = "#fff";
   private last = { health: 1, shield: 1 };
   private wait = { health: 0, shield: 0 };
   private struck = 0;
@@ -70,7 +71,7 @@ export class ArmDisplay {
     this.root.name = "armDisplay";
     // A dark plate that narrows to the wrist, so the light above it stands out.
     const w = 0.034, l = 0.07, plate = new THREE.Shape([[-w, -l], [w, -l], [w, l * 0.84], [w * 0.7, l], [-w * 0.7, l], [-w, l * 0.84]].map(([x, y]) => new THREE.Vector2(x, y)));
-    this.root.add(new THREE.Mesh(new THREE.ExtrudeGeometry(plate, { depth: 0.003, bevelEnabled: false }).rotateX(-Math.PI / 2), this.panel));
+    if (LAYOUT.plate) this.root.add(new THREE.Mesh(new THREE.ExtrudeGeometry(plate, { depth: 0.003, bevelEnabled: false }).rotateX(-Math.PI / 2), this.panel));
     // Flat over the arm.
     this.holo.root.rotation.x = -Math.PI / 2;
     this.holo.root.position.y = 0.01;
@@ -78,7 +79,7 @@ export class ArmDisplay {
   }
 
   applyPalette(p: Palette) {
-    this.tint = { mint: p.mint, threat: p.threatPeak };
+    this.threatTone = p.threatPeak;
     this.night.set(p.ink).multiplyScalar(0.55);
     this.threat.set(p.threatPeak);
     this.holo.redraw();
@@ -127,7 +128,7 @@ export class ArmDisplay {
   slide(much: number) { this.root.position.z = BACK - much * 0.05; }
 
   private paint() {
-    const { shown, tint, warning } = this, low = shown.health <= LOW_HEALTH, struck = this.struck > 0;
+    const { shown, threatTone, warning } = this, low = shown.health <= LOW_HEALTH, struck = this.struck > 0;
     this.panel.color.copy(this.night);
     if (warning) this.panel.color.lerp(this.threat, 0.4);
     // Low health pulses, in a few steps.
@@ -136,33 +137,33 @@ export class ArmDisplay {
     // The ultimate is white while it is ready or in use, and beats slowly until you use it.
     const ultimate = charge !== null, active = ultimate && left > 0, primed = ultimate && !active && charge >= 1, beat = primed && this.time % 1.2 < 0.6;
     const key = [...[health, shield, lostHealth, lostShield].map((v) => Math.round(v * 200)), ...ready.map((v) => v < 1 ? Math.floor(v * 40) : 99), warning, struck, pulse, ultimate ? Math.floor((active ? left : charge) * 200) : "", active, beat].join();
-    this.holo.draw(key, (c, w, h) => {
-      const light = lilac(c, w, h), healthTone = low ? mixed(tint.threat, 0.6 + 0.4 * pulse) : tint.mint;
-      // The bars run along the arm and empty toward the elbow: one for health, and a slimmer one for the shield.
-      bar(c, [18, 40, 46, h - 62], health, healthTone, lostHealth);
-      bar(c, [76, 40, 26, h - 62], warning ? 1 : shield, warning ? tint.threat : struck ? "#ffffff" : SHIELD_BLUE, lostShield);
-      // The third bar is the ultimate, with a hexagon for its dome at the elbow end. It fills up, and runs out while the dome is up.
+    this.holo.draw(key, (c) => {
+      const { health: healthBar, shield: shieldBar, ultimate: ultimateBar } = LAYOUT, box = ({ x, y, w, h }: typeof healthBar): [number, number, number, number] => [x, y, w, h];
+      // The bars run along the arm and empty toward the elbow.
+      bar(c, box(healthBar), health, low ? mixed(threatTone, 0.6 + 0.4 * pulse) : healthBar.color, lostHealth);
+      bar(c, box(shieldBar), warning ? 1 : shield, warning ? threatTone : struck ? "#ffffff" : shieldBar.color, lostShield);
+      // The bar of the ultimate has a hexagon for its dome at the elbow end. It fills up, and runs out while the dome is up.
       if (ultimate) {
-        const paint = active || beat ? "#ffffff" : light;
-        bar(c, [114, 40, 26, h - 122], active ? left : charge, paint);
+        const paint = active || beat ? "#ffffff" : ultimateBar.color;
+        bar(c, box(ultimateBar), active ? left : charge, paint);
         c.fillStyle = c.strokeStyle = paint;
         c.globalAlpha = active || primed ? 1 : 0.4;
-        trace(c, HEXAGON, 127, h - 46, 24);
+        trace(c, HEXAGON, ultimateBar.x + ultimateBar.w / 2, ultimateBar.y + ultimateBar.h + 34, 24);
         c.lineWidth = 6;
         if (active || primed) c.fill();
         else c.stroke();
         c.globalAlpha = 1;
       }
       // One icon for each ability. It fills up from below while it recharges, and is dim until it is ready.
-      const icon = (what: keyof typeof ICONS, y: number, share: number) => {
-        const x = ultimate ? 222 : 206, size = ultimate ? 58 : 66, full = share >= 1;
+      const icon = (what: keyof typeof ICONS, share: number) => {
+        const { x, y, size, color } = LAYOUT[what], full = share >= 1;
         const draw = () => {
           for (const part of ICONS[what]) {
             trace(c, part, x, y, size);
             c.fill();
           }
         };
-        c.fillStyle = light;
+        c.fillStyle = color;
         c.globalAlpha = full ? 1 : 0.28;
         draw();
         if (!full && share > 0) {
@@ -176,12 +177,12 @@ export class ArmDisplay {
         }
         c.globalAlpha = 1;
       };
-      const [first, second, grenade, melee] = ready;
+      const [first, second, grenade, melee] = ready, { dash } = LAYOUT;
       // The dash is ready while one of the two is left. The marks under it count them.
-      icon("dash", 112, Math.max(first, second));
-      [first, second].forEach((share, i) => bar(c, [(ultimate ? 166 : 146) + i * 60, 190, 52, 14], share >= 1 ? 1 : share, light));
-      icon("grenade", 312, grenade);
-      icon("melee", 486, melee);
+      icon("dash", Math.max(first, second));
+      [first, second].forEach((share, i) => bar(c, [dash.x - 60 + i * 60, dash.y + Math.round(dash.size * 1.18), 52, 14], Math.min(1, share), dash.color));
+      icon("grenade", grenade);
+      icon("melee", melee);
     });
   }
 }

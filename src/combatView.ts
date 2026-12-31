@@ -18,7 +18,7 @@ import type { Palette } from "./palettes.ts";
 import { partShape } from "./slab.ts";
 import { tentacleMaterial, Tentacles } from "./tentacles.mjs";
 import type { Bed } from "./map.ts";
-import { SLOTS } from "./weapons.ts";
+import { SLOTS, weapon } from "./weapons.ts";
 
 /** Boxes float over tall grass, which would hide them. */
 const overGrass = (beds: Bed[], { x, y, z }: Vec) => {
@@ -396,7 +396,7 @@ export class CombatView {
     const l = this.look;
     switch (e.type) {
       case "shot":
-        if (e.weapon === "hauteclere") { this.railTrail(muzzle, vec(e.ends[0]), l.core, 0.045, 3, true); break; }
+        if (weapon(e.weapon).look.trail === "rail") { this.railTrail(muzzle, vec(e.ends[0]), l.core, 0.045, 3, true); break; }
         for (const end of e.ends) this.streak(muzzle, vec(end), e.ends.length > 1 ? 0.012 : 0.025, 0.07, l.tracer, true);
         break;
       case "ward": this.superDome.open(e.at, e.radius); break;
@@ -485,7 +485,7 @@ export class CombatView {
       if (!r) return;
       m.position.set(r.pos.x, r.pos.y, r.pos.z);
       m.quaternion.setFromUnitVectors(UP, vec(r.vel).normalize());
-      const rocket = r.id === "balmung";
+      const rocket = weapon(r.id).look.round === "rocket";
       m.scale.set(rocket ? 0.11 : 0.12, rocket ? 0.42 : 0.16, rocket ? 0.11 : 0.12);
       if (rocket && dt > 0) this.spray(r.pos, 2, this.look.shards[0], 1.5, 0.12, 0.35);
     });

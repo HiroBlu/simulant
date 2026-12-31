@@ -14,9 +14,9 @@ body { height: 100vh; overflow: hidden; background: var(--ink); color: var(--pap
 /* HUD */
 #hud { position: fixed; inset: 0; pointer-events: none; --margin: max(16px, 4vmin); }
 /* Your health, shield and ammo are on your arm and gun. The screen only holds what has no place in the world. */
-#crosshair { position: absolute; left: 50%; top: 50%; width: 30px; height: 20px; transform: translate(-50%, -50%); fill: none; }
+#crosshair { position: absolute; left: 50%; top: 50%; width: 30px; height: 20px; transform: translate(-50%, -50%) scale(var(--crosshairSize, 1)); fill: none; }
 #crosshair .outer { stroke: var(--ink); stroke-width: 4; stroke-linecap: square; }
-#crosshair .inner { stroke: #fff; stroke-width: 2; }
+#crosshair .inner { stroke: var(--crosshair, #fff); stroke-width: 2; }
 
 #hitmark { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; transform: translate(-50%, -50%); fill: none; stroke: var(--threatPeak); stroke-width: 2.5; opacity: 0; }
 #hitmark.core { stroke-width: 4.5; }

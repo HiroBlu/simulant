@@ -1,4 +1,4 @@
-import { PRIMITIVE_TYPES } from '../engine/buildModel.js';
+import { partColor, ENEMY_TONES, PRIMITIVE_TYPES, ROLES, TONES } from '../engine/buildModel.js';
 import { EASING_NAMES, ANIM_PRESETS } from '../engine/animateModel.js';
 
 export function renderInspector({
@@ -92,65 +92,43 @@ export function renderInspector({
       applyGroupScale(gScale[0], gScale[1], gScale[2]);
     }, callbacks.onCommit));
 
-    card.appendChild(makeColorField('Batch Color', parts[0].color || '#f5f9f7', (v) => {
-      parts.forEach((p) => { p.color = v; });
-      callbacks.onMutate('inspector', false);
-    }, callbacks.onCommit));
-    card.appendChild(makeColorField('Batch Emissive', parts[0].emissive || '#000000', (v) => {
-      parts.forEach((p) => { p.emissive = v; });
-      callbacks.onMutate('inspector', false);
-    }, callbacks.onCommit));
-    card.appendChild(makeRangeField('Batch Opacity', parts[0].opacity ?? 1, 0.05, 1, 0.05, (v) => {
-      parts.forEach((p) => { p.opacity = v; });
-      callbacks.onMutate('inspector', false);
-    }, callbacks.onCommit));
+    addColorFields(card, parts, callbacks);
+    if (tab !== 'enemies') addOpacityField(card, parts, callbacks);
 
     body.appendChild(card);
   } else if (selection?.kind === 'part' && activeAsset.parts?.[selection.partIndex]) {
     const part = activeAsset.parts[selection.partIndex];
-    targetLabel.textContent = `Part: ${part.name || selection.partIndex}`;
-    const card = makeCard(`Selected Part — ${part.name || `#${selection.partIndex}`}`, [
+    targetLabel.textContent = `Part: ${part.id}`;
+    const card = makeCard(`Selected Part — ${part.id}`, [
       { label: 'Copy', className: 'mini-btn', onClick: () => callbacks.onCopySelected?.() },
       { label: 'Cut', className: 'mini-btn', onClick: () => callbacks.onCutSelected?.() },
       { label: '✕ Delete', className: 'mini-btn danger', onClick: () => callbacks.onDeleteSelected?.() },
     ]);
 
-    card.appendChild(
-      makeTextField('Name', part.name || '', (v) => {
-        part.name = v;
-        callbacks.onMutate('inspector', true);
-      })
-    );
+    card.appendChild(makeTextField('ID', part.id, (v) => { part.id = v.trim(); callbacks.onMutate('inspector', true); callbacks.onCommit(); }));
 
-    card.appendChild(
-      makeSelectField('Primitive', part.type || 'box', PRIMITIVE_TYPES, (v) => {
-        part.type = v;
-        if (v === 'roundedBox') {
-          part.radius = part.radius ?? 0.14;
-          part.segments = part.segments ?? 4;
-        }
-        callbacks.onMutate('inspector', true);
-      })
-    );
-
-    if (part.type === 'roundedBox') {
-      card.appendChild(
-        makeRangeField('Corner Radius', part.radius ?? 0.14, 0.01, 0.48, 0.01, (v) => {
-          part.radius = Math.round(v * 100) / 100;
-          callbacks.onMutate('inspector', false);
-        }, callbacks.onCommit)
-      );
-      card.appendChild(
-        makeRangeField('Smoothness', part.segments ?? 4, 1, 8, 1, (v) => {
-          part.segments = Math.round(v);
-          callbacks.onMutate('inspector', false);
-        }, callbacks.onCommit)
-      );
+    const choose = (label, value, options, set) => card.appendChild(makeSelectField(label, value, options, (v) => {
+      set(v);
+      callbacks.onMutate('inspector', true);
+      callbacks.onCommit();
+    }));
+    const toggle = (label, key) => card.appendChild(makeToggleField(label, part[key], (v) => {
+      part[key] = v;
+      callbacks.onMutate('inspector', true);
+      callbacks.onCommit();
+    }));
+    if (tab === 'enemies') {
+      const { joints, hinges = {} } = activeAsset.numbers.rig;
+      choose('Bone', part.bone, [...Object.keys(joints), ...Object.keys(hinges)], (v) => { part.bone = v; });
+      toggle('Counts as head', 'head');
+      toggle('Also on the left', 'mirror');
+    } else {
+      choose('Shape', part.type, PRIMITIVE_TYPES, (v) => { Object.assign(part, structuredClone(SHAPE_NUMBERS[v] ?? {}), { type: v }); });
+      choose('Moves with', part.group ?? 'body', tab === 'player' ? ['body', 'arm'] : ['body', 'slide', 'lid', 'mag'], (v) => { if (v === 'body') delete part.group; else part.group = v; });
+      for (const [label, key, min, max, step] of SHAPE_FIELDS[part.type] ?? []) {
+        card.appendChild(makeRangeField(label, part[key], min, max, step, (v) => { part[key] = v; callbacks.onMutate('inspector', false); }, callbacks.onCommit));
+      }
     }
-
-    part.pos = part.pos || [0, 0, 0];
-    part.rot = part.rot || [0, 0, 0];
-    part.scale = part.scale || [1, 1, 1];
 
     // Quick inline Mouse Gizmo mode buttons
     const gizmoRow = document.createElement('div');
@@ -212,36 +190,8 @@ export function renderInspector({
       }, callbacks.onCommit)
     );
 
-    card.appendChild(
-      makeColorField('Color', part.color || '#8c96a5', (v) => {
-        part.color = v;
-        callbacks.onMutate('inspector', false);
-      }, callbacks.onCommit)
-    );
-    card.appendChild(
-      makeColorField('Emissive', part.emissive || '#000000', (v) => {
-        part.emissive = v;
-        callbacks.onMutate('inspector', false);
-      }, callbacks.onCommit)
-    );
-    card.appendChild(
-      makeRangeField('Metalness', part.metalness ?? 0.5, 0, 1, 0.02, (v) => {
-        part.metalness = v;
-        callbacks.onMutate('inspector', false);
-      }, callbacks.onCommit)
-    );
-    card.appendChild(
-      makeRangeField('Roughness', part.roughness ?? 0.4, 0, 1, 0.02, (v) => {
-        part.roughness = v;
-        callbacks.onMutate('inspector', false);
-      }, callbacks.onCommit)
-    );
-    card.appendChild(
-      makeRangeField('Opacity', part.opacity ?? 1, 0.05, 1, 0.05, (v) => {
-        part.opacity = v;
-        callbacks.onMutate('inspector', false);
-      }, callbacks.onCommit)
-    );
+    addColorFields(card, [part], callbacks);
+    if (tab !== 'enemies') addOpacityField(card, [part], callbacks);
 
     body.appendChild(card);
   } else if (selection?.kind === 'audioLayer' && tab === 'audio' && activeAsset.layers?.[selection.layerIndex]) {
@@ -276,62 +226,36 @@ export function renderInspector({
     body.appendChild(card);
   } else if (selection?.kind === 'muzzle' && tab === 'weapons') {
     targetLabel.textContent = 'Muzzle Offset';
-    activeAsset.muzzleOffset = activeAsset.muzzleOffset || [0, 0, -0.5];
     const card = makeCard('Muzzle Marker (Drag in 3D)');
-    card.appendChild(
-      makeVec3Field('Offset', activeAsset.muzzleOffset, 0.01, () => callbacks.onMutate('inspector', false), callbacks.onCommit)
-    );
+    card.appendChild(makeVec3Field('Offset', activeAsset.muzzle, 0.01, () => callbacks.onMutate('inspector', false), callbacks.onCommit));
     body.appendChild(card);
-  } else if (selection?.kind === 'ammoCounter' && tab === 'weapons') {
+  } else if (selection?.kind === 'counter' && tab === 'weapons') {
     targetLabel.textContent = 'Ammo Counter (Top)';
-    const ac = (activeAsset.ammoCounter = activeAsset.ammoCounter || { visible: true, background: true, at: [0, 0.05, 0.03], width: 0.088, nose: 0.12 });
-    ac.at = ac.at || [0, 0.05, 0.03];
+    const { counter } = activeAsset;
     const card = makeCard('Ammo Counter (Drag in 3D)');
-    card.appendChild(makeToggleField('Visible', ac.visible !== false, (v) => { ac.visible = v; callbacks.onMutate('inspector', true); callbacks.onCommit(); }));
-    card.appendChild(makeToggleField('Black Background', ac.background !== false, (v) => { ac.background = v; callbacks.onMutate('inspector', true); callbacks.onCommit(); }));
-    card.appendChild(makeVec3Field('Position', ac.at, 0.005, () => callbacks.onMutate('inspector', false), callbacks.onCommit));
-    card.appendChild(makeRangeField('Width', ac.width ?? 0.088, 0.03, 0.22, 0.004, (v) => { ac.width = v; callbacks.onMutate('inspector', false); }, callbacks.onCommit));
-    card.appendChild(makeRangeField('Hood Nose', ac.nose ?? 0.12, 0.02, 0.25, 0.005, (v) => { ac.nose = v; callbacks.onMutate('inspector', false); }, callbacks.onCommit));
+    card.appendChild(makeToggleField('Hood behind it', counter.face !== false, (v) => { if (v) delete counter.face; else counter.face = false; callbacks.onMutate('inspector', true); callbacks.onCommit(); }));
+    card.appendChild(makeVec3Field('Position', counter.at, 0.005, () => callbacks.onMutate('inspector', false), callbacks.onCommit));
+    card.appendChild(makeRangeField('Width', counter.width, 0.03, 0.22, 0.004, (v) => { counter.width = v; callbacks.onMutate('inspector', false); }, callbacks.onCommit));
     body.appendChild(card);
-  } else if (selection?.kind === 'sideDisplay' && tab === 'weapons') {
+  } else if (selection?.kind === 'reserve' && tab === 'weapons') {
     targetLabel.textContent = 'Reserve Display (Side)';
-    const sd = (activeAsset.sideDisplay = activeAsset.sideDisplay || { visible: true, at: [-0.02, -0.014, -0.06], width: 0.13, lean: 0, plate: false });
-    sd.at = sd.at || [-0.02, -0.014, -0.06];
-    const card = makeCard('Reserve / Mag Display (Drag in 3D)');
-    card.appendChild(makeToggleField('Visible', sd.visible !== false, (v) => { sd.visible = v; callbacks.onMutate('inspector', true); callbacks.onCommit(); }));
-    card.appendChild(makeToggleField('Backing Plate', !!sd.plate, (v) => { sd.plate = v; callbacks.onMutate('inspector', true); callbacks.onCommit(); }));
-    card.appendChild(makeVec3Field('Position', sd.at, 0.005, () => callbacks.onMutate('inspector', false), callbacks.onCommit));
-    card.appendChild(makeRangeField('Width', sd.width ?? 0.13, 0.04, 0.28, 0.005, (v) => { sd.width = v; callbacks.onMutate('inspector', false); }, callbacks.onCommit));
-    card.appendChild(makeRangeField('Lean Tilt', sd.lean ?? 0, -1.5, 1.5, 0.04, (v) => { sd.lean = v; callbacks.onMutate('inspector', false); }, callbacks.onCommit));
+    const { reserve } = activeAsset;
+    const card = makeCard('Reserve Display (Drag in 3D)');
+    card.appendChild(makeToggleField('Backing Plate', !!reserve.plate, (v) => { if (v) reserve.plate = true; else delete reserve.plate; callbacks.onMutate('inspector', true); callbacks.onCommit(); }));
+    card.appendChild(makeVec3Field('Position', reserve.at, 0.005, () => callbacks.onMutate('inspector', false), callbacks.onCommit));
+    card.appendChild(makeRangeField('Width', reserve.width, 0.04, 0.28, 0.005, (v) => { reserve.width = v; callbacks.onMutate('inspector', false); }, callbacks.onCommit));
+    card.appendChild(makeRangeField('Lean Tilt', reserve.lean ?? 0, -1.5, 1.5, 0.04, (v) => { reserve.lean = v; callbacks.onMutate('inspector', false); }, callbacks.onCommit));
     body.appendChild(card);
   } else if (selection?.kind === 'wristHud' && tab === 'player') {
-    targetLabel.textContent = 'Wrist HUD Display';
-    const hud = (activeAsset.hud = activeAsset.hud || { visible: true, wristPos: [-0.04, 0.007, 0.18], wristRot: [-0.05, 0, 0], wristScale: 1 });
-    hud.wristPos = hud.wristPos || [-0.04, 0.007, 0.18];
-    hud.wristRot = hud.wristRot || [-0.05, 0, 0];
-    const card = makeCard('Wrist HUD (Drag in 3D)');
-    card.appendChild(makeToggleField('Visible', hud.visible !== false, (v) => { hud.visible = v; callbacks.onMutate('inspector', true); callbacks.onCommit(); }));
-    card.appendChild(makeVec3Field('Position', hud.wristPos, 0.005, () => callbacks.onMutate('inspector', false), callbacks.onCommit));
-    card.appendChild(makeVec3Field('Rotation', hud.wristRot, 0.04, () => callbacks.onMutate('inspector', false), callbacks.onCommit));
-    card.appendChild(makeRangeField('HUD Scale', hud.wristScale ?? 1, 0.3, 2.2, 0.05, (v) => { hud.wristScale = v; callbacks.onMutate('inspector', false); }, callbacks.onCommit));
-    body.appendChild(card);
-  } else if (selection?.kind === 'critZone' && tab === 'enemies' && activeAsset.hitbox?.critZone) {
-    targetLabel.textContent = 'CritZone Weakpoint';
-    const cz = activeAsset.hitbox.critZone;
-    cz.offset = cz.offset || [0, 1.6, 0];
-    const card = makeCard('CritZone Weakpoint (Drag in 3D)');
-    card.appendChild(
-      makeVec3Field('Offset', cz.offset, 0.02, () => callbacks.onMutate('inspector', false), callbacks.onCommit)
-    );
-    card.appendChild(
-      makeRangeField('Radius', cz.radius ?? 0.28, 0.05, 2.0, 0.02, (v) => {
-        cz.radius = v;
-        callbacks.onMutate('inspector', false);
-      }, callbacks.onCommit)
-    );
+    targetLabel.textContent = 'Wrist Display';
+    const { mount } = activeAsset.arm;
+    const card = makeCard('Wrist Display (Drag in 3D)');
+    card.appendChild(makeVec3Field('Position', mount.pos, 0.005, () => callbacks.onMutate('inspector', false), callbacks.onCommit));
+    card.appendChild(makeVec3Field('Rotation', mount.rot, 0.04, () => callbacks.onMutate('inspector', false), callbacks.onCommit));
+    card.appendChild(makeRangeField('Scale', mount.scale, 0.3, 2.2, 0.05, (v) => { mount.scale = v; callbacks.onMutate('inspector', false); }, callbacks.onCommit));
     body.appendChild(card);
   } else if (tab === 'maps' && selection?.collection) {
-    renderMapObjectInspector(body, targetLabel, activeAsset, selection, enemyIds, gizmoMode, callbacks);
+    renderMapObjectInspector(body, targetLabel, activeAsset, selection, gizmoMode, callbacks);
   } else if (tab === 'animations' && selection?.kind === 'keyframe') {
     const tr = activeAsset.tracks?.[selection.trackIndex];
     const kf = tr?.keyframes?.[selection.keyIndex];
@@ -403,7 +327,8 @@ export function renderInspector({
 
   // 2. Asset-level Properties Card
   const metaCard = makeCard('Asset Identity');
-  metaCard.appendChild(
+  // The game knows enemies and the player by their id, so those stay.
+  if (tab !== 'enemies' && tab !== 'player') metaCard.appendChild(
     makeTextField('ID', activeAsset.id || '', (v) => {
       const clean = v.trim();
       if (!clean) return;
@@ -418,49 +343,70 @@ export function renderInspector({
   );
 
   if (tab === 'weapons') {
+    metaCard.appendChild(makeTextField('Text', activeAsset.blurb || '', (v) => { activeAsset.blurb = v; callbacks.onMutate('inspector', true); callbacks.onCommit(); }));
     metaCard.appendChild(
-      makeSelectField('Slot', String(activeAsset.slot ?? 1), ['1', '2', '3'], (v) => {
-        activeAsset.slot = Number(v);
+      makeSelectField('Slot', activeAsset.slot, ['primary', 'secondary', 'heavy'], (v) => {
+        activeAsset.slot = v;
         callbacks.onMutate('inspector', true);
+        callbacks.onCommit();
       })
     );
     body.appendChild(metaCard);
 
-    // Weapon Stats
-    const st = (activeAsset.stats = activeAsset.stats || {});
+    const st = activeAsset.stats;
     const statsCard = makeCard('Weapon Stats');
-    statsCard.appendChild(makeRangeField('Damage', st.damage ?? 20, 1, 500, 1, (v) => { st.damage = v; callbacks.onMutate('inspector', false); }, callbacks.onCommit));
-    statsCard.appendChild(makeRangeField('Fire Rate', st.fireRate ?? 5, 0.2, 20, 0.1, (v) => { st.fireRate = v; callbacks.onMutate('inspector', false); }, callbacks.onCommit));
-    statsCard.appendChild(makeRangeField('Mag Size', st.magazineSize ?? 20, 1, 120, 1, (v) => { st.magazineSize = v; callbacks.onMutate('inspector', false); }, callbacks.onCommit));
-    statsCard.appendChild(makeRangeField('Reload (s)', st.reloadTime ?? 1.8, 0.3, 5, 0.05, (v) => { st.reloadTime = v; callbacks.onMutate('inspector', false); }, callbacks.onCommit));
-    statsCard.appendChild(makeRangeField('Recoil', st.recoil ?? 0.5, 0, 5, 0.05, (v) => { st.recoil = v; callbacks.onMutate('inspector', false); }, callbacks.onCommit));
-    statsCard.appendChild(makeRangeField('Spread', st.spread ?? 1.0, 0, 10, 0.1, (v) => { st.spread = v; callbacks.onMutate('inspector', false); }, callbacks.onCommit));
-    statsCard.appendChild(
-      makeSelectField('Projectile', st.projectileType || 'hitscan', ['hitscan', 'burst', 'pellets', 'rail', 'grenade', 'rocket'], (v) => {
-        st.projectileType = v;
-        callbacks.onMutate('inspector', true);
-      })
-    );
+    const stat = (label, key, unit) => statsCard.appendChild(makeNumberField(label, st[key], unit, (v) => { st[key] = v; callbacks.onMutate('inspector', false); }, callbacks.onCommit));
+    stat('Damage', 'damage', 'per hit');
+    // The file has the seconds between shots. Everything that reads it uses those.
+    statsCard.appendChild(makeNumberField('Fire Rate', Math.round(100 / st.interval) / 100, 'shots / s', (v) => {
+      if (!(v > 0)) return;
+      st.interval = Math.round(1e4 / v) / 1e4;
+      callbacks.onMutate('inspector', false);
+    }, callbacks.onCommit));
+    stat('Pellets', 'pellets', 'per shot');
+    stat('Burst', 'burst', 'shots');
+    stat('Burst Gap', 'burstGap', 's');
+    stat('Magazine', 'magazine', 'rounds');
+    stat('Reserve', 'reserve', 'rounds');
+    statsCard.appendChild(makeNumberField('Reload', st.reload, 's', (v) => {
+      if (!(v > 0)) return;
+      // The steps of the reload keep their share of it.
+      st.steps = st.steps.map(([step, at]) => [step, Math.round((at / st.reload) * v * 1e3) / 1e3]);
+      st.reload = v;
+      callbacks.onMutate('inspector', false);
+    }, callbacks.onCommit));
+    ['Full damage to', 'Falls off until'].forEach((label, i) => statsCard.appendChild(makeNumberField(label, st.range[i], 'm', (v) => { st.range[i] = v; callbacks.onMutate('inspector', false); }, callbacks.onCommit)));
+    stat('Damage far off', 'far', '× damage');
+    stat('Spread', 'spread', '°');
+    stat('Spread aiming', 'aimSpread', '°');
+    stat('Bloom', 'bloom', '° per shot');
+    stat('Kick', 'kick', 'up');
+    stat('Shove', 'shove', 'back');
+    stat('Zoom', 'zoom', '×');
+    stat('Aim Time', 'aimTime', 's');
+    stat('Draw Time', 'draw', 's');
     body.appendChild(statsCard);
 
-    // ADS Scope Overlay settings
-    const sc = (activeAsset.scope = activeAsset.scope || { enabled: false, shape: 'rect', zoom: 2.5, width: 64, height: 34, bgOpacity: 0.55 });
-    const scopeCard = makeCard('ADS Scope Overlay');
-    scopeCard.appendChild(makeToggleField('Enable Scope', !!sc.enabled, (v) => { sc.enabled = v; callbacks.onMutate('inspector', true); callbacks.onCommit(); }));
-    if (sc.enabled) {
-      scopeCard.appendChild(makeSelectField('Shape', sc.shape || 'rect', ['rect', 'circle'], (v) => { sc.shape = v; callbacks.onMutate('inspector', true); callbacks.onCommit(); }));
-      scopeCard.appendChild(makeRangeField('Zoom', sc.zoom ?? 2.6, 1.2, 6.0, 0.1, (v) => { sc.zoom = v; callbacks.onMutate('inspector', false); }, callbacks.onCommit));
-      if ((sc.shape || 'rect') === 'rect') {
-        scopeCard.appendChild(makeRangeField('Visor Width', sc.width ?? 64, 24, 90, 1, (v) => { sc.width = v; callbacks.onMutate('inspector', false); }, callbacks.onCommit));
-        scopeCard.appendChild(makeRangeField('Visor Height', sc.height ?? 34, 16, 75, 1, (v) => { sc.height = v; callbacks.onMutate('inspector', false); }, callbacks.onCommit));
-      }
-      scopeCard.appendChild(makeRangeField('BG Opacity', sc.bgOpacity ?? 0.55, 0, 1, 0.05, (v) => { sc.bgOpacity = v; callbacks.onMutate('inspector', false); }, callbacks.onCommit));
+    const sc = activeAsset.scope;
+    const scopeCard = makeCard('Scope');
+    const scope = (label, key, min, max, step) => scopeCard.appendChild(makeRangeField(label, sc[key], min, max, step, (v) => { sc[key] = v; callbacks.onMutate('inspector', false); }, callbacks.onCommit));
+    const reshape = (shape) => {
+      if (shape) activeAsset.scope = shape === 'rect' ? { shape, width: 64, height: 34, opacity: 0.55 } : { shape, opacity: 1 };
+      else delete activeAsset.scope;
+      callbacks.onMutate('inspector', true);
+      callbacks.onCommit();
+    };
+    scopeCard.appendChild(makeSelectField('Shape', sc?.shape ?? 'none', ['none', 'rect', 'circle'], (v) => reshape(v === 'none' ? null : v)));
+    if (sc?.shape === 'rect') {
+      scope('Width %', 'width', 24, 90, 1);
+      scope('Height %', 'height', 16, 75, 1);
     }
+    if (sc) scope('Dark around it', 'opacity', 0, 1, 0.05);
     body.appendChild(scopeCard);
 
     // Linked Multi-Layer Audio Bank settings right under the Weapon (Single Source of Truth for Test Fire!)
     body.appendChild(buildLinkedAudioCard(
-      'Weapon Audio (Multi-Track Mixer)',
+      'Weapon Audio (draft, not in the game yet)',
       [
         { label: 'Fire Sound', match: (s) => s.category === 'weapon' && s.subcategory === 'fire' && s.weaponId === activeAsset.id, fallbackId: 'weapon_tilida_fire', createCfg: { id: `weapon_${activeAsset.id}_fire`, name: `${activeAsset.name || activeAsset.id} — Fire`, category: 'weapon', subcategory: 'fire', weaponId: activeAsset.id } },
         { label: 'Reload Sound', match: (s) => s.category === 'weapon' && s.subcategory === 'reload' && s.weaponId === activeAsset.id, fallbackId: 'weapon_reload_rack', createCfg: { id: `weapon_${activeAsset.id}_reload`, name: `${activeAsset.name || activeAsset.id} — Reload`, category: 'weapon', subcategory: 'reload', weaponId: activeAsset.id } },
@@ -473,7 +419,7 @@ export function renderInspector({
 
     // Linked Weapon Animations (Reload, Fire/Recoil, Equip) right under the Weapon!
     body.appendChild(buildLinkedAnimCard(
-      'Weapon Animations (Keyframe Editor)',
+      'Weapon Animations (draft, not in the game yet)',
       [
         { label: 'Reload Anim', match: (a) => a.ownerType === 'weapon' && a.ownerId === activeAsset.id && a.clipType === 'reload', presetKey: 'tactical_reload', createCfg: { id: `weapon_${activeAsset.id}_reload`, name: `${activeAsset.name || activeAsset.id} — Reload`, ownerType: 'weapon', ownerId: activeAsset.id, clipType: 'reload' } },
         { label: 'Fire / Recoil', match: (a) => a.ownerType === 'weapon' && a.ownerId === activeAsset.id && a.clipType === 'fire', presetKey: 'recoil_kick', createCfg: { id: `weapon_${activeAsset.id}_fire`, name: `${activeAsset.name || activeAsset.id} — Fire`, ownerType: 'weapon', ownerId: activeAsset.id, clipType: 'fire' } },
@@ -484,47 +430,12 @@ export function renderInspector({
       callbacks
     ));
   } else if (tab === 'enemies') {
-    metaCard.appendChild(
-      makeSelectField('Archetype', activeAsset.archetype || 'drone', ['drone', 'turret', 'rusher', 'midBoss', 'arenaBoss'], (v) => {
-        activeAsset.archetype = v;
-        callbacks.onMutate('inspector', true);
-      })
-    );
     body.appendChild(metaCard);
-
-    const st = (activeAsset.stats = activeAsset.stats || {});
-    const statsCard = makeCard('Combat Stats');
-    statsCard.appendChild(makeRangeField('HP', st.hp ?? 120, 20, 4000, 10, (v) => { st.hp = v; callbacks.onMutate('inspector', false); }, callbacks.onCommit));
-    statsCard.appendChild(makeRangeField('Move Speed', st.moveSpeed ?? 5, 0, 16, 0.2, (v) => { st.moveSpeed = v; callbacks.onMutate('inspector', false); }, callbacks.onCommit));
-    statsCard.appendChild(makeRangeField('Attack Rate', st.attackRate ?? 1.5, 0.2, 6, 0.1, (v) => { st.attackRate = v; callbacks.onMutate('inspector', false); }, callbacks.onCommit));
-    statsCard.appendChild(makeRangeField('Damage', st.damage ?? 15, 2, 100, 1, (v) => { st.damage = v; callbacks.onMutate('inspector', false); }, callbacks.onCommit));
-    statsCard.appendChild(makeRangeField('Score', st.scoreValue ?? 100, 10, 5000, 10, (v) => { st.scoreValue = v; callbacks.onMutate('inspector', false); }, callbacks.onCommit));
-    body.appendChild(statsCard);
-
-    const hb = (activeAsset.hitbox = activeAsset.hitbox || { shape: 'box', size: [1, 1.8, 1], offset: [0, 0.9, 0] });
-    hb.offset = hb.offset || [0, 1, 0];
-    const hbCard = makeCard('Hitbox & CritZone');
-    hbCard.appendChild(
-      makeSelectField('Shape', hb.shape || 'box', ['box', 'cylinder'], (v) => {
-        hb.shape = v;
-        if (v === 'cylinder') { hb.radius = hb.radius || 0.7; hb.height = hb.height || 1.6; }
-        else { hb.size = hb.size || [1, 1.8, 1]; }
-        callbacks.onMutate('inspector', true);
-      })
-    );
-    hbCard.appendChild(makeVec3Field('Offset', hb.offset, 0.05, () => callbacks.onMutate('inspector', false), callbacks.onCommit));
-    if (hb.shape === 'cylinder') {
-      hbCard.appendChild(makeRangeField('Radius', hb.radius ?? 0.6, 0.1, 4, 0.05, (v) => { hb.radius = v; callbacks.onMutate('inspector', false); }, callbacks.onCommit));
-      hbCard.appendChild(makeRangeField('Height', hb.height ?? 1.6, 0.2, 6, 0.05, (v) => { hb.height = v; callbacks.onMutate('inspector', false); }, callbacks.onCommit));
-    } else {
-      hb.size = hb.size || [1, 1.8, 1];
-      hbCard.appendChild(makeVec3Field('Size', hb.size, 0.05, () => callbacks.onMutate('inspector', false), callbacks.onCommit));
-    }
-    body.appendChild(hbCard);
+    body.appendChild(buildNumbersCard('Numbers', activeAsset.numbers, ['id', 'order', 'kind', 'name', 'rig', 'tentacles'], callbacks));
 
     // Linked Enemy Audio directly under the Enemy!
     body.appendChild(buildLinkedAudioCard(
-      'Enemy Audio (Spawn / Hit / Ability / Shoot)',
+      'Enemy Audio (draft, not in the game yet)',
       [
         { label: 'Spawning', match: (s) => s.category === 'enemy' && s.subcategory === 'spawn' && s.enemyId === activeAsset.id, fallbackId: 'enemy_spawn', createCfg: { id: `enemy_${activeAsset.id}_spawn`, name: `${activeAsset.name || activeAsset.id} — Spawn`, category: 'enemy', subcategory: 'spawn', enemyId: activeAsset.id } },
         { label: 'Getting Hit', match: (s) => s.category === 'enemy' && s.subcategory === 'hit' && s.enemyId === activeAsset.id, fallbackId: 'enemy_hit', createCfg: { id: `enemy_${activeAsset.id}_hit`, name: `${activeAsset.name || activeAsset.id} — Hit`, category: 'enemy', subcategory: 'hit', enemyId: activeAsset.id } },
@@ -538,7 +449,7 @@ export function renderInspector({
 
     // Linked Enemy Animations directly under the Enemy!
     body.appendChild(buildLinkedAnimCard(
-      'Enemy Animations (Keyframe Editor)',
+      'Enemy Animations (draft, not in the game yet)',
       [
         { label: 'Spawning', match: (a) => a.ownerType === 'enemy' && a.ownerId === activeAsset.id && a.clipType === 'spawn', presetKey: 'enemy_spawn', createCfg: { id: `enemy_${activeAsset.id}_spawn`, name: `${activeAsset.name || activeAsset.id} — Spawn`, ownerType: 'enemy', ownerId: activeAsset.id, clipType: 'spawn' } },
         { label: 'Idle / Hover', match: (a) => a.ownerType === 'enemy' && a.ownerId === activeAsset.id && a.clipType === 'idle', presetKey: 'enemy_idle', createCfg: { id: `enemy_${activeAsset.id}_idle`, name: `${activeAsset.name || activeAsset.id} — Idle`, ownerType: 'enemy', ownerId: activeAsset.id, clipType: 'idle' } },
@@ -555,37 +466,17 @@ export function renderInspector({
     ));
   } else if (tab === 'player') {
     body.appendChild(metaCard);
-    const hud = (activeAsset.hud = activeAsset.hud || { visible: true, wristPos: [-0.04, 0.007, 0.18], wristRot: [-0.05, 0, 0], wristScale: 1, crosshairVisible: true, crosshairColor: '#ffffff', crosshairScale: 1 });
-    hud.wristPos = hud.wristPos || [-0.04, 0.007, 0.18];
-    hud.wristRot = hud.wristRot || [-0.05, 0, 0];
-    hud.layout = hud.layout || {
-      showPanel: true,
-      bgColor: '#14201e',
-      borderColor: '#00e07a',
-      health:   { visible: true, x: 18,  y: 40,  w: 46, h: 538, color: '#57f2af' },
-      shield:   { visible: true, x: 76,  y: 40,  w: 26, h: 538, color: '#6bebff' },
-      ultimate: { visible: true, x: 114, y: 40,  w: 26, h: 478, color: '#f5c2e7' },
-      dash:     { visible: true, x: 206, y: 112, size: 66, color: '#b794f4' },
-      grenade:  { visible: true, x: 206, y: 312, size: 66, color: '#b794f4' },
-      melee:    { visible: true, x: 206, y: 486, size: 66, color: '#b794f4' },
-    };
-    if (!hud.layout.ultimate) {
-      hud.layout.ultimate = { visible: true, x: 114, y: 40, w: 26, h: 478, color: '#f5c2e7' };
-    }
+    body.appendChild(buildWristHudLayoutCard(activeAsset.display, callbacks));
 
-    body.appendChild(buildWristHudLayoutCard(hud.layout, callbacks));
-
-    const hudCard = makeCard('Player Wrist HUD & Crosshair');
-    hudCard.appendChild(makeToggleField('Wrist HUD', hud.visible !== false, (v) => { hud.visible = v; callbacks.onMutate('inspector', true); callbacks.onCommit(); }));
-    hudCard.appendChild(makeRangeField('Wrist Scale', hud.wristScale ?? 1, 0.3, 2.2, 0.05, (v) => { hud.wristScale = v; callbacks.onMutate('inspector', false); }, callbacks.onCommit));
-    hudCard.appendChild(makeToggleField('Crosshair', hud.crosshairVisible !== false, (v) => { hud.crosshairVisible = v; callbacks.onMutate('inspector', true); callbacks.onCommit(); }));
-    hudCard.appendChild(makeColorField('Crosshair Color', hud.crosshairColor || '#ffffff', (v) => { hud.crosshairColor = v; callbacks.onMutate('inspector', false); }, callbacks.onCommit));
-    hudCard.appendChild(makeRangeField('Crosshair Size', hud.crosshairScale ?? 1, 0.4, 2.5, 0.05, (v) => { hud.crosshairScale = v; callbacks.onMutate('inspector', false); }, callbacks.onCommit));
+    const { crosshair } = activeAsset;
+    const hudCard = makeCard('Crosshair');
+    hudCard.appendChild(makeColorField('Color', crosshair.color, (v) => { crosshair.color = v; callbacks.onMutate('inspector', false); }, callbacks.onCommit));
+    hudCard.appendChild(makeRangeField('Size', crosshair.scale, 0.4, 2.5, 0.05, (v) => { crosshair.scale = v; callbacks.onMutate('inspector', false); }, callbacks.onCommit));
     body.appendChild(hudCard);
 
     // Linked Player Audio directly under Player & HUD!
     body.appendChild(buildLinkedAudioCard(
-      'Player Audio (Abilities & Damage)',
+      'Player Audio (draft, not in the game yet)',
       [
         { label: 'Air Dash', match: (s) => s.id === 'player_dash', fallbackId: 'player_dash', createCfg: { id: 'player_dash', name: 'Player — Air Dash', category: 'player', subcategory: 'ability' } },
         { label: 'Shield Shatter', match: (s) => s.id === 'player_shield_break', fallbackId: 'player_shield_break', createCfg: { id: 'player_shield_break', name: 'Player — Shield Shatter', category: 'player', subcategory: 'damage' } },
@@ -597,10 +488,10 @@ export function renderInspector({
 
     // Linked Player Arm Animations directly under Player & HUD!
     body.appendChild(buildLinkedAnimCard(
-      'Player Animations (Arm & Abilities)',
+      'Player Animations (draft, not in the game yet)',
       [
-        { label: 'Melee Strike', match: (a) => a.ownerType === 'player' && a.clipType === 'melee', presetKey: 'player_melee', createCfg: { id: 'player_melee', name: 'Player Arm — Melee Strike', ownerType: 'player', ownerId: activeAsset.id || 'simulant_player', clipType: 'melee' } },
-        { label: 'Energy Blast', match: (a) => a.ownerType === 'player' && a.clipType === 'blast', presetKey: 'player_blast', createCfg: { id: 'player_blast', name: 'Player Arm — Energy Blast', ownerType: 'player', ownerId: activeAsset.id || 'simulant_player', clipType: 'blast' } },
+        { label: 'Melee Strike', match: (a) => a.ownerType === 'player' && a.clipType === 'melee', presetKey: 'player_melee', createCfg: { id: 'player_melee', name: 'Player Arm — Melee Strike', ownerType: 'player', ownerId: activeAsset.id || 'player', clipType: 'melee' } },
+        { label: 'Energy Blast', match: (a) => a.ownerType === 'player' && a.clipType === 'blast', presetKey: 'player_blast', createCfg: { id: 'player_blast', name: 'Player Arm — Energy Blast', ownerType: 'player', ownerId: activeAsset.id || 'player', clipType: 'blast' } },
       ],
       animList,
       'Player & HUD',
@@ -610,13 +501,13 @@ export function renderInspector({
     metaCard.appendChild(makeSelectField('Category', activeAsset.category || 'weapon', ['map', 'surface', 'enemy', 'weapon', 'player'], (v) => { activeAsset.category = v; callbacks.onMutate('inspector', true); }));
     metaCard.appendChild(makeSelectField('Event / Type', activeAsset.subcategory || 'fire', ['music', 'ambient', 'walk', 'spawn', 'hit', 'ability', 'shoot', 'fire', 'reload', 'damage'], (v) => { activeAsset.subcategory = v; callbacks.onMutate('inspector', true); }));
     if (activeAsset.category === 'map' || activeAsset.category === 'surface') {
-      metaCard.appendChild(makeTextField('Map ID', activeAsset.mapId || 'the_spire', (v) => { activeAsset.mapId = v; callbacks.onMutate('inspector', false); }));
+      metaCard.appendChild(makeTextField('Map ID', activeAsset.mapId || 'spire', (v) => { activeAsset.mapId = v; callbacks.onMutate('inspector', false); }));
     }
     if (activeAsset.category === 'surface') {
       metaCard.appendChild(makeSelectField('Surface', activeAsset.surface || 'grass', ['grass', 'stone', 'glass', 'metal'], (v) => { activeAsset.surface = v; callbacks.onMutate('inspector', false); }));
     }
     if (activeAsset.category === 'enemy') {
-      metaCard.appendChild(makeSelectField('Enemy ID', activeAsset.enemyId || enemyIds[0] || 'drone', enemyIds, (v) => { activeAsset.enemyId = v; callbacks.onMutate('inspector', false); }));
+      metaCard.appendChild(makeSelectField('Enemy ID', activeAsset.enemyId || enemyIds[0] || 'locus', enemyIds, (v) => { activeAsset.enemyId = v; callbacks.onMutate('inspector', false); }));
     }
     if (activeAsset.category === 'weapon') {
       metaCard.appendChild(makeTextField('Weapon ID', activeAsset.weaponId || 'tilida', (v) => { activeAsset.weaponId = v; callbacks.onMutate('inspector', false); }));
@@ -638,16 +529,16 @@ export function renderInspector({
       makeSelectField('Owner Type', ownerType, ['weapon', 'enemy', 'player'], (v) => {
         activeAsset.ownerType = v;
         if (v === 'weapon') activeAsset.ownerId = (weaponIds || [])[0] || 'tilida';
-        else if (v === 'enemy') activeAsset.ownerId = (enemyIds || [])[0] || 'drone';
-        else activeAsset.ownerId = 'simulant_player';
+        else if (v === 'enemy') activeAsset.ownerId = (enemyIds || [])[0] || 'locus';
+        else activeAsset.ownerId = 'player';
         callbacks.onMutate('inspector', true);
       })
     );
     const ownerChoices = ownerType === 'weapon'
       ? (weaponIds?.length ? weaponIds : ['tilida'])
       : ownerType === 'enemy'
-        ? (enemyIds?.length ? enemyIds : ['drone'])
-        : ['simulant_player'];
+        ? (enemyIds?.length ? enemyIds : ['locus'])
+        : ['player'];
     metaCard.appendChild(
       makeSelectField('Target Object', activeAsset.ownerId || ownerChoices[0], ownerChoices, (v) => {
         activeAsset.ownerId = v;
@@ -675,17 +566,12 @@ export function renderInspector({
     clipCard.appendChild(makeToggleField('Loop Clip', activeAsset.loop !== false, (v) => { activeAsset.loop = v; callbacks.onMutate('inspector', true); callbacks.onCommit(); }));
     body.appendChild(clipCard);
   } else {
-    metaCard.appendChild(
-      makeSelectField('Theme', activeAsset.theme || 'obsidian_sky', ['obsidian_sky', 'solar_spire', 'cobalt_void', 'crimson_core'], (v) => {
-        activeAsset.theme = v;
-        callbacks.onMutate('inspector', true);
-      })
-    );
+    metaCard.appendChild(makeToggleField('Test map (never published)', !!activeAsset.test, (v) => { activeAsset.test = v; callbacks.onMutate('inspector', true); callbacks.onCommit(); }));
     body.appendChild(metaCard);
 
     // Linked Map Music, Ambient Background & Surface Walk Audio directly under Map / Spire!
     body.appendChild(buildLinkedAudioCard(
-      'Map Audio (Music, Ambience & Surface Walk)',
+      'Map Audio (draft, not in the game yet)',
       [
         { label: 'Background Music', match: (s) => s.category === 'map' && s.subcategory === 'music' && s.mapId === activeAsset.id, fallbackId: 'map_spire_music', createCfg: { id: `map_${activeAsset.id}_music`, name: `${activeAsset.name || activeAsset.id} — Music`, category: 'map', subcategory: 'music', mapId: activeAsset.id, loop: true } },
         { label: 'Ambient Wind', match: (s) => s.category === 'map' && s.subcategory === 'ambient' && s.mapId === activeAsset.id, fallbackId: 'map_spire_wind', createCfg: { id: `map_${activeAsset.id}_wind`, name: `${activeAsset.name || activeAsset.id} — Ambience`, category: 'map', subcategory: 'ambient', mapId: activeAsset.id, loop: true } },
@@ -787,11 +673,10 @@ function buildLinkedAnimCard(title, slots, animList = [], ownerLabel = 'Asset', 
   return card;
 }
 
-function renderMapObjectInspector(body, targetLabel, map, selection, enemyIds, gizmoMode, callbacks) {
+function renderMapObjectInspector(body, targetLabel, map, selection, gizmoMode, callbacks) {
   const { collection, index } = selection;
   if (collection === 'spawn' && map.spawn) {
     targetLabel.textContent = 'Player Spawn';
-    map.spawn.pos = map.spawn.pos || [0, 0, 0];
     const card = makeCard('Player Spawn');
     card.appendChild(makeVec3Field('Position', map.spawn.pos, 0.5, () => callbacks.onMutate('inspector', false), callbacks.onCommit));
     card.appendChild(makeRangeField('Yaw', map.spawn.yaw ?? 0, -3.14, 3.14, 0.05, (v) => { map.spawn.yaw = v; callbacks.onMutate('inspector', false); }, callbacks.onCommit));
@@ -830,28 +715,21 @@ function renderMapObjectInspector(body, targetLabel, map, selection, enemyIds, g
   gizmoRow.append(gLbl, gBtns);
   card.appendChild(gizmoRow);
 
-  if ('name' in item || collection === 'platforms' || collection === 'encounters' || collection === 'trees' || collection === 'formations') {
-    card.appendChild(makeTextField('Name', item.name || '', (v) => { item.name = v; callbacks.onMutate('inspector', true); }));
-  } else {
-    card.appendChild(makeTextField('ID', item.id || '', (v) => { item.id = v; callbacks.onMutate('inspector', true); }));
-  }
+  const named = 'name' in item ? 'name' : 'id';
+  if (collection !== 'trees') card.appendChild(makeTextField(collection === 'platforms' ? 'Name' : 'ID', item[named], (v) => { item[named] = v.trim(); callbacks.onMutate('inspector', true); callbacks.onCommit(); }));
 
   if (collection === 'platforms') {
-    card.appendChild(
-      makeSelectField('Type', item.type || 'static', ['static', 'floating', 'moving', 'glass'], (v) => {
-        item.type = v;
-        callbacks.onMutate('inspector', true);
-      })
-    );
+    card.appendChild(makeSelectField('Surface', item.role, Object.keys(ROLES), (v) => { item.role = v; callbacks.onMutate('inspector', true); callbacks.onCommit(); }));
+    card.appendChild(makeToggleField('Solid', item.solid !== false, (v) => { item.solid = v; callbacks.onMutate('inspector', false); callbacks.onCommit(); }));
   } else if (collection === 'trees') {
     card.appendChild(
-      makeSelectField('Canopy Style', item.crown || 'discs', ['discs', 'pine'], (v) => {
+      makeSelectField('Canopy Style', item.crown, ['discs', 'branches'], (v) => {
         item.crown = v;
         callbacks.onMutate('inspector', true);
       })
     );
     card.appendChild(makeRangeField('Height', item.height ?? 6, 2, 18, 0.2, (v) => { item.height = v; callbacks.onMutate('inspector', false); }, callbacks.onCommit));
-    card.appendChild(makeRangeField('Trunk H', item.trunk ?? 3.3, 0.8, 12, 0.2, (v) => { item.trunk = v; callbacks.onMutate('inspector', false); }, callbacks.onCommit));
+    card.appendChild(makeRangeField('Trunk H', item.trunk, 0, 12, 0.2, (v) => { item.trunk = v; callbacks.onMutate('inspector', false); }, callbacks.onCommit));
     card.appendChild(makeRangeField('Crown W', item.crownWidth ?? 4.2, 1.2, 12, 0.2, (v) => { item.crownWidth = v; callbacks.onMutate('inspector', false); }, callbacks.onCommit));
   } else if (collection === 'formations') {
     card.appendChild(
@@ -860,27 +738,15 @@ function renderMapObjectInspector(body, targetLabel, map, selection, enemyIds, g
         callbacks.onMutate('inspector', true);
       })
     );
-  } else if (collection === 'gates') {
-    card.appendChild(makeTextField('Trigger', item.trigger || '', (v) => { item.trigger = v; callbacks.onMutate('inspector', true); }));
-  } else if (collection === 'encounters') {
-    card.appendChild(
-      makeSelectField('Enemy ID', item.enemyId || enemyIds[0] || 'drone', enemyIds, (v) => {
-        item.enemyId = v;
-        callbacks.onMutate('inspector', true);
-      })
-    );
-    card.appendChild(makeRangeField('Count', item.count ?? 1, 1, 12, 1, (v) => { item.count = v; callbacks.onMutate('inspector', false); }, callbacks.onCommit));
+  } else if (collection === 'checkpoints') {
+    card.appendChild(makeRangeField('Yaw', item.yaw, -3.14, 3.14, 0.05, (v) => { item.yaw = v; callbacks.onMutate('inspector', false); }, callbacks.onCommit));
   }
 
-  item.pos = item.pos || [0, 0, 0];
   card.appendChild(makeVec3Field('Position', item.pos, 0.5, () => callbacks.onMutate('inspector', false), callbacks.onCommit));
 
   if (collection === 'platforms' || collection === 'gates' || collection === 'formations') {
-    item.rot = item.rot || [0, 0, 0];
-    item.scale = item.scale || (collection === 'formations' ? [1, 1, 1] : [5, 1, 5]);
     const maxS = collection === 'formations' ? 6 : 40;
     const stepS = collection === 'formations' ? 0.1 : 0.2;
-    card.appendChild(makeVec3Field('Rotation', item.rot, 0.05, () => callbacks.onMutate('inspector', false), callbacks.onCommit));
     card.appendChild(makeVec3Field('Size / Scale', item.scale, stepS, () => callbacks.onMutate('inspector', false), callbacks.onCommit));
     card.appendChild(makeRangeField('Width (X)', item.scale[0], 0.2, maxS, stepS, (v) => { item.scale[0] = v; callbacks.onMutate('inspector', false); }, callbacks.onCommit));
     card.appendChild(makeRangeField('Height (Y)', item.scale[1], 0.1, maxS, stepS, (v) => { item.scale[1] = v; callbacks.onMutate('inspector', false); }, callbacks.onCommit));
@@ -927,8 +793,8 @@ function buildWristHudLayoutCard(L, callbacks) {
     return lbl;
   };
 
-  topBar.appendChild(mkInlineCheck('Black BG', L.showPanel !== false, (v) => {
-    L.showPanel = v;
+  topBar.appendChild(mkInlineCheck('Black BG', L.plate, (v) => {
+    L.plate = v;
     drawPreview();
     callbacks.onMutate('inspector', false);
     callbacks.onCommit?.();
@@ -1031,18 +897,15 @@ function buildWristHudLayoutCard(L, callbacks) {
     const ctx = targetCanvas.getContext('2d');
     ctx.clearRect(0, 0, 300, 600);
 
-    if (L.showPanel !== false) {
-      ctx.fillStyle = L.bgColor || '#14201e';
+    if (L.plate) {
+      ctx.fillStyle = '#14201e';
       ctx.fillRect(0, 0, 300, 600);
-      ctx.strokeStyle = L.borderColor || '#00e07a';
-      ctx.lineWidth = 6;
-      ctx.strokeRect(3, 3, 294, 594);
     }
 
     // Helper Grid & Center Crosshair Guides
     if (hudGridVisible) {
       const step = Math.max(4, hudGridStep);
-      ctx.strokeStyle = L.showPanel !== false ? 'rgba(255,255,255,0.09)' : 'rgba(24,34,47,0.14)';
+      ctx.strokeStyle = L.plate ? 'rgba(255,255,255,0.09)' : 'rgba(24,34,47,0.14)';
       ctx.lineWidth = 1;
       ctx.beginPath();
       for (let x = step; x < 300; x += step) {
@@ -1068,8 +931,7 @@ function buildWristHudLayoutCard(L, callbacks) {
     }
 
     const drawBar = (b, fill) => {
-      if (!b || b.visible === false) return;
-      ctx.fillStyle = L.showPanel !== false ? 'rgba(255,255,255,0.14)' : 'rgba(24,34,47,0.18)';
+      ctx.fillStyle = L.plate ? 'rgba(255,255,255,0.14)' : 'rgba(24,34,47,0.18)';
       ctx.fillRect(b.x, b.y, b.w, b.h);
       const fh = b.h * fill;
       ctx.fillStyle = b.color || '#57f2af';
@@ -1080,7 +942,6 @@ function buildWristHudLayoutCard(L, callbacks) {
     drawBar(L.ultimate, 0.65);
 
     const drawIcon = (ic, sym) => {
-      if (!ic || ic.visible === false) return;
       const s = ic.size || 66;
       ctx.strokeStyle = ic.color || '#b794f4';
       ctx.fillStyle = ic.color || '#b794f4';
@@ -1098,14 +959,14 @@ function buildWristHudLayoutCard(L, callbacks) {
     // Draw selection box on ALL selected widgets + resize handles on active widget
     selectedHudWidgets.forEach((key) => {
       const r = getWidgetRect(key);
-      if (!r || L[key]?.visible === false) return;
+      if (!r) return;
       ctx.strokeStyle = key === activeHudWidgetKey ? '#0969da' : 'rgba(9,105,218,0.65)';
       ctx.lineWidth = key === activeHudWidgetKey ? 3 : 2;
       ctx.strokeRect(r.x - 2, r.y - 2, r.w + 4, r.h + 4);
     });
 
     const selRect = getWidgetRect(activeHudWidgetKey);
-    if (selRect && L[activeHudWidgetKey]?.visible !== false) {
+    if (selRect) {
       const handles = getResizeHandles(selRect);
       handles.forEach((h) => {
         ctx.fillStyle = '#ffffff';
@@ -1141,7 +1002,7 @@ function buildWristHudLayoutCard(L, callbacks) {
 
     const hitHandle = (pt) => {
       const selRect = getWidgetRect(activeHudWidgetKey);
-      if (!selRect || L[activeHudWidgetKey]?.visible === false) return null;
+      if (!selRect) return null;
       for (const h of getResizeHandles(selRect)) {
         if (Math.abs(pt.x - h.x) <= 14 && Math.abs(pt.y - h.y) <= 14) return h;
       }
@@ -1151,7 +1012,7 @@ function buildWristHudLayoutCard(L, callbacks) {
     const hitWidget = (pt) => {
       for (const [key] of [...keys].reverse()) {
         const r = getWidgetRect(key);
-        if (!r || L[key]?.visible === false) continue;
+        if (!r) continue;
         if (pt.x >= r.x - 6 && pt.x <= r.x + r.w + 6 && pt.y >= r.y - 6 && pt.y <= r.y + r.h + 6) {
           return key;
         }
@@ -1362,12 +1223,6 @@ function buildWristHudLayoutCard(L, callbacks) {
       controlsCol.appendChild(batchRow);
     }
 
-    controlsCol.appendChild(makeToggleField('Visible', item.visible !== false, (v) => {
-      getSelectedItems(false).forEach((el) => { el.visible = v; });
-      drawPreview();
-      callbacks.onMutate('inspector', false);
-      callbacks.onCommit?.();
-    }));
     controlsCol.appendChild(makeRangeField('X Pos', item.x ?? 0, 0, 290, hudSnapEnabled ? hudGridStep : 1, (v) => {
       const next = snapVal(v);
       const dx = next - (item.x ?? 0);
@@ -1488,6 +1343,102 @@ function makeCard(title, actionBtn) {
   }
   card.appendChild(head);
   return card;
+}
+
+/** Shapes that need numbers of their own, and what a new one starts with. */
+export const SHAPE_NUMBERS = {
+  roundedBox: { radius: 0.14, segments: 4 },
+  tube: { radiusBottom: 0.028, radiusTop: 0.028, height: 0.16, segments: 8 },
+  plate: { depth: 0.036, bevel: 0.005, points: [[-0.08, -0.04], [0.08, -0.04], [0.06, 0.04], [-0.06, 0.04]] },
+  dart: { length: 0.28, width: 0.085, height: 0.036 },
+  bar: { from: [0, 0, 0.08], to: [0, 0, -0.08], thick: 0.012, width: 0.012 },
+  block: {
+    bottom: [[-0.04, -0.02, 0.08], [0.04, -0.02, 0.08], [0.02, -0.02, -0.08], [-0.02, -0.02, -0.08]],
+    top: [[-0.03, 0.02, 0.07], [0.03, 0.02, 0.07], [0.015, 0.02, -0.07], [-0.015, 0.02, -0.07]],
+  },
+};
+const SHAPE_FIELDS = {
+  roundedBox: [['Corner Radius', 'radius', 0.01, 0.48, 0.01], ['Smoothness', 'segments', 1, 8, 1]],
+  tube: [['Radius foot', 'radiusBottom', 0, 0.2, 0.001], ['Radius top', 'radiusTop', 0, 0.2, 0.001], ['Length', 'height', 0.005, 1, 0.005], ['Sides', 'segments', 3, 24, 1]],
+  plate: [['Thickness', 'depth', 0.002, 0.2, 0.002]],
+  dart: [['Length', 'length', 0.02, 1, 0.01], ['Width', 'width', 0.01, 0.4, 0.005], ['Height', 'height', 0.005, 0.2, 0.001]],
+  bar: [['Thickness', 'thick', 0.002, 0.1, 0.001]],
+};
+
+/** A colour of the theme, which changes with it, or one of its own. */
+function addColorFields(card, parts, callbacks) {
+  const enemy = !!parts[0].file;
+  const now = parts[0].tone ?? 'own colour';
+  card.appendChild(makeSelectField('Colour', now, enemy ? Object.keys(ENEMY_TONES) : [...Object.keys(TONES), 'own colour'], (v) => {
+    const own = partColor(parts[0]);
+    parts.forEach((p) => {
+      if (v === 'own colour') { delete p.tone; p.color = own; } else { p.tone = v; if (!enemy) delete p.color; }
+    });
+    callbacks.onMutate('inspector', true);
+    callbacks.onCommit();
+  }));
+  if (!parts[0].tone) card.appendChild(makeColorField('Own colour', parts[0].color, (v) => {
+    parts.forEach((p) => { delete p.tone; p.color = v; });
+    callbacks.onMutate('inspector', false);
+  }, callbacks.onCommit));
+}
+
+function addOpacityField(card, parts, callbacks) {
+  card.appendChild(makeRangeField('Opacity', parts[0].opacity ?? 1, 0.05, 1, 0.05, (v) => {
+    parts.forEach((p) => { p.opacity = v; });
+    callbacks.onMutate('inspector', false);
+  }, callbacks.onCommit));
+}
+
+/** Which groups of numbers are open. They stay so when the inspector is drawn again. */
+const openGroups = new Set();
+
+/** Every number of an asset, in the game's own units and grouped as in the file. */
+function buildNumbersCard(title, asset, skip, callbacks) {
+  const card = makeCard(title);
+  const words = (key) => String(key).replace(/([A-Z])/g, ' $1').replace('Pct', '%').toLowerCase();
+  const add = (host, owner, key, label, path) => {
+    const value = owner[key];
+    if (typeof value === 'number') {
+      host.appendChild(makeNumberField(label, value, '', (v) => { owner[key] = v; callbacks.onMutate('inspector', false); }, callbacks.onCommit));
+    } else if (typeof value === 'boolean') {
+      host.appendChild(makeToggleField(label, value, (v) => { owner[key] = v; callbacks.onMutate('inspector', false); callbacks.onCommit(); }));
+    } else if (value && typeof value === 'object') {
+      const group = document.createElement('details');
+      group.open = openGroups.has(path);
+      group.addEventListener('toggle', () => { if (group.open) openGroups.add(path); else openGroups.delete(path); });
+      const head = document.createElement('summary');
+      head.textContent = label;
+      group.appendChild(head);
+      Object.keys(value).forEach((k) => add(group, value, k, Array.isArray(value) ? `${label} ${Number(k) + 1}` : words(k), `${path}.${k}`));
+      if (group.children.length > 1) host.appendChild(group);
+    }
+  };
+  Object.keys(asset).filter((k) => !skip.includes(k)).forEach((k) => add(card, asset, k, words(k), k));
+  return card;
+}
+
+function makeNumberField(label, value, unit, onInput, onCommit) {
+  const row = document.createElement('div');
+  row.className = 'field-row';
+  const lbl = document.createElement('label');
+  lbl.textContent = label;
+  const box = document.createElement('div');
+  box.className = 'number-field';
+  const input = document.createElement('input');
+  input.type = 'number';
+  input.step = 'any';
+  input.value = String(value);
+  input.addEventListener('input', () => {
+    const n = parseFloat(input.value);
+    if (!Number.isNaN(n)) onInput(n);
+  });
+  input.addEventListener('change', () => onCommit?.());
+  const tag = document.createElement('span');
+  tag.textContent = unit;
+  box.append(input, tag);
+  row.append(lbl, box);
+  return row;
 }
 
 function makeToggleField(label, checked, onChange) {

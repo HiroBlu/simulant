@@ -1,16 +1,12 @@
-import weaponsData from '../data/weapons.json';
-import enemiesData from '../data/enemies.json';
-import playerData from '../data/player.json';
-import mapsData from '../data/maps.json';
-import audioData from '../data/audio.json';
-import animationsData from '../data/animations.json';
+import { FILE_TABS, freeId, newEnemyPart, newMapItem, pathOf, toFile, toText, toView } from '../assets.ts';
+import { ENEMY_TONES } from '../engine/buildModel.js';
 import { playSynth } from '../engine/playSynth.js';
 import { ANIM_PRESETS, evaluateClip } from '../engine/animateModel.js';
 import { StudioViewport } from './viewport.js';
 import { AudioStudioView } from './audioView.js';
 import { AnimStudioView } from './animView.js';
 import { renderExplorer } from './explorer.js';
-import { renderInspector } from './inspector.js';
+import { renderInspector, SHAPE_NUMBERS } from './inspector.js';
 import { CodePanel, stripCodeFences } from './codePanel.js';
 
 const deepClone = (v) => JSON.parse(JSON.stringify(v));
@@ -19,24 +15,67 @@ const savedView = (() => {
   try { return JSON.parse(sessionStorage.getItem('simulant_studio_view') || 'null'); } catch { return null; }
 })();
 
+/** Shows what is wrong in the asset files, or hides that again. */
+function showProblems(title, problems) {
+  const box = document.getElementById('problems');
+  box.classList.toggle('hidden', problems.length === 0);
+  box.replaceChildren();
+  if (!problems.length) return;
+  const close = document.createElement('button');
+  close.className = 'mini-btn';
+  close.textContent = 'Close';
+  close.addEventListener('click', () => box.classList.add('hidden'));
+  const head = document.createElement('strong');
+  head.textContent = title;
+  const list = document.createElement('ul');
+  problems.forEach((p) => {
+    const li = document.createElement('li');
+    li.textContent = p;
+    list.appendChild(li);
+  });
+  box.append(close, head, list);
+}
+
+// The files the game uses, as they were when the editor last read or wrote them.
+const loaded = await (await fetch('/__editor/content')).json();
+const disk = loaded.files;
+const isFileTab = (tab) => FILE_TABS.includes(tab);
+Object.assign(ENEMY_TONES, JSON.parse(disk['enemies/colors.json']));
+delete ENEMY_TONES.outline;
+
+function readAssets() {
+  const data = { weapons: [], enemies: [], player: [], maps: [] };
+  const unread = [];
+  for (const [path, text] of Object.entries(disk)) {
+    if (path === 'enemies/colors.json') continue;
+    const tab = path === 'player.json' ? 'player' : path.split('/')[0];
+    try {
+      data[tab].push(toView(tab, JSON.parse(text)));
+    } catch (err) {
+      unread.push(`content/${path}: can't be opened (${err.message})`);
+    }
+  }
+  const order = (tab, view) => JSON.parse(disk[pathOf(tab, view.id)] ?? '{}').order ?? 0;
+  for (const tab of ['weapons', 'enemies', 'maps']) data[tab].sort((a, b) => order(tab, a) - order(tab, b));
+  // A file that can't be opened must not count as deleted.
+  if (unread.length) throw Object.assign(new Error('unread'), { problems: unread });
+  return data;
+}
+
+showProblems('Fix these before you save. The game reads the same files:', loaded.problems);
+let assets;
+try {
+  assets = readAssets();
+} catch (err) {
+  showProblems('The editor can\'t start until these files are fixed:', err.problems ?? [err.message]);
+  throw err;
+}
+const drafts = { audio: loaded.drafts['audio.json'], animations: loaded.drafts['animations.json'] };
+
 const state = {
   tab: savedView?.tab || 'weapons', // 'weapons' | 'enemies' | 'player' | 'maps' | 'audio' | 'animations'
-  data: {
-    weapons: deepClone(weaponsData),
-    enemies: deepClone(enemiesData),
-    player: deepClone(playerData),
-    maps: deepClone(mapsData),
-    audio: deepClone(audioData),
-    animations: deepClone(animationsData),
-  },
-  activeIds: {
-    weapons: savedView?.activeIds?.weapons || weaponsData[0]?.id || null,
-    enemies: savedView?.activeIds?.enemies || enemiesData[0]?.id || null,
-    player: savedView?.activeIds?.player || playerData[0]?.id || null,
-    maps: savedView?.activeIds?.maps || mapsData[0]?.id || null,
-    audio: savedView?.activeIds?.audio || audioData[0]?.id || null,
-    animations: savedView?.activeIds?.animations || animationsData[0]?.id || null,
-  },
+  data: { ...assets, audio: JSON.parse(drafts.audio), animations: JSON.parse(drafts.animations) },
+  activeIds: {},
   checkedIds: {
     weapons: new Set(),
     enemies: new Set(),
@@ -53,19 +92,37 @@ const state = {
   dirty: false,
   fpsMode: false,
   showMuzzle: true,
-  showHitbox: true,
   snapEnabled: false,
   gridVisible: true,
   gizmoMode: 'translate',
 };
+
+for (const tab of Object.keys(state.data)) state.activeIds[tab] = savedView?.activeIds?.[tab] || state.data[tab][0]?.id || null;
 
 // Undo / Redo stack
 const undoStack = [];
 const redoStack = [];
 const MAX_HISTORY = 60;
 
+/** Every asset as text. What didn't change shares its text with the step before, so sixty steps of a big map stay small. */
+function snapshot() {
+  const last = undoStack.at(-1);
+  const data = Object.fromEntries(Object.entries(state.data).map(([tab, list]) => [tab, list.map((asset, i) => {
+    const text = JSON.stringify(asset), before = last?.data[tab][i];
+    return text === before ? before : text;
+  })]));
+  return { data, activeIds: { ...state.activeIds } };
+}
+
+function restore({ data, activeIds }) {
+  state.data = Object.fromEntries(Object.entries(data).map(([tab, list]) => [tab, list.map((text) => JSON.parse(text))]));
+  state.activeIds = { ...activeIds };
+}
+
 function pushUndoSnapshot() {
-  undoStack.push(deepClone({ data: state.data, activeIds: state.activeIds }));
+  const next = snapshot(), last = undoStack.at(-1);
+  if (last && JSON.stringify(last.data) === JSON.stringify(next.data)) return;
+  undoStack.push(next);
   if (undoStack.length > MAX_HISTORY) undoStack.shift();
   redoStack.length = 0;
   updateUndoButtons();
@@ -75,9 +132,7 @@ function undo() {
   if (undoStack.length <= 1) return;
   const current = undoStack.pop();
   redoStack.push(current);
-  const prev = deepClone(undoStack[undoStack.length - 1]);
-  state.data = prev.data;
-  state.activeIds = prev.activeIds;
+  restore(undoStack[undoStack.length - 1]);
   state.selection = null;
   markDirty();
   refreshAll({ preserveCamera: true, forceCode: true });
@@ -88,9 +143,8 @@ function undo() {
 function redo() {
   if (redoStack.length === 0) return;
   const next = redoStack.pop();
-  undoStack.push(deepClone(next));
-  state.data = deepClone(next.data);
-  state.activeIds = deepClone(next.activeIds);
+  undoStack.push(next);
+  restore(next);
   state.selection = null;
   markDirty();
   refreshAll({ preserveCamera: true, forceCode: true });
@@ -237,39 +291,20 @@ const viewport = new StudioViewport(document.getElementById('viewport-canvas-hos
         }
         viewport.syncMultiPartMeshes(asset.parts, updatedIndices);
       }
-    } else if (sel.kind === 'muzzle' && state.tab === 'weapons') {
-      asset.muzzleOffset = pos;
-    } else if (sel.kind === 'ammoCounter' && state.tab === 'weapons') {
-      asset.ammoCounter = asset.ammoCounter || { visible: true, at: [0, 0.05, 0.03], width: 0.088, nose: 0.12 };
-      asset.ammoCounter.at = pos;
-    } else if (sel.kind === 'sideDisplay' && state.tab === 'weapons') {
-      asset.sideDisplay = asset.sideDisplay || { visible: true, at: [-0.02, -0.014, -0.06], width: 0.13, lean: 0, plate: false };
-      asset.sideDisplay.at = pos;
-    } else if (sel.kind === 'wristHud' && state.tab === 'player') {
-      asset.hud = asset.hud || { visible: true, wristPos: [-0.04, 0.007, 0.18], wristRot: [-0.05, 0, 0], wristScale: 1 };
-      asset.hud.wristPos = pos;
-      asset.hud.wristRot = rot;
-      asset.hud.wristScale = Math.round(((scale[0] + scale[1] + scale[2]) / 3) * 100) / 100;
-    } else if (sel.kind === 'critZone' && state.tab === 'enemies' && asset.hitbox?.critZone) {
-      asset.hitbox.critZone.offset = pos;
+    } else if (sel.kind === 'muzzle') {
+      asset.muzzle = pos;
+    } else if (sel.kind === 'counter' || sel.kind === 'reserve') {
+      asset[sel.kind].at = pos;
+    } else if (sel.kind === 'wristHud') {
+      Object.assign(asset.arm.mount, { pos, rot, scale: Math.round(((scale[0] + scale[1] + scale[2]) / 3) * 100) / 100 });
     } else if (state.tab === 'maps' && sel.collection) {
-      if (sel.collection === 'spawn' && asset.spawn) {
-        asset.spawn.pos = [pos[0], Math.round((pos[1] - 0.9) * 1000) / 1000, pos[2]];
-        asset.spawn.yaw = rot[1];
-      } else {
-        const item = asset[sel.collection]?.[sel.index];
-        if (item) {
-          item.pos = sel.collection === 'checkpoints'
-            ? [pos[0], Math.round((pos[1] - 0.25) * 1000) / 1000, pos[2]]
-            : pos;
-          if (sel.collection === 'platforms' || sel.collection === 'gates' || sel.collection === 'formations') {
-            item.rot = rot;
-            item.scale = scale;
-          } else if (sel.collection === 'trees') {
-            item.yaw = rot[1];
-            item.scale = scale;
-          }
-        }
+      // Markers stand a little above the place they mark.
+      const above = { spawn: 1.2, checkpoints: 0.25 }[sel.collection] ?? 0;
+      const item = sel.collection === 'spawn' ? asset.spawn : asset[sel.collection]?.[sel.index];
+      if (item) {
+        item.pos = [pos[0], Math.round((pos[1] - above) * 1000) / 1000, pos[2]];
+        if (above) item.yaw = rot[1];
+        else item.scale = scale;
       }
     }
 
@@ -281,6 +316,8 @@ const viewport = new StudioViewport(document.getElementById('viewport-canvas-hos
   onCommitTransform() {
     multiTransformSnap = null;
     pushUndoSnapshot();
+    // Things on maps can't be turned, and markers keep their size. Drawing them again shows what was kept.
+    if (state.tab === 'maps') viewport.renderAsset(state.tab, getActiveAsset(), state.selection, true);
   },
 });
 
@@ -442,19 +479,22 @@ const codePanel = new CodePanel({
     }
   },
   async onCopyForClaude(text, scope) {
-    const file = `${state.tab}.json`;
     const targets = getCodeTargetAssets();
-    const ids = targets.map((a) => a.id).join(', ');
+    const files = isFileTab(state.tab)
+      ? targets.map((a) => `\`content/${pathOf(state.tab, a.id)}\``)
+      : [`\`simulant_editor/src/data/${state.tab}.json\``];
     const extra = state.tab === 'audio' ? ['', audioView.getClaudeSummaryText()] : [];
     const prompt = [
-      `Update \`src/data/${file}\` in Simulant alpha with the following asset definition${targets.length === 1 ? '' : 's'} (${ids || scope}):`,
+      `Update ${files.join(', ')} in Simulant to this:`,
       ...extra,
       '',
       '```json',
       text.trim(),
       '```',
       '',
-      'Keep the geometry, transforms, stats, and layered Web Audio synth aligned with `buildModel.js` and `playSynth.js`.',
+      isFileTab(state.tab)
+        ? 'The game and the editor both read this file. Run `npm run content` afterwards: it checks every asset file and names what is wrong.'
+        : 'This is a draft of the editor. The game does not play it yet.',
     ].join('\n');
 
     try {
@@ -502,19 +542,22 @@ function getCodeTargetCount() {
 }
 
 function getCodePayload() {
-  const list = getActiveList();
-  const checked = state.checkedIds[state.tab];
-  if (codePanel.scope === 'all') return list;
-  if (codePanel.scope === 'checked') {
-    return list.filter((a) => checked.has(a.id));
-  }
-  return getActiveAsset() || {};
+  if (!isFileTab(state.tab)) return JSON.stringify(codePanel.scope === 'active' ? getActiveAsset() ?? {} : getCodeTargetAssets(), null, 2);
+  const texts = getCodeTargetAssets().map((a) => toText(state.tab, a).trim());
+  return codePanel.scope === 'active' ? texts[0] ?? '{}' : `[\n${texts.join(',\n')}\n]`;
 }
 
+let codeTimer = null;
 function syncCodePanel(force = false) {
   codePanel.setCheckedCount(state.checkedIds[state.tab].size);
-  codePanel.syncFromState(getCodePayload(), force);
+  clearTimeout(codeTimer);
+  // A map is a long file, so while something is being dragged its text waits for a pause.
+  if (force) codePanel.syncFromState(getCodePayload(), true);
+  else codeTimer = setTimeout(() => codePanel.syncFromState(getCodePayload()), 120);
 }
+
+/** An asset as pasted or typed, in the format of its file, turned into what the editor shows. */
+const readAsset = (tab, asset) => (isFileTab(tab) ? toView(tab, asset) : asset);
 
 function applyCodePayload(parsed, scope) {
   const list = getActiveList();
@@ -529,7 +572,7 @@ function applyCodePayload(parsed, scope) {
         const idx = list.findIndex((a) => a.id === active?.id);
         if (idx >= 0) {
           const newId = parsed.id || active.id;
-          list[idx] = { ...parsed, id: newId };
+          list[idx] = readAsset(state.tab, { ...parsed, id: newId });
           state.activeIds[state.tab] = newId;
         }
       }
@@ -542,7 +585,7 @@ function applyCodePayload(parsed, scope) {
     }
   } else if (scope === 'all') {
     if (Array.isArray(parsed)) {
-      state.data[state.tab] = parsed;
+      state.data[state.tab] = parsed.map((a) => readAsset(state.tab, a));
       if (!parsed.some((a) => a.id === state.activeIds[state.tab])) {
         state.activeIds[state.tab] = parsed[0]?.id || null;
       }
@@ -568,7 +611,7 @@ function importAssetsPayload(parsed) {
     items.forEach((item) => {
       if (!item || typeof item !== 'object') return;
       const id = item.id || `${tab.slice(0, -1)}_${Date.now().toString(36).slice(-4)}`;
-      const normalized = { ...item, id };
+      const normalized = readAsset(tab, { ...item, id });
       const idx = list.findIndex((a) => a.id === id);
       if (idx >= 0) {
         list[idx] = normalized;
@@ -635,6 +678,7 @@ function copyParts(isCut = false) {
   }
 
   state.partClipboard = indices.map((i) => deepClone(asset.parts[i]));
+  state.partClipboardOf = state.tab === 'enemies' ? 'enemies' : 'guns and arms';
 
   if (isCut) {
     for (let k = indices.length - 1; k >= 0; k--) {
@@ -653,6 +697,9 @@ function copyParts(isCut = false) {
   }
 }
 
+const freePartId = (asset, want) => freeId(want, asset.parts.map((p) => p.id));
+const hasBone = ({ numbers: { rig } }, bone) => bone in rig.joints || bone in (rig.hinges ?? {});
+
 function pasteParts() {
   const asset = getActiveAsset();
   if (!asset) return;
@@ -666,9 +713,9 @@ function pasteParts() {
     const { collection, kind, item } = state.mapClipboard;
     asset[collection] = asset[collection] || [];
     const clone = deepClone(item);
-    const n = asset[collection].length + 1;
-    if (clone.name) clone.name = `${clone.name.replace(/_copy\d*$/, '')}_copy${n}`;
-    if (clone.id) clone.id = `${clone.id.replace(/_copy\d*$/, '')}_copy${n}`;
+    // Every other thing on a map has an id of its own. Blocks can share one, and trees have none.
+    const named = 'name' in clone ? 'name' : 'id';
+    if (collection !== 'trees' && clone[named]) clone[named] = freeId(clone[named], asset[collection].map((x) => x[named]));
     if (Array.isArray(clone.pos)) {
       clone.pos = [
         Math.round((clone.pos[0] + 3) * 1000) / 1000,
@@ -690,11 +737,17 @@ function pasteParts() {
     toast('Part clipboard is empty — select a part & press Ctrl+C first', 'error');
     return;
   }
-  asset.parts = asset.parts || [];
+  if (state.partClipboardOf !== (state.tab === 'enemies' ? 'enemies' : 'guns and arms')) {
+    toast(`These parts come from ${state.partClipboardOf}, which are built differently`, 'error');
+    return;
+  }
   const startIdx = asset.parts.length;
   state.checkedParts.clear();
   state.partClipboard.forEach((p, idx) => {
     const clone = deepClone(p);
+    clone.id = freePartId(asset, clone.id);
+    // A bone that this enemy doesn't have: hang it from the first one.
+    if (clone.bone && !hasBone(asset, clone.bone)) clone.bone = Object.keys(asset.numbers.rig.joints)[0];
     asset.parts.push(clone);
     if (state.partClipboard.length > 1) {
       state.checkedParts.add(startIdx + idx);
@@ -723,7 +776,7 @@ function renderExplorerUI() {
         state.activeIds[state.tab] = id;
         state.selection = null;
         state.checkedParts.clear();
-        refreshAll({ preserveCamera: true, forceCode: true });
+        refreshAll({ preserveCamera: state.tab !== 'maps', forceCode: true });
       },
       onTogglePartCheck(index, checked) {
         if (checked) state.checkedParts.add(index);
@@ -761,9 +814,8 @@ function renderExplorerUI() {
         const asset = getActiveAsset();
         const part = asset?.parts?.[index];
         if (!part) return;
-        part.visible = part.visible === false ? true : false;
-        pushUndoSnapshot();
-        markDirty();
+        // Only hides it here, to reach what is behind it.
+        part.visible = part.visible === false;
         refreshAll({ preserveCamera: true, forceCode: true });
       },
       onDuplicatePart(index) {
@@ -771,8 +823,8 @@ function renderExplorerUI() {
         const part = asset?.parts?.[index];
         if (!part) return;
         const copy = deepClone(part);
-        copy.name = `${part.name || 'part'}_copy`;
-        copy.pos = [(copy.pos?.[0] || 0) + 0.08, copy.pos?.[1] || 0, copy.pos?.[2] || 0];
+        copy.id = freePartId(asset, part.id);
+        copy.pos[0] = Math.round((copy.pos[0] + 0.08) * 1000) / 1000;
         asset.parts.splice(index + 1, 0, copy);
         state.selection = { kind: 'part', partIndex: index + 1 };
         pushUndoSnapshot();
@@ -833,31 +885,7 @@ function renderExplorerUI() {
         refreshAll({ preserveCamera: true, forceCode: true });
       },
       onAddMapObject(collection) {
-        const map = getActiveAsset();
-        if (!map) return;
-        map[collection] = map[collection] || [];
-        const n = map[collection].length + 1;
-        if (collection === 'platforms') {
-          map.platforms.push({ name: `Platform ${n}`, type: 'static', role: 'base', solid: true, pos: [0, 2, 200], rot: [0, 0, 0], scale: [8, 1, 8] });
-        } else if (collection === 'gates') {
-          map.gates.push({ id: `gate_${n}`, kind: 'door', trigger: 'until the fight is won', pos: [0, 2, 205], rot: [0, 0, 0], scale: [6, 4, 0.4] });
-        } else if (collection === 'checkpoints') {
-          map.checkpoints.push({ id: `cp_${n}`, pos: [0, 0, 210], yaw: 0 });
-        } else if (collection === 'trees') {
-          map.trees.push({ name: `tree_${n}`, pos: [4, 0, 204], height: 6, trunk: 3.3, crownWidth: 4.2, crown: 'discs' });
-        } else if (collection === 'formations') {
-          map.formations.push({ name: `rock_${n}`, preset: 'rock', pos: [6, 0, 202], rot: [0, 0, 0], scale: [1, 1, 1] });
-        } else if (collection === 'encounters') {
-          map.encounters.push({ name: `Encounter ${n}`, enemyId: state.data.enemies[0]?.id || 'drone', pos: [0, 2, 200], count: 2 });
-        }
-        state.selection = {
-          kind: collection.slice(0, -1),
-          collection,
-          index: map[collection].length - 1,
-        };
-        pushUndoSnapshot();
-        markDirty();
-        refreshAll({ preserveCamera: true, forceCode: true });
+        addMapObject(collection);
       },
       onDeleteMapObject(collection, index) {
         const map = getActiveAsset();
@@ -872,89 +900,33 @@ function renderExplorerUI() {
   });
 }
 
+function addMapObject(collection, preset) {
+  const map = getActiveAsset();
+  if (!map) return;
+  const word = { platforms: 'block', gates: 'gate', checkpoints: 'stop', formations: preset ?? 'rock' }[collection] ?? 'tree';
+  const item = newMapItem(collection, freeId(word, map[collection].map((x) => x.name ?? x.id)), viewport.lookedAt(), preset);
+  map[collection].push(item);
+  state.selection = { kind: collection.slice(0, -1), collection, index: map[collection].length - 1 };
+  pushUndoSnapshot();
+  markDirty();
+  refreshAll({ preserveCamera: true, forceCode: true });
+}
+
 function addShapeToActiveAsset(type) {
   const asset = getActiveAsset();
   if (!asset) return;
-  asset.parts = asset.parts || [];
-  const isWeapon = state.tab === 'weapons' || state.tab === 'player';
-  const idx = asset.parts.length + 1;
-  const basePos = isWeapon ? [0, 0.05, -0.18] : [0, 1.2, 0];
-
   let part;
-  if (type === 'plate') {
-    part = {
-      name: `Plate ${idx}`,
-      type: 'plate',
-      pos: basePos,
-      rot: [0, 0, 0],
-      scale: isWeapon ? [1, 1, 1] : [4, 4, 4],
-      depth: 0.036,
-      bevel: 0.005,
-      points: [[-0.08, -0.04], [0.08, -0.04], [0.06, 0.04], [-0.06, 0.04]],
-      color: '#f5f9f7',
-      emissive: '#000000',
-      metalness: 0.35,
-      roughness: 0.42,
-    };
-  } else if (type === 'dart') {
-    part = {
-      name: `Dart Shroud ${idx}`,
-      type: 'dart',
-      pos: basePos,
-      rot: [0, 0, 0],
-      scale: isWeapon ? [1, 1, 1] : [4, 4, 4],
-      length: 0.28,
-      width: 0.085,
-      height: 0.036,
-      color: '#f5f9f7',
-      emissive: '#000000',
-      metalness: 0.28,
-      roughness: 0.42,
-    };
-  } else if (type === 'tube') {
-    part = {
-      name: `Tube ${idx}`,
-      type: 'tube',
-      pos: basePos,
-      rot: [-1.5708, 0, 0],
-      scale: isWeapon ? [1, 1, 1] : [4, 4, 4],
-      radiusBottom: 0.028,
-      radiusTop: 0.028,
-      height: 0.16,
-      segments: 8,
-      color: '#343e3c',
-      emissive: '#000000',
-      metalness: 0.55,
-      roughness: 0.4,
-    };
-  } else if (type === 'roundedBox') {
-    part = {
-      name: `Rounded Box ${idx}`,
-      type: 'roundedBox',
-      pos: basePos,
-      rot: [0, 0, 0],
-      scale: isWeapon ? [0.07, 0.07, 0.18] : [0.55, 0.55, 0.55],
-      radius: 0.14,
-      segments: 4,
-      color: '#f5f9f7',
-      emissive: '#000000',
-      metalness: 0.35,
-      roughness: 0.42,
-    };
+  if (state.tab === 'enemies') {
+    part = newEnemyPart(type, freePartId(asset, type), Object.keys(asset.numbers.rig.joints)[0]);
   } else {
-    const scale = isWeapon
-      ? (type === 'box' ? [0.06, 0.06, 0.16] : [0.08, 0.08, 0.08])
-      : [0.5, 0.5, 0.5];
     part = {
-      name: `${type.charAt(0).toUpperCase() + type.slice(1)} ${idx}`,
+      id: freePartId(asset, type),
       type,
-      pos: basePos,
-      rot: [0, 0, 0],
-      scale,
-      color: '#f5f9f7',
-      emissive: '#000000',
-      metalness: 0.35,
-      roughness: 0.42,
+      tone: type === 'tube' ? 'dark' : 'shell',
+      pos: [0, 0.05, -0.18],
+      rot: type === 'tube' ? [-1.5708, 0, 0] : [0, 0, 0],
+      scale: { box: [0.06, 0.06, 0.16], roundedBox: [0.07, 0.07, 0.18], tube: [1, 1, 1], plate: [1, 1, 1], dart: [1, 1, 1] }[type] ?? [0.08, 0.08, 0.08],
+      ...deepClone(SHAPE_NUMBERS[type] ?? {}),
     };
   }
 
@@ -963,7 +935,7 @@ function addShapeToActiveAsset(type) {
   pushUndoSnapshot();
   markDirty();
   refreshAll({ preserveCamera: true, forceCode: true });
-  toast(`Added ${part.name} — drag gizmo or press R to resize`, 'success');
+  toast(`Added ${part.id} — drag gizmo or press R to resize`, 'success');
 }
 
 function renderViewportAddBar() {
@@ -977,7 +949,7 @@ function renderViewportAddBar() {
   bar.appendChild(lbl);
 
   if (state.tab === 'weapons' || state.tab === 'enemies' || state.tab === 'player') {
-    [
+    (state.tab === 'enemies' ? [['box', '+ Box'], ['sphere', '+ Ball'], ['tube', '+ Tube']] : [
       ['box', '+ Box'],
       ['roundedBox', '+ RoundBox'],
       ['tube', '+ Tube'],
@@ -986,7 +958,7 @@ function renderViewportAddBar() {
       ['sphere', '+ Sphere'],
       ['cone', '+ Cone'],
       ['torus', '+ Ring'],
-    ].forEach(([type, label]) => {
+    ]).forEach(([type, label]) => {
       const btn = document.createElement('button');
       btn.className = 'mini-btn accent';
       btn.textContent = label;
@@ -1010,30 +982,14 @@ function renderViewportAddBar() {
       ['formations', '+ Rock', 'rock'],
       ['formations', '+ Pillar', 'pillar'],
       ['formations', '+ Cover', 'cover'],
-      ['platforms', '+ Platform', null],
+      ['platforms', '+ Block', null],
       ['gates', '+ Gate', null],
       ['checkpoints', '+ Checkpoint', null],
-      ['encounters', '+ Enemy', null],
     ].forEach(([col, label, preset]) => {
       const btn = document.createElement('button');
       btn.className = 'mini-btn accent';
       btn.textContent = label;
-      btn.addEventListener('click', () => {
-        const map = getActiveAsset();
-        if (!map) return;
-        map[col] = map[col] || [];
-        const n = map[col].length + 1;
-        if (col === 'platforms') map.platforms.push({ name: `Platform ${n}`, type: 'static', role: 'base', solid: true, pos: [0, 2, 200], rot: [0, 0, 0], scale: [8, 1, 8] });
-        else if (col === 'trees') map.trees.push({ name: `tree_${n}`, pos: [4, 0, 204], height: 6, trunk: 3.3, crownWidth: 4.2, crown: 'discs' });
-        else if (col === 'formations') map.formations.push({ name: `${preset || 'rock'}_${n}`, preset: preset || 'rock', pos: [6, 0, 202], rot: [0, 0, 0], scale: [1, 1, 1] });
-        else if (col === 'gates') map.gates.push({ id: `gate_${n}`, kind: 'door', trigger: 'until the fight is won', pos: [0, 2, 205], rot: [0, 0, 0], scale: [6, 4, 0.4] });
-        else if (col === 'checkpoints') map.checkpoints.push({ id: `cp_${n}`, pos: [0, 0, 210], yaw: 0 });
-        else if (col === 'encounters') map.encounters.push({ name: `Encounter ${n}`, enemyId: state.data.enemies[0]?.id || 'drone', pos: [0, 2, 200], count: 2 });
-        state.selection = { kind: col.slice(0, -1), collection: col, index: map[col].length - 1 };
-        pushUndoSnapshot();
-        markDirty();
-        refreshAll({ preserveCamera: true, forceCode: true });
-      });
+      btn.addEventListener('click', () => addMapObject(col, preset ?? undefined));
       bar.appendChild(btn);
     });
 
@@ -1085,7 +1041,7 @@ function deleteSelectedObject() {
     pushUndoSnapshot();
     markDirty();
     refreshAll({ preserveCamera: true, forceCode: true });
-    toast(`Deleted ${removed?.name || 'part'} (Ctrl+Z to undo)`);
+    toast(`Deleted ${removed?.id || 'part'} (Ctrl+Z to undo)`);
   } else if (state.tab === 'maps' && sel.collection && sel.collection !== 'spawn' && asset[sel.collection]?.[sel.index]) {
     asset[sel.collection].splice(sel.index, 1);
     state.selection = null;
@@ -1246,8 +1202,9 @@ function triggerTestFire() {
   const linkedFire = state.data.audio.find(
     (s) => s.category === 'weapon' && s.subcategory === 'fire' && s.weaponId === asset.id
   );
-  playSynth(linkedFire || asset.sfx || {});
-  viewport.triggerTestFire(asset.muzzleOffset, asset.stats?.recoil ?? 0.8);
+  // The game's own sound comes with the sound lab. Until then this plays the draft, if there is one.
+  if (linkedFire) playSynth(linkedFire);
+  viewport.triggerTestFire(asset.muzzle, asset.stats.kick);
 }
 
 function updateViewportHud() {
@@ -1260,17 +1217,15 @@ function updateViewportHud() {
     selBadge.textContent = 'Click or Shift+Click parts in 3D to edit';
   } else if (state.selection.kind === 'part') {
     const part = asset?.parts?.[state.selection.partIndex];
-    selBadge.textContent = `Selected: ${part?.name || `Part #${state.selection.partIndex}`}`;
+    selBadge.textContent = `Selected: ${part?.id}`;
   } else if (state.selection.kind === 'muzzle') {
     selBadge.textContent = 'Selected: Muzzle Offset Marker';
-  } else if (state.selection.kind === 'ammoCounter') {
+  } else if (state.selection.kind === 'counter') {
     selBadge.textContent = 'Selected: Ammo Counter (Top)';
-  } else if (state.selection.kind === 'sideDisplay') {
+  } else if (state.selection.kind === 'reserve') {
     selBadge.textContent = 'Selected: Reserve Display (Side)';
   } else if (state.selection.kind === 'wristHud') {
     selBadge.textContent = 'Selected: Wrist HUD Display';
-  } else if (state.selection.kind === 'critZone') {
-    selBadge.textContent = 'Selected: CritZone Weakpoint';
   } else if (state.selection.kind === 'keyframe') {
     const tr = asset?.tracks?.[state.selection.trackIndex];
     const kf = tr?.keyframes?.[state.selection.keyIndex];
@@ -1307,14 +1262,6 @@ function renderModeTools() {
     });
     const fireBtn = makeToolBtn('▶ Test Fire', false, () => triggerTestFire());
     host.append(fpsBtn, muzzleBtn, fireBtn);
-  } else if (state.tab === 'enemies') {
-    const hbBtn = makeToolBtn('Hitbox / Crit', state.showHitbox, () => {
-      state.showHitbox = !state.showHitbox;
-      viewport.setShowHitbox(state.showHitbox);
-      viewport.renderAsset(state.tab, getActiveAsset(), state.selection, true);
-      renderModeTools();
-    });
-    host.append(hbBtn);
   } else if (state.tab === 'animations') {
     const fpsBtn = makeToolBtn('FPS Cam', state.fpsMode, () => {
       state.fpsMode = !state.fpsMode;
@@ -1330,10 +1277,7 @@ function renderModeTools() {
     host.append(fpsBtn, frameBtn);
   } else {
     const frameBtn = makeToolBtn('Reset Cam', false, () => viewport.frameCurrentTab());
-    const playBtn = makeToolBtn('Playtest Game', false, () => {
-      window.open('/Simulant%20alpha.html', '_blank');
-    });
-    host.append(frameBtn, playBtn);
+    host.append(frameBtn);
   }
 }
 
@@ -1393,35 +1337,26 @@ function refreshAll({ preserveCamera = true, forceCode = false } = {}) {
 function createNewAsset() {
   const list = getActiveList();
   const suffix = (list.length + 1).toString();
+  const ids = list.map((a) => a.id);
+  const fresh = (word) => { for (let n = list.length + 1; ; n++) if (!ids.includes(`${word}${n}`)) return `${word}${n}`; };
   let item;
   if (state.tab === 'weapons') {
-    item = {
-      id: `weapon_${suffix}`,
+    // The numbers and the grip come from the weapon you are on. Only the shape starts from nothing.
+    item = deepClone(getActiveAsset());
+    Object.assign(item, {
+      id: fresh('weapon'),
+      order: Math.max(...list.map((w) => w.order)) + 1,
       name: `NEW WEAPON ${suffix}`,
-      type: 'Custom Rifle',
-      slot: 1,
       blurb: 'Built in Simulant Studio.',
-      stats: { damage: 28, fireRate: 8, magazineSize: 24, reloadTime: 1.6, recoil: 0.6, spread: 1.0, projectileType: 'hitscan' },
-      muzzleOffset: [0, 0.04, -0.6],
-      sfx: { wave: 'sawtooth', freqStart: 900, freqEnd: 130, duration: 0.14, noiseMix: 0.4, filterCutoff: 3000 },
       parts: [
-        { name: 'Body', type: 'box', pos: [0, 0, -0.1], rot: [0, 0, 0], scale: [0.1, 0.13, 0.55], color: '#3b4557', emissive: '#000000', metalness: 0.7, roughness: 0.35 },
-        { name: 'Barrel', type: 'cylinder', pos: [0, 0.04, -0.45], rot: [1.5708, 0, 0], scale: [0.04, 0.3, 0.04], color: '#1c222b', emissive: '#000000', metalness: 0.85, roughness: 0.25 },
-        { name: 'Accent', type: 'box', pos: [0, 0.08, -0.2], rot: [0, 0, 0], scale: [0.03, 0.02, 0.4], color: '#58a6ff', emissive: '#388bfd', metalness: 0.2, roughness: 0.2 },
+        { id: 'body', type: 'box', tone: 'shell', pos: [0, 0, -0.1], rot: [0, 0, 0], scale: [0.1, 0.13, 0.55] },
+        { id: 'barrel', type: 'cylinder', tone: 'dark', pos: [0, 0.04, -0.45], rot: [1.5708, 0, 0], scale: [0.04, 0.3, 0.04] },
+        { id: 'light', type: 'box', tone: 'glow', pos: [0, 0.08, -0.2], rot: [0, 0, 0], scale: [0.03, 0.02, 0.4], pulse: 0 },
       ],
-    };
-  } else if (state.tab === 'enemies') {
-    item = {
-      id: `enemy_${suffix}`,
-      name: `New Unit ${suffix}`,
-      archetype: 'drone',
-      stats: { hp: 140, moveSpeed: 6, attackRate: 1.5, damage: 16, scoreValue: 120 },
-      hitbox: { shape: 'box', size: [1.0, 1.8, 0.9], offset: [0, 0.9, 0], critZone: { offset: [0, 1.5, -0.25], radius: 0.28 } },
-      parts: [
-        { name: 'Chassis', type: 'box', pos: [0, 1.0, 0], rot: [0, 0, 0], scale: [0.7, 0.8, 0.5], color: '#3b4658', emissive: '#000000', metalness: 0.75, roughness: 0.35 },
-        { name: 'Core', type: 'sphere', pos: [0, 1.5, -0.25], rot: [0, 0, 0], scale: [0.35, 0.35, 0.35], color: '#ff7b72', emissive: '#f85149', metalness: 0.2, roughness: 0.2 },
-      ],
-    };
+    });
+  } else if (state.tab === 'enemies' || state.tab === 'player') {
+    toast(state.tab === 'enemies' ? 'A new enemy needs its behaviour in the game first. Ask Claude for one' : 'The game has one player', 'error');
+    return;
   } else if (state.tab === 'audio') {
     item = {
       id: `sound_${suffix}`,
@@ -1452,19 +1387,12 @@ function createNewAsset() {
       tracks: deepClone(preset.tracks),
     };
   } else {
-    item = {
-      id: `map_${suffix}`,
-      name: `New Spire ${suffix}`,
-      theme: 'obsidian_sky',
-      spawn: { pos: [0, 0.5, 14], yaw: 0 },
-      platforms: [
-        { name: 'Start Pad', type: 'static', pos: [0, -0.5, 12], rot: [0, 0, 0], scale: [14, 1, 14] },
-        { name: 'Upper Glass', type: 'glass', pos: [0, 6, -4], rot: [0, 0, 0], scale: [12, 0.6, 12] },
-      ],
-      gates: [],
-      checkpoints: [{ id: 'start', pos: [0, 0, 12], yaw: 0 }],
-      encounters: [{ name: 'Guard Drone', enemyId: state.data.enemies[0]?.id || 'drone', pos: [0, 7.5, -4], count: 1 }],
-    };
+    // A new map starts as the test arena, and is only published once you turn off "Test map".
+    item = toView('maps', JSON.parse(disk['maps/arena.json'] ?? disk['maps/spire.json']));
+    item.id = fresh('map');
+    item.name = `New map ${suffix}`;
+    item.test = true;
+    item.file.order = Math.max(...list.map((m) => m.file.order)) + 1;
   }
 
   list.push(item);
@@ -1479,8 +1407,15 @@ function createNewAsset() {
 function duplicateActiveAsset() {
   const active = getActiveAsset();
   if (!active) return;
+  if (state.tab === 'enemies' || state.tab === 'player') {
+    toast('The game knows these by their id, so there can\'t be a second one', 'error');
+    return;
+  }
   const copy = deepClone(active);
-  copy.id = `${active.id}_copy`;
+  const ids = getActiveList().map((a) => a.id);
+  for (let n = 2; ids.includes(copy.id); n++) copy.id = `${active.id}_${n}`;
+  const owner = state.tab === 'maps' ? copy.file : copy;
+  if ('order' in owner) owner.order = Math.max(...getActiveList().map((a) => (a.file ?? a).order)) + 1;
   copy.name = `${active.name || active.id} Copy`;
   getActiveList().push(copy);
   state.activeIds[state.tab] = copy.id;
@@ -1493,6 +1428,10 @@ function duplicateActiveAsset() {
 
 function deleteActiveAsset() {
   const list = getActiveList();
+  if (state.tab === 'enemies') {
+    toast('The game needs all seven enemies', 'error');
+    return;
+  }
   if (list.length <= 1) {
     toast('Keep at least one asset in the category', 'error');
     return;
@@ -1511,42 +1450,57 @@ function deleteActiveAsset() {
 }
 
 async function playInGame() {
-  const ok = await saveToDisk(true);
-  if (!ok) return;
-  const active = getActiveAsset();
-  const qs = state.tab === 'weapons' && active?.id
-    ? `?weapon=${encodeURIComponent(active.id)}`
-    : '';
-  window.open(`/__editor/play${qs}`, '_blank');
-  toast(`Saved & launched Simulant alpha${active?.name ? ` (${active.name})` : ''}!`, 'success');
+  if (!(await saveToDisk(true))) return;
+  const { id } = getActiveAsset() ?? {};
+  const asked = state.tab === 'maps' ? { map: id } : state.tab === 'weapons' ? { map: 'arena', weapon: id } : { map: 'arena' };
+  // The same tab each time, so that old games don't keep running.
+  window.open(`/?${new URLSearchParams(asked)}`, 'simulant-play');
 }
 
+/** Writes what changed to the files the game uses. Nothing is written while anything is wrong. */
 async function saveToDisk(silent = false) {
   try {
+    const now = {};
+    const files = {};
+    for (const tab of FILE_TABS) {
+      for (const view of state.data[tab]) {
+        const path = pathOf(tab, view.id);
+        if (now[path] !== undefined) throw new Error(`Two of the ${tab} have the id "${view.id}"`);
+        now[path] = toText(tab, view);
+        if (now[path] !== disk[path]) files[path] = toFile(tab, view);
+      }
+    }
+    const removed = Object.keys(disk).filter((path) => path !== 'enemies/colors.json' && now[path] === undefined);
+    const changed = [...Object.keys(files), ...removed];
+    const newDrafts = {};
+    for (const tab of ['audio', 'animations']) {
+      // Listening to a sound measures it, which alone is no change.
+      const unmeasured = (list) => JSON.stringify(list, (key, v) => (key === 'analysis' ? undefined : v));
+      if (unmeasured(state.data[tab]) !== unmeasured(JSON.parse(drafts[tab]))) newDrafts[`${tab}.json`] = state.data[tab];
+    }
     const res = await fetch('/__editor/save', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        files: {
-          'weapons.json': state.data.weapons,
-          'enemies.json': state.data.enemies,
-          'player.json': state.data.player,
-          'maps.json': state.data.maps,
-          'audio.json': state.data.audio,
-          'animations.json': state.data.animations,
-        },
-      }),
+      body: JSON.stringify({ files, removed, before: Object.fromEntries(changed.map((p) => [p, disk[p]])), drafts: newDrafts }),
     });
-    const json = await res.json();
-    if (!res.ok || !json.ok) throw new Error(json.error || 'Save failed');
+    const { problems, files: saved } = await res.json();
+    showProblems('Nothing was saved. Fix these first:', problems);
+    if (problems.length) return false;
+    for (const path of Object.keys(files)) disk[path] = saved[path];
+    for (const path of removed) delete disk[path];
+    for (const [file, list] of Object.entries(newDrafts)) drafts[file.slice(0, -5)] = JSON.stringify(list);
     markDirty(false);
-    if (!silent) toast(`Saved ${json.saved.join(', ')} to src/data/`, 'success');
+    const names = [...changed.map((p) => `content/${p}`), ...Object.keys(newDrafts)];
+    if (!silent) toast(names.length ? `Saved ${names.join(', ')}` : 'Nothing has changed', 'success');
     return true;
   } catch (err) {
-    toast(`Save error: ${err.message}`, 'error');
+    showProblems('Nothing was saved:', [err.message]);
     return false;
   }
 }
+
+// Leaving with unsaved changes asks first.
+window.addEventListener('beforeunload', (e) => { if (state.dirty) e.preventDefault(); });
 
 // Wire Header & Global Controls
 document.querySelectorAll('.tab-btn[data-tab]').forEach((btn) => {

@@ -4,6 +4,13 @@
   radial-gradient(circle at center, transparent 37.6vh, var(--ink) 38vh); }
 #scopeAmmo { position: absolute; left: calc(50% + 14vh); top: calc(50% + 17vh); padding: 6px 16px; font: 700 3vh/1.3 var(--sans); }
 
+#scope i { display: none; }
+/* A see-through frame, for sights that leave the edges in view. */
+#scope.rect { background: linear-gradient(var(--core), var(--core)) center / 1px var(--scopeHeight) no-repeat, linear-gradient(var(--core), var(--core)) center / var(--scopeWidth) 1px no-repeat; }
+#scope.rect svg { display: none; }
+#scope.rect i { display: block; position: absolute; left: 50%; top: 50%; width: var(--scopeWidth); height: var(--scopeHeight); transform: translate(-50%, -50%); border: 2px solid var(--core); border-radius: 4px;
+  box-shadow: 0 0 0 200vmax rgb(10 18 17 / var(--scopeShade)), inset 0 0 24px rgb(107 235 255 / .12); }
+
 /* Loadout screen */
 #loadout { position: fixed; inset: 0; display: grid; grid-template: auto 1fr auto / minmax(300px, 420px) 1fr; gap: 0 32px; padding: clamp(18px, 4vh, 44px) clamp(20px, 4vw, 64px); background: #0C1413; color: #fff; }
 #loadout header { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 20px; margin-bottom: clamp(10px, 2.5vh, 26px); }

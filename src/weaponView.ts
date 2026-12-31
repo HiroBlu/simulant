@@ -1,10 +1,11 @@
 import * as THREE from "three";
-import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { Arsenal } from "./arsenal.ts";
 import { GunDisplay } from "./gunDisplay.ts";
-import { COUNTER, GUNS, Kit, buildBlaster, buildHand, type Blaster, type Gun, type P3, type Part, type Tone } from "./gunModels.ts";
+import { COUNTER, GUN_PARTS, GUNS, Kit, buildBlaster, buildHand, type Blaster, type Gun, type Look, type P3, type Part, type Tone } from "./gunModels.ts";
 import { MELEE, THROW, motion } from "./gear.ts";
 import type { Palette } from "./palettes.ts";
+import type { Piece } from "./shapes.ts";
+import { toneColors } from "./tones.ts";
 import { WEAPON_IDS, weapon, type Weapon, type WeaponId } from "./weapons.ts";
 
 const ease = (k: number) => { const c = Math.min(1, Math.max(0, k)); return c * c * (3 - 2 * c); };
@@ -21,7 +22,10 @@ function follow(stops: [time: number, at: P3][], t: number): P3 {
 /** Rises to 1 at `peak` and falls back, `up` before and `down` after. */
 const bump = (t: number, peak: number, up: number, down: number) => (t < peak ? ease(1 - (peak - t) / up) : ease(1 - (t - peak) / down));
 
-export const makeTones = () => {
+/** The materials, and the ones made for special pieces. */
+export type Tones = Look & { made: Map<string, { tone?: Tone; material: THREE.MeshToonMaterial | THREE.MeshBasicMaterial }> };
+
+export const makeTones = (): Tones => {
   const steps = new THREE.DataTexture(new Uint8Array([120, 190, 255]), 3, 1, THREE.RedFormat);
   steps.minFilter = steps.magFilter = THREE.NearestFilter;
   steps.needsUpdate = true;
@@ -29,20 +33,22 @@ export const makeTones = () => {
   const tones: Record<Tone, THREE.MeshToonMaterial | THREE.MeshBasicMaterial> = {
     shell: toon("#fff"), gray: toon("#777"), dark: toon("#444"), ink: toon("#222"), trim: toon("#0a6"), glow: new THREE.MeshBasicMaterial(), cell: toon("#8fd8c4"),
   };
-  return { tones, outline: new THREE.LineBasicMaterial() };
+  const made: Tones["made"] = new Map();
+  const special = ({ tone, color, opacity = 1 }: Piece) => {
+    const key = `${tone ?? color}/${opacity}`, known = made.get(key);
+    if (known) return known.material;
+    const material = tone ? tones[tone as Tone].clone() : toon(color!);
+    if (opacity < 1) Object.assign(material, { transparent: true, opacity, depthWrite: false });
+    made.set(key, { tone: tone as Tone | undefined, material });
+    return material;
+  };
+  return { tones, outline: new THREE.LineBasicMaterial(), special, made };
 };
-export type Tones = ReturnType<typeof makeTones>;
 
-export function paintTones({ tones, outline }: Tones, p: Palette) {
-  tones.shell.color.set(p.gunShell);
-  // A black and gray skeleton under the white shell.
-  tones.gray.color.set(p.slate).lerp(new THREE.Color("#a3aaa9"), 0.7);
-  tones.dark.color.set(p.ink).lerp(new THREE.Color("#5d6664"), 0.4);
-  tones.ink.color.set(p.ink).lerp(new THREE.Color("#5d6664"), 0.12);
-  tones.trim.color.set(p.accent);
-  tones.glow.color.set(p.core);
-  tones.cell.color.set(p.core);
+export function paintTones({ tones, outline, made }: Tones, p: Palette) {
+  for (const [tone, color] of Object.entries(toneColors(p))) tones[tone as Tone].color.copy(color);
   outline.color.set(p.ink);
+  for (const { tone, material } of made.values()) if (tone) material.color.copy(tones[tone].color);
 }
 
 export function addGunLights(scene: THREE.Scene) {
@@ -51,39 +57,20 @@ export function addGunLights(scene: THREE.Scene) {
   scene.add(new THREE.HemisphereLight("#f4ffff", "#9fb8b3", 1.5), sun);
 }
 
-export interface BuiltGun { root: THREE.Group; parts: Record<Part, THREE.Group>; old: THREE.Group; side: THREE.Group; coils: THREE.Mesh[] }
+export interface BuiltGun { root: THREE.Group; parts: Record<Part, THREE.Group>; old: THREE.Group; side: THREE.Group; /** They light up in this order with a shot. */ lights: THREE.Mesh[] }
 
-export function buildGun(id: WeaponId, { tones, outline }: Tones): BuiltGun {
-  const def = GUNS[id], kit = new Kit();
-  def.build(kit);
-  kit.part = "body";
-  kit.counter(def.counter).clamps(def.coils);
-  const parts = kit.finish(tones, outline), root = new THREE.Group();
+export function buildGun(id: WeaponId, look: Tones): BuiltGun {
+  const def = GUNS[id], kit = new Kit(def.pivots), root = new THREE.Group();
+  for (const p of def.pieces) kit.piece(p);
+  const parts = kit.finish(look, GUN_PARTS), lights = kit.lights(look.tones.glow), side = buildSide(def, look.tones.ink);
   const old = parts.mag.clone();
   old.visible = false;
-  root.add(...Object.values(parts), old);
-  const side = buildSide(id, tones.ink);
-  root.add(buildFace(def.counter, tones.ink), side);
-  const { at: [x, y, f], step, count, size: [w, h, l], open } = def.coils;
-  const coils = Array.from({ length: count }, (_, i) => {
-    const side = (s: number) => new THREE.BoxGeometry(0.004, h * 0.6, l * 0.4).translate(s * (w / 2), 0, 0);
-    const band = new THREE.Mesh(open ? mergeGeometries([side(-1), side(1)]) : new THREE.BoxGeometry(w * 1.07, h * 0.6, l * 0.4), tones.glow);
-    band.position.set(x, y, -f - i * step);
-    root.add(band);
-    return band;
-  });
-  // The slots come first, so a pulse starts at the receiver and runs to the muzzle.
-  if (def.gills) for (const i of [1, 0, -1]) {
-    const { at: [gx, gy, gf], width } = def.gills, slot = new THREE.Mesh(new THREE.BoxGeometry(width, 0.02, 0.011), tones.glow);
-    slot.rotation.x = 0.5;
-    slot.position.set(gx, gy, -gf - i * 0.026);
-    root.add(slot);
-    coils.unshift(slot);
-  }
-  return { root, parts, old, side, coils };
+  root.add(...Object.values(parts), old, side, ...lights);
+  if (def.counter.face !== false) root.add(buildFace(def.counter, look.tones.ink));
+  return { root, parts, old, side, lights };
 }
 
-/** The dark face in the hood at the back of a gun, behind the glass with the magazine count. */
+/** The dark face at the back of a gun, behind the glass with the magazine count. */
 function buildFace({ at, width }: Gun["counter"], ink: THREE.Material): THREE.Mesh {
   const face = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(COUNTER.outline.map(([u, v]) => new THREE.Vector2(u, v)))), ink);
   face.scale.setScalar(width * 0.93);
@@ -93,25 +80,9 @@ function buildFace({ at, width }: Gun["counter"], ink: THREE.Material): THREE.Me
   return face;
 }
 
-/**
- * Where the reserve lies on the left side of each gun: the middle of the picture on the surface, and its width in metres.
- * `lean` is how far that surface looks up, in radians. `plate` adds a dark plate under it, where the side is open or white.
- */
-const SIDE: Record<WeaponId, { at: P3; width: number; lean?: number; plate?: boolean; stretch?: number }> = {
-  joyeuse: { at: [-0.019, -0.014, 0.055], width: 0.13 },
-  tizona: { at: [-0.035, 0.0, 0.1], width: 0.14, plate: true, stretch: 3 },
-  colada: { at: [-0.019, -0.014, 0.085], width: 0.13 },
-  curtana: { at: [-0.019, -0.014, 0.05], width: 0.12 },
-  durendal: { at: [-0.022, -0.014, 0.065], width: 0.13 },
-  hauteclere: { at: [-0.019, -0.014, 0.07], width: 0.13 },
-  almace: { at: [-0.051, -0.024, 0.1], width: 0.13, plate: true },
-  balmung: { at: [-0.044, 0.017, 0.06], width: 0.15, plate: true },
-  hrunting: { at: [-0.0735, 0.0225, -0.055], width: 0.084, lean: 1.104, plate: true },
-};
-
 /** The spot for the reserve, with z out of the side of the gun and x to the back. */
-function buildSide(id: WeaponId, ink: THREE.Material): THREE.Group {
-  const { at: [x, y, f], width, lean = 0, plate } = SIDE[id], side = new THREE.Group();
+function buildSide({ reserve: { at: [x, y, f], width, lean = 0, plate } }: Gun, ink: THREE.Material): THREE.Group {
+  const side = new THREE.Group();
   side.position.set(x, y, -f);
   side.rotation.set(-lean, -Math.PI / 2, 0, "YXZ");
   if (plate) side.add(new THREE.Mesh(new THREE.BoxGeometry(width * 1.08, width * 0.34, 0.004), ink));
@@ -119,10 +90,10 @@ function buildSide(id: WeaponId, ink: THREE.Material): THREE.Group {
 }
 
 /** The grenade, as held in the left hand. */
-function buildGrenade({ tones, outline }: Tones): THREE.Group {
+function buildGrenade(look: Look): THREE.Group {
   const k = new Kit();
   k.tube("dark", 0.04, 0.1, [0, 0.07, 0.02], 3).tube("glow", 0.043, 0.012, [0, 0.07, 0.045], 3).tube("glow", 0.043, 0.012, [0, 0.07, 0.08], 3).dart([0.18, 0.088], [-0.01, 0.088], 0.05, 0.03, { rise: 0.012, thick: 0.005, jaw: 0 });
-  return k.finish(tones, outline).body;
+  return k.finish(look).body;
 }
 
 /**
@@ -200,7 +171,7 @@ export class WeaponView {
   private shown: WeaponId = "joyeuse";
 
   constructor() {
-    const { tones, outline } = this.look;
+    const { look } = this;
     for (const id of WEAPON_IDS) {
       this.guns[id] = buildGun(id, this.look);
       this.rig.add(this.guns[id].root);
@@ -210,29 +181,29 @@ export class WeaponView {
       twin.root.scale.x = -1;
       this.off.add(twin.root);
     }
-    this.right = buildHand(1, tones, outline);
-    this.left = buildHand(-1, tones, outline);
+    this.right = buildHand(1, look);
+    this.left = buildHand(-1, look);
     // Each band has its own light. The two guns of a pair are lit on their own.
-    for (const g of this.all) for (const band of g.coils) band.material = new THREE.MeshBasicMaterial();
+    for (const g of this.all) for (const band of g.lights) band.material = new THREE.MeshBasicMaterial();
     this.armMount = this.left.getObjectByName("armMount") as THREE.Group;
     this.glove = this.left.children.filter((c) => c.name !== "arm");
     this.grenade = buildGrenade(this.look);
-    this.blaster = buildBlaster(tones, outline);
+    this.blaster = buildBlaster(look);
     this.left.add(this.grenade, this.blaster.root);
     const kit = new Kit();
     kit.box("cell", 0.02, 0.02, 0.034, [0, 0, 0.018]).box("ink", 0.025, 0.025, 0.008, [0, 0, 0.036]).box("ink", 0.025, 0.025, 0.008, [0, 0, 0]);
-    this.shell = kit.finish(tones, outline).body;
+    this.shell = kit.finish(look).body;
     for (let i = 0; i < 3; i++) {
       const a = (i / 3) * Math.PI * 2;
-      const petal = new THREE.Mesh(new THREE.ConeGeometry(0.014, 0.2, 3).translate(0, 0.09, 0), tones.glow);
+      const petal = new THREE.Mesh(new THREE.ConeGeometry(0.014, 0.2, 3).translate(0, 0.09, 0), look.tones.glow);
       petal.rotation.z = a;
       this.flash.add(petal);
     }
-    this.flash.add(new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.2, 5).rotateX(-Math.PI / 2).translate(0, 0, -0.08), tones.glow));
+    this.flash.add(new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.2, 5).rotateX(-Math.PI / 2).translate(0, 0, -0.08), look.tones.glow));
     this.flash.add(new THREE.Mesh(new THREE.OctahedronGeometry(0.03), this.flashInner));
     this.rig.add(this.right, this.left, this.shell, this.flash);
     for (let i = 0; i < 14; i++) {
-      const mesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.006), tones.glow);
+      const mesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.006), look.tones.glow);
       mesh.visible = false;
       this.sparks.push({ mesh, vel: new THREE.Vector3(), life: 0 });
     }
@@ -263,8 +234,8 @@ export class WeaponView {
 
   /** Lights the bands on the rails: a pulse that runs to the muzzle with each shot, or one by one while a railgun charges. */
   private light(g: BuiltGun, since: number, charge: number, empty: boolean) {
-    g.coils.forEach((band, i) => {
-      const n = g.coils.length, pulse = since < 0.012 * i ? 0 : Math.exp(-(since - 0.012 * i) * 7);
+    g.lights.forEach((band, i) => {
+      const n = g.lights.length, pulse = since < 0.012 * i ? 0 : Math.exp(-(since - 0.012 * i) * 7);
       const level = charge > 0 ? Math.min(1, Math.max(0, charge * n - i)) * 1.6 : empty ? 0 : 0.45 + pulse * 1.3;
       const { color } = band.material as THREE.MeshBasicMaterial;
       color.copy(this.dim).lerp(this.lit, Math.min(1, level));
@@ -389,7 +360,7 @@ export class WeaponView {
   private mount(display: GunDisplay, gun: BuiltGun, id: WeaponId, side: 1 | -1) {
     const { magazine, reserve } = display;
     if (magazine.root.parent === gun.root) return;
-    display.stretch = SIDE[id].stretch ?? 1.7;
+    display.stretch = GUNS[id].reserve.stretch ?? 1.7;
     const { at: [x, y, f], width } = GUNS[id].counter;
     gun.root.add(magazine.root);
     gun.side.add(reserve.root);
@@ -398,7 +369,7 @@ export class WeaponView {
     magazine.root.rotation.x = -COUNTER.lean;
     magazine.root.scale.set(width * 1.02 * side, width * 1.02, 1);
     reserve.root.position.z = 0.006;
-    reserve.root.scale.set(SIDE[id].width * side, SIDE[id].width, 1);
+    reserve.root.scale.set(GUNS[id].reserve.width * side, GUNS[id].reserve.width, 1);
   }
 
   /** Swings the left hand from the gun to a throw or a blast, and back. */

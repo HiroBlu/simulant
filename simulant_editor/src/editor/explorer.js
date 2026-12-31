@@ -20,9 +20,9 @@ export function renderExplorer({
     weapons: 'Weapons',
     enemies: 'Enemies',
     player: 'Player & HUD',
-    maps: 'Maps / Spires',
-    audio: 'Audio Bank',
-    animations: 'Animations',
+    maps: 'Maps',
+    audio: 'Audio drafts',
+    animations: 'Animation drafts',
   };
   titleEl.textContent = `${tabLabels[tab]} (${assets.length})`;
 
@@ -34,7 +34,7 @@ export function renderExplorer({
     return (
       (a.name || '').toLowerCase().includes(q) ||
       (a.id || '').toLowerCase().includes(q) ||
-      (a.type || a.archetype || a.theme || '').toLowerCase().includes(q)
+      (a.slot || a.numbers?.kind || '').toLowerCase().includes(q)
     );
   });
 
@@ -57,9 +57,9 @@ export function renderExplorer({
     const subEl = document.createElement('div');
     subEl.className = 'item-sub';
     if (tab === 'weapons') {
-      subEl.textContent = `${asset.id} • ${asset.type || 'Weapon'}`;
+      subEl.textContent = `${asset.id} • ${asset.parts.length} parts`;
     } else if (tab === 'enemies') {
-      subEl.textContent = `${asset.id} • HP ${asset.stats?.hp ?? 0}`;
+      subEl.textContent = `${asset.id} • HP ${asset.numbers.hp}`;
     } else if (tab === 'player') {
       subEl.textContent = `${asset.id} • ${(asset.parts || []).length} parts`;
     } else if (tab === 'audio') {
@@ -67,18 +67,18 @@ export function renderExplorer({
     } else if (tab === 'animations') {
       subEl.textContent = `${asset.ownerId || 'global'} • ${(asset.duration ?? 1.5).toFixed(2)}s • ${(asset.tracks || []).length} tracks`;
     } else {
-      subEl.textContent = `${asset.id} • ${(asset.platforms || []).length} platforms`;
+      subEl.textContent = `${asset.id} • ${asset.platforms.length} blocks`;
     }
     main.append(nameEl, subEl);
 
     const badge = document.createElement('span');
     badge.className = 'item-badge';
-    if (tab === 'weapons') badge.textContent = `S${asset.slot ?? 1}`;
-    else if (tab === 'enemies') badge.textContent = asset.archetype || 'unit';
+    if (tab === 'weapons') badge.textContent = asset.slot;
+    else if (tab === 'enemies') badge.textContent = asset.numbers.kind;
     else if (tab === 'player') badge.textContent = 'hud';
     else if (tab === 'audio') badge.textContent = asset.category || 'sfx';
     else if (tab === 'animations') badge.textContent = asset.clipType || 'anim';
-    else badge.textContent = 'map';
+    else badge.textContent = asset.test ? 'test' : 'map';
 
     row.append(cb, main, badge);
     row.addEventListener('click', () => callbacks.onSelectAsset(asset.id));
@@ -223,23 +223,15 @@ export function renderExplorer({
         makeSpecialRow('Muzzle Offset', 'marker', selection?.kind === 'muzzle', () => callbacks.onSelectObject({ kind: 'muzzle' }))
       );
       hierarchyListEl.appendChild(
-        makeSpecialRow('Ammo Counter (Top)', 'ui', selection?.kind === 'ammoCounter', () => callbacks.onSelectObject({ kind: 'ammoCounter' }))
+        makeSpecialRow('Ammo Counter (Top)', 'ui', selection?.kind === 'counter', () => callbacks.onSelectObject({ kind: 'counter' }))
       );
       hierarchyListEl.appendChild(
-        makeSpecialRow('Reserve Display (Side)', 'ui', selection?.kind === 'sideDisplay', () => callbacks.onSelectObject({ kind: 'sideDisplay' }))
+        makeSpecialRow('Reserve Display (Side)', 'ui', selection?.kind === 'reserve', () => callbacks.onSelectObject({ kind: 'reserve' }))
       );
     } else if (tab === 'player') {
       hierarchyListEl.appendChild(
         makeSpecialRow('Wrist HUD Display', 'ui', selection?.kind === 'wristHud', () => callbacks.onSelectObject({ kind: 'wristHud' }))
       );
-    } else if (tab === 'enemies' && activeAsset.hitbox?.critZone) {
-      const cRow = makeSpecialRow(
-        'CritZone Weakpoint',
-        'crit',
-        selection?.kind === 'critZone',
-        () => callbacks.onSelectObject({ kind: 'critZone' })
-      );
-      hierarchyListEl.appendChild(cRow);
     }
 
     (activeAsset.parts || []).forEach((part, index) => {
@@ -258,7 +250,7 @@ export function renderExplorer({
 
       const main = document.createElement('div');
       main.className = 'item-main';
-      main.innerHTML = `<div class="item-name">${escapeHtml(part.name || `${part.type}_${index}`)}</div><div class="item-sub">${part.type || 'box'}</div>`;
+      main.innerHTML = `<div class="item-name">${escapeHtml(part.id)}</div><div class="item-sub">${escapeHtml(part.bone ? `${part.type} • ${part.bone}` : part.group ? `${part.type} • ${part.group}` : part.type)}</div>`;
 
       const actions = document.createElement('div');
       actions.className = 'part-actions';
@@ -304,17 +296,15 @@ export function renderExplorer({
       (activeAsset.gates?.length || 0) +
       (activeAsset.checkpoints?.length || 0) +
       (activeAsset.trees?.length || 0) +
-      (activeAsset.formations?.length || 0) +
-      (activeAsset.encounters?.length || 0);
+      (activeAsset.formations?.length || 0);
     hierarchyTitleEl.textContent = `Map Objects (${total})`;
 
     [
-      ['platforms', '+Plat'],
+      ['platforms', '+Block'],
       ['trees', '+Tree'],
       ['formations', '+Rock'],
       ['gates', '+Gate'],
       ['checkpoints', '+CP'],
-      ['encounters', '+Enemy'],
     ].forEach(([collection, label]) => {
       const btn = document.createElement('button');
       btn.className = 'mini-btn';
@@ -339,8 +329,7 @@ export function renderExplorer({
       ['formations', 'formation', 'Formation'],
       ['gates', 'gate', 'Gate'],
       ['checkpoints', 'checkpoint', 'Checkpoint'],
-      ['encounters', 'encounter', 'Encounter'],
-      ['platforms', 'platform', 'Platform'],
+      ['platforms', 'platform', 'Block'],
     ];
 
     groups.forEach(([collection, kind, label]) => {
@@ -352,7 +341,7 @@ export function renderExplorer({
         const main = document.createElement('div');
         main.className = 'item-main';
         const title = item.name || item.id || `${label} ${index + 1}`;
-        const sub = item.type || item.enemyId || item.trigger || label;
+        const sub = item.preset || item.kind || item.role || label;
         main.innerHTML = `<div class="item-name">${escapeHtml(title)}</div><div class="item-sub">${escapeHtml(sub)}</div>`;
 
         const actions = document.createElement('div');

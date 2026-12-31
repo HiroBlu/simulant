@@ -1,21 +1,20 @@
-// Turns the enemy designs in data/enemies_v21.json into what the game needs. The design file comes
-// from the enemy redesign: to update an enemy, replace that file. Numbers in it are untested guesses.
+// Turns the enemy files in content/enemies into what the game needs. Numbers in them are untested guesses.
 //
 // Metres, degrees (XYZ Euler order), y up, facing +z, feet at y 0. pos is the part centre.
 // cyl size is [top radius, bottom radius, height, sides]. A slab is a convex block given by its corners.
 
 import { Box3, Euler, Matrix4, Quaternion, Vector3 } from "three";
 import { scaledHex, shells, type HexDef, type Shell } from "./hexShield.ts";
-import { TORUS_ADDS, WARDEN, type Box, type Squad } from "./map.ts";
+import type { Box, Squad } from "./map.ts";
 import type { EnemyKind } from "./config.ts";
 import type { RigDef } from "./rig.ts";
-import designs from "./data/enemies_v21.json" with { type: "json" };
+import { ENEMY_COLORS, ENEMY_FILES } from "../content/index.ts";
 
 type V3 = [number, number, number];
 export type Tone = "shell" | "frame" | "plate" | "glow" | "moltCore" | "shield" | "shieldEdge";
 
 /** Enemies keep the same colours in every theme. */
-export const TONES = designs.colors as Record<Tone, string>;
+export const TONES = ENEMY_COLORS as Record<Tone, string>;
 
 export interface Part {
   id: string;
@@ -199,7 +198,8 @@ export interface EnemyDef {
   parts: Part[];
 }
 
-const { locus, vector, rusher, secant, axiom, tangent, torusBoss: torus } = designs.enemies;
+export type EnemyFiles = typeof ENEMY_FILES;
+const range = (r: number[]) => r as [number, number];
 
 type NeedlesData = { count: number; spacing: number; speed: number; damagePct: number; homing: number; windup: number; cooldown: number; range: number[]; muzzles: number[][]; bones: string[] };
 const needles = (n: NeedlesData): Extra => ({
@@ -208,12 +208,12 @@ const needles = (n: NeedlesData): Extra => ({
 });
 
 type MeleeData = {
-  weapon: string; damagePct: number; range: number; arcDeg: number; windup: number; lands: number; step: number; cooldown: number; brokenCooldown: number; slow?: object;
+  weapon: string; damagePct: number; range: number; arcDeg: number; windup: number; lands: number; step: number; cooldown: number; brokenCooldown: number; stuns?: boolean;
   giant?: { windup: number; lands: number; cooldown: number };
 };
 /** The blow of an enemy that also shoots. It keeps it without its head. */
 const blow = (m: MeleeData): Slash => ({
-  weapon: m.weapon as WeaponName, damage: m.damagePct, range: m.range, windup: m.windup, cooldown: m.cooldown, stuns: !!m.slow,
+  weapon: m.weapon as WeaponName, damage: m.damagePct, range: m.range, windup: m.windup, cooldown: m.cooldown, stuns: !!m.stuns,
   lands: m.lands, arc: (m.arcDeg * Math.PI) / 180, step: m.step, moltCooldown: m.brokenCooldown,
 });
 
@@ -232,7 +232,7 @@ const body = (d: { height: number; halfWidth: number; muzzle: number[]; parts: u
 });
 
 /** The fields every walking design states in the same way. */
-const base = (d: typeof vector | typeof rusher | typeof tangent | typeof axiom) => ({
+const base = (d: EnemyFiles["vector"] | EnemyFiles["rusher"] | EnemyFiles["tangent"] | EnemyFiles["axiom"]) => ({
   ...plain,
   name: d.name,
   hp: d.hp,
@@ -241,8 +241,10 @@ const base = (d: typeof vector | typeof rusher | typeof tangent | typeof axiom) 
   headMult: d.mult.head,
   headlessMult: d.mult.headless,
   walk: d.walk,
+  turn: d.turn,
+  score: d.score,
   moltSpeed: d.brokenSpeed,
-  slash: "melee" in d ? blow(d.melee) : { damage: d.broken.damagePct, range: d.broken.range, windup: d.broken.windup, cooldown: d.broken.cooldown, stuns: "slow" in d.broken },
+  slash: "melee" in d ? blow(d.melee) : { damage: d.broken.damagePct, range: d.broken.range, windup: d.broken.windup, cooldown: d.broken.cooldown, stuns: "stuns" in d.broken },
   ...body(d),
 });
 
@@ -277,121 +279,126 @@ function scaled(def: EnemyDef, k: number): EnemyDef {
 
 const calm = { shieldRefills: false, invulnerableFor: 0, sweeps: false, headBreakable: false, cooldownScale: 1 };
 
-// Turning, clearances, recovery times and scores are not in the design file and are guesses.
-const ALL: Record<Exclude<EnemyKind, "giant">, EnemyDef> = {
-  trooper: {
-    ...base(vector), turn: 6, score: 100,
-    attack: {
-      kind: "burst", count: vector.attack.count, spacing: vector.attack.spacing, damage: vector.attack.damagePct, splash: 0, homing: vector.attack.homing,
-      speed: vector.attack.speed, windup: vector.attack.windup, recover: 0.2, cooldown: vector.attack.cooldown, range: [2, vector.range[1]],
+/** Every enemy, from the files of the seven designs. */
+export function readEnemies({ locus, vector, rusher, secant, axiom, tangent, torusBoss: torus }: EnemyFiles): Record<EnemyKind, EnemyDef> {
+  const { giant } = axiom;
+  const all: Record<Exclude<EnemyKind, "giant">, EnemyDef> = {
+    trooper: {
+      ...base(vector),
+      attack: {
+        kind: "burst", count: vector.attack.count, spacing: vector.attack.spacing, damage: vector.attack.damagePct, splash: 0, homing: vector.attack.homing,
+        speed: vector.attack.speed, windup: vector.attack.windup, recover: vector.attack.recover, cooldown: vector.attack.cooldown, range: range(vector.attack.range),
+      },
     },
-  },
-  rusher: {
-    ...base(rusher), turn: 9, score: 95, slashesAlways: true, weapon: "blade", leap: rusher.leap, climb: {
-      ...rusher.climb, height: rusher.climb.height as [number, number], away: rusher.climb.away as [number, number],
-      pounce: { ...rusher.climb, every: rusher.climb.every as [number, number], range: rusher.climb.leap as [number, number] },
-    }, dodge: rusher.dodge,
-    dash: { ...rusher.dash, range: rusher.dash.range as [number, number], cooldown: rusher.dash.cooldown as [number, number] },
-    // It never gets to use this: no distance is inside the range.
-    attack: { kind: "bolt", damage: 0, speed: 1, splash: 0, homing: 0, windup: 1, recover: 0, cooldown: 0, range: [Infinity, 0] },
-  },
-  drone: {
-    ...plain, ...body(locus), name: locus.name, hp: locus.hp, headHp: Infinity,
-    bodyMult: locus.mult.body, headMult: locus.mult.head, headlessMult: locus.mult.body,
-    walk: 0, moltSpeed: 0, turn: 8, score: 80,
-    fly: {
-      speed: locus.fly, altitude: locus.altitude as [number, number], orbit: locus.drone.orbit.radius as [number, number],
-      changeEvery: locus.drone.orbit.changeEvery as [number, number], dodge: locus.drone.dodge,
+    rusher: {
+      ...base(rusher), slashesAlways: true, weapon: "blade", leap: rusher.leap, climb: {
+        ...rusher.climb, height: rusher.climb.height as [number, number], away: rusher.climb.away as [number, number],
+        pounce: { ...rusher.climb, every: rusher.climb.every as [number, number], range: rusher.climb.leap as [number, number] },
+      }, dodge: rusher.dodge,
+      dash: { ...rusher.dash, range: rusher.dash.range as [number, number], cooldown: rusher.dash.cooldown as [number, number] },
+      // It never gets to use this: no distance is inside the range.
+      attack: { kind: "bolt", damage: 0, speed: 1, splash: 0, homing: 0, windup: 1, recover: 0, cooldown: 0, range: [Infinity, 0] },
     },
-    bob: locus.drone.bob,
-    attack: {
-      kind: "burst", count: locus.attack.count, spacing: locus.attack.spacing, damage: locus.attack.damagePct, splash: 0, homing: locus.attack.homing,
-      speed: locus.attack.speed, windup: locus.attack.windup, recover: 0.2, cooldown: locus.attack.cooldown, range: [2, locus.range[1]],
+    drone: {
+      ...plain, ...body(locus), name: locus.name, hp: locus.hp, headHp: Infinity,
+      bodyMult: locus.mult.body, headMult: locus.mult.head, headlessMult: locus.mult.body,
+      walk: 0, moltSpeed: 0, turn: locus.turn, score: locus.score,
+      fly: {
+        speed: locus.fly, altitude: locus.altitude as [number, number], orbit: locus.drone.orbit.radius as [number, number],
+        changeEvery: locus.drone.orbit.changeEvery as [number, number], dodge: locus.drone.dodge,
+      },
+      bob: locus.drone.bob,
+      attack: {
+        kind: "burst", count: locus.attack.count, spacing: locus.attack.spacing, damage: locus.attack.damagePct, splash: 0, homing: locus.attack.homing,
+        speed: locus.attack.speed, windup: locus.attack.windup, recover: locus.attack.recover, cooldown: locus.attack.cooldown, range: range(locus.attack.range),
+      },
     },
-  },
-  lurker: {
-    ...plain, ...body(secant), name: secant.name, hp: secant.hp, headHp: Infinity, bodyMult: secant.mult.body, headMult: secant.mult.head, headlessMult: secant.mult.body,
-    walk: secant.walk, moltSpeed: 0, turn: 7, score: 90, weapon: "seeker", shotsPerSpot: secant.attack.shotsPerSpot,
-    climb: { ...secant.climb, height: secant.climb.height as [number, number], away: secant.climb.away as [number, number], pounce: null },
-    cloak: {
-      ...secant.cloak, relocate: secant.cloak.relocate as [number, number], wait: secant.cloak.wait as [number, number], leap: [0, 0], hum: secant.cloak.hum.radius,
+    lurker: {
+      ...plain, ...body(secant), name: secant.name, hp: secant.hp, headHp: Infinity, bodyMult: secant.mult.body, headMult: secant.mult.head, headlessMult: secant.mult.body,
+      walk: secant.walk, moltSpeed: 0, turn: secant.turn, score: secant.score, weapon: "seeker", shotsPerSpot: secant.attack.shotsPerSpot,
+      climb: { ...secant.climb, height: secant.climb.height as [number, number], away: secant.climb.away as [number, number], pounce: null },
+      cloak: {
+        ...secant.cloak, relocate: secant.cloak.relocate as [number, number], wait: secant.cloak.wait as [number, number], leap: [0, 0], hum: secant.cloak.hum.radius,
+      },
+      attack: {
+        kind: "bolt", damage: secant.attack.damagePct, speed: secant.attack.speed, splash: 0, homing: secant.attack.homing,
+        windup: secant.attack.windup, recover: secant.attack.recover, cooldown: secant.attack.cooldown, range: range(secant.attack.range),
+      },
     },
-    attack: {
-      kind: "bolt", damage: secant.attack.damagePct, speed: secant.attack.speed, splash: 0, homing: secant.attack.homing,
-      windup: secant.attack.windup, recover: 0.3, cooldown: secant.attack.cooldown, range: secant.range as [number, number],
+    sniper: {
+      ...base(tangent), slashesAlways: true, weapon: "rail", hex: tangent.hexShield as HexDef, shieldHp: tangent.hexShield.hp, extras: [needles(tangent.needles)],
+      cloak: {
+        fadeOut: tangent.cloak.fadeOut, fadeIn: tangent.cloak.fadeIn, maxTime: tangent.cloak.maxTime, speed: tangent.cloak.speed,
+        relocate: tangent.cloak.relocate as [number, number], leap: tangent.cloak.leap as [number, number], opacity: tangent.cloak.opacity, eyeOpacity: tangent.cloak.eyeOpacity,
+        hum: tangent.cloak.hum.radius, revealedFor: tangent.cloak.revealedFor,
+      },
+      attack: {
+        kind: "beam", damage: tangent.attack.damagePct, windup: tangent.attack.track, lock: tangent.attack.lock, follow: tangent.attack.follow,
+        recover: tangent.attack.recover, cooldown: tangent.attack.cooldown, range: range(tangent.attack.range),
+      },
     },
-  },
-  sniper: {
-    ...base(tangent), turn: 5, score: 200, slashesAlways: true, weapon: "rail", hex: tangent.hexShield as HexDef, shieldHp: tangent.hexShield.hp, extras: [needles(tangent.needles)],
-    cloak: {
-      fadeOut: tangent.cloak.fadeOut, fadeIn: tangent.cloak.fadeIn, maxTime: tangent.cloak.maxTime, speed: tangent.cloak.speed,
-      relocate: tangent.cloak.relocate as [number, number], leap: tangent.cloak.leap as [number, number], opacity: tangent.cloak.opacity, eyeOpacity: tangent.cloak.eyeOpacity,
-      hum: tangent.cloak.hum.radius, revealedFor: tangent.cloak.revealedFor,
+    brute: {
+      ...base(axiom), muzzles: axiom.muzzles as V3[], slashesAlways: true,
+      weapon: "cannon", hex: axiom.hexShield as HexDef, shieldHp: axiom.hexShield.hp, extras: [needles(axiom.needles)],
+      mortar: {
+        muzzles: axiom.launcherMuzzles as V3[], bones: axiom.mortarBones, count: axiom.backArms.count, spacing: axiom.backArms.spacing, flight: axiom.backArms.flight, radius: axiom.backArms.radius, damage: axiom.backArms.damagePct,
+        windup: axiom.backArms.windup, cooldown: axiom.backArms.cooldown, range: axiom.backArms.range as [number, number],
+      },
+      attack: {
+        kind: "bolt", damage: axiom.attack.damagePct, speed: axiom.attack.speed, splash: axiom.attack.splash, homing: axiom.attack.homing,
+        windup: axiom.attack.windup, recover: axiom.attack.recover, cooldown: axiom.attack.cooldown, range: range(axiom.attack.range),
+      },
     },
-    attack: {
-      kind: "beam", damage: tangent.attack.damagePct, windup: tangent.attack.track, lock: tangent.attack.lock, follow: tangent.attack.follow,
-      recover: 0.5, cooldown: tangent.attack.cooldown, range: [4, tangent.range[1]],
+    torus: {
+      ...plain, ...body({ ...torus, muzzle: torus.muzzles[0] }), muzzles: torus.muzzles as V3[], name: torus.name, hp: torus.hp, headHp: torus.headHp,
+      bodyMult: torus.mult.body, headMult: torus.mult.head, headlessMult: torus.mult.headless,
+      walk: 0, moltSpeed: 0, fixed: true, room: torus.room, solid: torus.solidRadius, turn: (torus.turnDegPerSec * Math.PI) / 180,
+      bob: torus.bob, score: torus.score,
+      weapon: "cannon", hex: torus.hexShield as unknown as HexDef, shieldHp: torus.hexShield.hp,
+      extras: [needles(torus.needles as NeedlesData), {
+        name: "rail", muzzles: (torus.rail as unknown as { muzzles: V3[] }).muzzles, bones: torus.rail.bones, damage: torus.rail.damagePct, windup: torus.rail.track, lock: torus.rail.lock,
+        follow: torus.rail.follow, cooldown: torus.rail.cooldown, range: torus.rail.range as [number, number], fromPhase: torus.rail.fromPhase,
+      }],
+      blast: { fuse: torus.onDeath.fuse, radius: torus.onDeath.radius, damage: torus.onDeath.damagePct },
+      spray: {
+        spacing: torus.broken.spacing, duration: torus.broken.duration, rest: torus.broken.rest,
+        speed: torus.broken.speed, damage: torus.broken.damagePct,
+      },
+      phases: torus.phases.slice(1).map((p) => ({
+        at: p.fromHpPct / 100, adds: p.adds ?? {}, shieldRefills: !!p.shieldRefills, invulnerableFor: p.invulnerableFor ?? 0,
+        sweeps: !!p.sweeps, headBreakable: !!p.headBreakable, cooldownScale: p.cooldownScale ?? 1,
+      })),
+      mortar: {
+        muzzles: torus.mortarMuzzles as V3[], bones: torus.mortarBones, count: torus.mortar.count, spacing: torus.mortar.spacing, flight: torus.mortar.flight, radius: torus.mortar.radius,
+        damage: torus.mortar.damagePct, windup: torus.mortar.windup, cooldown: torus.mortar.cooldown, range: range(torus.mortar.range),
+      },
+      sweep: {
+        from: torus.sweepFrom as V3, arms: torus.sweep.arms, thickness: torus.sweep.thickness, reach: torus.sweep.reach, warning: torus.sweep.warning,
+        turnDeg: torus.sweep.turnDeg, duration: torus.sweep.duration, damage: torus.sweep.damagePct, hitsOncePer: torus.sweep.hitsOncePer,
+        cooldown: torus.sweep.cooldown, reversesFrom: torus.sweep.reversesFrom,
+      },
+      attack: {
+        kind: "burst", count: torus.attack.count, spacing: torus.attack.spacing, damage: torus.attack.damagePct, splash: torus.attack.splash, homing: torus.attack.homing,
+        speed: torus.attack.speed, windup: torus.attack.windup, recover: torus.attack.recover, cooldown: torus.attack.cooldown, range: range(torus.attack.range),
+      },
     },
-  },
-  brute: {
-    ...base(axiom), muzzles: axiom.muzzles as V3[], turn: 2.8, score: 400, slashesAlways: true,
-    weapon: "cannon", hex: axiom.hexShield as HexDef, shieldHp: axiom.hexShield.hp, extras: [needles(axiom.needles)],
-    mortar: {
-      muzzles: axiom.launcherMuzzles as V3[], bones: axiom.mortarBones, count: axiom.backArms.count, spacing: axiom.backArms.spacing, flight: axiom.backArms.flight, radius: axiom.backArms.radius, damage: axiom.backArms.damagePct,
-      windup: axiom.backArms.windup, cooldown: axiom.backArms.cooldown, range: axiom.backArms.range as [number, number],
-    },
-    attack: {
-      kind: "bolt", damage: axiom.attack.damagePct, speed: axiom.attack.speed, splash: axiom.attack.splash, homing: axiom.attack.homing,
-      windup: axiom.attack.windup, recover: 0.5, cooldown: axiom.attack.cooldown, range: [3, axiom.range[1]],
-    },
-  },
-  torus: {
-    ...plain, ...body({ ...torus, muzzle: torus.muzzles[0] }), muzzles: torus.muzzles as V3[], name: torus.name, hp: torus.hp, headHp: torus.headHp,
-    bodyMult: torus.mult.body, headMult: torus.mult.head, headlessMult: torus.mult.headless,
-    walk: 0, moltSpeed: 0, fixed: true, room: torus.room, solid: torus.solidRadius, turn: (torus.turnDegPerSec * Math.PI) / 180,
-    bob: torus.bob, score: 5000,
-    weapon: "cannon", hex: torus.hexShield as unknown as HexDef, shieldHp: torus.hexShield.hp,
-    extras: [needles(torus.needles as NeedlesData), {
-      name: "rail", muzzles: (torus.rail as unknown as { muzzles: V3[] }).muzzles, bones: torus.rail.bones, damage: torus.rail.damagePct, windup: torus.rail.track, lock: torus.rail.lock,
-      follow: torus.rail.follow, cooldown: torus.rail.cooldown, range: torus.rail.range as [number, number], fromPhase: torus.rail.fromPhase,
-    }],
-    blast: { fuse: torus.onDeath.fuse, radius: torus.onDeath.radius, damage: torus.onDeath.damagePct },
-    spray: {
-      spacing: torus.broken.spacing, duration: torus.broken.duration, rest: torus.broken.rest,
-      speed: torus.broken.speed, damage: torus.broken.damagePct,
-    },
-    phases: torus.phases.slice(1).map((p, i) => ({
-      at: p.fromHpPct / 100, adds: TORUS_ADDS[i] ?? {}, shieldRefills: !!p.shieldRefills, invulnerableFor: p.invulnerableFor ?? 0,
-      sweeps: p.attacks.includes("sweep"), headBreakable: !!p.headBreakable, cooldownScale: p.cooldownScale ?? 1,
-    })),
-    mortar: {
-      muzzles: torus.mortarMuzzles as V3[], bones: torus.mortarBones, count: torus.mortar.count, spacing: torus.mortar.spacing, flight: torus.mortar.flight, radius: torus.mortar.radius,
-      damage: torus.mortar.damagePct, windup: torus.mortar.windup, cooldown: torus.mortar.cooldown, range: [0, 60],
-    },
-    sweep: {
-      from: torus.sweepFrom as V3, arms: torus.sweep.arms, thickness: torus.sweep.thickness, reach: torus.sweep.reach, warning: torus.sweep.warning,
-      turnDeg: torus.sweep.turnDeg, duration: torus.sweep.duration, damage: torus.sweep.damagePct, hitsOncePer: torus.sweep.hitsOncePer,
-      cooldown: torus.sweep.cooldown, reversesFrom: 3,
-    },
-    attack: {
-      kind: "burst", count: torus.attack.count, spacing: torus.attack.spacing, damage: torus.attack.damagePct, splash: torus.attack.splash, homing: torus.attack.homing,
-      speed: torus.attack.speed, windup: torus.attack.windup, recover: 0.3, cooldown: torus.attack.cooldown, range: [0, 60],
-    },
-  },
-};
+  };
 
-export const ENEMIES: Record<EnemyKind, EnemyDef> = {
-  ...ALL,
-  // The mid boss. Its size and helpers come from the map file.
-  giant: {
-    ...scaled(ALL.brute, WARDEN.scale), name: "Giant Knight", hp: axiom.giant.hp, headHp: axiom.giant.headHp,
-    hex: { ...scaledHex(ALL.brute.hex!, WARDEN.scale), hp: axiom.giant.shieldHp, hurt: axiom.giant.shieldHurt, energyShots: axiom.giant.energyShots }, shieldHp: axiom.giant.shieldHp,
-    extras: scaled(ALL.brute, WARDEN.scale).extras.map((x) => (x.name === "needles" ? { ...x, count: axiom.giant.needles } : x)), solid: 0.9, score: 2000,
-    slash: { ...scaled(ALL.brute, WARDEN.scale).slash!, ...axiom.melee.giant },
-    tentacles: scaled({ ...ALL.brute, tentacles: [...ALL.brute.tentacles, ...(axiom.giant.tentacles as unknown as Tentacle[])] }, WARDEN.scale).tentacles,
-    phases: WARDEN.adds.map(({ atHpPct, ...adds }) => ({ ...calm, at: atHpPct / 100, adds })),
-  },
-};
+  const { brute } = all, big = scaled({ ...brute, tentacles: [...brute.tentacles, ...(giant.tentacles as unknown as Tentacle[])] }, giant.scale);
+  return {
+    ...all,
+    // The mid boss.
+    giant: {
+      ...big, name: giant.name, hp: giant.hp, headHp: giant.headHp, solid: giant.solid, score: giant.score,
+      hex: { ...big.hex!, hp: giant.shieldHp, hurt: giant.shieldHurt, energyShots: giant.energyShots }, shieldHp: giant.shieldHp,
+      extras: big.extras.map((x) => (x.name === "needles" ? { ...x, count: giant.needles } : x)),
+      slash: { ...big.slash!, ...axiom.melee.giant },
+      phases: giant.adds.map(({ atHpPct, ...adds }) => ({ ...calm, at: atHpPct / 100, adds: adds as Squad })),
+    },
+  };
+}
+
+export const ENEMIES = readEnemies(ENEMY_FILES);
 
 export interface BuiltPart extends Part {
   rot: V3;

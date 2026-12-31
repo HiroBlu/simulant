@@ -47,13 +47,7 @@ export class CodePanel {
     });
 
     document.getElementById('btn-format-json').addEventListener('click', () => {
-      try {
-        const parsed = JSON.parse(stripCodeFences(this.textarea.value));
-        this.textarea.value = JSON.stringify(parsed, null, 2);
-        this.setStatus(true, 'Formatted');
-      } catch (err) {
-        this.setStatus(false, 'Invalid JSON');
-      }
+      this.callbacks.onScopeChange?.(this.scope);
     });
   }
 
@@ -73,9 +67,8 @@ export class CodePanel {
     this.statusEl.textContent = message;
   }
 
-  syncFromState(payload, force = false) {
+  syncFromState(nextText, force = false) {
     if (this.isTyping && !force) return;
-    const nextText = JSON.stringify(payload, null, 2);
     if (this.textarea.value !== nextText) {
       const scrollTop = this.textarea.scrollTop;
       this.textarea.value = nextText;
@@ -90,12 +83,18 @@ export class CodePanel {
       this.setStatus(false, 'Empty JSON');
       return;
     }
+    let parsed;
     try {
-      const parsed = JSON.parse(raw);
+      parsed = JSON.parse(raw);
+    } catch (err) {
+      this.setStatus(false, 'JSON Syntax Error');
+      return;
+    }
+    try {
       this.callbacks.onCodeEdit?.(parsed, this.scope);
       this.setStatus(true, 'Live Sync');
     } catch (err) {
-      this.setStatus(false, 'JSON Syntax Error');
+      this.setStatus(false, `Not a whole asset: ${err.message}`);
     }
   }
 }

@@ -1,0 +1,31 @@
+{
+  "id": "arena",
+  "order": 1,
+  "test": true,
+  "name": "Enemy test arena",
+  "spawn": { "x": 500, "y": 40, "z": 516, "yaw": 0 },
+  "fall": { "below": 10, "damagePct": 20 },
+  "checkpoints": [
+    { "id": "arena", "x": 500, "y": 40, "z": 516, "yaw": 0 }
+  ],
+  "platforms": [
+    { "id": "arena", "x0": 463, "x1": 537, "z0": 463, "z1": 537, "top": 40 }
+  ],
+  "gates": [],
+  "trees": [],
+  "grass": [],
+  "climbDrones": [],
+  "areas": [
+    { "id": "arena", "name": "test arena", "shuts": [], "opens": [], "bounds": { "id": "arena", "x0": 463, "x1": 537, "z0": 463, "z1": 537, "top": 40 }, "ground": [[490, 490], [500, 485], [510, 490]], "air": [[495, 45, 485], [505, 45, 485]], "perches": [], "hides": [[488, 40, 502], [512, 40, 502]], "climbs": [{ "x": 500, "z": 463, "nx": 0, "nz": 1, "w": 72, "y0": 40, "y1": 46 }, { "x": 500, "z": 537, "nx": 0, "nz": -1, "w": 72, "y0": 40, "y1": 46 }, { "x": 463, "z": 500, "nx": 1, "nz": 0, "w": 72, "y0": 40, "y1": 46 }, { "x": 537, "z": 500, "nx": -1, "nz": 0, "w": 72, "y0": 40, "y1": 46 }] }
+  ],
+  "blocks": [
+    { "id": "floor", "x": 500, "y": 39, "z": 500, "w": 76, "h": 2, "d": 76, "role": "base", "solid": true },
+    { "id": "wall", "x": 500, "y": 43, "z": 462, "w": 76, "h": 6, "d": 2, "role": "deep", "solid": true },
+    { "id": "wall", "x": 500, "y": 43, "z": 538, "w": 76, "h": 6, "d": 2, "role": "deep", "solid": true },
+    { "id": "wall", "x": 462, "y": 43, "z": 500, "w": 2, "h": 6, "d": 76, "role": "deep", "solid": true },
+    { "id": "wall", "x": 538, "y": 43, "z": 500, "w": 2, "h": 6, "d": 76, "role": "deep", "solid": true },
+    { "id": "cover", "x": 488, "y": 41.2, "z": 504, "w": 4.5, "h": 2.4, "d": 1.2, "role": "mid", "solid": true },
+    { "id": "cover", "x": 512, "y": 41.2, "z": 504, "w": 4.5, "h": 2.4, "d": 1.2, "role": "mid", "solid": true },
+    { "id": "trim", "x": 500, "y": 46.15, "z": 462, "w": 24, "h": 0.3, "d": 2.1, "role": "green", "solid": false }
+  ]
+}

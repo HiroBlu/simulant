@@ -1,6 +1,7 @@
 import { BANK, type SoundId } from "./sound/bank.ts";
 import { Mixer, type Channel, type Place, type PlayOptions } from "./sound/mixer.ts";
 import { Music, type Mood } from "./sound/music.ts";
+import { WEAPONS, type Weapon, type WeaponId } from "./weapons.ts";
 
 // Decides which sound goes with what. The sounds themselves are recipes in src/sound/bank.ts.
 
@@ -99,7 +100,6 @@ const AROUND: Record<Scene, { sounds: SoundId[]; gap: number }> = {
 /** How far past its edge a machine is heard, in metres. */
 const CARRY = { small: 20, large: 42 };
 const OLD_NUMBERS = ["joyeuse", "durendal"];
-const HEAVY = ["almace", "balmung", "hrunting"];
 const BIG = ["brute", "giant"];
 const BOXES: Record<string, SoundId> = { regen: "dropRegen", secondary: "dropSecondary", heavy: "dropHeavy" };
 /** More health or shield than this in one frame is not healing over time. */
@@ -350,7 +350,8 @@ export class Sound {
       if (found) say(found, o);
     };
     const side = e.hand === "left" ? -0.3 : e.hand === "right" ? 0.3 : 0;
-    const gun = typeof e.weapon === "number" ? OLD_NUMBERS[e.weapon] : e.weapon;
+    const gun = typeof e.weapon === "number" ? OLD_NUMBERS[e.weapon] : e.weapon, own = WEAPONS[gun as WeaponId] as Weapon | undefined;
+    const { fire, reload, swap, blast }: Partial<Weapon["sounds"]> = own?.sounds ?? { fire: gun, reload: gun };
     const cancelReload = () => mixer.cut((id) => id === "reload" || id.includes("_"));
 
     const kind = e.kind ?? (at && (e.type === "slash" || APPROACH.includes(e.type)) ? this.whoIsAt(at)?.kind : undefined), spider = kind === "rusher";
@@ -393,20 +394,20 @@ export class Sound {
 
       // Weapons
       case "shot":
-        maybe(gun ?? "", "joyeuse", { side });
+        maybe(fire ?? "", "joyeuse", { side });
         if (e.left !== undefined && e.left <= 0.25) say("lowAmmo", { rate: 1.25 - e.left, gain: 1.2 - e.left * 2 });
         break;
-      case "cycle": maybe(`${gun}_cool` in BANK ? `${gun}_cool` : `${gun}_rack`, null); break;
+      case "cycle": maybe(`${reload}_cool` in BANK ? `${reload}_cool` : `${reload}_rack`, null); break;
       case "reload": say("reload"); break;
       case "reloadStep":
         // Both hand cannons are reloaded together, a moment apart.
-        if (gun === "tizona" && !e.hand) for (const [side, delay] of [[0.3, 0], [-0.3, 0.035]]) maybe(`tizona_${e.step}`, "reload", { side, delay, gain: 0.8 });
-        else maybe(`${gun}_${e.step}`, "reload", { side }); break;
+        if (own?.pair && !e.hand) for (const [side, delay] of [[0.3, 0], [-0.3, 0.035]]) maybe(`${reload}_${e.step}`, "reload", { side, delay, gain: 0.8 });
+        else maybe(`${reload}_${e.step}`, "reload", { side }); break;
       case "loaded": say("loaded"); break;
       case "empty": say("empty"); break;
-      case "swap": cancelReload(); say(HEAVY.includes(gun ?? "") ? "swapHeavy" : "swap"); break;
+      case "swap": cancelReload(); say((swap ?? "swap") as SoundId); break;
       case "bounce": say("grenadeBounce", { gain: 1.5 }); break;
-      case "blast": say(gun === "balmung" ? "explosionBig" : "explosion", { gain: 1.3 }); break;
+      case "blast": say((blast ?? "explosion") as SoundId, { gain: 1.3 }); break;
 
       // Grenade, arm blaster and the player's shield
       case "throw":

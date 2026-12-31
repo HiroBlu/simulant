@@ -3,6 +3,9 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { TransformControls } from 'three/examples/jsm/controls/TransformControls.js';
 import { buildModel, buildMapGroup } from '../engine/buildModel.js';
 
+/** How far the wrist display sits from its mount toward the elbow, as in src/armDisplay.ts. */
+const WRIST_BACK = 0.034;
+
 const round3 = (n) => Math.round(n * 1000) / 1000;
 
 export class StudioViewport {
@@ -19,7 +22,7 @@ export class StudioViewport {
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.15;
     this.hostEl.appendChild(this.renderer.domElement);
@@ -109,7 +112,6 @@ export class StudioViewport {
     this.currentSelection = null;
     this.fpsMode = false;
     this.showMuzzle = true;
-    this.showHitbox = true;
     this.snapEnabled = false;
     this.recoilAmount = 0;
     this.flashTimer = 0;
@@ -582,10 +584,6 @@ export class StudioViewport {
     this.showMuzzle = enabled;
   }
 
-  setShowHitbox(enabled) {
-    this.showHitbox = enabled;
-  }
-
   frameCurrentTab() {
     if (this.currentTab === 'weapons') {
       this.grid.scale.set(0.18, 0.18, 0.18);
@@ -601,17 +599,23 @@ export class StudioViewport {
       this.orbit.target.set(0, 1.4, 0);
     } else {
       this.grid.scale.set(22, 22, 22);
-      this.camera.position.set(55, 72, 285);
-      this.orbit.target.set(-20, 12, 125);
+      const [x, y, z] = this.mapSpawn ?? [0, 0, 0];
+      this.camera.position.set(x + 9, y + 16, z + 20);
+      this.orbit.target.set(x, y, z - 6);
     }
     this.orbit.update();
     this.setSnap(this.snapEnabled);
   }
 
-  triggerTestFire(muzzleOffset = [0, 0.04, -0.8], recoil = 0.6) {
+  /** Where new things on a map go: what the camera looks at. */
+  lookedAt() {
+    return this.orbit.target.toArray().map((n) => Math.round(n * 10) / 10);
+  }
+
+  triggerTestFire(muzzle, recoil) {
     this.recoilAmount = Math.min(0.18, 0.04 + recoil * 0.035);
     this.flashTimer = 0.08;
-    const pos = new THREE.Vector3(muzzleOffset[0] || 0, muzzleOffset[1] || 0, muzzleOffset[2] || -0.6);
+    const pos = new THREE.Vector3(...muzzle);
     this.flashMesh.position.copy(pos);
     this.flashMesh.visible = true;
     this.flashLight.position.copy(pos);
@@ -642,7 +646,7 @@ export class StudioViewport {
       // Weapon muzzle marker + editable Ammo Counter & Side Reserve Display
       if (tab === 'weapons') {
         if (this.showMuzzle) {
-          const m = asset.muzzleOffset || [0, 0, -0.5];
+          const m = asset.muzzle;
           const marker = new THREE.Mesh(
             new THREE.SphereGeometry(0.028, 16, 16),
             new THREE.MeshBasicMaterial({ color: '#ff9500', transparent: true, opacity: 0.92 })
@@ -653,93 +657,46 @@ export class StudioViewport {
           this.overlayContainer.add(marker);
         }
 
-        if (asset.ammoCounter && asset.ammoCounter.visible !== false) {
-          const ac = asset.ammoCounter;
-          const at = ac.at || [0, 0.05, 0.03];
-          const w = ac.width || 0.088;
-          const showBg = ac.background !== false;
-          const tex = this._makeHudTexture(String(asset.stats?.magazineSize ?? 30), 'AMMO', '#b794f4', showBg ? '#182422' : null);
-          const acMesh = new THREE.Mesh(
-            new THREE.BoxGeometry(w, w * 0.52, showBg ? 0.012 : 0.002),
-            new THREE.MeshBasicMaterial({ map: tex, transparent: !showBg })
-          );
-          acMesh.name = 'Ammo Counter';
-          acMesh.position.set(at[0] || 0, at[1] || 0.05, at[2] || 0);
-          acMesh.rotation.x = -0.22;
-          acMesh.userData = { selectable: true, kind: 'ammoCounter', disposableGeom: true };
-          this.overlayContainer.add(acMesh);
-        }
+        const { counter, reserve } = asset;
+        const hood = counter.face !== false;
+        const acMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(counter.width, counter.width * 0.52, hood ? 0.012 : 0.002),
+          new THREE.MeshBasicMaterial({ map: this._makeHudTexture(String(asset.stats.magazine), 'AMMO', '#b794f4', hood ? '#182422' : null), transparent: !hood })
+        );
+        acMesh.name = 'Ammo Counter';
+        acMesh.position.set(...counter.at);
+        acMesh.rotation.x = -0.22;
+        acMesh.userData = { selectable: true, kind: 'counter', disposableGeom: true };
+        this.overlayContainer.add(acMesh);
 
-        if (asset.sideDisplay && asset.sideDisplay.visible !== false) {
-          const sd = asset.sideDisplay;
-          const at = sd.at || [-0.02, -0.014, -0.06];
-          const w = sd.width || 0.13;
-          const reserve = (asset.stats?.magazineSize ?? 30) * 4;
-          const tex = this._makeHudTexture(String(reserve), 'RES', '#b794f4', '#182422');
-          const sdMesh = new THREE.Mesh(
-            new THREE.BoxGeometry(w, w * 0.34, 0.008),
-            new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: sd.plate ? 0.96 : 0.82 })
-          );
-          sdMesh.name = 'Side Reserve Display';
-          sdMesh.position.set(at[0] || -0.02, at[1] || -0.014, at[2] || -0.06);
-          sdMesh.rotation.set(-(sd.lean || 0), -Math.PI / 2, 0, 'YXZ');
-          sdMesh.userData = { selectable: true, kind: 'sideDisplay', disposableGeom: true };
-          this.overlayContainer.add(sdMesh);
-        }
+        const sdMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(reserve.width, reserve.width * 0.34, 0.008),
+          new THREE.MeshBasicMaterial({ map: this._makeHudTexture(String(asset.stats.reserve), 'RES', '#b794f4', '#182422'), transparent: true, opacity: reserve.plate ? 0.96 : 0.82 })
+        );
+        sdMesh.name = 'Side Reserve Display';
+        sdMesh.position.set(...reserve.at);
+        sdMesh.rotation.set(-(reserve.lean || 0), -Math.PI / 2, 0, 'YXZ');
+        sdMesh.userData = { selectable: true, kind: 'reserve', disposableGeom: true };
+        this.overlayContainer.add(sdMesh);
       }
 
       // Player Wrist HUD interactive display
-      if (tab === 'player' && asset.hud && asset.hud.visible !== false) {
-        const hud = asset.hud;
-        const wp = hud.wristPos || [-0.04, 0.007, 0.18];
-        const wr = hud.wristRot || [-0.05, 0, 0];
-        const ws = hud.wristScale ?? 1;
-        const showPanel = hud.layout?.showPanel !== false;
-        const tex = this._makeWristHudTexture(hud.layout);
+      if (tab === 'player') {
+        const { pos, rot, scale } = asset.arm.mount;
+        const plate = asset.display.plate;
         const hudMesh = new THREE.Mesh(
-          new THREE.BoxGeometry(0.066, showPanel ? 0.006 : 0.002, 0.132),
-          new THREE.MeshBasicMaterial({ map: tex, transparent: !showPanel })
+          new THREE.BoxGeometry(0.066, plate ? 0.006 : 0.002, 0.132).translate(0, 0, WRIST_BACK),
+          new THREE.MeshBasicMaterial({ map: this._makeWristHudTexture(asset.display), transparent: !plate })
         );
-        hudMesh.name = 'Wrist HUD Display';
-        hudMesh.position.set(wp[0] || 0, wp[1] || 0, wp[2] || 0);
-        hudMesh.rotation.set(wr[0] || 0, wr[1] || 0, wr[2] || 0);
-        hudMesh.scale.setScalar(Math.max(0.2, ws));
+        hudMesh.name = 'Wrist Display';
+        hudMesh.position.set(...pos);
+        hudMesh.rotation.set(...rot);
+        hudMesh.scale.setScalar(scale);
         hudMesh.userData = { selectable: true, kind: 'wristHud', disposableGeom: true };
         this.overlayContainer.add(hudMesh);
       }
-
-      // Enemy Hitbox & CritZone overlays
-      if (tab === 'enemies' && this.showHitbox && asset.hitbox) {
-        const hb = asset.hitbox;
-        const off = hb.offset || [0, 1, 0];
-        let hbGeo;
-        if (hb.shape === 'cylinder') {
-          hbGeo = new THREE.CylinderGeometry(hb.radius || 0.6, hb.radius || 0.6, hb.height || 1.6, 20);
-        } else {
-          const s = hb.size || [1, 1.8, 1];
-          hbGeo = new THREE.BoxGeometry(s[0] || 1, s[1] || 1.8, s[2] || 1);
-        }
-        const hbMesh = new THREE.Mesh(
-          hbGeo,
-          new THREE.MeshBasicMaterial({ color: '#39d353', wireframe: true, transparent: true, opacity: 0.6 })
-        );
-        hbMesh.position.set(off[0] || 0, off[1] || 0, off[2] || 0);
-        this.overlayContainer.add(hbMesh);
-
-        if (hb.critZone) {
-          const cz = hb.critZone;
-          const co = cz.offset || [0, 1.6, 0];
-          const czMesh = new THREE.Mesh(
-            new THREE.SphereGeometry(cz.radius || 0.28, 18, 14),
-            new THREE.MeshBasicMaterial({ color: '#f85149', wireframe: true, transparent: true, opacity: 0.85 })
-          );
-          czMesh.name = 'Crit Zone';
-          czMesh.position.set(co[0] || 0, co[1] || 0, co[2] || 0);
-          czMesh.userData = { selectable: true, kind: 'critZone' };
-          this.overlayContainer.add(czMesh);
-        }
-      }
     } else if (tab === 'maps') {
+      this.mapSpawn = asset.spawn.pos;
       const mapGroup = buildMapGroup(asset);
       this.assetContainer.add(mapGroup);
     }
@@ -755,7 +712,7 @@ export class StudioViewport {
     if (!indices || indices.length === 0) return;
     const set = new Set(indices);
     this.assetContainer.traverse((obj) => {
-      if (obj.isMesh && obj.userData?.kind === 'part' && set.has(obj.userData.partIndex)) {
+      if (obj.isMesh && obj.userData?.kind === 'part' && !obj.userData.twin && set.has(obj.userData.partIndex)) {
         const pt = parts[obj.userData.partIndex];
         if (!pt) return;
         const p = pt.pos || [0, 0, 0];
@@ -779,17 +736,9 @@ export class StudioViewport {
       root.traverse((obj) => {
         if (target || !obj.userData?.selectable) return;
         const u = obj.userData;
-        if (selection.kind === 'part' && u.kind === 'part' && u.partIndex === selection.partIndex) {
+        if (selection.kind === 'part' && u.kind === 'part' && !u.twin && u.partIndex === selection.partIndex) {
           target = obj;
-        } else if (selection.kind === 'muzzle' && u.kind === 'muzzle') {
-          target = obj;
-        } else if (selection.kind === 'ammoCounter' && u.kind === 'ammoCounter') {
-          target = obj;
-        } else if (selection.kind === 'sideDisplay' && u.kind === 'sideDisplay') {
-          target = obj;
-        } else if (selection.kind === 'wristHud' && u.kind === 'wristHud') {
-          target = obj;
-        } else if (selection.kind === 'critZone' && u.kind === 'critZone') {
+        } else if (['muzzle', 'counter', 'reserve', 'wristHud'].includes(selection.kind) && u.kind === selection.kind) {
           target = obj;
         } else if (
           selection.collection &&
@@ -838,33 +787,18 @@ export class StudioViewport {
     return tex;
   }
 
-  _makeWristHudTexture(layout) {
-    const L = layout || {
-      showPanel: true,
-      bgColor: '#14201e',
-      borderColor: '#00e07a',
-      health: { visible: true, x: 18, y: 40, w: 46, h: 538, color: '#57f2af' },
-      shield: { visible: true, x: 76, y: 40, w: 26, h: 538, color: '#6bebff' },
-      dash: { visible: true, x: 206, y: 112, size: 66, color: '#b794f4' },
-      grenade: { visible: true, x: 206, y: 312, size: 66, color: '#b794f4' },
-      melee: { visible: true, x: 206, y: 486, size: 66, color: '#b794f4' },
-    };
+  _makeWristHudTexture(L) {
     const canvas = document.createElement('canvas');
     canvas.width = 300;
     canvas.height = 600;
     const ctx = canvas.getContext('2d');
-    if (L.showPanel !== false) {
-      ctx.fillStyle = L.bgColor || '#14201e';
+    if (L.plate) {
+      ctx.fillStyle = '#14201e';
       ctx.fillRect(0, 0, 300, 600);
-      ctx.strokeStyle = L.borderColor || '#00e07a';
-      ctx.lineWidth = 8;
-      ctx.strokeRect(4, 4, 292, 592);
-    } else {
-      ctx.clearRect(0, 0, 300, 600);
     }
 
     const drawBar = (b, fillRatio) => {
-      if (!b || b.visible === false) return;
+      
       ctx.fillStyle = 'rgba(255,255,255,0.12)';
       ctx.fillRect(b.x, b.y, b.w, b.h);
       const fh = b.h * fillRatio;
@@ -876,7 +810,7 @@ export class StudioViewport {
     drawBar(L.ultimate, 0.65);
 
     const drawIcon = (ic, label) => {
-      if (!ic || ic.visible === false) return;
+      
       const s = ic.size || 66;
       ctx.strokeStyle = ic.color || '#b794f4';
       ctx.fillStyle = ic.color || '#b794f4';

@@ -437,6 +437,22 @@ export class Enemy extends Body {
     this.rig.update(dt, this, game.playerChest());
   }
 
+  /** Stands and looks at the player, for a closer look in a test map. */
+  private idle(dt: number, game: Game, to: Vec) {
+    this.sees = false;
+    this.vel.x = this.vel.z = 0;
+    this.jump = this.lunge = this.wall = null;
+    if (this.state === "arrive") {
+      this.comeIn(dt, game, to);
+      if (this.time >= this.appear) this.enter("move");
+      return;
+    }
+    if (this.state !== "move") this.enter("move");
+    this.settle(dt);
+    this.turnTo(Math.atan2(to.x, to.z), dt);
+    this.move(dt);
+  }
+
   private act(dt: number, game: Game) {
     this.stepped = 0;
     this.time += dt;
@@ -477,6 +493,7 @@ export class Enemy extends Body {
     this.pointGun(dt, target);
     this.sinceSeen = this.sees ? 0 : this.sinceSeen + dt;
 
+    if (game.peace) return this.idle(dt, game, to);
     if (this.def.fixed) return this.hold(dt, game, target, to);
     this.untilJump -= dt;
     this.backOff -= dt;

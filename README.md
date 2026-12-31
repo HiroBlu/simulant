@@ -29,12 +29,22 @@ Needs Node 22.18 or newer.
 
 ```
 npm install
-npm run dev      # live-reloading server
-npm test         # movement and collision tests
+npm run editor   # the editor, and the game with every change you save
+npm run dev      # only the game
+npm test         # plays recorded runs, and checks movement, fights and every asset file
+npm run content  # checks the asset files and names what is wrong
 npm run build    # writes dist/index.html, the whole game in one file
 ```
 
-The editor, Simulant Studio, is in `simulant_editor/`. It is a separate project for now (`cd simulant_editor`, `npm install`, `npm run dev`) and is never part of the published game. It keeps its own copy of the assets in `simulant_editor/src/data/`, which does not match the game's: don't tune weapons with its Play button.
+### Assets
+
+Everything you can see or tune is one file in `content/`: `weapons/joyeuse.json`, `enemies/rusher.json`, `maps/spire.json`, `player.json` and so on. The game and the editor read the same files, and there are no other copies. Older versions are in git, so files don't need version numbers in their names.
+
+- **Editor:** `npm run editor` opens Simulant Studio. **Save** writes to `content/`. **Play** saves and opens the real game with that weapon or on that map. The editor is never part of the published game.
+- **Checks:** a missing sound, an unknown bone or a number in the wrong unit stops the save, the tests and the build, and the message names the file and the part.
+- **Units:** as the game uses them, such as `interval` for the seconds between shots. The editor shows shots per second and saves the interval. Weapons and the arm use radians with forward at -z. Enemies use degrees and face +z.
+- **Test maps:** a map with `"test": true` is never published. Open one with `?map=arena` on the dev server, and add `&weapon=tilida` for a weapon. On the arena, H lets enemies fight or stand still, J calls all seven, K clears them, and Alt+1 to 7 calls one.
+- **Drafts:** sounds and animations made in the editor stay in `simulant_editor/src/data/`. The game can't play them yet.
 
 ## Publish a version
 
@@ -49,14 +59,17 @@ git push origin v0.1.0
 
 | File | What it holds |
 | :--- | :--- |
-| `src/config.ts` | Speeds, jump, guns, health, pauses in a fight |
-| `src/data/spire_v14.json` | The map, copied from `/mnt/project-files/maps/` |
+| `src/config.ts` | Speeds, jump, health, pauses in a fight |
+| `content/` | Weapons, enemies, maps, and the player's arm and display |
+| `tools/` | Reads, checks and writes `content/`, and connects it to the dev server and the build |
+| `simulant_editor/` | The editor. `src/assets.ts` turns the asset files into what it shows, and back |
 | `src/map.ts` | What a map contains, and which gates each fight shuts and opens |
-| `src/data/enemies_v21.json` | Enemy shapes and numbers, copied from `/mnt/project-files/enemies/` |
+| `src/shapes.ts`, `src/formations.ts`, `src/tones.ts` | The shapes and colours of guns, arms and rocks, for the game and the editor |
+| `src/dev.ts` | Choosing a map and a weapon, and calling enemies, on the dev server only |
 | `src/models.ts` | Turns the enemy file into the enemies, and scales the mid boss |
 | `src/slab.ts`, `src/slabhit.mjs` | Builds the block shape most enemy parts use, and tests shots against it |
 | `src/tentacles.mjs` | The tentacles, copied from `/mnt/project-files/enemies/` |
-| `src/weapons.ts`, `src/arsenal.ts` | Weapon numbers, and firing, reloading, aiming, grenades and rockets |
+| `src/weapons.ts`, `src/arsenal.ts` | What a weapon is, and firing, reloading, aiming, grenades and rockets |
 | `src/loadout.ts`, `src/gunModels.ts` | The setup screen and the gun models |
 | `src/sky.ts`, `src/foliage.ts` | The sky with its moons and mountains, and trees and grass |
 | `src/sound/` | The synthesizer and its sounds |

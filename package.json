@@ -8,6 +8,8 @@
   },
   "scripts": {
     "dev": "vite",
+    "editor": "vite --open /simulant_editor/index.html",
+    "content": "node tools/content.ts",
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/*.test.ts",
     "record": "node tests/record.ts",

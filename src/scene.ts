@@ -4,7 +4,7 @@ import { VIEW } from "./config.ts";
 import { buildTrees, Grass } from "./foliage.ts";
 import type { Game } from "./game.ts";
 import { terrainFaces } from "./terrain.ts";
-import { SPIRE, type Block, type Deck, type Gate, type Role, type Shape, type Terrain } from "./map.ts";
+import type { Block, Deck, GameMap, Gate, Role, Shape, Terrain } from "./map.ts";
 import type { Palette } from "./palettes.ts";
 import { Sky, SUN } from "./sky.ts";
 
@@ -74,7 +74,7 @@ function shapeGeometry(s: Shape): THREE.BufferGeometry {
 }
 
 /** The ground in two pieces: moss where it is nearly level, and bare rock. */
-function terrainGeometry(terrain: Terrain): Record<"leafA" | "deep", THREE.BufferGeometry> {
+function terrainGeometry(terrain: Terrain, platforms: Deck[]): Record<"leafA" | "deep", THREE.BufferGeometry> {
   const points = { leafA: [] as number[], deep: [] as number[] };
   const normal = new THREE.Vector3(), side = new THREE.Vector3();
   const face = (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3) => {
@@ -82,7 +82,7 @@ function terrainGeometry(terrain: Terrain): Record<"leafA" | "deep", THREE.Buffe
     const level = normal.y > 0.8 && (a.y + b.y + c.y) / 3 > -3;
     points[level ? "leafA" : "deep"].push(...a, ...b, ...c);
   };
-  for (const f of terrainFaces(terrain, SPIRE.platforms)) face(...(f.map((p) => new THREE.Vector3(...p)) as [THREE.Vector3, THREE.Vector3, THREE.Vector3]));
+  for (const f of terrainFaces(terrain, platforms)) face(...(f.map((p) => new THREE.Vector3(...p)) as [THREE.Vector3, THREE.Vector3, THREE.Vector3]));
   const build = (list: number[]) => {
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.Float32BufferAttribute(list, 3));
@@ -121,20 +121,21 @@ export class MapView {
   private sun = new THREE.DirectionalLight("#ecfffb", 1.9);
   private fog = new THREE.Fog("#fff", 80, 640);
   private sky = new Sky();
-  private grass = new Grass(SPIRE.grass);
+  private grass: Grass;
 
-  constructor(canvas: HTMLCanvasElement) {
+  constructor(canvas: HTMLCanvasElement, map: GameMap) {
+    this.grass = new Grass(map.grass);
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     this.renderer.shadowMap.enabled = true;
     this.scene.fog = this.fog;
     this.camera.rotation.order = "YXZ";
 
-    this.buildBlocks();
-    this.buildMachines();
-    this.buildGates();
-    this.buildArrows();
-    this.sign = this.buildSign();
+    this.buildBlocks(map);
+    this.buildMachines(map);
+    this.buildGates(map);
+    this.buildArrows(map);
+    this.sign = this.buildSign(map);
     this.buildLights();
 
     this.scene.add(this.grass.group);
@@ -159,11 +160,11 @@ export class MapView {
   /** Cover is made of glass only in the crown. */
   private coverGlass = (role: Role) => (role === "glass" ? this.solidGlass : this.material(role));
 
-  private buildBlocks() {
-    for (const mesh of buildTrees(SPIRE.trees, this.material)) this.scene.add(mesh);
+  private buildBlocks(map: GameMap) {
+    for (const mesh of buildTrees(map.trees, this.material)) this.scene.add(mesh);
     // Blocks of one colour are drawn together. Tree trunks are drawn by the trees.
     const groups = new Map<string, Block[]>();
-    for (const b of SPIRE.blocks) {
+    for (const b of map.blocks) {
       if (b.id === "trunk" || b.hidden) continue;
       // The glass you look through is clearer than the glass you hide behind.
       const clear = b.role === "glass" && (b.id === "crown" || b.id === "roof"), hide = b.role === "glass" && (b.id === "cover" || b.id === "glassPillar");
@@ -180,7 +181,7 @@ export class MapView {
       (role === "green" || (role === "glass" && (id === "cover" || id === "glassPillar")) ? outlines : seams).push(...shapes.map((g) => new THREE.EdgesGeometry(g)));
     }
     const shapes = new Map<Role, THREE.BufferGeometry[]>();
-    for (const s of SPIRE.shapes ?? []) {
+    for (const s of map.shapes ?? []) {
       const g = shapeGeometry(s);
       shapes.set(s.role, [...(shapes.get(s.role) ?? []), g]);
       seams.push(new THREE.EdgesGeometry(g, 20));
@@ -190,21 +191,23 @@ export class MapView {
       mesh.castShadow = mesh.receiveShadow = true;
       this.scene.add(mesh);
     }
-    if (SPIRE.terrain) for (const [role, g] of Object.entries(terrainGeometry(SPIRE.terrain))) {
+    if (map.terrain) for (const [role, g] of Object.entries(terrainGeometry(map.terrain, map.platforms))) {
       const mesh = new THREE.Mesh(g, this.shapeMaterial(role as Role));
       mesh.receiveShadow = true;
       this.scene.add(mesh);
     }
     // Soil under the grass, so the gaps between tufts are green too.
-    const soil = SPIRE.grass.map((b) => new THREE.PlaneGeometry(b.w, b.d).rotateX(-Math.PI / 2).translate(b.x, b.y + 0.012, b.z));
-    const ground = new THREE.Mesh(mergeGeometries(soil), this.soil);
-    ground.receiveShadow = true;
-    this.scene.add(ground);
-    this.scene.add(new THREE.LineSegments(mergeGeometries(seams), this.seams), new THREE.LineSegments(mergeGeometries(outlines), this.outlines));
+    const soil = map.grass.map((b) => new THREE.PlaneGeometry(b.w, b.d).rotateX(-Math.PI / 2).translate(b.x, b.y + 0.012, b.z));
+    if (soil.length) {
+      const ground = new THREE.Mesh(mergeGeometries(soil), this.soil);
+      ground.receiveShadow = true;
+      this.scene.add(ground);
+    }
+    for (const [lines, material] of [[seams, this.seams], [outlines, this.outlines]] as const) if (lines.length) this.scene.add(new THREE.LineSegments(mergeGeometries(lines), material));
   }
 
-  private buildMachines() {
-    for (const m of SPIRE.machines ?? []) {
+  private buildMachines(map: GameMap) {
+    for (const m of map.machines ?? []) {
       const frame = new THREE.Group(), wheel = new THREE.Group(), byRole = new Map<Role, THREE.BufferGeometry[]>(), edges: THREE.BufferGeometry[] = [];
       for (const part of m.parts) {
         const g = shapeGeometry(part);
@@ -226,8 +229,8 @@ export class MapView {
   }
 
   /** A door is one solid green panel. An energy shield is see-through. */
-  private buildGates() {
-    for (const gate of SPIRE.gates) {
+  private buildGates(map: GameMap) {
+    for (const gate of map.gates) {
       const energy = gate.kind === "energyShield";
       const mesh = new THREE.Mesh(new THREE.BoxGeometry(gate.w, gate.h, gate.d), energy ? this.energy : this.door);
       mesh.position.set(gate.x, gate.y, gate.z);
@@ -238,7 +241,7 @@ export class MapView {
   }
 
   /** An arrow on every platform that points to the next one, and arrows at the way out of each deck. */
-  private buildArrows() {
+  private buildArrows(map: GameMap) {
     const s = new THREE.Shape();
     s.moveTo(-0.8, 0); s.lineTo(0, 0.8); s.lineTo(0.8, 0);
     s.lineTo(0.8, -0.3); s.lineTo(0, 0.5); s.lineTo(-0.8, -0.3);
@@ -250,34 +253,35 @@ export class MapView {
       shapes.push(g.translate(x, y + 0.02, z));
     };
     const middle = (d: Deck) => [(d.x0 + d.x1) / 2, (d.z0 + d.z1) / 2];
-    SPIRE.platforms.forEach((d, i) => {
-      const next = SPIRE.platforms[i + 1], exit = SPIRE.exits?.[d.id];
+    map.platforms.forEach((d, i) => {
+      const next = map.platforms[i + 1], exit = map.exits?.[d.id];
       if (exit) {
         const [x, z, dx, dz] = exit;
         for (let n = 0; n < 3; n++) arrow(x - dx * n * 1.1, d.top, z - dz * n * 1.1, dx, dz);
       } else if (next) {
         const [x, z] = middle(d);
-        const [nx, nz] = SPIRE.areas.some((a) => a.id === next.id) ? [SPIRE.checkpoints.find((c) => c.id === next.id)!].map((c) => [c.x, c.z])[0] : middle(next);
+        const [nx, nz] = map.areas.some((a) => a.id === next.id) ? [map.checkpoints.find((c) => c.id === next.id)!].map((c) => [c.x, c.z])[0] : middle(next);
         arrow(x, d.top, z, nx - x, nz - z);
       }
     });
-    this.scene.add(new THREE.Mesh(mergeGeometries(shapes), this.chevrons));
+    if (shapes.length) this.scene.add(new THREE.Mesh(mergeGeometries(shapes), this.chevrons));
   }
 
-  private buildSign() {
+  private buildSign({ sign }: GameMap) {
     const canvas = document.createElement("canvas");
     canvas.width = 1024;
     canvas.height = 256;
     const t = new THREE.CanvasTexture(canvas);
     t.colorSpace = THREE.SRGBColorSpace;
     t.anisotropy = 8;
+    if (!sign) return t;
     const m = new THREE.Mesh(
       new THREE.PlaneGeometry(14, 3.5),
       new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }),
     );
-    m.position.set(-152.76, -3.4, 172); // on the wall above the way into the court
-    m.scale.setScalar(0.5);
-    m.rotation.y = Math.PI / 2;
+    m.position.set(sign.x, sign.y, sign.z);
+    m.scale.setScalar(sign.scale);
+    m.rotation.y = sign.turn;
     this.scene.add(m);
     return t;
   }
@@ -305,7 +309,7 @@ export class MapView {
   applyPalette(p: Palette) {
     for (const [role, m] of Object.entries(this.materials)) m.color.set(p.roles[role as Role]);
     for (const [role, m] of Object.entries(this.smooth)) m.color.set(p.roles[role as Role]);
-    this.materials.glass.emissive.set(p.roles.glass);
+    this.materials.glass?.emissive.set(p.roles.glass);
     this.clearGlass.color.set(p.roles.glass);
     this.solidGlass.color.set(p.roles.glass);
     this.fog.color.set(p.fog);

@@ -1,6 +1,7 @@
 import { Feed } from "./feed.ts";
 import "./style.css";
-import { ArmDisplay, LOW_HEALTH, SHIELD_BLUE } from "./armDisplay.ts";
+import { PLAYER_FILE } from "../content/index.ts";
+import { ArmDisplay, LOW_HEALTH } from "./armDisplay.ts";
 import { CombatView } from "./combatView.ts";
 import { Sound } from "./audio.ts";
 import { WARD } from "./ward.ts";
@@ -12,13 +13,13 @@ import { DEFAULT_DIFFICULTY, DIFFICULTY, FIGHT, HEALTH, LOOP, PLAYER, SHIELD, ty
 import { GRENADE, MELEE } from "./gear.ts";
 import { Game, type GameEvent, type Mode } from "./game.ts";
 import { Input } from "./input.ts";
-import { SPIRE } from "./map.ts";
+import { MAPS, type GameMap } from "./map.ts";
 import { DEFAULT_PALETTE, PALETTES, type Palette, type PaletteKey } from "./palettes.ts";
 import { placeCamera, ReviveOrb, RevivePath } from "./revive.ts";
 import { MapView } from "./scene.ts";
 import { WeaponView } from "./weaponView.ts";
 import { LoadoutScreen } from "./loadout.ts";
-import { readLoadout } from "./weapons.ts";
+import { readLoadout, type Loadout } from "./weapons.ts";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -28,9 +29,15 @@ const store = {
   set(key: string, value: string) { try { localStorage.setItem(`simulant.${key}`, value); } catch { /* blocked */ } },
 };
 
-function start() {
+/** Test maps and tools. They are only there when the game runs from its source, never in a published build. */
+export interface Tools {
+  loadout: Partial<Loadout>;
+  watch(game: Game): void;
+}
+
+function start(map: GameMap, tools?: Tools) {
   const canvas = $<HTMLCanvasElement>("view");
-  const view = new MapView(canvas);
+  const view = new MapView(canvas, map);
   const combat = new CombatView(view.scene);
   const gun = new WeaponView();
   const arm = new ArmDisplay();
@@ -41,15 +48,16 @@ function start() {
   void mixer.addRecordings(reloads);
   const sound = new Sound(mixer);
   const input = new Input(canvas);
-  let game = new Game(SPIRE);
+  const first: Mode = map.test ? "explore" : "mission";
+  let game = new Game(map);
   let previous = { ...game.player.pos };
   let started = false;
   combat.reset();
-  input.yaw = SPIRE.spawn.yaw;
+  input.yaw = map.spawn.yaw;
 
   // Choose weapons before every new run.
-  const setup = new LoadoutScreen(readLoadout(store.get("loadout")));
-  let nextMode: Mode = "mission";
+  const setup = new LoadoutScreen({ ...readLoadout(store.get("loadout")), ...tools?.loadout });
+  let nextMode = first;
   const choose = (mode: Mode) => {
     nextMode = mode;
     $("menu").hidden = true;
@@ -276,11 +284,12 @@ function start() {
   });
   const play = $<HTMLButtonElement>("play");
   const newRun = (mode: Mode) => {
-    game = new Game(SPIRE, mode, Math.random, setup.loadout);
+    game = new Game(map, mode, Math.random, setup.loadout);
     game.difficulty = difficulty.value as Difficulty;
+    tools?.watch(game);
     combat.reset();
     previous = { ...game.player.pos };
-    input.yaw = SPIRE.spawn.yaw;
+    input.yaw = map.spawn.yaw;
     input.pitch = 0;
     arm.reset();
     path = null;
@@ -295,7 +304,7 @@ function start() {
     void input.capture();
   };
   play.addEventListener("click", () => {
-    if (!started || game.over) choose("mission");
+    if (!started || game.over) choose(first);
     else enter();
   });
   $("explore").addEventListener("click", () => {
@@ -303,7 +312,7 @@ function start() {
     choose("explore");
   });
   $("restart").addEventListener("click", () => {
-    choose("mission");
+    choose(first);
   });
   $("drag").addEventListener("click", () => {
     sound.start();
@@ -344,7 +353,9 @@ function start() {
     const el = $(id);
     if (el.textContent !== value) el.textContent = value;
   };
-  $("scopeShield").style.stroke = SHIELD_BLUE;
+  $("scopeShield").style.stroke = PLAYER_FILE.display.shield.color;
+  $("hud").style.setProperty("--crosshair", PLAYER_FILE.crosshair.color);
+  $("hud").style.setProperty("--crosshairSize", String(PLAYER_FILE.crosshair.scale));
   $("phases").innerHTML = "<i></i>".repeat(2);
   const drawMessage = () => {
     const { boss } = game;
@@ -372,8 +383,15 @@ function start() {
     drawMessage();
     // Everything about you is on your arm and your gun. A scope hides both, so its edge carries them too.
     const { arms } = game, { health, shield } = armReading();
-    const scoped = !!arms.now.scope && arms.aim > 0.9;
+    const { scope } = arms.now, scoped = !!scope && arms.aim > 0.9;
     $("scope").hidden = !scoped;
+    if (scope) {
+      const { style, classList } = $("scope");
+      classList.toggle("rect", scope.shape === "rect");
+      style.setProperty("--scopeWidth", `${scope.width}vw`);
+      style.setProperty("--scopeHeight", `${scope.height}vh`);
+      style.setProperty("--scopeShade", String(scope.opacity));
+    }
     // The gun and its display are out of view behind the scope.
     if (scoped) text("scopeAmmo", arms.progress !== null ? "Reload" : `${arms.ammo[arms.slot].magazine} / ${arms.ammo[arms.slot].reserve}`);
     $("crosshair").style.opacity = String(scoped ? 0 : 1);
@@ -493,7 +511,7 @@ function start() {
     if (input.playing && !revive) {
       const { vel, grounded, climbing } = game.player;
       arm.update(armReading(), moving);
-      arm.slide(arms.id === "curtana" || arms.id === "balmung" ? arms.aim : 0);
+      arm.slide(arms.now.look.armForward ? arms.aim : 0);
       gun.update(arms, moving || 0.001, input.yaw, input.pitch, { speed: Math.hypot(vel.x, vel.z), grounded, climb: climbing ? climbing.time / PLAYER.climbTime : 0, daze: game.player.daze });
     }
     combat.update(game, moving, now / 1000, view.camera, gun.muzzle(view.camera));
@@ -525,8 +543,12 @@ function clock(seconds: number): string {
 }
 
 try {
-  start();
+  if (import.meta.env.DEV) {
+    const { tools, chosenMap } = await import("./dev.ts");
+    start(chosenMap(), tools);
+  } else start(MAPS.spire);
 } catch (error) {
   console.error(error);
   $("menu").innerHTML = "<h1>SIMULANT</h1><p>The game could not start. It needs WebGL 2, so try a current browser with hardware acceleration turned on.</p>";
+  if (import.meta.env.DEV) $("menu").lastElementChild!.textContent = String(error);
 }

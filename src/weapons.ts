@@ -1,5 +1,8 @@
-// Every weapon, its numbers and its reload timing. Distances are metres, times are seconds, angles are degrees.
+// What a weapon is. Each one is a file in content/weapons, with its numbers, its reload timing and its shape.
+// Distances are metres, times are seconds, angles are degrees.
 // Decided by Blu: the weapon types, the three slots, and 30 / 120 with reloads. Every other number is a guess to tune.
+
+import { WEAPON_FILES } from "../content/index.ts";
 
 export type Slot = "primary" | "secondary" | "heavy";
 export const SLOTS: Slot[] = ["primary", "secondary", "heavy"];
@@ -41,7 +44,18 @@ export interface Weapon {
   zoom: number;
   aimTime: number;
   draw: number;
-  scope?: boolean;
+  /** The view through a scope hides the gun. A circle fills the screen's height, and a rectangle is a share of the screen in percent. `opacity` is how dark it is around it. */
+  scope?: { shape: "circle" | "rect"; width?: number; height?: number; opacity: number };
+  /** The sounds in sound/bank.ts it uses. `reload` is the weapon whose reload it borrows. */
+  sounds: { fire: string; reload: string; swap?: string; blast?: string };
+  look: {
+    /** A shot leaves a trail of light instead of a short streak. */
+    trail?: "rail";
+    /** What flies is a long rocket with smoke, not a grenade. */
+    round?: "rocket";
+    /** Aimed with the lower arm out of view, so the display on it moves up to the wrist. */
+    armForward?: boolean;
+  };
   /** Seconds from the trigger to the shot, while it charges. */
   charge?: number;
   /** Goes through every enemy in line. Only walls and shields stop it. */
@@ -52,64 +66,12 @@ export interface Weapon {
   shell?: { speed: number; gravity: number; radius: number; fuse: number; bounces: boolean };
 }
 
-export const WEAPONS = {
-  joyeuse: {
-    name: "JOYEUSE", type: "Auto rifle", slot: "primary", blurb: "Steady at any range you can see.",
-    damage: 20, pellets: 1, burst: 1, burstGap: 0, interval: 0.1, magazine: 30, reserve: 120,
-    reload: 1.7, steps: [["magOut", 0.32], ["magIn", 0.98], ["rack", 1.32]],
-    range: [32, 60], far: 0.5, spread: 1, bloom: 0.22, aimSpread: 0.3, kick: 0.32, shove: 0.5, zoom: 1.35, aimTime: 0.18, draw: 0.3,
-  },
-  tizona: {
-    name: "TIZONA", type: "Twin hand cannons", slot: "primary", blurb: "One in each hand. Each round counts.",
-    damage: 62, pellets: 1, burst: 1, burstGap: 0, interval: 0.34, magazine: 12, reserve: 60,
-    reload: 1.75, steps: [["open", 0.25], ["magOut", 0.45], ["magIn", 1.12], ["close", 1.42]],
-    range: [24, 45], far: 0.45, spread: 0.6, bloom: 1.2, aimSpread: 0.2, kick: 2.1, shove: 1.7, zoom: 1.3, aimTime: 0.16, draw: 0.25, pair: true,
-  },
-  colada: {
-    name: "COLADA", type: "Pulse rifle", slot: "primary", blurb: "Three-round bursts for long lanes.",
-    damage: 26, pellets: 1, burst: 3, burstGap: 0.065, interval: 0.46, magazine: 27, reserve: 108,
-    reload: 1.6, steps: [["magOut", 0.3], ["magIn", 0.92], ["rack", 1.24]],
-    range: [42, 75], far: 0.6, spread: 0.7, bloom: 0.2, aimSpread: 0.15, kick: 0.5, shove: 0.6, zoom: 1.6, aimTime: 0.22, draw: 0.32,
-  },
-  curtana: {
-    name: "CURTANA", type: "SMG", slot: "primary", blurb: "Fastest gun here. Get close.",
-    damage: 15, pellets: 1, burst: 1, burstGap: 0, interval: 0.067, magazine: 36, reserve: 180,
-    reload: 1.35, steps: [["magOut", 0.24], ["magIn", 0.76], ["rack", 1.04]],
-    range: [13, 30], far: 0.3, spread: 2.2, bloom: 0.16, aimSpread: 0.45, kick: 0.22, shove: 0.35, zoom: 1.2, aimTime: 0.13, draw: 0.2,
-  },
-  durendal: {
-    name: "DURENDAL", type: "Shotgun", slot: "secondary", blurb: "Loads shell by shell. Fire to stop loading.",
-    damage: 16, pellets: 9, burst: 1, burstGap: 0, interval: 0.85, magazine: 6, reserve: 24,
-    reload: 0.4, steps: [["open", 0.2]], perShell: { each: 0.46, end: 0.42 }, cycle: 0.34,
-    range: [8, 20], far: 0, spread: 6, bloom: 0, aimSpread: 0.8, kick: 3, shove: 2.4, zoom: 1.15, aimTime: 0.2, draw: 0.38,
-  },
-  hauteclere: {
-    name: "HAUTECLERE", type: "Railgun", slot: "secondary", blurb: "Charges, then shoots through everyone in line. Aim first.",
-    damage: 170, pellets: 1, burst: 1, burstGap: 0, interval: 1.05, magazine: 4, reserve: 16,
-    reload: 2.4, steps: [["magOut", 0.42], ["magIn", 1.25], ["rack", 1.82]], cycle: 0.4,
-    range: [200, 201], far: 1, spread: 5, bloom: 0, aimSpread: 0, kick: 3.4, shove: 2.2, zoom: 4, aimTime: 0.28, draw: 0.45, scope: true, charge: 0.3, pierce: true,
-  },
-  almace: {
-    name: "ALMACE", type: "Grenade launcher", slot: "heavy", blurb: "Grenades bounce off walls and burst on enemies.",
-    damage: 150, pellets: 1, burst: 1, burstGap: 0, interval: 0.65, magazine: 5, reserve: 10,
-    reload: 2.6, steps: [["open", 0.35], ["magOut", 0.7], ["magIn", 1.6], ["close", 2.1]],
-    range: [200, 201], far: 1, spread: 0.6, bloom: 0, aimSpread: 0.3, kick: 2, shove: 1.8, zoom: 1.2, aimTime: 0.25, draw: 0.5,
-    shell: { speed: 30, gravity: 16, radius: 4.5, fuse: 1.6, bounces: true },
-  },
-  balmung: {
-    name: "BALMUNG", type: "Rocket launcher", slot: "heavy", blurb: "One rocket at a time. Stand well back.",
-    damage: 340, pellets: 1, burst: 1, burstGap: 0, interval: 0.6, magazine: 1, reserve: 5,
-    reload: 2.3, steps: [["open", 0.3], ["magIn", 1.4], ["close", 1.85]],
-    range: [200, 201], far: 1, spread: 0, bloom: 0, aimSpread: 1, kick: 4, shove: 3, zoom: 1.3, aimTime: 0.3, draw: 0.6,
-    shell: { speed: 42, gravity: 0, radius: 6, fuse: 5, bounces: false },
-  },
-  hrunting: {
-    name: "HRUNTING", type: "Heavy machine gun", slot: "heavy", blurb: "A long belt and a long reload.",
-    damage: 34, pellets: 1, burst: 1, burstGap: 0, interval: 0.09, magazine: 75, reserve: 150,
-    reload: 3.4, steps: [["open", 0.4], ["magOut", 0.85], ["magIn", 1.95], ["close", 2.45], ["rack", 2.95]],
-    range: [36, 70], far: 0.6, spread: 1.8, bloom: 0.12, aimSpread: 0.4, kick: 0.42, shove: 0.75, zoom: 1.25, aimTime: 0.3, draw: 0.6,
-  },
-} satisfies Record<string, Weapon>;
+type File = (typeof WEAPON_FILES)[keyof typeof WEAPON_FILES];
+const read = ({ name, type, slot, blurb, stats, ...file }: File) => {
+  const { scope, sounds, look } = file as Pick<Weapon, "scope" | "sounds" | "look">;
+  return { name, type, slot, blurb, ...stats, scope, sounds, look: look ?? {} } as Weapon;
+};
+export const WEAPONS = Object.fromEntries(Object.entries(WEAPON_FILES).map(([id, file]) => [id, read(file)])) as Record<keyof typeof WEAPON_FILES, Weapon>;
 
 export type WeaponId = keyof typeof WEAPONS;
 export const WEAPON_IDS = Object.keys(WEAPONS) as WeaponId[];

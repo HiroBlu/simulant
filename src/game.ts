@@ -140,6 +140,8 @@ export class Game {
   readonly wrecks = new Wrecks(this);
   /** Can change at any time, also in the middle of a fight. */
   difficulty: Difficulty = "hard";
+  /** Enemies only stand and look at you. Test maps use it. */
+  peace = false;
   /** The floor enemies find their way on, whether or not there is a fight. */
   area: Area | null = null;
   fight: Fight | null = null;
@@ -244,6 +246,8 @@ export class Game {
 
   /** Which way the player looks. */
   private look = 0;
+  /** The way the player looks, in radians. */
+  get facing() { return this.look; }
 
   /** How far this place is in the middle of the player's view: 1 straight ahead, -1 right behind. */
   watched(p: Vec): number {

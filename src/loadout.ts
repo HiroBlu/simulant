@@ -9,7 +9,7 @@ const LABEL: Record<Slot, string> = { primary: "1 Primary", secondary: "2 Second
 
 /** Damage a second while the magazine lasts. */
 const rate = (w: Weapon) => (w.damage * w.pellets * w.burst) / w.interval;
-/** Bars from 0 to 1. The scales only need to compare these nine weapons fairly. */
+/** Bars from 0 to 1. The scales only need to compare these weapons fairly. */
 const BARS: [string, (w: Weapon) => number][] = [
   ["Per shot", (w) => Math.sqrt((w.damage * w.pellets) / 340)],
   ["Per second", (w) => Math.sqrt(rate(w) / 570)],
