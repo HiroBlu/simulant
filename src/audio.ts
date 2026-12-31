@@ -33,6 +33,8 @@ export interface Heard {
   sprint?: boolean;
   /** Fall speed of a landing, in metres a second. */
   speed?: number;
+  /** The last warning before a bomb goes off. */
+  last?: boolean;
   /** How big a falling piece is. */
   size?: string;
   /** Share of the magazine left after a shot, 0 to 1. The last quarter gets a warning tick. */
@@ -53,6 +55,7 @@ export interface World {
   /** `pressure`, 0 to 1, is how far the enemies' patience has run out. */
   fight?: { wave: number; pressure?: number } | null;
   boss?: { phase?: number } | null;
+  bomb?: { state: string; at: Place; planting: boolean };
   map?: { sound?: Soundscape; checkpoints?: Place[]; machines?: Machine[]; blocks?: Block[]; grass?: Bed[] };
   /** Enemy shots in the air. */
   shots?: { pos: Place; weapon?: string }[];
@@ -74,9 +77,9 @@ export interface World {
 /** Something in the map that turns. `reach` is its radius, `speed` degrees a second. */
 export interface Machine extends Place { id: string; speed: number; reach: number; hum: string }
 
-interface Block extends Place { w: number; h: number; d: number; role: string; solid: boolean }
+interface Block extends Place { id?: string; w: number; h: number; d: number; role: string; solid: boolean }
 interface Bed extends Place { w: number; d: number; clear?: { x: number; z: number; r: number }; turn?: number }
-type Surface = "Stone" | "Grass" | "Metal" | "Glass";
+type Surface = "Stone" | "Grass" | "Metal" | "Glass" | "Water";
 /** What is under a foot. Floors that hang in the air, stairs and machinery are metal, and floors on the ground are stone. */
 export function surfaceAt({ x, y, z }: Place, map: World["map"]): Surface | null {
   if (!map?.blocks) return null;
@@ -86,7 +89,7 @@ export function surfaceAt({ x, y, z }: Place, map: World["map"]): Surface | null
   }
   const under = (edge: number) => map.blocks!.find((b) => b.solid && Math.abs(y - b.y - b.h / 2) < 0.3 && over(b, edge));
   const b = under(0) ?? under(0.45);
-  return !b ? null : b.role === "glass" ? "Glass" : b.role === "mid" || b.h < 2 ? "Metal" : "Stone";
+  return !b ? null : b.role === "glass" ? "Glass" : b.role === "water" ? "Water" : b.role === "mid" || b.h < 2 && b.id !== "stoneTile" ? "Metal" : "Stone";
 }
 
 export type Scene = "field" | "under" | "spire" | "summit";
@@ -102,7 +105,11 @@ const AROUND: Record<Scene, { sounds: SoundId[]; gap: number }> = {
   summit: { sounds: ["gust", "gust", "farGroan"], gap: 6 },
 };
 /** How far past its edge a machine is heard, in metres. */
-const CARRY = { small: 20, large: 42 };
+const CARRY = { small: 20, large: 42, falls: 48, stream: 13 };
+/** What each kind sounds like. Machines turn, and water doesn't. */
+const HUMS = { small: "machineLoop", large: "rotorLoop", falls: "fallsLoop", stream: "streamLoop" } as const;
+/** Only the closest few of each are heard, so that a river is not a choir. */
+const AT_ONCE = { small: 6, large: 6, falls: 3, stream: 1 };
 const OLD_NUMBERS = ["joyeuse", "durendal"];
 const BOXES: Record<string, SoundId> = { regen: "dropRegen", secondary: "dropSecondary", heavy: "dropHeavy" };
 /** More health or shield than this in one frame is not healing over time. */
@@ -316,12 +323,14 @@ export class Sound {
   /** The map's turning machines, and life and weather around the player. */
   private surroundings(world: World, dt: number) {
     const { mixer } = this, { pos } = world.player;
-    for (const m of world.map?.machines ?? []) {
-      if (m.hum !== "small" && m.hum !== "large") continue;
-      const close = 1 - Math.max(0, apart(m, pos) - m.reach) / CARRY[m.hum];
-      if (close <= 0) continue;
-      const rate = m.hum === "small" ? 0.75 + Math.abs(m.speed) / 90 : 0.8 + Math.abs(m.speed) / 60;
-      mixer.keep(m.hum === "small" ? "machineLoop" : "rotorLoop", { at: m, near: close ** 1.6, gain: 1.1, rate }, `machine ${m.id}`);
+    // A generator that is blown up is silent.
+    const { bomb } = world, dead = (m: Machine) => bomb?.state === "blown" && (m.hum === "large" || m.hum === "small") && apart(m, bomb.at) < 14;
+    const near = (world.map?.machines ?? []).filter((m) => m.hum in HUMS && !dead(m)).map((m) => ({ m, hum: m.hum as keyof typeof HUMS, close: 1 - Math.max(0, apart(m, pos) - m.reach) / CARRY[m.hum as keyof typeof HUMS] })).filter((n) => n.close > 0).sort((a, b) => b.close - a.close);
+    const heard = { small: 0, large: 0, falls: 0, stream: 0 };
+    for (const { m, hum, close } of near) {
+      if (heard[hum]++ >= AT_ONCE[hum]) continue;
+      const rate = hum === "small" ? 0.75 + Math.abs(m.speed) / 90 : hum === "large" ? 0.8 + Math.abs(m.speed) / 60 : 1;
+      mixer.keep(HUMS[hum], { at: m, near: close ** 1.6, gain: 1.1, rate }, `machine ${m.id}`);
     }
     this.untilAround -= dt;
     if (this.untilAround > 0) return;
@@ -514,6 +523,13 @@ export class Sound {
       case "hexBreak": say("hexBreak", { gain: 1.6 }); break;
       case "hexReady": say("hexReady", { gain: 1.6 }); break;
       case "backup": tell("backup"); break;
+      case "bombSite": tell("objective"); break;
+      case "bombStart": say("bombArm", { gain: 1.4 }); break;
+      case "bombStop": mixer.cut((id) => id === "bombArm"); break;
+      case "bombPlanted": tell("bombSet"); break;
+      case "bombTick": say("bombTick", { gain: 1.3, near: Math.max(0.35, near ?? 0) }); break;
+      case "bombTime": tell(e.last ? "bombLast" : "objective"); break;
+      case "bombBlast": tell("bombBlast"); break;
       case "fuse": cue("fuse"); break;
       case "boss": say("bossIntro"); break;
       case "phase": say("bossPhase", { gain: 2 }); say("shieldUp", { gain: 1.5, delay: 0.7 }); break;

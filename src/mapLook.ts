@@ -2,6 +2,7 @@ import * as THREE from "three";
 import type { Role } from "./map.ts";
 import type { ObjectTone } from "./objects.ts";
 import type { Palette } from "./palettes.ts";
+import { WaterLook } from "./water.ts";
 import { pieceShape, placement, type Piece } from "./shapes.ts";
 
 // How the surfaces of maps and their objects look. The game and the editor share it.
@@ -73,10 +74,11 @@ export class MapLook {
   readonly energy = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.4, depthWrite: false, side: THREE.DoubleSide });
   readonly soil = new THREE.MeshStandardMaterial({ roughness: 1, ...FLAT });
   private door = new THREE.MeshBasicMaterial();
+  readonly water = new WaterLook();
 
   dispose() { this.panel.dispose(); }
 
-  material = (role: Role): THREE.Material => (role === "door" ? this.door : (this.materials[role] ??= this.fresh(role, new THREE.MeshStandardMaterial(
+  material = (role: Role): THREE.Material => (role === "door" ? this.door : role === "water" ? this.water.river : (this.materials[role] ??= this.fresh(role, new THREE.MeshStandardMaterial(
     role === "glass"
       ? { emissiveIntensity: 0.25, transparent: true, opacity: 0.22, depthWrite: false, roughness: 1, side: THREE.DoubleSide }
       : { map: STONE.includes(role) ? this.panel : null, roughness: 1 },
@@ -97,12 +99,13 @@ export class MapLook {
       return m;
     }
     const tone = p.tone as ObjectTone;
+    if (tone === "falls" || tone === "mist") return this.water[tone];
     return tone === "energy" ? this.energy : tone === "thickGlass" ? this.thickGlass : p.type === "box" ? this.material(tone) : this.smooth(tone);
   }
   /** The lines along its edges. Plants have none. */
   lines(p: Piece): THREE.LineBasicMaterial | null {
     if (p.color) return this.seams;
-    if (p.tone === "mullion" || p.tone === "energy" || p.tone === "door" || p.tone?.startsWith("leaf")) return null;
+    if (p.tone === "mullion" || p.tone === "energy" || p.tone === "door" || p.tone === "water" || p.tone === "falls" || p.tone === "mist" || p.tone?.startsWith("leaf")) return null;
     return p.type === "box" && (p.tone === "green" || p.tone === "thickGlass") ? this.outlines : this.seams;
   }
   /** Glass and light let the sun through. */
@@ -116,10 +119,11 @@ export class MapLook {
   }
   private paintOwn(m: THREE.Material, p: Palette) {
     const tone = m.userData.tone as ObjectTone | undefined;
-    if (tone) (m as THREE.MeshStandardMaterial).color.set(tone === "energy" ? p.mint : p.roles[tone === "thickGlass" ? "glass" : tone]);
+    if (tone) (m as THREE.MeshStandardMaterial).color.set(tone === "energy" ? p.mint : p.roles[tone === "thickGlass" ? "glass" : tone === "falls" || tone === "mist" ? "water" : tone]);
   }
   paint(p: Palette) {
     this.painted = p;
+    this.water.paint(p);
     for (const [role, m] of [...Object.entries(this.materials), ...Object.entries(this.smooths)]) m.color.set(p.roles[role as Role]);
     this.materials.glass?.emissive.set(p.roles.glass);
     this.clearGlass.color.set(p.roles.glass);

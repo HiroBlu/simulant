@@ -35,7 +35,7 @@ export const PALETTES = {
     sky: { cloud: "#FBFEFD", shade: "#D3E9EA", sun: "#FFFFFF", stars: 0, mountain: "#A9CCD6", moon: "#F1FAFA" },
     roles: {
       base: "#F5F9F7", mid: "#DCE7E2", deep: "#B8CBC3", mullion: "#182422", glass: "#9ED7C3",
-      green: "#00B56A", leafA: "#1B7D4E", leafB: "#2AA367", leafC: "#55C489", door: "#00E07A",
+      green: "#00B56A", leafA: "#1B7D4E", leafB: "#2AA367", leafC: "#55C489", door: "#00E07A", water: "#4CC3DC",
     },
     mint: "#57F2AF", accent: "#00B56A", core: "#6BEBFF", threatPeak: "#FF4778",
     slate: "#3A4D48", gunShell: "#F5F9F7", hudText: "#F5F9F7", plate: "86%", ink: "#182422", signage: "#182422",
@@ -46,7 +46,7 @@ export const PALETTES = {
     sky: { cloud: "#F2FAFB", shade: "#B3D5DD", sun: "#FFFFFF", stars: 0, mountain: "#93B9CB", moon: "#EDF6FA" },
     roles: {
       base: "#EFF6F7", mid: "#CEE0E3", deep: "#9EB9BE", mullion: "#112022", glass: "#7AC7B8",
-      green: "#00C885", leafA: "#156E55", leafB: "#239172", leafC: "#47BA97", door: "#00E07A",
+      green: "#00C885", leafA: "#156E55", leafB: "#239172", leafC: "#47BA97", door: "#00E07A", water: "#3DAFC9",
     },
     mint: "#60FFC2", accent: "#00C885", core: "#70E6FF", threatPeak: "#FF4D8D",
     slate: "#2D474B", gunShell: "#EFF6F7", hudText: "#EFF6F7", plate: "88%", ink: "#112022", signage: "#112022",
@@ -57,7 +57,7 @@ export const PALETTES = {
     sky: { cloud: "#24443D", shade: "#1B352F", sun: "#D6FFF0", stars: 0.9, mountain: "#2C4A48", moon: "#CFEDE4" },
     roles: {
       base: "#1D2C29", mid: "#14211F", deep: "#0E1A18", mullion: "#0A1110", glass: "#1E4D45",
-      green: "#14F095", leafA: "#125E3F", leafB: "#1D8759", leafC: "#3CB37C", door: "#2BFF9A",
+      green: "#14F095", leafA: "#125E3F", leafB: "#1D8759", leafC: "#3CB37C", door: "#2BFF9A", water: "#17505C",
     },
     mint: "#8CFFD0", accent: "#14F095", core: "#94F3FF", threatPeak: "#FF6B8F",
     slate: "#3E5953", gunShell: "#DCE9E3", hudText: "#DCE9E3", plate: "90%", ink: "#0A1110", signage: "#8CFFD0",

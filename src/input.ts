@@ -136,7 +136,7 @@ export class Input {
     const input: GameInput = {
       forward: Number(on("forward")) - Number(on("back")),
       strafe: Number(on("right")) - Number(on("left")),
-      sprint: on("sprint"), fire: on("fire"), aim: on("aim"),
+      sprint: on("sprint"), fire: on("fire"), aim: on("aim"), use: on("use"),
       jump: taps.has("jump"), dash: taps.has("dash"), slide: taps.has("slide"), reload: taps.has("reload"),
       ...Object.fromEntries(ABILITY_IDS.map((id) => [id, taps.has(id)])), glide: on("jump"),
       yaw: this.yaw, pitch: this.pitch, select,

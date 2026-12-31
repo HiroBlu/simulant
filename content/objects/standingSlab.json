@@ -1,0 +1,13 @@
+{
+  "id": "standingSlab",
+  "order": 46,
+  "name": "Standing slab",
+  "class": "cover",
+  "about": "A tall slab of pale stone.",
+  "parts": [
+    { "id": "slab", "type": "box", "tone": "base", "pos": [0, 3.25, 0], "scale": [6, 6.5, 1.6] }
+  ],
+  "solids": [
+    { "id": "slab", "pos": [0, 3.25, 0], "size": [6, 6.5, 1.6], "surface": "base" }
+  ]
+}

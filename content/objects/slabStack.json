@@ -1,0 +1,15 @@
+{
+  "id": "slabStack",
+  "order": 47,
+  "name": "Stacked slabs",
+  "class": "cover",
+  "about": "Two heights of stone. Jump on the low one to reach the high one.",
+  "parts": [
+    { "id": "high", "type": "box", "tone": "mid", "pos": [0, 1.7, 0], "scale": [6, 3.4, 5] },
+    { "id": "low", "type": "box", "tone": "base", "pos": [5, 0.8, 0], "scale": [4, 1.6, 4] }
+  ],
+  "solids": [
+    { "id": "high", "pos": [0, 1.7, 0], "size": [6, 3.4, 5], "surface": "mid" },
+    { "id": "low", "pos": [5, 0.8, 0], "size": [4, 1.6, 4], "surface": "base" }
+  ]
+}

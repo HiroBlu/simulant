@@ -1,0 +1,18 @@
+{
+  "id": "stoneBridge",
+  "order": 48,
+  "name": "Stone bridge",
+  "class": "decoration",
+  "about": "Slabs across a chasm, high above the way through. 24 metres long.",
+  "parts": [
+    { "id": "span", "type": "box", "tone": "mid", "pos": [0, 10.4, 0], "scale": [24, 1.4, 5] },
+    { "id": "top", "type": "box", "tone": "base", "pos": [-2, 11.35, 0.3], "scale": [17, 0.5, 4.4] },
+    { "id": "key", "type": "box", "tone": "deep", "pos": [1.5, 9.45, 0], "scale": [6, 0.5, 3.6] },
+    { "id": "moss", "type": "box", "tone": "leafB", "pos": [-4, 11.68, 0.2], "scale": [9, 0.16, 3.2] },
+    { "id": "vine-1", "type": "leaves", "tone": "leafA", "pos": [-5, 9.6, 2.5], "scale": [2.4, 1.8, 0.8], "seed": 4 },
+    { "id": "vine-2", "type": "leaves", "tone": "leafB", "pos": [3.6, 9.9, 2.5], "scale": [1.8, 1.4, 0.7], "seed": 8 }
+  ],
+  "solids": [
+    { "id": "span", "pos": [0, 10.4, 0], "size": [24, 1.4, 5], "surface": "mid" }
+  ]
+}

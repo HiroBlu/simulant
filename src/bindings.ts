@@ -6,7 +6,7 @@ const ability = <T>(of: (id: AbilityId) => T) => Object.fromEntries(ABILITY_IDS.
 export const ACTIONS = {
   forward: "Forward", back: "Back", left: "Left", right: "Right",
   jump: "Jump, hold to float", sprint: "Sprint", dash: "Dash", slide: "Slide",
-  fire: "Fire", aim: "Aim", reload: "Reload", ...ability((id) => ABILITIES[id].action),
+  fire: "Fire", aim: "Aim", reload: "Reload", use: "Plant the bomb", ...ability((id) => ABILITIES[id].action),
   primary: "Primary weapon", secondary: "Secondary weapon", heavy: "Heavy weapon", last: "Last weapon",
 };
 export type Action = keyof typeof ACTIONS;
@@ -16,7 +16,7 @@ export type Bindings = Record<Action, [string, string]>;
 export const DEFAULTS: Bindings = {
   forward: ["KeyW", "ArrowUp"], back: ["KeyS", "ArrowDown"], left: ["KeyA", "ArrowLeft"], right: ["KeyD", "ArrowRight"],
   jump: ["Space", ""], sprint: ["CapsLock", "ShiftRight"], dash: ["Mouse4", "ShiftLeft"], slide: ["Mouse3", "ControlLeft"],
-  fire: ["Mouse0", "KeyF"], aim: ["Mouse2", ""], reload: ["KeyR", ""], ...ability((id) => [...ABILITIES[id].keys] as [string, string]),
+  fire: ["Mouse0", "KeyF"], aim: ["Mouse2", ""], reload: ["KeyR", ""], use: ["KeyV", ""], ...ability((id) => [...ABILITIES[id].keys] as [string, string]),
   primary: ["Digit1", ""], secondary: ["Digit2", ""], heavy: ["Digit3", ""], last: ["KeyC", ""],
 };
 

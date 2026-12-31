@@ -7,8 +7,11 @@ import type { Piece } from "./shapes.ts";
 // only says where it stands. Changing the file changes it in every map. This has the rules, without any drawing, so it can be tested.
 
 type V3 = [number, number, number];
+/** What is heard from a joint: machinery, falling water or a river. */
+export const HUMS = ["small", "large", "falls", "stream"] as const;
+export type Hum = (typeof HUMS)[number];
 /** What an object can be made of besides the surfaces of a map: glass that is easier to see, and the light of an energy shield. */
-export type ObjectTone = Role | "thickGlass" | "energy";
+export type ObjectTone = Role | "thickGlass" | "energy" | "falls" | "mist";
 export const OBJECT_CLASSES = ["ground", "wall", "door", "plant", "machine", "cover", "decoration"] as const;
 
 /** A box that stops the player, enemies and shots. */
@@ -36,7 +39,7 @@ export interface Joint {
   /** How many degrees it leans in a gust of wind. */
   sway?: number;
   /** The sound of a machine, and how far it stretches from the joint. */
-  hum?: "small" | "large";
+  hum?: Hum;
   reach?: number;
 }
 export interface Patch { id: string; pos: V3; size: [number, number]; wind?: number; height?: [number, number] }
@@ -68,7 +71,7 @@ export interface Placement {
   speed?: number;
 }
 /** Machinery that is heard. */
-export interface Machine { id: string; x: number; y: number; z: number; speed: number; hum: "small" | "large"; reach: number }
+export interface Machine { id: string; x: number; y: number; z: number; speed: number; hum: Hum; reach: number }
 
 const RAD = Math.PI / 180, AXES = { x: new Vector3(1, 0, 0), y: new Vector3(0, 1, 0), z: new Vector3(0, 0, 1) };
 const round = (v: number) => Math.round(v * 1000) / 1000 + 0;

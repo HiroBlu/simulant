@@ -1,0 +1,85 @@
+{
+  "id": "bomb",
+  "order": 14,
+  "name": "Bomb",
+  "channel": "rest",
+  "sounds": {
+    "bombArm": {
+      "about": "Planting the bomb: it unlocks, winds up and clicks into place (2.5 s)",
+      "seed": 411,
+      "level": -20,
+      "layers": [
+        { "pulse": 0.006, "wave": "fold", "morph": 0.03, "gain": 1, "at": 0, "a": 0.0006, "d": 0.12, "pitch": ["drop", 119, 70, 0.01], "drive": 1.6, "filter": ["low", 320] },
+        { "modes": [[890, 1, 0.07], [1430, 0.7, 0.05], [2620, 0.5, 0.035], [4100, 0.3, 0.02]], "gain": 0.6, "at": 0.02, "a": 0.0003, "d": 0.05, "drive": 1.4, "wide": true },
+        { "modes": [[890, 1, 0.07], [1430, 0.7, 0.05], [2620, 0.5, 0.035], [4100, 0.3, 0.02]], "gain": 0.42, "at": 0.5, "a": 0.0003, "d": 0.05, "drive": 1.4, "wide": true },
+        { "modes": [[890, 1, 0.07], [1430, 0.7, 0.05], [2620, 0.5, 0.035], [4100, 0.3, 0.02]], "gain": 0.42, "at": 0.95, "a": 0.0003, "d": 0.05, "drive": 1.4, "wide": true },
+        { "modes": [[890, 1, 0.07], [1430, 0.7, 0.05], [2620, 0.5, 0.035], [4100, 0.3, 0.02]], "gain": 0.48, "at": 1.4, "a": 0.0003, "d": 0.05, "drive": 1.4, "wide": true },
+        { "modes": [[890, 1, 0.07], [1430, 0.7, 0.05], [2620, 0.5, 0.035], [4100, 0.3, 0.02]], "gain": 0.48, "at": 1.8, "a": 0.0003, "d": 0.05, "drive": 1.4, "wide": true },
+        { "modes": [[890, 1, 0.07], [1430, 0.7, 0.05], [2620, 0.5, 0.035], [4100, 0.3, 0.02]], "gain": 0.6, "at": 2.15, "a": 0.0003, "d": 0.05, "drive": 1.4, "wide": true },
+        { "wave": "reese", "morph": 0.4, "pitch": ["glide", 110, 330, 2.4], "unison": 3, "spread": 14, "gain": 0.45, "at": 0.1, "a": 0.5, "h": 1.8, "d": 0.1, "wide": true, "filter": ["low", ["glide", 500, 2400, 2.3], 0.8] }
+      ]
+    },
+    "bombSet": {
+      "about": "The bomb is armed",
+      "seed": 412,
+      "level": -14,
+      "layers": [
+        { "pulse": 0.006, "wave": "fold", "morph": 0.03, "gain": 1.2, "at": 0, "a": 0.0006, "d": 0.35, "pitch": ["drop", 88.4, 52, 0.01], "drive": 1.6, "filter": ["low", 320] },
+        { "modes": [[890, 1, 0.07], [1430, 0.7, 0.05], [2620, 0.5, 0.035], [4100, 0.3, 0.02]], "gain": 0.84, "at": 0, "a": 0.0003, "d": 0.05, "drive": 1.4, "wide": true },
+        { "wave": "fold", "morph": 0.12, "pitch": 660, "gain": 0.7, "at": 0.12, "a": 0.002, "h": 0.07, "d": 0.05, "filter": ["low", 5200] },
+        { "modes": [[1320, 0.4, 0.2], [1986.6, 0.2, 0.12]], "gain": 0.25, "at": 0.12, "a": 0.001, "d": 0.12, "wide": true },
+        { "wave": "fold", "morph": 0.12, "pitch": 990, "gain": 0.7, "at": 0.26, "a": 0.002, "h": 0.16, "d": 0.05, "filter": ["low", 5200] },
+        { "modes": [[1980, 0.4, 0.2], [2979.9, 0.2, 0.12]], "gain": 0.25, "at": 0.26, "a": 0.001, "d": 0.12, "wide": true }
+      ]
+    },
+    "bombTick": {
+      "about": "One tick of the bomb",
+      "seed": 413,
+      "level": -21,
+      "layers": [
+        { "wave": "fold", "morph": 0.12, "pitch": 1320, "gain": 0.7, "at": 0, "a": 0.002, "h": 0.035, "d": 0.05, "filter": ["low", 5200] },
+        { "modes": [[2640, 0.4, 0.2], [3973.2, 0.2, 0.12]], "gain": 0.25, "at": 0, "a": 0.001, "d": 0.12, "wide": true },
+        { "pulse": 0.006, "wave": "fold", "morph": 0.03, "gain": 0.5, "at": 0, "a": 0.0006, "d": 0.05, "pitch": ["drop", 153, 90, 0.01], "drive": 1.6, "filter": ["low", 320] }
+      ]
+    },
+    "bombLast": {
+      "about": "Ten seconds left: get away",
+      "seed": 414,
+      "level": -13,
+      "layers": [
+        { "wave": "fold", "morph": 0.12, "pitch": 740, "gain": 0.7, "at": 0, "a": 0.002, "h": 0.13, "d": 0.05, "filter": ["low", 5200] },
+        { "modes": [[1480, 0.4, 0.2], [2227.4, 0.2, 0.12]], "gain": 0.25, "at": 0, "a": 0.001, "d": 0.12, "wide": true },
+        { "wave": "fold", "morph": 0.12, "pitch": 1110, "gain": 0.42, "at": 0, "a": 0.002, "h": 0.13, "d": 0.05, "filter": ["low", 5200] },
+        { "modes": [[2220, 0.4, 0.2], [3341.1, 0.2, 0.12]], "gain": 0.15, "at": 0, "a": 0.001, "d": 0.12, "wide": true },
+        { "wave": "fold", "morph": 0.12, "pitch": 740, "gain": 0.7, "at": 0.32, "a": 0.002, "h": 0.13, "d": 0.05, "filter": ["low", 5200] },
+        { "modes": [[1480, 0.4, 0.2], [2227.4, 0.2, 0.12]], "gain": 0.25, "at": 0.32, "a": 0.001, "d": 0.12, "wide": true },
+        { "wave": "fold", "morph": 0.12, "pitch": 1110, "gain": 0.42, "at": 0.32, "a": 0.002, "h": 0.13, "d": 0.05, "filter": ["low", 5200] },
+        { "modes": [[2220, 0.4, 0.2], [3341.1, 0.2, 0.12]], "gain": 0.15, "at": 0.32, "a": 0.001, "d": 0.12, "wide": true },
+        { "wave": "fold", "morph": 0.12, "pitch": 740, "gain": 0.7, "at": 0.64, "a": 0.002, "h": 0.13, "d": 0.05, "filter": ["low", 5200] },
+        { "modes": [[1480, 0.4, 0.2], [2227.4, 0.2, 0.12]], "gain": 0.25, "at": 0.64, "a": 0.001, "d": 0.12, "wide": true },
+        { "wave": "fold", "morph": 0.12, "pitch": 1110, "gain": 0.42, "at": 0.64, "a": 0.002, "h": 0.13, "d": 0.05, "filter": ["low", 5200] },
+        { "modes": [[2220, 0.4, 0.2], [3341.1, 0.2, 0.12]], "gain": 0.15, "at": 0.64, "a": 0.001, "d": 0.12, "wide": true }
+      ]
+    },
+    "bombBlast": {
+      "about": "The generator explodes: a crack, a long rumble and pieces that come down",
+      "seed": 415,
+      "level": -7,
+      "drive": 2.2,
+      "squash": 0.6,
+      "slaps": [[0.16, 0.35, 900], [0.41, 0.28, 600], [0.8, 0.16, 420]],
+      "layers": [
+        { "pulse": 0.0074, "noise": "white", "gain": 1, "a": 0.0003, "d": 0.18, "drive": 3, "wide": true, "filter": ["low", ["drop", 9000, 220, 0.12]] },
+        { "pulse": 0.006, "wave": "fold", "morph": 0.03, "gain": 1.2, "at": 0, "a": 0.0006, "d": 0.8, "pitch": ["drop", 57.8, 34, 0.01], "drive": 1.6, "filter": ["low", 320] },
+        { "noise": "pink", "gain": 1, "a": 0.01, "h": 0.2, "d": 0.9, "wide": true, "drive": 2.5, "rough": [22, 0.7], "filter": ["low", ["drop", 1300, 130, 0.7]] },
+        { "noise": "pink", "gain": 0.8, "at": 0.1, "a": 0.1, "h": 0.5, "d": 2.2, "wide": true, "rough": [9, 0.65], "filter": ["low", ["drop", 360, 60, 1.8]] },
+        { "wave": "reese", "morph": 0.5, "pitch": ["glide", 220, 28, 1.6], "unison": 4, "spread": 30, "gain": 0.5, "a": 0.01, "h": 0.5, "d": 1, "wide": true, "drive": 2, "filter": ["low", ["drop", 2600, 160, 1.2]] },
+        { "noise": "dust", "gain": 0.45, "at": 0.5, "a": 0.2, "h": 0.6, "d": 1.6, "wide": true, "rough": [16, 0.85], "filter": ["band", 1700, 0.6] },
+        { "pulse": 0.006, "wave": "fold", "morph": 0.03, "gain": 0.6, "at": 1.15, "a": 0.0006, "d": 0.2, "pitch": ["drop", 103.7, 61, 0.01], "drive": 1.6, "filter": ["low", 320] },
+        { "modes": [[890, 1, 0.07], [1430, 0.7, 0.05], [2620, 0.5, 0.035], [4100, 0.3, 0.02]], "gain": 0.42, "at": 1.17, "a": 0.0003, "d": 0.05, "drive": 1.4, "wide": true },
+        { "pulse": 0.006, "wave": "fold", "morph": 0.03, "gain": 0.7, "at": 1.6, "a": 0.0006, "d": 0.25, "pitch": ["drop", 81.6, 48, 0.01], "drive": 1.6, "filter": ["low", 320] },
+        { "modes": [[890, 1, 0.07], [1430, 0.7, 0.05], [2620, 0.5, 0.035], [4100, 0.3, 0.02]], "gain": 0.3, "at": 1.9, "a": 0.0003, "d": 0.05, "drive": 1.4, "wide": true }
+      ]
+    }
+  }
+}

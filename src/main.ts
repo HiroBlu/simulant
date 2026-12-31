@@ -3,6 +3,7 @@ import "./style.css";
 import { PLAYER_FILE } from "../content/index.ts";
 import { ArmDisplay, LOW_HEALTH } from "./armDisplay.ts";
 import { BulletView } from "./bulletView.ts";
+import { BombView } from "./bombView.ts";
 import { CombatView } from "./combatView.ts";
 import { Sound } from "./audio.ts";
 import { ABILITIES, ABILITY_IDS, WARD } from "./abilities/index.ts";
@@ -11,6 +12,7 @@ import reloads from "./sound/samples/reloads.mp3?inline";
 import SoundWorker from "./sound/worker.ts?worker&inline";
 import { ACTIONS, assign, fresh, label, parse, RESERVED, type Action } from "./bindings.ts";
 import { DEFAULT_DIFFICULTY, DIFFICULTY, FIGHT, HEALTH, LOOP, PLAYER, SHIELD, type Difficulty } from "./config.ts";
+import type { BombEvent } from "./bomb.ts";
 import { Game, type GameEvent, type Mode } from "./game.ts";
 import { Input } from "./input.ts";
 import { MAPS, type GameMap } from "./map.ts";
@@ -47,6 +49,7 @@ function start(map: GameMap, tools?: Tools) {
   const arm = new ArmDisplay();
   gun.armMount.add(arm.root);
   const orb = new ReviveOrb(view.scene);
+  const bomb = new BombView(view.scene);
   let path: RevivePath | null = null;
   const mixer = new Mixer(true, () => new SoundWorker());
   void mixer.addRecordings(reloads);
@@ -101,6 +104,7 @@ function start(map: GameMap, tools?: Tools) {
     gun.applyPalette(p);
     arm.applyPalette(p);
     orb.applyPalette(p);
+    bomb.applyPalette(p);
     setup.applyPalette(p);
     for (const name of ["ink", "mint", "accent", "core", "hudText", "plate", "threatPeak"] as const) document.documentElement.style.setProperty(`--${name}`, p[name]);
     paletteSelect.value = key;
@@ -189,7 +193,7 @@ function start(map: GameMap, tools?: Tools) {
     const b = input.bindings, key = (...actions: Action[]) => actions.map((a) => label(b[a][0] || b[a][1])).join(" ");
     const list: [string, string][] = [
       [key("forward", "left", "back", "right"), "Move"], [key("jump"), "Jump, twice in the air, hold to float"], [key("sprint"), "Sprint"],
-      [key("dash"), "Dash"], [key("slide"), "Slide"], [key("fire"), "Fire"], [key("reload"), "Reload"], [key("aim"), "Aim"], ...ABILITY_IDS.map((id): [string, string] => [key(id), ABILITIES[id].name]), [key("primary", "secondary", "heavy"), "Weapons"], ["Esc", "Pause"],
+      [key("dash"), "Dash"], [key("slide"), "Slide"], [key("fire"), "Fire"], [key("reload"), "Reload"], [key("aim"), "Aim"], ...(map.areas.some((a) => a.bomb) ? [[key("use"), "Plant the bomb"] as [string, string]] : []), ...ABILITY_IDS.map((id): [string, string] => [key(id), ABILITIES[id].name]), [key("primary", "secondary", "heavy"), "Weapons"], ["Esc", "Pause"],
     ];
     $("keys").replaceChildren(...list.flatMap(([k, what]) => {
       const dt = document.createElement("dt"), dd = document.createElement("dd");
@@ -307,6 +311,7 @@ function start(map: GameMap, tools?: Tools) {
     tools?.watch(game);
     combat.reset();
     bullets.reset();
+    bomb.reset();
     previous = { ...game.player.pos };
     input.yaw = map.spawn.yaw;
     input.pitch = 0;
@@ -380,6 +385,9 @@ function start(map: GameMap, tools?: Tools) {
   $("phases").innerHTML = "<i></i>".repeat(2);
   const drawMessage = () => {
     const { boss } = game;
+    // What to do here stays for as long as you can do it.
+    if (game.bomb.planting) say("Planting the bomb", 0.1);
+    else if (game.bomb.near) say(`Hold ${label(input.bindings.use[0] || input.bindings.use[1])} to plant the bomb`, 0.1);
     // The words stay in place while they fade.
     if (message.left > 0) text("message", message.words);
     $("message").classList.toggle("show", message.left > 0);
@@ -438,6 +446,7 @@ function start(map: GameMap, tools?: Tools) {
     combat.handle(e, gun.muzzle(view.camera));
     const p = game.player.pos;
     sound.play(e);
+    if (e.type.startsWith("bomb")) bomb.handle(e as BombEvent);
     if (e.type === "shot") gun.fired(e.weapon);
     else if (e.type === "swap") gun.swapped();
     else if (e.type === "cycle") gun.cycled(e.weapon);
@@ -450,11 +459,15 @@ function start(map: GameMap, tools?: Tools) {
       const angle = Math.atan2(e.from.x - p.x, e.from.z - p.z) - input.yaw;
       $("hurtFrom").style.transform = `rotate(${Math.PI - angle}rad)`;
       flash("hurtFrom");
-    } else if (e.type === "fight") say(e.area.name);
+    } else if (e.type === "fight") { if (!e.area.bomb) say(e.area.name); }
     else if (e.type === "backup") say("Backup incoming");
     else if (e.type === "boss") say(e.name);
     else if (e.type === "cleared" && game.goal) say(e.area.boss ? "Shields down" : "Area clear");
-    else if (e.type === "won") say("Sentry destroyed");
+    else if (e.type === "won") { if (!map.areas.at(-1)?.bomb) say("Sentry destroyed"); }
+    else if (e.type === "bombSite") say("Plant the bomb at the generator", 4);
+    else if (e.type === "bombPlanted") say("Hold them off until it explodes", 3.5);
+    else if (e.type === "bombTime") say(e.last ? "Get away from the generator" : `${e.left} seconds`, e.last ? 3.5 : 1.8);
+    else if (e.type === "bombBlast") say("Generator destroyed", 4);
     else if (e.type === "lost") {
       say("You died");
       path = new RevivePath(p, input.yaw, game.home, game.walls);
@@ -526,7 +539,8 @@ function start(map: GameMap, tools?: Tools) {
     const { arms } = game;
     input.zoom = 1 + (arms.now.zoom - 1) * arms.aim;
     view.setRush(rush, input.zoom);
-    view.camera.rotation.set(input.pitch + arms.kick.pitch, input.yaw + arms.kick.yaw, lean);
+    const quake = bomb.shake * 0.05, wave = now / 1000;
+    view.camera.rotation.set(input.pitch + arms.kick.pitch + quake * Math.sin(wave * 71), input.yaw + arms.kick.yaw + quake * Math.sin(wave * 57 + 1), lean + quake * Math.sin(wave * 43 + 2));
     if (revive) placeCamera(view.camera, revive);
     view.camera.updateMatrixWorld();
     orb.update(revive, view.camera, now / 1000);
@@ -539,6 +553,7 @@ function start(map: GameMap, tools?: Tools) {
     }
     combat.update(game, moving, now / 1000, view.camera, gun.muzzle(view.camera));
     bullets.update(arms.bullets.list, moving, gun.muzzle(view.camera), view.camera.position);
+    bomb.update(game, moving, now / 1000, view.camera.position);
     view.update(game, moving);
     view.render(now / 1000);
     const calls = view.renderer.info.render.calls;

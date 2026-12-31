@@ -1,0 +1,15 @@
+{
+  "id": "waterTile",
+  "order": 40,
+  "name": "Water tile",
+  "class": "ground",
+  "about": "A shallow river that you can wade through.",
+  "grid": 4,
+  "parts": [
+    { "id": "water", "type": "box", "tone": "water", "pos": [0, -0.39, 0], "scale": [4, 0.5, 4] }
+  ],
+  "solids": [
+    { "id": "bed", "pos": [0, -0.61, 0], "size": [4, 0.5, 4], "surface": "water" }
+  ],
+  "joints": { "flow": { "at": [0, -0.14, 0], "hum": "stream", "reach": 2 } }
+}

@@ -1,0 +1,30 @@
+{
+  "id": "river",
+  "order": 13,
+  "name": "River and waterfalls",
+  "channel": "ambience",
+  "sounds": {
+    "fallsLoop": {
+      "about": "A waterfall, heard as you come near (repeats)",
+      "seed": 405,
+      "level": -25,
+      "loop": 8,
+      "layers": [
+        { "noise": "pink", "gain": 1, "d": 1, "wide": true, "am": [0.375, 0.2], "filter": ["low", ["wobble", 900, 180, 0.25, 0], 0.6] },
+        { "noise": "white", "gain": 0.3, "d": 1, "wide": true, "rough": [20, 0.35], "am": [0.625, 0.25], "filter": ["band", ["wobble", 2900, 500, 0.375, 1], 0.5] },
+        { "noise": "pink", "gain": 0.6, "d": 1, "wide": true, "rough": [9, 0.4], "filter": ["low", 130] }
+      ]
+    },
+    "streamLoop": {
+      "about": "A shallow river over stones (repeats)",
+      "seed": 406,
+      "level": -33,
+      "loop": 8,
+      "layers": [
+        { "noise": "white", "gain": 0.6, "d": 1, "wide": true, "rough": [14, 0.7], "am": [0.875, 0.35], "filter": ["band", ["wobble", 1500, 500, 0.625, 0], 1.1] },
+        { "noise": "pink", "gain": 0.7, "d": 1, "wide": true, "rough": [7, 0.7], "am": [1.375, 0.4], "filter": ["band", ["wobble", 620, 210, 1.125, 2], 2.2] },
+        { "noise": "dust", "gain": 0.3, "d": 1, "wide": true, "rough": [18, 0.8], "filter": ["band", 3800, 0.8] }
+      ]
+    }
+  }
+}

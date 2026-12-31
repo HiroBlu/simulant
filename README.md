@@ -2,6 +2,8 @@
 
 A single-player first-person shooter. Land on an alien planet, go down into its under areas, climb the Spire, win three fights, beat the mid boss to drop the energy shields, and destroy the Sentry in the glass crown. No imported 3D assets or audio files.
 
+There is a second map, the Falls: follow a river through two chasms to a power generator, plant a bomb, and hold out until it explodes. You choose the map in the menu.
+
 ## Play
 
 Run `npm run build` and open `dist/index.html` in a desktop browser. It is one self-contained file and works offline.
@@ -18,6 +20,7 @@ Run `npm run build` and open `dist/index.html` in a desktop browser. It is one s
 | Middle mouse or E | Energy blast (melee) |
 | X | Ultimate: protective dome |
 | R | Reload |
+| V | Hold to plant the bomb, on the Falls |
 | 1, 2, 3, C or wheel | Primary, secondary, heavy, last or next weapon |
 | Menu, Settings | Change any key or mouse button |
 | Esc | Pause |
@@ -97,6 +100,8 @@ git push origin v0.1.0
 | `editor/` | The editor. `live.ts` puts edited files into the game's modules, `form.ts` shows any value of any file, and `tabs/` has a page for each kind |
 | `src/moves/`, `src/fire/`, `src/abilities/`, `src/behaviours/` | One class for each way to move, way to fire, ability, and thing an enemy can do |
 | `src/clips.ts` | Keyframes from the files, on top of the game's own movement |
+| `src/bomb.ts`, `src/bombView.ts` | The bomb to plant, and how it and its explosion look |
+| `src/water.ts` | Rivers, waterfalls and mist |
 | `src/map.ts` | What a map contains, and which gates each fight shuts and opens |
 | `src/objects.ts`, `src/variants.ts` | What an object is, how it moves and what is solid about it, and how variants follow their original |
 | `src/objectView.ts`, `src/mapLook.ts` | Drawing objects, and the surfaces of maps |
@@ -104,6 +109,9 @@ git push origin v0.1.0
 | `src/dev.ts` | Choosing a map and a weapon, and calling enemies, on the dev server only |
 | `src/models.ts` | Turns the enemy file into the enemies, and scales the mid boss |
 | `src/slab.ts`, `src/slabhit.mjs` | Builds the block shape most enemy parts use, and tests shots against it |
+| `src/armor.ts` | The armor plates of the robots, in shapes taken from their head and from your gun. A part with `"shape": "plate"` names one |
+| `src/lens.ts` | The dark blue sapphire over cameras and sensors |
+| `src/shotView.ts` | Draws what enemies fire |
 | `src/tentacles.mjs` | The tentacles, copied from `/mnt/project-files/enemies/` |
 | `src/weapons.ts`, `src/arsenal.ts` | What a weapon is, and firing, reloading, aiming, grenades and rockets |
 | `src/fire/bullets.ts`, `src/fire/spin.ts`, `src/bulletView.ts`, `src/casings.ts` | Bullets that take time to arrive and fall, barrels that spin up, tracers and empty cases |
@@ -145,6 +153,10 @@ Shooting off a head makes Soldier, Knight and Stalker rush you.
 ## Rules on the way up
 
 A fight shuts its doors until it is won. When you die, an energy orb is left where you stood and the view pulls out to third person. The orb flies to the start of the area with the view behind it, and you come back there with full health and ammo. Falling 10 m puts you back on the last platform for 20% health and never kills. `tests/spire.test.ts` plays the whole route.
+
+## Planting a bomb
+
+An area with a `bomb` in its map file has no fight until you plant it. The fight starts with the fuse, its waves come by the clock, and the explosion ends it: the gates the area opens fall apart, all robots with them. If you die, the bomb is gone and you plant it again. The explosion costs health when you are too close, but never kills. On the Falls (all GUESS): 2.5 seconds to plant, a fuse of 90 seconds, 6 waves 14 seconds apart, and half your health within 15 m. `tests/falls.test.ts` plays the whole route.
 
 ## Not in the alpha yet
 

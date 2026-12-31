@@ -1,4 +1,4 @@
-import { OBJECT_CLASSES } from "../src/objects.ts";
+import { HUMS, OBJECT_CLASSES } from "../src/objects.ts";
 import { expand } from "../src/variants.ts";
 import { PIECE_TYPES } from "../src/shapes.ts";
 
@@ -10,8 +10,8 @@ export interface Content { weapons: Record<string, any>; enemies: Record<string,
 export const TONES = ["shell", "gray", "dark", "ink", "trim", "glow", "cell"];
 export const GROUPS = ["body", "slide", "lid", "mag", "rotor"];
 export const SETS = ["energy", "ballistic"], ROUNDS = ["rocket", "slug"], CASINGS = ["pistol", "rifle", "shell", "large"];
-export const ROLES = ["base", "mid", "deep", "mullion", "glass", "green", "leafA", "leafB", "leafC", "door"];
-export const OBJECT_TONES = [...ROLES, "thickGlass", "energy"];
+export const ROLES = ["base", "mid", "deep", "mullion", "glass", "green", "leafA", "leafB", "leafC", "door", "water"];
+export const OBJECT_TONES = [...ROLES, "thickGlass", "energy", "falls", "mist"];
 export const CLASSES: readonly string[] = OBJECT_CLASSES;
 export const ENEMY_TONES = ["shell", "frame", "plate", "glow", "moltCore", "shield", "shieldEdge"];
 // The names in src/fire/index.ts and src/behaviours/index.ts. This file can't read those, because it also has to work while content/index.ts is out of date.
@@ -298,7 +298,7 @@ function object(r: Report, o: any) {
     if (name === "all" || !/^[A-Za-z]/.test(name)) r.say(at, "needs another name");
     r.point(`${at} at`, j.at, 3, FAR);
     if (j.axis !== undefined) r.one(`${at} axis`, j.axis, ["x", "y", "z"], "an axis");
-    if (j.hum !== undefined) r.one(`${at} hum`, j.hum, ["small", "large"], "a hum");
+    if (j.hum !== undefined) r.one(`${at} hum`, j.hum, HUMS, "a hum");
     for (const k of ["spin", "sway", "reach"]) if (j[k] !== undefined) r.number(`${at} ${k}`, j[k]);
     if (j.parent !== undefined) r.one(`${at} parent`, j.parent, names, "a joint of this object");
     for (let p = j.parent, n = 0; p; p = joints[p]?.parent) if (p === name || n++ > names.length) { r.say(`${at} parent`, "leads back to itself"); break; }
@@ -348,8 +348,14 @@ function map(r: Report, m: any, all: Content) {
     if (a.boss) r.one(`${at} boss`, a.boss.base, kinds, "an enemy");
     if (a.scene) r.one(`${at} scene`, a.scene, SCENES, "a scene with sounds");
     if (a.under) r.sound(`${at} under`, a.under);
+    if (a.bomb) {
+      r.point(`${at} bomb.at`, a.bomb.at);
+      for (const k of ["reach", "plant", "fuse", "every", "most", "blast"]) r.number(`${at} bomb.${k}`, a.bomb[k], 0.1);
+      r.number(`${at} bomb.hurts`, a.bomb.hurts, 0, 100, "percent");
+    }
     if (!a.ground?.length) r.say(at, "needs at least one place on the ground where enemies appear");
   }
+  for (const [k, v] of Object.entries(m.light ?? {})) if (["sun", "sky", "haze"].includes(k)) { if (!HEX.test(v as string)) r.say(`light.${k}`, `is ${JSON.stringify(v)}, and should look like #57f2af`); } else r.number(`light.${k}`, v, 0);
   if (!m.test && !m.areas.length) r.say("areas", "need at least one, or the map can't be won");
   for (const c of m.climbDrones) { r.one("climbDrones", c.on, decks, "a platform"); if (c.kind) r.one("climbDrones", c.kind, kinds, "an enemy"); }
 }

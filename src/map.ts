@@ -9,7 +9,7 @@ import { MAP_FILES, OBJECT_FILES } from "../content/index.ts";
 import { MapObject, placeObjects, type Machine, type ObjectFile, type Placed, type Placement } from "./objects.ts";
 import { expand } from "./variants.ts";
 
-export type Role = "base" | "mid" | "deep" | "mullion" | "glass" | "green" | "leafA" | "leafB" | "leafC"
+export type Role = "base" | "mid" | "deep" | "mullion" | "glass" | "green" | "leafA" | "leafB" | "leafC" | "water"
   /** Around doors only. */
   | "door";
 
@@ -46,7 +46,9 @@ export interface Box {
 type Spot = [number, number, number];
 
 /** A floor by its extents and the height of its surface. */
-export interface Deck { id: string; x0: number; x1: number; z0: number; z1: number; top: number }
+export interface Deck { id: string; x0: number; x1: number; z0: number; z1: number; top: number;
+  /** Without an arrow on it, such as the bed of a river. */
+  quiet?: boolean }
 /** The part of an object that opens and closes, such as a door or an energy shield. */
 export interface Gate { id: string; x: number; y: number; z: number; w: number; h: number; d: number }
 export interface Checkpoint { id: string; x: number; y: number; z: number; yaw: number }
@@ -67,6 +69,34 @@ export interface Pressure {
   backups: Squad[];
 }
 
+/** Where a bomb goes, and what happens until it goes off. The waves of the area come by the clock. Seconds and metres. */
+export interface BombSite {
+  /** Where the bomb stands, and how close you have to be to plant it. */
+  at: Spot;
+  reach: number;
+  /** How long you hold the key, how long the fuse burns, and the time from one wave to the next. */
+  plant: number;
+  fuse: number;
+  every: number;
+  /** A wave waits while this many enemies are left. */
+  most: number;
+  /** How far the explosion reaches, and the percentage of your health it costs in there. It never kills. */
+  blast: number;
+  hurts: number;
+}
+
+/** The light of a map, on top of the colour theme. The night theme leaves it alone. */
+export interface Light {
+  /** Colour and strength of the sun, and the strength of the light from everywhere else. */
+  sun?: string;
+  power?: number;
+  ambient?: number;
+  /** Colour of the sky overhead, of the horizon and the haze, and how far you see before the haze begins. */
+  sky?: string;
+  haze?: string;
+  clear?: number;
+}
+
 /** A floor where a fight takes place. */
 export interface Area {
   id: string;
@@ -76,6 +106,8 @@ export interface Area {
   opens: string[];
   bounds: Deck;
   waves?: Squad[];
+  /** A bomb to plant here. The fight starts with it, and ends when it goes off. */
+  bomb?: BombSite;
   boss?: { base: EnemyKind; at: Spot };
   pressure?: Pressure;
   /** What it sounds like in here, if not like the map around it, what is heard under that, and its own music for the fight. */
@@ -113,6 +145,7 @@ export interface GameMap {
   won?: string;
   about?: string;
   sound?: Soundscape;
+  light?: Light;
   /** Who is sent when the player runs out of ammo, because they always leave some. A drone unless it says so. */
   helper?: EnemyKind;
   spawn: { x: number; y: number; z: number; yaw: number };

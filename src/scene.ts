@@ -4,7 +4,7 @@ import { VIEW } from "./config.ts";
 import { Grass } from "./foliage.ts";
 import type { Game } from "./game.ts";
 import { terrainFaces } from "./terrain.ts";
-import type { Block, Deck, GameMap, Role, Shape, Terrain } from "./map.ts";
+import type { Block, Deck, GameMap, Light, Role, Shape, Terrain } from "./map.ts";
 import { FLAT, MapLook, panelled } from "./mapLook.ts";
 import { ObjectsView } from "./objectView.ts";
 import type { Palette } from "./palettes.ts";
@@ -154,8 +154,9 @@ export class MapModel {
       shapes.push(g.translate(x, y + 0.02, z));
     };
     const middle = (d: Deck) => [(d.x0 + d.x1) / 2, (d.z0 + d.z1) / 2];
-    map.platforms.forEach((d, i) => {
-      const next = map.platforms[i + 1], exit = map.exits?.[d.id];
+    const decks = map.platforms.filter((d) => !d.quiet);
+    decks.forEach((d, i) => {
+      const next = decks[i + 1], exit = map.exits?.[d.id];
       if (exit) {
         const [x, z, dx, dz] = exit;
         for (let n = 0; n < 3; n++) arrow(x - dx * n * 1.1, d.top, z - dz * n * 1.1, dx, dz);
@@ -213,6 +214,7 @@ export class MapModel {
   animate(time: number, eye: THREE.Vector3) {
     this.objects.update(time, eye, (name) => this.opened.get(name)?.much ?? 0);
     this.grass.update(time, eye);
+    this.look.water.animate(time);
     this.look.energy.opacity = 0.4 + 0.1 * Math.sin(time * 3);
   }
 }
@@ -229,8 +231,11 @@ export class MapView {
   private sun = new THREE.DirectionalLight("#ecfffb", 1.9);
   private fog = new THREE.Fog("#fff", 80, 640);
   private sky = new Sky();
+  private ambient = new THREE.HemisphereLight("#f4ffff", "#cfe0dd", 1.75);
+  private light: Light;
 
   constructor(canvas: HTMLCanvasElement, map: GameMap) {
+    this.light = map.light ?? {};
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     this.renderer.shadowMap.enabled = true;
@@ -247,7 +252,7 @@ export class MapView {
 
   private buildLights() {
     // Balanced so a surface facing the sun shows its palette colour almost unchanged.
-    this.scene.add(new THREE.HemisphereLight("#f4ffff", "#cfe0dd", 1.75));
+    this.scene.add(this.ambient);
     const { sun } = this;
     sun.castShadow = true;
     sun.shadow.mapSize.set(SHADE_PIXELS, SHADE_PIXELS);
@@ -266,10 +271,16 @@ export class MapView {
   }
 
   applyPalette(p: Palette) {
-    this.fog.color.set(p.fog);
-    this.scene.background = this.sky.paint(this.renderer, p);
-    this.model.applyPalette(p);
     this.palette = p;
+    // A sunny map is still dark at night.
+    const { sun = "#ecfffb", power = 1.9, ambient = 1.75, sky = p.skyTop, haze = p.fog, clear = 80 }: Light = p.sky.stars ? {} : this.light;
+    this.sun.color.set(sun);
+    this.sun.intensity = power;
+    this.ambient.intensity = ambient;
+    this.fog.color.set(haze);
+    this.fog.near = clear;
+    this.scene.background = this.sky.paint(this.renderer, { ...p, skyTop: sky, fog: haze });
+    this.model.applyPalette(p);
   }
 
   resize() {
@@ -293,7 +304,8 @@ export class MapView {
     this.model.dispose();
     this.model = new MapModel(map);
     this.scene.add(this.model.root);
-    if (this.palette) this.model.applyPalette(this.palette);
+    this.light = map.light ?? {};
+    if (this.palette) this.applyPalette(this.palette);
   }
 
   render(time: number) {

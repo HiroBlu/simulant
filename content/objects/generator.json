@@ -1,0 +1,108 @@
+{
+  "id": "generator",
+  "order": 49,
+  "name": "Power generator",
+  "class": "machine",
+  "about": "A light turns between four pylons. A bomb can blow it up: it is whole while it is shut and falls apart when it opens.",
+  "parts": [
+    { "id": "base", "type": "tube", "tone": "deep", "pos": [0, 0.275, 0], "radiusBottom": 5.2, "radiusTop": 5.2, "height": 0.55, "segments": 6 },
+    { "id": "step", "type": "tube", "tone": "mid", "pos": [0, 0.725, 0], "radiusBottom": 4.5, "radiusTop": 4.5, "height": 0.35, "segments": 6 },
+    { "id": "band", "type": "hoop", "tone": "green", "pos": [0, 0.6, 0], "around": 4.75, "thick": 0.09, "segments": 6, "rot": [0, 0.5236, 0] },
+    { "id": "stump", "type": "tube", "tone": "mullion", "pos": [0, 1.15, 0], "radiusBottom": 1.5, "radiusTop": 1.5, "height": 0.5, "segments": 6 },
+    { "id": "collar", "type": "tube", "tone": "mid", "pos": [0, 1.4, 0], "radiusBottom": 1.9, "radiusTop": 1.9, "height": 1, "segments": 6, "group": "core" },
+    { "id": "glass", "type": "tube", "tone": "thickGlass", "pos": [0, 5, 0], "radiusBottom": 1.45, "radiusTop": 1.45, "height": 6.2, "segments": 6, "group": "core" },
+    { "id": "cap", "type": "tube", "tone": "mid", "pos": [0, 8.5, 0], "radiusBottom": 2.1, "radiusTop": 2.1, "height": 0.8, "segments": 6, "group": "cap" },
+    { "id": "crown", "type": "tube", "tone": "green", "pos": [0, 9.05, 0], "radiusBottom": 1.3, "radiusTop": 1.3, "height": 0.3, "segments": 6, "group": "cap" },
+    { "id": "mast", "type": "taper", "tone": "base", "pos": [0, 10.4, 0], "foot": [0.5, 0.5], "head": [0.12, 0.12], "height": 2.4, "group": "cap" },
+    { "id": "light", "type": "octahedron", "tone": "green", "pos": [0, 5, 0], "scale": [1.7, 5, 1.7], "group": "light" },
+    { "id": "glow", "type": "octahedron", "tone": "energy", "pos": [0, 5, 0], "scale": [2.3, 5.8, 2.3], "group": "light" },
+    { "id": "ring-1", "type": "hoop", "tone": "mid", "pos": [0, 3, 0], "around": 2.45, "thick": 0.2, "segments": 8, "group": "ring-1" },
+    { "id": "arm-1-1", "type": "box", "tone": "mullion", "pos": [2.45, 3, 0], "scale": [0.5, 0.7, 0.9], "group": "ring-1" },
+    { "id": "arm-1-2", "type": "box", "tone": "mullion", "pos": [-2.45, 3, 0], "scale": [0.5, 0.7, 0.9], "group": "ring-1" },
+    { "id": "ring-2", "type": "hoop", "tone": "green", "pos": [0, 5, 0], "around": 2.45, "thick": 0.2, "segments": 8, "group": "ring-2" },
+    { "id": "arm-2-1", "type": "box", "tone": "mullion", "pos": [2.45, 5, 0], "scale": [0.5, 0.7, 0.9], "group": "ring-2" },
+    { "id": "arm-2-2", "type": "box", "tone": "mullion", "pos": [-2.45, 5, 0], "scale": [0.5, 0.7, 0.9], "group": "ring-2" },
+    { "id": "ring-3", "type": "hoop", "tone": "mid", "pos": [0, 7, 0], "around": 2.45, "thick": 0.2, "segments": 8, "group": "ring-3" },
+    { "id": "arm-3-1", "type": "box", "tone": "mullion", "pos": [2.45, 7, 0], "scale": [0.5, 0.7, 0.9], "group": "ring-3" },
+    { "id": "arm-3-2", "type": "box", "tone": "mullion", "pos": [-2.45, 7, 0], "scale": [0.5, 0.7, 0.9], "group": "ring-3" },
+    { "id": "pylon-1", "type": "taper", "tone": "base", "pos": [2.75, 4.7, 2.75], "foot": [1.1, 1.1], "head": [0.6, 0.6], "height": 7.8, "rot": [-0.05, 0, 0.05], "group": "pylon-1" },
+    { "id": "stripe-1", "type": "box", "tone": "green", "pos": [2.75, 6.8, 2.75], "scale": [0.86, 0.4, 0.86], "group": "pylon-1" },
+    { "id": "pylon-2", "type": "taper", "tone": "base", "pos": [-2.75, 4.7, 2.75], "foot": [1.1, 1.1], "head": [0.6, 0.6], "height": 7.8, "rot": [-0.05, 0, -0.05], "group": "pylon-2" },
+    { "id": "stripe-2", "type": "box", "tone": "green", "pos": [-2.75, 6.8, 2.75], "scale": [0.86, 0.4, 0.86], "group": "pylon-2" },
+    { "id": "pylon-3", "type": "taper", "tone": "base", "pos": [-2.75, 4.7, -2.75], "foot": [1.1, 1.1], "head": [0.6, 0.6], "height": 7.8, "rot": [0.05, 0, -0.05], "group": "pylon-3" },
+    { "id": "stripe-3", "type": "box", "tone": "green", "pos": [-2.75, 6.8, -2.75], "scale": [0.86, 0.4, 0.86], "group": "pylon-3" },
+    { "id": "pylon-4", "type": "taper", "tone": "base", "pos": [2.75, 4.7, -2.75], "foot": [1.1, 1.1], "head": [0.6, 0.6], "height": 7.8, "rot": [0.05, 0, 0.05], "group": "pylon-4" },
+    { "id": "stripe-4", "type": "box", "tone": "green", "pos": [2.75, 6.8, -2.75], "scale": [0.86, 0.4, 0.86], "group": "pylon-4" },
+    { "id": "pipe-1", "type": "tube", "tone": "mid", "pos": [-1.6, 0.75, -7.4], "radiusBottom": 0.45, "radiusTop": 0.45, "height": 6.4, "segments": 8, "rot": [1.5708, 0, 0] },
+    { "id": "pipe-2", "type": "tube", "tone": "mid", "pos": [1.6, 0.75, -7.4], "radiusBottom": 0.45, "radiusTop": 0.45, "height": 6.4, "segments": 8, "rot": [1.5708, 0, 0] }
+  ],
+  "solids": [
+    { "id": "base", "pos": [0, 0.45, 0], "size": [8.4, 0.9, 8.4], "surface": "mid" },
+    { "id": "pipes", "pos": [0, 0.6, -7.4], "size": [4.1, 1.2, 6.4], "surface": "mid" },
+    { "id": "machine", "pos": [0, 4.9, 0], "size": [6.2, 8, 6.2], "surface": "mid", "gate": true }
+  ],
+  "joints": {
+    "core": { "at": [0, 0.9, 0] },
+    "cap": { "at": [0, 8.1, 0] },
+    "light": { "at": [0, 5, 0], "spin": 50 },
+    "ring-1": { "at": [0, 3, 0], "spin": 40, "hum": "large", "reach": 4 },
+    "ring-2": { "at": [0, 5, 0], "spin": -65 },
+    "ring-3": { "at": [0, 7, 0], "spin": 40 },
+    "pylon-1": { "at": [2.75, 0.9, 2.75] },
+    "pylon-2": { "at": [-2.75, 0.9, 2.75] },
+    "pylon-3": { "at": [-2.75, 0.9, -2.75] },
+    "pylon-4": { "at": [2.75, 0.9, -2.75] }
+  },
+  "clips": {
+    "open": {
+      "length": 1.6,
+      "tracks": {
+        "core": [
+          { "at": 0 },
+          { "at": 0.12, "size": [1, 0.02, 1], "ease": "out" }
+        ],
+        "light": [
+          { "at": 0 },
+          { "at": 0.1, "size": [0.01, 0.01, 0.01], "ease": "out" }
+        ],
+        "cap": [
+          { "at": 0 },
+          { "at": 0.5, "move": [2, 5, -3], "turn": [80, 0, 60], "ease": "out" },
+          { "at": 1.5, "move": [5, -7.2, -5.5], "turn": [178, 0, 20], "ease": "in" }
+        ],
+        "ring-1": [
+          { "at": 0 },
+          { "at": 0.15, "size": [0.01, 0.01, 0.01], "ease": "out" }
+        ],
+        "ring-2": [
+          { "at": 0 },
+          { "at": 0.15, "size": [0.01, 0.01, 0.01], "ease": "out" }
+        ],
+        "ring-3": [
+          { "at": 0 },
+          { "at": 0.15, "size": [0.01, 0.01, 0.01], "ease": "out" }
+        ],
+        "pylon-1": [
+          { "at": 0 },
+          { "at": 0.35, "turn": [12, 0, -12], "ease": "out" },
+          { "at": 1.1, "turn": [62, 0, -45], "ease": "in" }
+        ],
+        "pylon-2": [
+          { "at": 0 },
+          { "at": 0.35, "turn": [12, 0, 12], "ease": "out" },
+          { "at": 1.23, "turn": [0, 0, 22], "ease": "in" }
+        ],
+        "pylon-3": [
+          { "at": 0 },
+          { "at": 0.35, "turn": [-12, 0, 12], "ease": "out" },
+          { "at": 1.36, "turn": [-58, 0, 60], "ease": "in" }
+        ],
+        "pylon-4": [
+          { "at": 0 },
+          { "at": 0.35, "turn": [-12, 0, -12], "ease": "out" },
+          { "at": 1.49, "turn": [-70, 0, -10], "ease": "in" }
+        ]
+      }
+    }
+  }
+}

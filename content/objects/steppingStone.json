@@ -1,0 +1,14 @@
+{
+  "id": "steppingStone",
+  "order": 45,
+  "name": "Stepping stone",
+  "class": "ground",
+  "about": "A column that rises out of the deep. Its top is at 0.",
+  "parts": [
+    { "id": "column", "type": "tube", "tone": "deep", "pos": [0, -7.15, 0], "radiusBottom": 1.9, "radiusTop": 1.9, "height": 13.7, "segments": 6 },
+    { "id": "top", "type": "tube", "tone": "base", "pos": [0, -0.15, 0], "radiusBottom": 2, "radiusTop": 2, "height": 0.3, "segments": 6 }
+  ],
+  "solids": [
+    { "id": "column", "pos": [0, -7, 0], "size": [3.5, 14, 3.4], "surface": "base" }
+  ]
+}

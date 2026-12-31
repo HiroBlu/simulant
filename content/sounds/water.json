@@ -1,0 +1,62 @@
+{
+  "id": "water",
+  "order": 12,
+  "name": "Water",
+  "channel": "movement",
+  "sounds": {
+    "stepWater": {
+      "about": "Footstep in shallow water",
+      "takes": 8,
+      "seed": 401,
+      "level": -31,
+      "layers": [
+        { "noise": "white", "gain": 0.7, "at": 0, "a": 0.004, "d": 0.07, "wide": true, "rough": [45, 0.75], "filter": ["band", ["drop", 3400, 1300, 0.06], 0.7], "vary": { "pitch": 0.2 } },
+        { "noise": "pink", "gain": 0.8, "at": 0, "a": 0.003, "d": 0.05, "filter": ["low", 520], "vary": { "pitch": 0.2 } },
+        { "wave": "fold", "morph": 0.02, "gain": 0.22, "at": 0.03, "a": 0.006, "d": 0.05, "pitch": ["glide", 420, 900, 0.06], "vary": { "pitch": 0.35, "time": 0.3 } },
+        { "noise": "dust", "gain": 0.35, "at": 0.05, "a": 0.02, "d": 0.13, "wide": true, "rough": [30, 0.8], "filter": ["band", 4600, 0.7], "vary": { "pitch": 0.2, "time": 0.2 } }
+      ]
+    },
+    "sprintWater": {
+      "about": "Sprint through shallow water",
+      "takes": 8,
+      "seed": 402,
+      "level": -28,
+      "layers": [
+        { "noise": "white", "gain": 0.7, "at": 0, "a": 0.004, "d": 0.0875, "wide": true, "rough": [45, 0.75], "filter": ["band", ["drop", 3400, 1300, 0.06], 0.7], "vary": { "pitch": 0.2 } },
+        { "noise": "pink", "gain": 0.8, "at": 0, "a": 0.003, "d": 0.0625, "filter": ["low", 520], "vary": { "pitch": 0.2 } },
+        { "wave": "fold", "morph": 0.02, "gain": 0.22, "at": 0.03, "a": 0.006, "d": 0.0625, "pitch": ["glide", 420, 900, 0.06], "vary": { "pitch": 0.35, "time": 0.3 } },
+        { "noise": "dust", "gain": 0.35, "at": 0.05, "a": 0.02, "d": 0.1625, "wide": true, "rough": [30, 0.8], "filter": ["band", 4600, 0.7], "vary": { "pitch": 0.2, "time": 0.2 } },
+        { "noise": "white", "gain": 0.315, "at": 0.06, "a": 0.004, "d": 0.07, "wide": true, "rough": [45, 0.75], "filter": ["band", ["drop", 3400, 1300, 0.06], 0.7], "vary": { "pitch": 0.2 } },
+        { "noise": "pink", "gain": 0.36, "at": 0.06, "a": 0.003, "d": 0.05, "filter": ["low", 520], "vary": { "pitch": 0.2 } },
+        { "wave": "fold", "morph": 0.02, "gain": 0.099, "at": 0.09, "a": 0.006, "d": 0.05, "pitch": ["glide", 420, 900, 0.06], "vary": { "pitch": 0.35, "time": 0.3 } },
+        { "noise": "dust", "gain": 0.1575, "at": 0.11, "a": 0.02, "d": 0.13, "wide": true, "rough": [30, 0.8], "filter": ["band", 4600, 0.7], "vary": { "pitch": 0.2, "time": 0.2 } }
+      ]
+    },
+    "landWater": {
+      "about": "Landing in shallow water",
+      "takes": 4,
+      "seed": 403,
+      "level": -23,
+      "layers": [
+        { "noise": "white", "gain": 0.84, "at": 0, "a": 0.004, "d": 0.168, "wide": true, "rough": [45, 0.75], "filter": ["band", ["drop", 3400, 1300, 0.06], 0.7], "vary": { "pitch": 0.2 } },
+        { "noise": "pink", "gain": 0.96, "at": 0, "a": 0.003, "d": 0.12, "filter": ["low", 520], "vary": { "pitch": 0.2 } },
+        { "wave": "fold", "morph": 0.02, "gain": 0.264, "at": 0.03, "a": 0.006, "d": 0.12, "pitch": ["glide", 420, 900, 0.06], "vary": { "pitch": 0.35, "time": 0.3 } },
+        { "noise": "dust", "gain": 0.42, "at": 0.05, "a": 0.02, "d": 0.312, "wide": true, "rough": [30, 0.8], "filter": ["band", 4600, 0.7], "vary": { "pitch": 0.2, "time": 0.2 } },
+        { "noise": "white", "gain": 0.35, "at": 0.09, "a": 0.004, "d": 0.14, "wide": true, "rough": [45, 0.75], "filter": ["band", ["drop", 3400, 1300, 0.06], 0.7], "vary": { "pitch": 0.2 } },
+        { "noise": "pink", "gain": 0.4, "at": 0.09, "a": 0.003, "d": 0.1, "filter": ["low", 520], "vary": { "pitch": 0.2 } },
+        { "wave": "fold", "morph": 0.02, "gain": 0.11, "at": 0.12, "a": 0.006, "d": 0.1, "pitch": ["glide", 420, 900, 0.06], "vary": { "pitch": 0.35, "time": 0.3 } },
+        { "noise": "dust", "gain": 0.175, "at": 0.14, "a": 0.02, "d": 0.26, "wide": true, "rough": [30, 0.8], "filter": ["band", 4600, 0.7], "vary": { "pitch": 0.2, "time": 0.2 } }
+      ]
+    },
+    "slideLoopWater": {
+      "about": "Sliding through water (repeats)",
+      "seed": 404,
+      "level": -31,
+      "loop": 2,
+      "layers": [
+        { "noise": "white", "gain": 1, "d": 1, "wide": true, "rough": [28, 0.6], "filter": ["band", ["wobble", 2300, 600, 1.5, 0], 0.6] },
+        { "noise": "pink", "gain": 0.7, "d": 1, "filter": ["low", 520] }
+      ]
+    }
+  }
+}

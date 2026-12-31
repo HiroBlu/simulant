@@ -1,0 +1,81 @@
+{
+  "id": "waterfall",
+  "order": 41,
+  "name": "Waterfall",
+  "class": "decoration",
+  "about": "Falls 12 metres down a cliff. Stand it at the foot.",
+  "parts": [
+    { "id": "sheet", "type": "box", "tone": "falls", "pos": [0, 6, 0.35], "scale": [6.6, 12, 0.24] },
+    { "id": "strand-1", "type": "box", "tone": "falls", "pos": [-2.1, 5.9, 0.62], "scale": [1.7, 11.8, 0.2] },
+    { "id": "strand-2", "type": "box", "tone": "falls", "pos": [1.5, 5.8, 0.7], "scale": [2.3, 11.6, 0.2] },
+    { "id": "strand-3", "type": "box", "tone": "falls", "pos": [3.5, 5, 0.45], "scale": [0.7, 10, 0.2] },
+    { "id": "strand-4", "type": "box", "tone": "falls", "pos": [-3.6, 4.4, 0.42], "scale": [0.6, 8.8, 0.2] },
+    { "id": "lip", "type": "box", "tone": "water", "pos": [0, 12.02, -1.3], "scale": [6.6, 0.3, 3.8] },
+    { "id": "churn", "type": "box", "tone": "falls", "pos": [0, 0, 1.4], "scale": [8.4, 0.05, 3.2] },
+    { "id": "mist-1", "type": "leaves", "tone": "mist", "pos": [-2.7, 0.5, 1.5], "scale": [2.1, 1.68, 2.1], "seed": 1, "group": "mist-1" },
+    { "id": "mist-2", "type": "leaves", "tone": "mist", "pos": [-0.9, 0.5, 1.9], "scale": [2.6, 2.08, 2.6], "seed": 2, "group": "mist-2" },
+    { "id": "mist-3", "type": "leaves", "tone": "mist", "pos": [0.9, 0.5, 1.6], "scale": [2.3, 1.84, 2.3], "seed": 3, "group": "mist-3" },
+    { "id": "mist-4", "type": "leaves", "tone": "mist", "pos": [2.6, 0.5, 1.8], "scale": [2, 1.6, 2], "seed": 4, "group": "mist-4" },
+    { "id": "mist-5", "type": "leaves", "tone": "mist", "pos": [0.1, 0.5, 2.5], "scale": [1.7, 1.36, 1.7], "seed": 5, "group": "mist-5" }
+  ],
+  "solids": [],
+  "joints": {
+    "fall": { "at": [0, 2, 0.5], "hum": "falls", "reach": 4 },
+    "mist-1": { "at": [-2.7, 0.2, 1.5] },
+    "mist-2": { "at": [-0.9, 0.2, 1.9] },
+    "mist-3": { "at": [0.9, 0.2, 1.6] },
+    "mist-4": { "at": [2.6, 0.2, 1.8] },
+    "mist-5": { "at": [0.1, 0.2, 2.5] }
+  },
+  "clips": {
+    "idle": {
+      "length": 4,
+      "tracks": {
+        "mist-1": [
+          { "at": 0, "move": [0, 0, 0], "size": [0.11293, 0.11293, 0.11293], "ease": "linear" },
+          { "at": 1, "move": [0, 0.7, 0.225], "size": [0.90634, 0.90634, 0.90634], "ease": "linear" },
+          { "at": 2, "move": [0, 1.4, 0.45], "size": [1.19867, 1.19867, 1.19867], "ease": "linear" },
+          { "at": 3, "move": [0, 2.1, 0.675], "size": [0.8283, 0.8283, 0.8283], "ease": "linear" },
+          { "at": 3.98, "move": [0, 2.8, 0.9], "size": [0.02, 0.02, 0.02], "ease": "linear" },
+          { "at": 4, "move": [0, 0, 0], "size": [0.11293, 0.11293, 0.11293], "ease": "linear" }
+        ],
+        "mist-2": [
+          { "at": 0, "move": [0, 1.54, 0.495], "size": [1.1762, 1.1762, 1.1762], "ease": "linear" },
+          { "at": 0.8, "move": [0, 2.1, 0.675], "size": [0.8283, 0.8283, 0.8283], "ease": "linear" },
+          { "at": 1.78, "move": [0, 2.8, 0.9], "size": [0.02, 0.02, 0.02], "ease": "linear" },
+          { "at": 1.8, "move": [0, 0, 0], "size": [0.11293, 0.11293, 0.11293], "ease": "linear" },
+          { "at": 2.8, "move": [0, 0.7, 0.225], "size": [0.90634, 0.90634, 0.90634], "ease": "linear" },
+          { "at": 3.8, "move": [0, 1.4, 0.45], "size": [1.19867, 1.19867, 1.19867], "ease": "linear" },
+          { "at": 4, "move": [0, 1.54, 0.495], "size": [1.1762, 1.1762, 1.1762], "ease": "linear" }
+        ],
+        "mist-3": [
+          { "at": 0, "move": [0, 0.84, 0.27], "size": [1.01521, 1.01521, 1.01521], "ease": "linear" },
+          { "at": 0.8, "move": [0, 1.4, 0.45], "size": [1.19867, 1.19867, 1.19867], "ease": "linear" },
+          { "at": 1.8, "move": [0, 2.1, 0.675], "size": [0.8283, 0.8283, 0.8283], "ease": "linear" },
+          { "at": 2.78, "move": [0, 2.8, 0.9], "size": [0.02, 0.02, 0.02], "ease": "linear" },
+          { "at": 2.8, "move": [0, 0, 0], "size": [0.11293, 0.11293, 0.11293], "ease": "linear" },
+          { "at": 3.8, "move": [0, 0.7, 0.225], "size": [0.90634, 0.90634, 0.90634], "ease": "linear" },
+          { "at": 4, "move": [0, 0.84, 0.27], "size": [1.01521, 1.01521, 1.01521], "ease": "linear" }
+        ],
+        "mist-4": [
+          { "at": 0, "move": [0, 2.24, 0.72], "size": [0.68692, 0.68692, 0.68692], "ease": "linear" },
+          { "at": 0.78, "move": [0, 2.8, 0.9], "size": [0.02, 0.02, 0.02], "ease": "linear" },
+          { "at": 0.8, "move": [0, 0, 0], "size": [0.11293, 0.11293, 0.11293], "ease": "linear" },
+          { "at": 1.8, "move": [0, 0.7, 0.225], "size": [0.90634, 0.90634, 0.90634], "ease": "linear" },
+          { "at": 2.8, "move": [0, 1.4, 0.45], "size": [1.19867, 1.19867, 1.19867], "ease": "linear" },
+          { "at": 3.8, "move": [0, 2.1, 0.675], "size": [0.8283, 0.8283, 0.8283], "ease": "linear" },
+          { "at": 4, "move": [0, 2.24, 0.72], "size": [0.68692, 0.68692, 0.68692], "ease": "linear" }
+        ],
+        "mist-5": [
+          { "at": 0, "move": [0, 0.28, 0.09], "size": [0.46618, 0.46618, 0.46618], "ease": "linear" },
+          { "at": 0.6, "move": [0, 0.7, 0.225], "size": [0.90634, 0.90634, 0.90634], "ease": "linear" },
+          { "at": 1.6, "move": [0, 1.4, 0.45], "size": [1.19867, 1.19867, 1.19867], "ease": "linear" },
+          { "at": 2.6, "move": [0, 2.1, 0.675], "size": [0.8283, 0.8283, 0.8283], "ease": "linear" },
+          { "at": 3.58, "move": [0, 2.8, 0.9], "size": [0.02, 0.02, 0.02], "ease": "linear" },
+          { "at": 3.6, "move": [0, 0, 0], "size": [0.11293, 0.11293, 0.11293], "ease": "linear" },
+          { "at": 4, "move": [0, 0.28, 0.09], "size": [0.46618, 0.46618, 0.46618], "ease": "linear" }
+        ]
+      }
+    }
+  }
+}

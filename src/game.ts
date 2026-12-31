@@ -1,6 +1,7 @@
 import type { Vec } from "./body.ts";
 import { Arsenal, type WeaponEvent } from "./arsenal.ts";
 import { DIFFICULTY, FIGHT, HEALTH, PLAYER, SHIELD, STUN, type Difficulty, type EnemyKind } from "./config.ts";
+import { Bomb, type BombEvent } from "./bomb.ts";
 import { Drops, type DropEvent } from "./drops.ts";
 import { Wrecks, type WreckEvent } from "./wreck.ts";
 import { Enemy, type Zone } from "./enemy.ts";
@@ -52,6 +53,7 @@ export type GameEvent =
   | { type: "pickup"; slot: Slot } // slot: an ammo box from an enemy
   | DropEvent
   | WardEvent
+  | BombEvent
   /** A piece of a destroyed robot strikes the ground or a wall. */
   | WreckEvent
   /** A spider's sting or a stalker's blade: the player is slower for this long. */
@@ -75,6 +77,8 @@ export interface Input extends MoveInput, Partial<Record<AbilityId, boolean>> {
   /** Held to look down the sights. */
   aim: boolean;
   reload: boolean;
+  /** Held to plant a bomb. */
+  use?: boolean;
   /** Slot to switch to (0 primary, 1 secondary, 2 heavy), "last", "next", or null. */
   select: number | "last" | "next" | null;
 }
@@ -134,6 +138,7 @@ export class Game {
   readonly drops = new Drops(this);
   /** The dome of the ultimate while it stands, and how much of the next one is charged, from 0 to 1. */
   readonly dome = new Dome(this);
+  readonly bomb = new Bomb(this);
   get ward() { return this.dome.up; }
   set ward(w) { this.dome.up = w; }
   get charge() { return this.dome.charge; }
@@ -198,9 +203,11 @@ export class Game {
     this.player = new Player(this.walls, map.spawn);
     this.deck = map.platforms[0];
     const waiting = new Set(map.areas.flatMap((a) => a.opens.filter((id) => !a.shuts.includes(id))));
+    // What a bomb is for stands until then, also when there is nothing to win.
+    const targets = new Set(map.areas.flatMap((a) => (a.bomb ? a.opens.filter((id) => !a.shuts.includes(id)) : [])));
     for (const g of map.gates) {
       this.gates.set(g.id, { box: toBox(g), at: { x: g.x, y: g.y, z: g.z }, closed: false });
-      if (mode === "mission" && waiting.has(g.id)) this.setGate(g.id, true);
+      if (targets.has(g.id) || (mode === "mission" && waiting.has(g.id))) this.setGate(g.id, true);
     }
     this.steps = map.blocks.filter((b) => b.solid && b.id === "step").map(toBox);
     this.events.length = 0;
@@ -284,11 +291,14 @@ export class Game {
     this.player.update(dt, input);
     this.listen(dt);
     this.followPlayer(dt);
+    this.bomb.step(dt, input);
+    if (this.over) return;
     this.regenerate(dt);
     this.dome.step(dt, input);
-    // Both hands are on the edge while you climb.
-    if (this.player.climbing) this.arms.dropCharge();
-    const hands = this.player.climbing ? { ...input, ...HANDS_OFF } : input;
+    // Both hands are on the edge while you climb, or on the bomb while you plant it.
+    const busy = this.player.climbing || this.bomb.planting;
+    if (busy) this.arms.dropCharge();
+    const hands = busy ? { ...input, ...HANDS_OFF } : input;
     this.arms.step(dt, hands, { ...this.player.pos, y: this.player.pos.y + this.player.eye });
     this.drops.step(dt);
     this.wrecks.step(dt);
@@ -396,7 +406,7 @@ export class Game {
     const inside = map.areas.find(({ bounds: b }) => over(b, p.x, p.z, INSIDE) && p.y > b.top - 0.5 && p.y < b.top + 15) ?? null;
     if (inside && inside !== this.area) this.enter(inside);
     else if (this.area && !over(this.area.bounds, p.x, p.z)) this.enter(null);
-    if (inside && this.mode === "mission" && !this.cleared.has(inside.id)) this.startFight(inside);
+    if (inside && this.mode === "mission" && !this.cleared.has(inside.id) && !inside.bomb) this.startFight(inside);
   }
 
   private backToDeck() {
@@ -449,6 +459,7 @@ export class Game {
     this.fence(null);
     this.climbed.clear();
     this.dome.reset();
+    this.bomb.reset();
     this.health = HEALTH.max;
     this.shield = SHIELD.max;
     this.arms.refill();
@@ -481,6 +492,14 @@ export class Game {
       this.dome.reset();
       this.emit({ type: "lost" });
     }
+  }
+
+  /** An explosion that hurts but never kills: a percentage of full health. */
+  scorch(percent: number, from: Vec) {
+    const amount = Math.min(this.health - 1, (percent / 100) * HEALTH.max);
+    this.health -= amount;
+    this.sinceHurt = 0;
+    this.emit({ type: "hurt", from: { ...from }, amount, health: amount });
   }
 
   /** A blow that dazes the player. All enemies share the wait, so a pack can't keep the player slow. */
@@ -575,7 +594,7 @@ export class Game {
   }
 
   /** A boss takes its helpers and everything in the air down with it. */
-  private endHelp() {
+  endHelp() {
     this.queue = [];
     this.shots = [];
     this.mortars = [];
@@ -674,10 +693,12 @@ export class Game {
 
   // ---------- Fights ----------
 
-  private startFight(area: Area) {
-    // Drones that followed you up stay outside.
-    for (const e of this.enemies) this.emit({ type: "blink", at: { ...e.pos }, height: e.height });
-    this.enemies = [];
+  startFight(area: Area) {
+    // Drones that followed you up stay outside. Those around a bomb were there before.
+    if (!area.bomb) {
+      for (const e of this.enemies) this.emit({ type: "blink", at: { ...e.pos }, height: e.height });
+      this.enemies = [];
+    }
     this.fight = { area, wave: 0, timer: FIGHT.firstWave, time: 0, sent: 0, pressure: 0, dry: 0 };
     this.reach(this.map.checkpoints.findIndex((c) => c.id === area.id));
     for (const id of area.shuts) this.setGate(id, true);
@@ -692,6 +713,7 @@ export class Game {
     this.bringBack(fight.area, dt);
     this.press(fight, dt);
     this.supply(fight, dt);
+    if (fight.area.bomb) return;
     if (this.enemiesLeft > 0) return;
 
     const { boss, waves = [] } = fight.area;
@@ -763,7 +785,7 @@ export class Game {
     }
   }
 
-  private winFight(area: Area) {
+  winFight(area: Area) {
     this.fight = this.boss = null;
     this.outside.clear();
     this.cleared.add(area.id);
@@ -776,7 +798,7 @@ export class Game {
   }
 
   /** Enemies appear one after another. */
-  private send(squad: Squad) {
+  send(squad: Squad) {
     let n = 0;
     for (const [kind, count] of Object.entries(squad)) for (let i = 0; i < count; i++) this.queue.push({ kind, in: n++ * 0.35 });
   }

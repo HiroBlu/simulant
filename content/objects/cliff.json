@@ -1,0 +1,29 @@
+{
+  "id": "cliff",
+  "order": 42,
+  "name": "Cliff",
+  "class": "wall",
+  "about": "Columns of rock with moss on top, 8 metres wide. Its front is flat enough to stand in a row.",
+  "grid": 4,
+  "parts": [
+    { "id": "column-1", "type": "tube", "tone": "deep", "pos": [-3, 6.2, -1.155], "radiusBottom": 1.3333, "radiusTop": 1.3333, "height": 12.4, "segments": 6 },
+    { "id": "column-2", "type": "tube", "tone": "mid", "pos": [-1, 5.5, -1.65], "radiusBottom": 1.3333, "radiusTop": 1.3333, "height": 11, "segments": 6 },
+    { "id": "column-3", "type": "tube", "tone": "deep", "pos": [1, 6.7, -1.155], "radiusBottom": 1.3333, "radiusTop": 1.3333, "height": 13.4, "segments": 6 },
+    { "id": "column-4", "type": "tube", "tone": "deep", "pos": [3, 5.9, -1.65], "radiusBottom": 1.3333, "radiusTop": 1.3333, "height": 11.8, "segments": 6 },
+    { "id": "moss-1", "type": "tube", "tone": "leafA", "pos": [-3, 12.48, -1.155], "radiusBottom": 1.36, "radiusTop": 1.36, "height": 0.16, "segments": 6 },
+    { "id": "moss-2", "type": "tube", "tone": "leafA", "pos": [-1, 11.08, -1.65], "radiusBottom": 1.36, "radiusTop": 1.36, "height": 0.16, "segments": 6 },
+    { "id": "moss-3", "type": "tube", "tone": "leafA", "pos": [1, 13.48, -1.155], "radiusBottom": 1.36, "radiusTop": 1.36, "height": 0.16, "segments": 6 },
+    { "id": "moss-4", "type": "tube", "tone": "leafA", "pos": [3, 11.88, -1.65], "radiusBottom": 1.36, "radiusTop": 1.36, "height": 0.16, "segments": 6 },
+    { "id": "back-1", "type": "tube", "tone": "mid", "pos": [-3, 7.3, -3.46], "radiusBottom": 1.3333, "radiusTop": 1.3333, "height": 14.6, "segments": 6 },
+    { "id": "back-2", "type": "tube", "tone": "deep", "pos": [-1, 7.7, -3.96], "radiusBottom": 1.3333, "radiusTop": 1.3333, "height": 15.4, "segments": 6 },
+    { "id": "back-3", "type": "tube", "tone": "mid", "pos": [1, 6.9, -3.46], "radiusBottom": 1.3333, "radiusTop": 1.3333, "height": 13.8, "segments": 6 },
+    { "id": "back-4", "type": "tube", "tone": "deep", "pos": [3, 7.5, -3.96], "radiusBottom": 1.3333, "radiusTop": 1.3333, "height": 15, "segments": 6 },
+    { "id": "top-1", "type": "tube", "tone": "leafB", "pos": [-3, 14.68, -3.46], "radiusBottom": 1.36, "radiusTop": 1.36, "height": 0.16, "segments": 6 },
+    { "id": "top-2", "type": "tube", "tone": "leafA", "pos": [-1, 15.48, -3.96], "radiusBottom": 1.36, "radiusTop": 1.36, "height": 0.16, "segments": 6 },
+    { "id": "top-3", "type": "tube", "tone": "leafB", "pos": [1, 13.88, -3.46], "radiusBottom": 1.36, "radiusTop": 1.36, "height": 0.16, "segments": 6 },
+    { "id": "top-4", "type": "tube", "tone": "leafA", "pos": [3, 15.08, -3.96], "radiusBottom": 1.36, "radiusTop": 1.36, "height": 0.16, "segments": 6 }
+  ],
+  "solids": [
+    { "id": "rock", "pos": [0, 6, -2], "size": [8, 12, 4], "surface": "deep" }
+  ]
+}
