@@ -121,13 +121,14 @@
       ]
     },
     "dazed": {
-      "about": "You are stunned: a short burst of static, like a camera that loses its signal",
-      "takes": 4,
+      "about": "You are stunned: quiet static crackles for the two seconds it lasts, like a camera with a bad signal, and fades as you recover",
+      "takes": 3,
       "seed": 133,
-      "level": -23,
+      "level": -30,
       "layers": [
-        { "name": "Static", "noise": "white", "gain": 1, "a": 0.004, "h": 0.2, "d": 0.03, "wide": true, "drive": 1.5, "rough": [75, 0.85], "filter": ["band", 2100, 0.5], "vary": { "pitch": 0.06 } },
-        { "name": "Low static", "noise": "pink", "gain": 0.5, "a": 0.004, "h": 0.16, "d": 0.04, "wide": true, "rough": [40, 0.9], "filter": ["band", 650, 0.6], "vary": { "pitch": 0.06 } }
+        { "name": "Static", "noise": "white", "gain": 0.8, "a": 0.01, "h": 1.36, "d": 0.115, "wide": true, "rough": [38, 0.92], "filter": ["band", 1900, 0.5], "vary": { "pitch": 0.06 } },
+        { "name": "Crackle", "noise": "dust", "gain": 1, "a": 0.01, "h": 1.36, "d": 0.115, "wide": true, "rough": [16, 0.95], "filter": ["band", 2500, 0.6], "vary": { "pitch": 0.08 } },
+        { "name": "Low static", "noise": "pink", "gain": 0.4, "a": 0.01, "h": 1.36, "d": 0.115, "wide": true, "rough": [22, 0.9], "filter": ["band", 600, 0.6], "vary": { "pitch": 0.06 } }
       ]
     }
   }
