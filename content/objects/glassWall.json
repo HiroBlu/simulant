@@ -1,0 +1,8 @@
+{
+  "id": "glassWall",
+  "order": 7,
+  "name": "Glass wall",
+  "basedOn": "wall",
+  "parts": { "wall": { "tone": "glass" } },
+  "solids": { "wall": { "surface": "glass" } }
+}

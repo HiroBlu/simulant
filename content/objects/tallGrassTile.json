@@ -1,0 +1,7 @@
+{
+  "id": "tallGrassTile",
+  "order": 1,
+  "name": "Tall grass tile",
+  "basedOn": "grassTile",
+  "grass": { "grass": { "wind": 1, "height": [0.5, 0.95] } }
+}

@@ -1,0 +1,16 @@
+{
+  "id": "rock",
+  "order": 23,
+  "name": "Rock",
+  "class": "cover",
+  "parts": [
+    { "id": "block-1", "type": "box", "tone": "deep", "pos": [0, 1, 0], "scale": [2.8, 2, 2.4] },
+    { "id": "block-2", "type": "box", "tone": "mid", "pos": [1.5, 0.7, 0.6], "scale": [1.9, 1.4, 1.7] },
+    { "id": "block-3", "type": "box", "tone": "deep", "pos": [-1.3, 0.6, -0.4], "scale": [1.7, 1.2, 1.5] }
+  ],
+  "solids": [
+    { "id": "block-1", "pos": [0, 1, 0], "size": [2.8, 2, 2.4], "surface": "deep" },
+    { "id": "block-2", "pos": [1.5, 0.7, 0.6], "size": [1.9, 1.4, 1.7], "surface": "mid" },
+    { "id": "block-3", "pos": [-1.3, 0.6, -0.4], "size": [1.7, 1.2, 1.5], "surface": "deep" }
+  ]
+}

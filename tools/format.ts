@@ -20,7 +20,7 @@ function write(v: unknown, indent: string): string {
 /** Drops what is left at its normal value, and digits below a hundredth of a millimetre. */
 export function format(asset: object): string {
   const clean = JSON.parse(JSON.stringify(asset, round));
-  for (const p of clean.parts ?? []) {
+  for (const p of Array.isArray(clean.parts) ? clean.parts : []) {
     if (p.rot && !p.rot.some(Boolean)) delete p.rot;
     if (p.scale?.every((n: number) => n === 1)) delete p.scale;
     if (p.opacity === 1) delete p.opacity;

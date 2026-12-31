@@ -1,23 +1,27 @@
 import type { Game } from "./game.ts";
 import type { Tools } from "./main.ts";
-import { MAPS, readMap, type GameMap } from "./map.ts";
+import { MAPS, OBJECTS, readMap, readObjects, type GameMap } from "./map.ts";
 import { ENEMIES } from "./models.ts";
 import { WEAPONS, type WeaponId } from "./weapons.ts";
 
 // Only for playing from the source: any map by its file name (?map=arena), any weapon (?weapon=tilida), and a panel to try
-// things out with. On a test map it is always there. ?enemy=brute calls that one at the start. Add ?tools to get it on any other map. A build leaves this file out.
+// things out with. On a test map it is always there. ?enemy=brute calls that one at the start, and ?object=tree puts that in front of you. Add ?tools to get it on any other map. A build leaves this file out.
 
 const { files } = await (await fetch("/__editor/content")).json() as { files: Record<string, string> };
 const asked = new URLSearchParams(location.search);
 
-const all: Record<string, GameMap> = { ...MAPS };
+readObjects(Object.fromEntries(Object.entries(files).filter(([path]) => path.startsWith("objects/")).map(([path, text]) => [path.slice(8, -5), JSON.parse(text)])));
+const all: Record<string, GameMap> = { ...MAPS }, shown = asked.get("object");
 for (const [path, text] of Object.entries(files)) if (path.startsWith("maps/")) all[path.slice(5, -5)] ??= readMap(JSON.parse(text));
 
+let withObject: GameMap | null = null;
 export function chosenMap(): GameMap | null {
   const id = asked.get("map");
   if (!id) return null;
   if (!all[id]) throw new Error(`There is no map "${id}" in content/maps. There is ${Object.keys(all).join(", ")}.`);
-  return all[id];
+  if (!shown || !OBJECTS[shown]) return all[id];
+  const file = JSON.parse(files[`maps/${id}.json`]), { x, y, z } = file.spawn;
+  return (withObject ??= readMap({ ...file, objects: [...file.objects, { id: "shown", object: shown, x, y, z: z - 9 }] }));
 }
 
 const weapon = asked.get("weapon") as WeaponId | null;
@@ -33,6 +37,7 @@ class Playtest {
   safe = false;
   endless = false;
   slow = false;
+  shut = false;
   /** Called once the game runs. */
   first = asked.get("enemy");
   /** Damage dealt lately, for the readout: when, and how much. */
@@ -45,6 +50,7 @@ class Playtest {
 
   watch(game: Game) {
     this.game = game;
+    this.shut = false;
     this.hits = [];
     this.left.clear();
   }
@@ -120,6 +126,7 @@ if (testing) {
     { key: "KeyL", words: () => "Slow motion", on: () => play.slow, act: () => { play.slow = !play.slow; } },
     { key: "KeyU", words: () => "Fill ultimate", act: () => { if (play.game) play.game.charge = 1; } },
     { key: "KeyJ", words: () => "One of each", act: () => play.everyone() },
+    ...(chosenMap()?.gates.length ? [{ key: "KeyG", words: () => "Doors shut", on: () => play.shut, act: () => { play.shut = !play.shut; for (const g of play.game?.map.gates ?? []) play.game!.setGate(g.id, play.shut); } }] : []),
     { key: "KeyK", words: () => "Clear", act: () => play.clear() },
   ];
   const kinds = Object.keys(ENEMIES);

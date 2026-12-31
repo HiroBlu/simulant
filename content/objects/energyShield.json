@@ -1,0 +1,8 @@
+{
+  "id": "energyShield",
+  "order": 11,
+  "name": "Energy shield",
+  "basedOn": "door",
+  "about": "A curtain of light. You can see through it, but nothing gets past.",
+  "parts": { "panel": { "tone": "energy" } }
+}

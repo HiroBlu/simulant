@@ -2,7 +2,9 @@ import { ABILITY_FILE, ENEMY_FILES, PLAYER_FILE } from "../content/index.ts";
 import { prepare } from "../src/combatView.ts";
 import { FACTIONS } from "../src/factions.ts";
 import { GUNS, readGun } from "../src/gunModels.ts";
+import { OBJECTS } from "../src/map.ts";
 import { ENEMIES, rereadEnemies } from "../src/models.ts";
+import { MapObject } from "../src/objects.ts";
 import { BANK, type Sound, type SoundFile, type SoundId } from "../src/sound/bank.ts";
 import { Mixer } from "../src/sound/mixer.ts";
 import recordings from "../src/sound/samples/reloads.mp3?inline";
@@ -50,6 +52,8 @@ export function refresh(paths: Path[]) {
       if (!file) { delete WEAPONS[id]; delete GUNS[id]; continue; }
       (WEAPONS as Record<string, unknown>)[id] = readWeapon(structuredClone(file));
       (GUNS as Record<string, unknown>)[id] = readGun(structuredClone(file));
+    } else if (kind === "objects") {
+      if (file) OBJECTS[id] = new MapObject(structuredClone(file)); else delete OBJECTS[id];
     } else if (kind === "factions") {
       if (file) FACTIONS[id] = structuredClone(file) as never; else delete FACTIONS[id];
       redo.add("*");

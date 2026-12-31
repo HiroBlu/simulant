@@ -1,0 +1,15 @@
+{
+  "id": "tallTree",
+  "order": 14,
+  "name": "Tall tree",
+  "basedOn": "tree",
+  "about": "The same tree with a longer trunk and narrow plates.",
+  "parts": {
+    "trunk": { "pos": [0, 4.4, 0], "height": 9 },
+    "leaves-1": { "pos": [0, 5.6, 0], "scale": [0.8, 1, 0.8] },
+    "leaves-2": { "pos": [0.15, 7, -0.12], "scale": [0.8, 1, 0.8] },
+    "leaves-3": { "pos": [-0.16, 8.4, 0.14], "scale": [0.8, 1, 0.8] }
+  },
+  "solids": { "trunk": { "pos": [0, 2.6, 0], "size": [0.4, 5.2, 0.4] } },
+  "joints": { "low": { "at": [0, 5.6, 0] }, "middle": { "at": [0, 7, 0] }, "top": { "at": [0, 8.4, 0] } }
+}

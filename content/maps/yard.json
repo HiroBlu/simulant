@@ -1,0 +1,57 @@
+{
+  "id": "yard",
+  "order": 2,
+  "test": true,
+  "name": "Object yard",
+  "about": "A small yard built only from objects: tiles, walls, doors, trees, a wind turbine and solar panels. A good place to try your own.",
+  "goal": "Look around",
+  "spawn": { "x": 0, "y": 0, "z": 15, "yaw": 0 },
+  "fall": { "below": 10, "damagePct": 20 },
+  "checkpoints": [
+    { "id": "start", "x": 0, "y": 0, "z": 15, "yaw": 0 }
+  ],
+  "platforms": [
+    { "id": "yard", "x0": -20, "x1": 20, "z0": -20, "z1": 20, "top": 0 }
+  ],
+  "areas": [
+    { "id": "yard", "name": "yard", "shuts": [], "opens": [], "bounds": { "id": "yard", "x0": -19, "x1": 19, "z0": -19, "z1": 19, "top": 0 }, "ground": [[0, -14], [-6, -2], [6, -2]], "air": [[0, 6, -10]], "perches": [] }
+  ],
+  "climbDrones": [],
+  "objects": [
+    { "object": "stoneTile", "x": 0, "y": 0, "z": 0, "scale": [2, 1, 10] },
+    { "object": "grassTile", "x": -12, "y": 0, "z": 0, "scale": [4, 1, 10] },
+    { "object": "metalTile", "x": 12, "y": 0, "z": 10, "scale": [4, 1, 5] },
+    { "object": "grassTile", "x": 12, "y": 0, "z": -10, "scale": [4, 1, 5] },
+    { "object": "wall", "x": 0, "y": 0, "z": -20, "scale": [10, 1, 1] },
+    { "object": "wall", "x": 0, "y": 0, "z": 20, "scale": [10, 1, 1] },
+    { "object": "wall", "x": -20, "y": 0, "z": 0, "rot": [0, 90, 0], "scale": [10, 1, 1] },
+    { "object": "wall", "x": 20, "y": 0, "z": 0, "rot": [0, 90, 0], "scale": [10, 1, 1] },
+    { "id": "gate", "object": "door", "x": 0, "y": 0, "z": -6 },
+    { "object": "wall", "x": 4.5, "y": 0, "z": -6 },
+    { "object": "wall", "x": -4.5, "y": 0, "z": -6 },
+    { "object": "windowWall", "x": 8.5, "y": 0, "z": -6 },
+    { "object": "glassWall", "x": -8.5, "y": 0, "z": -6 },
+    { "object": "wall", "x": 12.5, "y": 0, "z": -6 },
+    { "object": "wall", "x": -12.5, "y": 0, "z": -6 },
+    { "object": "wall", "x": 17.25, "y": 0, "z": -6, "scale": [1.375, 1, 1] },
+    { "object": "wall", "x": -17.25, "y": 0, "z": -6, "scale": [1.375, 1, 1] },
+    { "object": "windTurbine", "x": -13, "y": 0, "z": -14, "rot": [0, 20, 0] },
+    { "object": "solarPanel", "x": 12, "y": 0, "z": -12, "rot": [0, 180, 0] },
+    { "object": "solarPanel", "x": 16.5, "y": 0, "z": -12, "rot": [0, 180, 0] },
+    { "object": "tree", "x": -14, "y": 0, "z": 4, "rot": [0, 30, 0] },
+    { "object": "tallTree", "x": -9, "y": 0, "z": -13, "rot": [0, 80, 0] },
+    { "object": "roundTree", "x": -9, "y": 0, "z": 9 },
+    { "object": "tree", "x": 7, "y": 0, "z": -16, "rot": [0, 200, 0], "scale": [0.8, 0.8, 0.8] },
+    { "object": "bush", "x": -16, "y": 0, "z": 9, "rot": [0, 15, 0] },
+    { "object": "lowBush", "x": -11, "y": 0, "z": 1, "rot": [0, 60, 0] },
+    { "object": "bush", "x": -6.5, "y": 0, "z": -10, "rot": [0, 140, 0] },
+    { "object": "cover", "x": 10, "y": 0, "z": 2 },
+    { "object": "glassCover", "x": -7, "y": 0, "z": 14, "rot": [0, 90, 0] },
+    { "object": "lowWall", "x": 7, "y": 0, "z": 8, "rot": [0, 90, 0] },
+    { "object": "stairs", "x": 14, "y": 0, "z": 9 },
+    { "object": "metalTile", "x": 14, "y": 2, "z": 5 },
+    { "id": "shield", "object": "energyShield", "x": 14, "y": 0, "z": 14 }
+  ],
+  "blocks": [],
+  "grass": []
+}

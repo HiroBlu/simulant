@@ -1,0 +1,27 @@
+{
+  "id": "stairs",
+  "order": 5,
+  "name": "Stairs",
+  "class": "ground",
+  "about": "Two metres up. Enemies can use them too.",
+  "parts": [
+    { "id": "step-1", "type": "box", "tone": "mid", "pos": [0, 0.125, 1.75], "scale": [4, 0.25, 0.5] },
+    { "id": "step-2", "type": "box", "tone": "mid", "pos": [0, 0.25, 1.25], "scale": [4, 0.5, 0.5] },
+    { "id": "step-3", "type": "box", "tone": "mid", "pos": [0, 0.375, 0.75], "scale": [4, 0.75, 0.5] },
+    { "id": "step-4", "type": "box", "tone": "mid", "pos": [0, 0.5, 0.25], "scale": [4, 1, 0.5] },
+    { "id": "step-5", "type": "box", "tone": "mid", "pos": [0, 0.625, -0.25], "scale": [4, 1.25, 0.5] },
+    { "id": "step-6", "type": "box", "tone": "mid", "pos": [0, 0.75, -0.75], "scale": [4, 1.5, 0.5] },
+    { "id": "step-7", "type": "box", "tone": "mid", "pos": [0, 0.875, -1.25], "scale": [4, 1.75, 0.5] },
+    { "id": "step-8", "type": "box", "tone": "mid", "pos": [0, 1, -1.75], "scale": [4, 2, 0.5] }
+  ],
+  "solids": [
+    { "id": "step-1", "pos": [0, 0.125, 1.75], "size": [4, 0.25, 0.5], "surface": "mid", "step": true },
+    { "id": "step-2", "pos": [0, 0.25, 1.25], "size": [4, 0.5, 0.5], "surface": "mid", "step": true },
+    { "id": "step-3", "pos": [0, 0.375, 0.75], "size": [4, 0.75, 0.5], "surface": "mid", "step": true },
+    { "id": "step-4", "pos": [0, 0.5, 0.25], "size": [4, 1, 0.5], "surface": "mid", "step": true },
+    { "id": "step-5", "pos": [0, 0.625, -0.25], "size": [4, 1.25, 0.5], "surface": "mid", "step": true },
+    { "id": "step-6", "pos": [0, 0.75, -0.75], "size": [4, 1.5, 0.5], "surface": "mid", "step": true },
+    { "id": "step-7", "pos": [0, 0.875, -1.25], "size": [4, 1.75, 0.5], "surface": "mid", "step": true },
+    { "id": "step-8", "pos": [0, 1, -1.75], "size": [4, 2, 0.5], "surface": "mid", "step": true }
+  ]
+}

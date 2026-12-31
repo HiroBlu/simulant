@@ -1,0 +1,11 @@
+{
+  "id": "needle",
+  "order": 38,
+  "name": "Glass needle",
+  "class": "decoration",
+  "parts": [
+    { "id": "stone-1", "type": "octahedron", "scale": [5, 34, 5], "tone": "glass", "pos": [0, 0, 0], "group": "wheel" }
+  ],
+  "joints": { "wheel": { "at": [0, 0, 0], "spin": 10, "axis": "y" } },
+  "solids": []
+}

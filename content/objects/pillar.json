@@ -1,0 +1,18 @@
+{
+  "id": "pillar",
+  "order": 24,
+  "name": "Pillar",
+  "class": "decoration",
+  "parts": [
+    { "id": "block-1", "type": "box", "tone": "deep", "pos": [0, 0.4, 0], "scale": [2.4, 0.8, 2.4] },
+    { "id": "block-2", "type": "box", "tone": "base", "pos": [0, 4.4, 0], "scale": [1.5, 7.2, 1.5] },
+    { "id": "block-3", "type": "box", "tone": "green", "pos": [0, 8.2, 0], "scale": [2.1, 0.45, 2.1] },
+    { "id": "block-4", "type": "box", "tone": "mid", "pos": [0, 8.8, 0], "scale": [2.5, 0.75, 2.5] }
+  ],
+  "solids": [
+    { "id": "block-1", "pos": [0, 0.4, 0], "size": [2.4, 0.8, 2.4], "surface": "deep" },
+    { "id": "block-2", "pos": [0, 4.4, 0], "size": [1.5, 7.2, 1.5], "surface": "base" },
+    { "id": "block-3", "pos": [0, 8.2, 0], "size": [2.1, 0.45, 2.1], "surface": "green" },
+    { "id": "block-4", "pos": [0, 8.8, 0], "size": [2.5, 0.75, 2.5], "surface": "mid" }
+  ]
+}

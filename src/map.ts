@@ -5,8 +5,9 @@ import type { SoundId } from "./sound/bank.ts";
 import type { Mood } from "./sound/music.ts";
 import type { Scene, Soundscape } from "./audio.ts";
 import type { EnemyKind } from "./config.ts";
-import { MAP_FILES } from "../content/index.ts";
-import { FORMATIONS } from "./formations.ts";
+import { MAP_FILES, OBJECT_FILES } from "../content/index.ts";
+import { MapObject, placeObjects, type Machine, type ObjectFile, type Placed, type Placement } from "./objects.ts";
+import { expand } from "./variants.ts";
 
 export type Role = "base" | "mid" | "deep" | "mullion" | "glass" | "green" | "leafA" | "leafB" | "leafC"
   /** Around doors only. */
@@ -20,7 +21,7 @@ export interface Block {
   role: Role;
   /** Thin trim has no collision. */
   solid: boolean;
-  /** Only collides. A shape is drawn in its place. */
+  /** Only collides. A shape or an object is drawn in its place. */
   hidden?: boolean;
 }
 
@@ -46,32 +47,13 @@ type Spot = [number, number, number];
 
 /** A floor by its extents and the height of its surface. */
 export interface Deck { id: string; x0: number; x1: number; z0: number; z1: number; top: number }
-/** A solid panel that opens and closes: a door, or an energy shield. */
-export interface Gate { id: string; kind: "door" | "energyShield"; x: number; y: number; z: number; w: number; h: number; d: number; /** Drawn around the opening. */ frame?: Shape[] }
+/** The part of an object that opens and closes, such as a door or an energy shield. */
+export interface Gate { id: string; x: number; y: number; z: number; w: number; h: number; d: number }
 export interface Checkpoint { id: string; x: number; y: number; z: number; yaw: number }
-/** Its trunk is solid when the file says how high that is. */
-export interface Tree { x: number; y: number; z: number; height: number; trunk?: number; crownWidth?: number; crown?: "discs" }
-/** Grass on a rectangle around x, z. Wind is how far it sways, clear is a bare circle, and height is the shortest and tallest tuft in metres. */
-export interface Bed { x: number; y: number; z: number; w: number; d: number; wind?: number; height?: [number, number]; clear?: { x: number; z: number; r: number } }
+/** Grass on a rectangle around x, z. Wind is how far it sways, clear is a bare circle, height is the shortest and tallest tuft in metres, and turn is in radians. */
+export interface Bed { x: number; y: number; z: number; w: number; d: number; wind?: number; height?: [number, number]; clear?: { x: number; z: number; r: number }; turn?: number }
 /** The names enemies have in the design files. */
 export type Squad = Record<EnemyKind, number>;
-
-/** Machinery that never stops turning about its own upright axis. Nothing in the game collides with it. */
-export interface Machine {
-  id: string;
-  x: number;
-  y: number;
-  z: number;
-  /** Tilt in degrees. */
-  rot: [number, number, number];
-  /** Degrees per second. */
-  speed: number;
-  hum: "small" | "large" | "none";
-  /** How far it stretches from its middle, in metres. */
-  reach: number;
-  /** Placed relative to the machine. */
-  parts: Shape[];
-}
 
 /** What happens when a fight takes too long. Seconds from its start. */
 export interface Pressure {
@@ -110,11 +92,14 @@ export interface Area {
   climbs?: Climb[];
 }
 
+/** Whether a point is over a bed of grass, however that is turned. */
+export function overBed(b: { x: number; z: number; w: number; d: number; turn?: number; clear?: { x: number; z: number; r: number } }, x: number, z: number): boolean {
+  const dx = x - b.x, dz = z - b.z, c = Math.cos(b.turn ?? 0), s = Math.sin(b.turn ?? 0);
+  return Math.abs(dx * c - dz * s) <= b.w / 2 && Math.abs(dx * s + dz * c) <= b.d / 2 && !(b.clear && Math.hypot(x - b.clear.x, z - b.clear.z) < b.clear.r);
+}
+
 /** An upright flat side of a solid block. x, z is the middle of the face at its foot, nx, nz points out of it, w is how wide it can be used and y0 to y1 how high. */
 export interface Climb { x: number; z: number; nx: number; nz: number; w: number; y0: number; y1: number }
-
-/** Rocks, pillars and cover that are placed as one object. `scale` stretches them. */
-export interface Formation { id: string; preset: keyof typeof FORMATIONS; x: number; y: number; z: number; scale: Spot }
 
 export interface GameMap {
   /** For trying things out: no fights, and never part of the published game. */
@@ -138,10 +123,12 @@ export interface GameMap {
   platforms: Deck[];
   gates: Gate[];
   blocks: Block[];
-  trees: Tree[];
+  /** Everything that stands in the map as an object of its own. */
+  objects: Placed[];
   grass: Bed[];
   shapes?: Shape[];
-  machines?: Machine[];
+  /** Machinery of its objects, for the sound. */
+  machines: Machine[];
   terrain?: Terrain;
   /** The way out of a deck: x, z, then the direction. */
   exits?: Record<string, [number, number, number, number]>;
@@ -150,15 +137,21 @@ export interface GameMap {
   climbDrones: { on: string; at: Spot[]; kind?: EnemyKind }[];
 }
 
-const TRUNK = 0.4;
-/** Makes a map file ready to play: trees get their solid trunks, and formations turn into blocks. */
+/** Every object by its id. The editor and test maps add to it. */
+export const OBJECTS: Record<string, MapObject> = {};
+/** Reads object files, those that are based on others too. */
+export function readObjects(files: Record<string, object>) {
+  for (const [id, file] of Object.entries(files)) OBJECTS[id] = new MapObject(expand(file, files) as ObjectFile);
+}
+readObjects(OBJECT_FILES);
+
+/** Makes a map file ready to play: its objects bring their solid boxes, doors, grass and machinery. */
 export function readMap(file: object): GameMap {
-  const { trees, formations = [], blocks, ...map } = file as GameMap & { formations?: Formation[] };
-  const trunks = trees.filter((t) => t.trunk).map(({ x, y, z, trunk: h = 0 }): Block =>
-    ({ id: "trunk", x, y: Math.round((y + h / 2) * 1000) / 1000, z, w: TRUNK, h, d: TRUNK, role: "deep", solid: true }));
-  const placed = formations.flatMap(({ id, preset, x, y, z, scale: [a, b, c] }) => FORMATIONS[preset].map(([dx, dy, dz, w, h, d, role]): Block =>
-    ({ id, x: x + dx * a, y: y + dy * b, z: z + dz * c, w: w * a, h: h * b, d: d * c, role, solid: true })));
-  return { ...map, trees, blocks: [...blocks, ...trunks, ...placed] };
+  const { objects: list = [], ...map } = file as Omit<GameMap, "objects"> & { objects?: Placement[] }, objects = placeObjects(list, OBJECTS);
+  return {
+    ...map, objects, blocks: [...map.blocks, ...objects.flatMap((o) => o.blocks)], grass: [...map.grass, ...objects.flatMap((o) => o.beds)],
+    gates: objects.flatMap((o) => o.gate ?? []), machines: objects.flatMap((o) => o.machines),
+  };
 }
 
 /** The maps that can be played, by the name of their file. */

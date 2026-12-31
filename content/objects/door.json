@@ -1,0 +1,15 @@
+{
+  "id": "door",
+  "order": 10,
+  "name": "Door",
+  "class": "door",
+  "about": "One green panel that goes down into the floor. A fight can shut it.",
+  "parts": [
+    { "id": "panel", "type": "box", "tone": "door", "pos": [0, 2, 0], "scale": [5, 4, 0.4], "group": "panel" }
+  ],
+  "solids": [
+    { "id": "panel", "pos": [0, 2, 0], "size": [5, 4, 0.4], "surface": "mid", "gate": true }
+  ],
+  "joints": { "panel": { "at": [0, 0, 0] } },
+  "clips": { "open": { "length": 0.35, "tracks": { "panel": [{ "at": 0 }, { "at": 0.35, "size": [1, 0.001, 1], "ease": "linear" }] } } }
+}

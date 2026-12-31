@@ -51,6 +51,8 @@ export abstract class Tab {
   get timeline(): Timeline | null { return null; }
   /** Over the picture, such as a crosshair. */
   over(): HTMLElement | null { return null; }
+  /** A key was pressed. True when that was for this tab. */
+  key(_e: KeyboardEvent): boolean { return false; }
   /** Where the game starts to try it out. */
   abstract play(): string;
 }

@@ -1,0 +1,20 @@
+{
+  "id": "halo",
+  "order": 28,
+  "name": "Halo",
+  "class": "decoration",
+  "parts": [
+    { "id": "ring-1", "type": "hoop", "around": 13, "thick": 0.6, "segments": 8, "tone": "mid", "pos": [0, 0, 0], "group": "wheel" },
+    { "id": "ring-2", "type": "hoop", "around": 9, "thick": 0.25, "segments": 8, "tone": "green", "pos": [0, 0, 0], "group": "wheel" },
+    { "id": "arm-3", "type": "taper", "foot": [0.6, 1], "head": [0.3, 0.5], "height": 4, "tone": "base", "pos": [11, 0, 0], "rot": [0, 0, -1.5708], "group": "wheel" },
+    { "id": "arm-4", "type": "taper", "foot": [0.6, 1], "head": [0.3, 0.5], "height": 4, "tone": "base", "pos": [0, 0, -11], "rot": [-1.5708, 1.5708, 0], "group": "wheel" },
+    { "id": "arm-5", "type": "taper", "foot": [0.6, 1], "head": [0.3, 0.5], "height": 4, "tone": "base", "pos": [-11, 0, 0], "rot": [-3.14159, 0, 1.5708], "group": "wheel" },
+    { "id": "arm-6", "type": "taper", "foot": [0.6, 1], "head": [0.3, 0.5], "height": 4, "tone": "base", "pos": [0, 0, 11], "rot": [1.5708, -1.5708, 0], "group": "wheel" },
+    { "id": "stone-7", "type": "octahedron", "scale": [1.6, 7, 1.6], "tone": "deep", "pos": [14.5, 0, 0], "group": "wheel" },
+    { "id": "stone-8", "type": "octahedron", "scale": [1.6, 7, 1.6], "tone": "deep", "pos": [0, 0, 14.5], "group": "wheel" },
+    { "id": "stone-9", "type": "octahedron", "scale": [1.6, 7, 1.6], "tone": "deep", "pos": [-14.5, 0, 0], "group": "wheel" },
+    { "id": "stone-10", "type": "octahedron", "scale": [1.6, 7, 1.6], "tone": "deep", "pos": [0, 0, -14.5], "group": "wheel" }
+  ],
+  "joints": { "wheel": { "at": [0, 0, 0], "spin": 8, "axis": "y", "hum": "large", "reach": 15.3 } },
+  "solids": []
+}

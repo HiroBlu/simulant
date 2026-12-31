@@ -1,0 +1,18 @@
+{
+  "id": "shortTurbine",
+  "order": 19,
+  "name": "Short wind turbine",
+  "basedOn": "windTurbine",
+  "about": "For roofs and pillars.",
+  "parts": {
+    "mast": { "pos": [0, 2, 0], "radiusBottom": 0.45, "height": 4 },
+    "house": { "pos": [0, 4.4, -0.1] },
+    "stripe": { "pos": [0, 4.4, 0.3] },
+    "hub": { "pos": [0, 4.4, -1.2] },
+    "blade-1": { "pos": [0, 6.8, -1.15], "height": 3.6 },
+    "blade-2": { "pos": [-2.07846, 3.2, -1.15], "height": 3.6 },
+    "blade-3": { "pos": [2.07846, 3.2, -1.15], "height": 3.6 }
+  },
+  "solids": { "mast": null },
+  "joints": { "rotor": { "at": [0, 4.4, -1.2], "spin": 40, "reach": 5 } }
+}

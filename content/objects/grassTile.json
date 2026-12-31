@@ -1,0 +1,17 @@
+{
+  "id": "grassTile",
+  "order": 0,
+  "name": "Grass tile",
+  "class": "ground",
+  "about": "Ground with grass that bends in the wind.",
+  "grid": 4,
+  "parts": [
+    { "id": "slab", "type": "box", "tone": "deep", "pos": [0, -0.25, 0], "scale": [4, 0.5, 4] }
+  ],
+  "solids": [
+    { "id": "slab", "pos": [0, -0.25, 0], "size": [4, 0.5, 4], "surface": "base" }
+  ],
+  "grass": [
+    { "id": "grass", "pos": [0, 0, 0], "size": [4, 4], "wind": 0.7, "height": [0.28, 0.6] }
+  ]
+}

@@ -25,9 +25,23 @@ export interface View {
   /** Height of the grid. */
   floor?: number;
   tick?(dt: number, camera: THREE.PerspectiveCamera): void;
+  /** What the mouse finds when something is placed, and the height it is placed at where there is nothing. */
+  ground?: THREE.Object3D;
+  level?: number;
   /** Draws everything itself, as for the view through the eyes of the player. */
   render?(renderer: THREE.WebGLRenderer, wide: number, high: number): void;
 }
+
+/** Things stand on what faces up, not on the side of a wall. */
+function up(h: THREE.Intersection): boolean {
+  if (!h.face) return false;
+  const all = h.object.matrixWorld.clone();
+  if (h.instanceId !== undefined) { const own = new THREE.Matrix4(); (h.object as THREE.InstancedMesh).getMatrixAt(h.instanceId, own); all.multiply(own); }
+  return h.face.normal.clone().transformDirection(all).y > 0.5;
+}
+
+/** Something that follows the mouse until it is put down. */
+export interface Placing { ghost: THREE.Object3D; move(at: THREE.Vector3): void; drop(): void }
 
 const ACCENT = "#00a868";
 const edges = new THREE.LineBasicMaterial({ color: ACCENT, depthTest: false, transparent: true });
@@ -71,12 +85,39 @@ export class Stage {
     this.gizmo.addEventListener("objectChange", () => this.carry());
     let down = { x: 0, y: 0 };
     domElement.addEventListener("pointerdown", (e) => { down = { x: e.clientX, y: e.clientY }; domElement.focus({ preventScroll: true }); });
-    domElement.addEventListener("pointerup", (e) => { if (e.button === 0 && !this.dragged && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 4) this.pick(e); this.dragged = false; });
+    domElement.addEventListener("pointerup", (e) => { if (e.button === 0 && !this.dragged && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 4) { if (this.placing) { this.aim = e; this.point(); this.placing.drop(); } else this.pick(e); } this.dragged = false; });
+    domElement.addEventListener("pointermove", (e) => { if (this.placing && !e.buttons) this.aim = e; });
     new ResizeObserver(() => this.resize()).observe(box);
     this.resize();
     requestAnimationFrame(this.frame);
   }
   private dragged = false;
+  private placing: Placing | null = null;
+  private aim: PointerEvent | null = null;
+
+  /** Lets something follow the mouse over the ground. Each click puts one down. Null ends it. */
+  place(p: Placing | null) {
+    this.placing?.ghost.removeFromParent();
+    this.placing = p;
+    this.aim = null;
+    if (!p) return;
+    p.ghost.visible = false;
+    this.scene.add(p.ghost);
+  }
+  private ray(e: PointerEvent) {
+    const r = this.renderer.domElement.getBoundingClientRect(), ray = new THREE.Raycaster();
+    ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), this.camera);
+    ray.params.Line.threshold = 0;
+    return ray;
+  }
+  private point() {
+    if (!this.aim || !this.placing || !this.view) return;
+    const ray = this.ray(this.aim), hit = this.view.ground && ray.intersectObject(this.view.ground, true).find((h) => (h.object as THREE.Mesh).isMesh && up(h));
+    const at = hit?.point ?? ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -(this.view.level ?? 0)), new THREE.Vector3());
+    this.aim = null;
+    this.placing.ghost.visible = !!at;
+    if (at) this.placing.move(at);
+  }
 
   private resize() {
     const { clientWidth: w, clientHeight: h } = this.box;
@@ -197,9 +238,7 @@ export class Stage {
 
   private pick(e: PointerEvent) {
     if (!this.view || this.view.render) return;
-    const r = this.renderer.domElement.getBoundingClientRect(), ray = new THREE.Raycaster();
-    ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), this.camera);
-    ray.params.Line.threshold = 0;
+    const ray = this.ray(e);
     let best: { key: string; at: number } | null = null;
     for (const { key, object } of this.view.items) {
       if (object.userData.hidden) continue;
@@ -231,6 +270,7 @@ export class Stage {
     this.last = now;
     if (!view || !this.box.clientWidth) return;
     view.tick?.(dt, this.camera);
+    this.point();
     renderer.clear();
     if (view.render) return view.render(renderer, this.box.clientWidth, this.box.clientHeight);
     this.orbit.update();

@@ -1,3 +1,4 @@
+import { overBed } from "./map.ts";
 import { ABILITIES, type AbilityId } from "./abilities/files.ts";
 import { FACTIONS, type Moment, type Voice } from "./factions.ts";
 import { ENEMIES } from "./models.ts";
@@ -76,13 +77,13 @@ export interface World {
 export interface Machine extends Place { id: string; speed: number; reach: number; hum: string }
 
 interface Block extends Place { w: number; h: number; d: number; role: string; solid: boolean }
-interface Bed extends Place { w: number; d: number; clear?: { x: number; z: number; r: number } }
+interface Bed extends Place { w: number; d: number; clear?: { x: number; z: number; r: number }; turn?: number }
 type Surface = "Stone" | "Grass" | "Metal" | "Glass";
 /** What is under a foot. Floors that hang in the air, stairs and machinery are metal, and floors on the ground are stone. */
 export function surfaceAt({ x, y, z }: Place, map: World["map"]): Surface | null {
   if (!map?.blocks) return null;
   const over = (b: { x: number; z: number; w: number; d: number }, edge: number) => Math.abs(x - b.x) <= b.w / 2 + edge && Math.abs(z - b.z) <= b.d / 2 + edge;
-  if (map.grass?.some((g) => Math.abs(y - g.y) < 0.3 && over(g, 0) && !(g.clear && Math.hypot(x - g.clear.x, z - g.clear.z) < g.clear.r))) {
+  if (map.grass?.some((g) => Math.abs(y - g.y) < 0.3 && overBed(g, x, z))) {
     return "Grass";
   }
   const under = (edge: number) => map.blocks!.find((b) => b.solid && Math.abs(y - b.y - b.h / 2) < 0.3 && over(b, edge));

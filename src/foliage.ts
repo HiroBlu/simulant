@@ -1,81 +1,12 @@
 import * as THREE from "three";
-import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import type { Bed, Role, Tree } from "./map.ts";
+import type { Bed } from "./map.ts";
 import type { Palette } from "./palettes.ts";
+import { dice } from "./shapes.ts";
 
 /** Grass tufts on each square metre: in planters, and on open fields. */
 const DENSITY = 14, FIELD_DENSITY = 11;
 /** Fields are drawn in squares of this size, and with fewer tufts far away. */
 const TILE = 13;
-
-/** The same "random" numbers every time, so plants never move between visits. */
-function dice(seed: number) {
-  return () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-}
-
-/** A squashed ball of leaves with uneven flat faces. */
-function clump(random: () => number, radius: number, squash: number): THREE.BufferGeometry {
-  const g = new THREE.IcosahedronGeometry(radius, 1);
-  const p = g.attributes.position, moved = new Map<string, number>();
-  for (let i = 0; i < p.count; i++) {
-    // Corners shared by several faces must move together.
-    const key = [p.getX(i), p.getY(i), p.getZ(i)].map((v) => v.toFixed(3)).join();
-    const k = moved.get(key) ?? 0.8 + random() * 0.35;
-    moved.set(key, k);
-    p.setXYZ(i, p.getX(i) * k, p.getY(i) * k * squash, p.getZ(i) * k);
-  }
-  g.computeVertexNormals();
-  return g;
-}
-
-function limb(from: THREE.Vector3, to: THREE.Vector3, r0: number, r1: number) {
-  const d = to.clone().sub(from), l = d.length();
-  const g = new THREE.CylinderGeometry(r1, r0, l, 5).toNonIndexed();
-  g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.divideScalar(l)));
-  g.translate((from.x + to.x) / 2, (from.y + to.y) / 2, (from.z + to.z) / 2);
-  g.computeVertexNormals();
-  return g;
-}
-
-/** Every tree in the map, merged into one mesh for each colour. */
-export function buildTrees(trees: Tree[], material: (role: Role) => THREE.Material): THREE.Mesh[] {
-  const parts: Partial<Record<Role, THREE.BufferGeometry[]>> = {};
-  const add = (role: Role, g: THREE.BufferGeometry) => (parts[role] ??= []).push(g);
-  trees.forEach(({ x, y, z, height: h, crown, crownWidth = h * 0.6 }, n) => {
-    const random = dice(n * 7919 + 13);
-    if (crown === "discs") {
-      // Six-sided plates stacked on a straight stem.
-      add("mullion", limb(new THREE.Vector3(x, y - 0.1, z), new THREE.Vector3(x, y + h * 0.95, z), h * 0.035, h * 0.014));
-      ([["leafA", 0.56, 0.5], ["leafB", 0.74, 0.37], ["leafC", 0.92, 0.23]] as const).forEach(([role, up, wide], i) => {
-        const r = crownWidth * wide, plate = new THREE.CylinderGeometry(r * 0.86, r, h * 0.035, 6).toNonIndexed();
-        plate.rotateY(random() * 6.28);
-        plate.rotateX((random() - 0.5) * 0.24);
-        plate.rotateZ((random() - 0.5) * 0.24);
-        plate.computeVertexNormals();
-        add(role, plate.translate(x + (random() - 0.5) * r * 0.3 * i, y + h * up, z + (random() - 0.5) * r * 0.3 * i));
-      });
-      return;
-    }
-    const base = new THREE.Vector3(x, y - 0.1, z), lean = () => (random() - 0.5) * h * 0.12;
-    const fork = new THREE.Vector3(x + lean(), y + h * 0.5, z + lean());
-    add("mullion", limb(base, fork, h * 0.04, h * 0.026));
-    const start = random() * 6.28;
-    for (let i = 0; i < 4; i++) {
-      // Three branches around the trunk and one that carries on up.
-      const a = start + i * 2.1, out = i === 3 ? 0 : h * (0.2 + random() * 0.07), up = i === 3 ? 0.86 : 0.62 + random() * 0.12;
-      const tip = new THREE.Vector3(fork.x + Math.cos(a) * out, y + h * up, fork.z + Math.sin(a) * out);
-      add("mullion", limb(fork, tip, h * 0.022, h * 0.012));
-      const leaves = clump(random, h * (i === 3 ? 0.21 : 0.19), 0.62);
-      leaves.translate(tip.x, tip.y + h * 0.04, tip.z);
-      add((["leafA", "leafB", "leafB", "leafC"] as const)[i], leaves);
-    }
-  });
-  return Object.entries(parts).map(([role, list]) => {
-    const mesh = new THREE.Mesh(mergeGeometries(list), material(role as Role));
-    mesh.castShadow = mesh.receiveShadow = true;
-    return mesh;
-  });
-}
 
 /** One square of grass. Its tufts are in random order, so drawing only the first ones thins it evenly. */
 interface Tile { mesh: THREE.InstancedMesh; tint: number[]; x: number; z: number }
@@ -97,7 +28,8 @@ export class Grass {
         const cx = bed.x - bed.w / 2 + (i + 0.5) * w, cz = bed.z - bed.d / 2 + (j + 0.5) * d;
         const spots: [number, number][] = [];
         for (let n = 0; n < w * d * density; n++) {
-          const x = cx + (random() - 0.5) * w, z = cz + (random() - 0.5) * d, c = bed.clear;
+          const dx = cx - bed.x + (random() - 0.5) * w, dz = cz - bed.z + (random() - 0.5) * d, turn = bed.turn ?? 0, c = bed.clear;
+          const x = bed.x + dx * Math.cos(turn) + dz * Math.sin(turn), z = bed.z - dx * Math.sin(turn) + dz * Math.cos(turn);
           if (!c || Math.hypot(x - c.x, z - c.z) > c.r + 0.1) spots.push([x, z]);
         }
         const mesh = new THREE.InstancedMesh(shape, materials.get(wind)!, spots.length), tint: number[] = [];
@@ -108,6 +40,7 @@ export class Grass {
           tint.push(random());
         });
         mesh.computeBoundingSphere();
+        mesh.raycast = () => {}; // the editor picks the ground under it
         this.tiles.push({ mesh, tint, x: cx, z: cz });
         this.group.add(mesh);
       }

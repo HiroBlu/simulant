@@ -1,0 +1,18 @@
+{
+  "id": "glassTile",
+  "order": 4,
+  "name": "Glass tile",
+  "class": "ground",
+  "about": "You can see through it, and it sounds like glass.",
+  "grid": 4,
+  "parts": [
+    { "id": "slab", "type": "box", "tone": "glass", "pos": [0, -0.1, 0], "scale": [3.8, 0.2, 3.8] },
+    { "id": "frame-1", "type": "box", "tone": "mullion", "pos": [0, -0.15, -1.95], "scale": [4, 0.3, 0.1] },
+    { "id": "frame-3", "type": "box", "tone": "mullion", "pos": [-1.95, -0.15, 0], "scale": [0.1, 0.3, 3.8] },
+    { "id": "frame-2", "type": "box", "tone": "mullion", "pos": [0, -0.15, 1.95], "scale": [4, 0.3, 0.1] },
+    { "id": "frame-4", "type": "box", "tone": "mullion", "pos": [1.95, -0.15, 0], "scale": [0.1, 0.3, 3.8] }
+  ],
+  "solids": [
+    { "id": "slab", "pos": [0, -0.15, 0], "size": [4, 0.3, 4], "surface": "glass" }
+  ]
+}

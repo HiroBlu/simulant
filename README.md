@@ -39,11 +39,13 @@ npm run build    # writes dist/index.html, the whole game in one file
 
 ### Assets
 
-Everything you can see, hear or tune is one file in `content/`: `weapons/joyeuse.json`, `enemies/rusher.json`, `factions/robots.json`, `maps/spire.json`, `sounds/weapons.json`, `player.json`, `abilities.json`. The game and the editor read the same files, and there are no other copies. Older versions are in git, so files don't need version numbers in their names.
+Everything you can see, hear or tune is one file in `content/`: `weapons/joyeuse.json`, `enemies/rusher.json`, `factions/robots.json`, `objects/tree.json`, `maps/spire.json`, `sounds/weapons.json`, `player.json`, `abilities.json`. The game and the editor read the same files, and there are no other copies. Older versions are in git, so files don't need version numbers in their names.
 
 - **Checks:** a missing sound, an unknown bone or a number in the wrong unit stops the save, the tests and the build, and the message names the file and the part.
 - **Units:** seconds, metres and the game's own numbers, such as `interval` for the seconds between shots. Weapons and the arm use radians with forward at -z, and the editor shows them in degrees. Enemies use degrees and face +z.
-- **Test maps:** a map with `"test": true` is never published. Open one with `?map=arena` on the dev server. Add `&weapon=tilida` to hold a weapon or `&enemy=brute` to meet an enemy. The panel calls enemies, freezes them, slows time and shows your damage. `?tools` has it on any other map.
+- **Test maps:** a map with `"test": true` is never published. Open one with `?map=arena` on the dev server. `?map=yard` is built only from objects. Add `&weapon=tilida` to hold a weapon, `&enemy=brute` to meet an enemy or `&object=slidingDoor` to stand in front of an object. The panel calls enemies, freezes them, slows time and shows your damage. `?tools` has it on any other map.
+- **Objects:** maps are built from the files in `objects/`: tiles, walls, doors, plants, machines, cover and decoration. An object has parts, solid boxes, joints that spin or sway, beds of grass, and keyframes. A map only says where each one stands: `{ "object": "tree", "x": 4, "y": 0, "z": -9, "rot": [0, 30, 0], "scale": [1, 1, 1], "speed": 1 }`, with `rot` in degrees, and `scale` and `speed` only where they differ from 1. A change to an object shows everywhere it stands. A door also needs an `id`, which fights use to shut and open it, and only stands at quarter turns.
+- **Variants:** an object with `basedOn` holds only what differs from its original, and follows it in everything else.
 - **Drafts:** sounds in `sounds/drafts.json` can be played and changed like all others, but nothing in the game uses them yet.
 
 ### The editor
@@ -59,13 +61,16 @@ Everything you can see, hear or tune is one file in `content/`: `weapons/joyeuse
 | F, Esc | Fill the picture with the selection, select nothing |
 | Space | Play or pause the animation or the sound |
 
+On a map, pick an object from the pictures under it and click to put it down. **Q** turns it (Shift+Q by less) and **Esc** stops. **Edit** opens the object that is selected, **Make a variant** gives that place an object of its own, and **Make an object** turns the selected blocks into one.
+
 Drag a name sideways to change its number. In the timeline, choose a moment such as Reload, then **Animate…** to give a part keyframes. They are added to how the game already moves it. **Copy as text** in the sound lab puts everything it measures into words, to paste into a chat with Claude.
 
 ### Adding things
 
 | New | How |
 | :--- | :--- |
-| Gun, enemy, faction, map, sound | **New** in the editor, which starts from a copy. No code |
+| Gun, enemy, faction, sound | **New** in the editor, which starts from a copy. No code |
+| Object, map | **New** in the editor, empty or as a copy, or **Variant** for an object. No code |
 | Class of guns | A `FireMode` in `src/fire/`, named in `FIRE_MODES` |
 | Something an enemy can do | A `Behaviour` in `src/behaviours/`, named in `BEHAVIOURS` |
 | Player ability | An `Ability` in `src/abilities/`, and its numbers, key, icon and sounds in `content/abilities.json` |
@@ -93,14 +98,16 @@ git push origin v0.1.0
 | `src/moves/`, `src/fire/`, `src/abilities/`, `src/behaviours/` | One class for each way to move, way to fire, ability, and thing an enemy can do |
 | `src/clips.ts` | Keyframes from the files, on top of the game's own movement |
 | `src/map.ts` | What a map contains, and which gates each fight shuts and opens |
-| `src/shapes.ts`, `src/formations.ts`, `src/tones.ts` | The shapes and colours of guns, arms and rocks, for the game and the editor |
+| `src/objects.ts`, `src/variants.ts` | What an object is, how it moves and what is solid about it, and how variants follow their original |
+| `src/objectView.ts`, `src/mapLook.ts` | Drawing objects, and the surfaces of maps |
+| `src/shapes.ts`, `src/tones.ts` | The shapes and colours of guns, arms and objects, for the game and the editor |
 | `src/dev.ts` | Choosing a map and a weapon, and calling enemies, on the dev server only |
 | `src/models.ts` | Turns the enemy file into the enemies, and scales the mid boss |
 | `src/slab.ts`, `src/slabhit.mjs` | Builds the block shape most enemy parts use, and tests shots against it |
 | `src/tentacles.mjs` | The tentacles, copied from `/mnt/project-files/enemies/` |
 | `src/weapons.ts`, `src/arsenal.ts` | What a weapon is, and firing, reloading, aiming, grenades and rockets |
 | `src/loadout.ts`, `src/gunModels.ts` | The setup screen and the gun models |
-| `src/sky.ts`, `src/foliage.ts` | The sky with its moons and mountains, and trees and grass |
+| `src/sky.ts`, `src/foliage.ts` | The sky with its moons and mountains, and grass |
 | `src/sound/` | The synthesizer, and what plays its sounds |
 | `src/enemy.ts` | How enemies move, aim, fly, attack, cloak, teleport and rush |
 | `src/drops.ts` | Ammo boxes that enemies drop: who drops which, how often, and how they are picked up |

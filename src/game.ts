@@ -338,7 +338,7 @@ export class Game {
 
   // ---------- The way up ----------
 
-  private setGate(id: string, closed: boolean) {
+  setGate(id: string, closed: boolean) {
     const g = this.gates.get(id)!;
     if (g.closed === closed) return;
     g.closed = closed;

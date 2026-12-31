@@ -1,4 +1,5 @@
 import type { Kind } from "../tools/fields.ts";
+import { OBJECTS } from "../src/map.ts";
 import { app, keyOf, placeOf, type Group, type Tab } from "./app.ts";
 import { ask, button, choice, h, select, tell } from "./dom.ts";
 import { Form } from "./form.ts";
@@ -9,13 +10,15 @@ import { get, idOf, kindOf, store, type Op, type Path } from "./store.ts";
 import { Abilities } from "./tabs/abilities.ts";
 import { Enemies } from "./tabs/enemies.ts";
 import { Factions } from "./tabs/factions.ts";
-import { Maps } from "./tabs/maps.ts";
+import { Maps, named, variantOf } from "./tabs/maps.ts";
+import { Objects } from "./tabs/objects.ts";
 import { Player } from "./tabs/player.ts";
 import { Sounds } from "./tabs/sounds.ts";
 import { Weapons } from "./tabs/weapons.ts";
 import { tidyClips } from "./timeline.ts";
+import { CLASS_NAMES, objectsByClass } from "./tray.ts";
 
-const TABS: Tab[] = [new Weapons(), new Enemies(), new Factions(), new Player(), new Abilities(), new Maps(), new Sounds()];
+const TABS: Tab[] = [new Weapons(), new Enemies(), new Factions(), new Player(), new Abilities(), new Objects(), new Maps(), new Sounds()];
 const $ = (id: string) => document.getElementById(id)!;
 const stage = app.stage = new Stage($("stage")), form = new Form();
 $("form").append(form.el);
@@ -141,7 +144,8 @@ async function paste() {
   for (const v of values) {
     const one = structuredClone(v);
     if (typeof one.id === "string") one.id = freeId(all, one.id);
-    if (kind === "maps" && typeof one.x === "number") one.x += 1;
+    // Next to the first one. Tiles stay on their grid.
+    if (kind === "maps" && typeof one.x === "number") one.x += (list === "objects" && OBJECTS[one.object]?.file.grid) || 1;
     all.push(one);
   }
   store.apply(app.path, [[at, all]], "Paste");
@@ -149,19 +153,36 @@ async function paste() {
 }
 const duplicate = () => { const before = copied; if (copy()) void paste().finally(() => { copied = before; }); };
 
+/** The least that an object or a map needs. A new map is a test map until that is switched off. */
+const blank = (kind: Kind, from: any) => (kind === "objects" ? { class: from.class, parts: [{ id: "box", type: "box", tone: "mid", pos: [0, 0.5, 0], scale: [1, 1, 1] }], solids: [{ id: "box", pos: [0, 0.5, 0], size: [1, 1, 1], surface: "mid" }] } : {
+  test: true, about: "", goal: "Look around", spawn: { x: 0, y: 0, z: 12, yaw: 0 }, fall: { below: 10, damagePct: 20 }, checkpoints: [{ id: "start", x: 0, y: 0, z: 12, yaw: 0 }], platforms: [{ id: "start", x0: -16, x1: 16, z0: -16, z1: 16, top: 0 }],
+  areas: [{ id: "start", name: "start", shuts: [], opens: [], bounds: { id: "start", x0: -16, x1: 16, z0: -16, z1: 16, top: 0 }, ground: [[0, -8]], air: [[0, 5, -8]], perches: [] }], climbDrones: [],
+  objects: [{ object: "stoneTile", x: 0, y: 0, z: 0, scale: [8, 1, 8] }], blocks: [], grass: [],
+});
+
 async function add() {
-  const kind = tab.kind, from = store.files[app.path], id = await ask(`New ${{ weapons: "weapon", enemies: "enemy", factions: "faction", maps: "map", sounds: "group of sounds" }[kind as "maps"]}`, { words: `It starts as a copy of ${nameOf(app.path)}. This is its name in the files: small first letter, no spaces.`, value: `${idOf(app.path)}2`, yes: "Create" });
+  const kind = tab.kind, from = store.files[app.path], empty = kind === "objects" || kind === "maps", start = h("select", { "aria-label": "Start with" }, h("option", { value: "blank" }, kind === "maps" ? "An empty floor" : "One box"), h("option", { value: "copy" }, `A copy of ${nameOf(app.path)}`));
+  const id = await ask(`New ${{ weapons: "weapon", enemies: "enemy", factions: "faction", objects: "object", maps: "map", sounds: "group of sounds" }[kind as "maps"]}`, { more: empty ? start : undefined, words: `${empty ? "" : `It starts as a copy of ${nameOf(app.path)}. `}This is its name in the files: small first letter, no spaces.`, value: empty ? kind === "maps" ? "newMap" : "newObject" : `${idOf(app.path)}2`, yes: "Create" });
   if (!id) return;
-  const path = `${kind}/${id}.json`;
+  const path = `${kind}/${id}.json`, { basedOn: _, ...copy } = structuredClone(from);
   if (!/^[a-z][A-Za-z0-9_]*$/.test(id) || store.files[path]) return tell("That name is taken, or has something else in it than letters, numbers and _", true);
-  const file = { ...structuredClone(from), id, order: Math.max(...store.list(kind).map((p) => store.files[p].order)) + 1, name: id.charAt(0).toUpperCase() + id.slice(1) };
+  const file = { ...(kind === "enemies" ? structuredClone(from) : empty && start.value === "blank" ? {} : copy), id, order: Math.max(...store.list(kind).map((p) => store.files[p].order)) + 1, name: named(id), ...(empty && start.value === "blank" && blank(kind, from)) };
   // Every sound has a name of its own, so a new group starts with one.
   if (kind === "sounds") file.sounds = { [`${id}1`]: Object.values(from.sounds)[0] };
   store.step({ [path]: file }, `New ${id}`);
   requestAnimationFrame(() => open(path));
 }
+async function vary() {
+  const from = idOf(app.path), id = await ask(`Variant of ${nameOf(app.path)}`, { words: "What you don't change in it keeps following the original. This is its name in the files: small first letter, no spaces.", value: `${from}2`, yes: "Create" });
+  if (!id) return;
+  const path = `objects/${id}.json`;
+  if (!/^[a-z][A-Za-z0-9_]*$/.test(id) || store.files[path]) return tell("That name is taken, or has something else in it than letters, numbers and _", true);
+  store.step({ [path]: variantOf(from, id) }, `New ${id}`);
+  requestAnimationFrame(() => open(path));
+}
 async function drop() {
-  const { path } = app;
+  const { path } = app, on = tab.kind === "objects" ? store.list("maps").filter((p) => store.files[p].objects.some((o: { object: string }) => o.object === idOf(path))) : [];
+  if (on.length) return tell(`${nameOf(path)} is still placed on ${on.map(nameOf).join(" and ")}`, true);
   if (await ask(`Delete ${nameOf(path)}?`, { words: "Its file is removed when you save. Until you close the editor you can undo this.", yes: "Delete" }) === null) return;
   store.step({ [path]: null }, `Delete ${nameOf(path)}`);
 }
@@ -191,6 +212,12 @@ import.meta.hot?.on("simulant:content", function again() {
     if (both.length) tell(`${both.map(nameOf).join(", ")} also changed outside the editor. Undo your changes to it, or reload the editor, to get that version`, true);
   }, 400);
 });
+// The page would start again when code of the game changes, and lose what isn't saved.
+import.meta.hot?.on("vite:beforeFullReload", () => {
+  if (!store.dirty.length) return;
+  tell("The game's code has changed. Save, then load this page again to use it.");
+  throw new Error("Not loaded again: there are changes that aren't saved");
+});
 addEventListener("beforeunload", (e) => { if (store.dirty.length) e.preventDefault(); });
 
 // ---- The panels
@@ -203,8 +230,10 @@ function redraw() {
     button(dirty.length ? `Save ${dirty.length} ${dirty.length === 1 ? "file" : "files"}` : "Saved", () => void save(), { disabled: !dirty.length, title: dirty.map(nameOf).join(", ") || "Nothing has changed" }),
     button("Play", () => void tryOut(), { class: "main", title: "Saves, and opens this in the game" }));
   const at = $("files").firstElementChild?.scrollTop ?? 0;
-  $("files").replaceChildren(...(many() ? [h("div", {}, ...store.list(tab.kind).map((p) => h("div", { class: p === app.path ? "item on" : "item" }, h("button", { type: "button", "aria-current": p === app.path && "true", on: { click: () => open(p) } }, h("span", {}, nameOf(p)), dirty.includes(p) && h("b", { title: "Not saved yet" }, "●"), store.files[p].test && h("small", {}, "only here"))))),
-    h("div", { class: "row" }, button("New", () => void add()), button("Delete", () => void drop(), { disabled: store.list(tab.kind).length < 2 }))] : []));
+  const entry = (p: Path) => h("div", { class: p === app.path ? "item on" : "item" }, h("button", { type: "button", "aria-current": p === app.path && "true", on: { click: () => open(p) } }, h("span", {}, nameOf(p)), dirty.includes(p) && h("b", { title: "Not saved yet" }, "●"), store.files[p].test && h("small", {}, "only here"), store.original(p) && h("small", {}, "variant")));
+  const entries = () => (tab.kind === "objects" ? objectsByClass().flatMap(([c, list]) => [h("h3", {}, CLASS_NAMES[c]), ...list.map(entry)]) : store.list(tab.kind).map(entry));
+  $("files").replaceChildren(...(many() ? [h("div", {}, ...entries()),
+    h("div", { class: "row" }, button("New", () => void add()), tab.kind === "objects" && button("Variant", () => void vary(), { title: "Starts like this one, and follows it in what you don't change" }), button("Delete", () => void drop(), { disabled: store.list(tab.kind).length < 2 }))] : []));
   $("files").firstElementChild?.scrollTo(0, at);
   const has = stage.view, page = tab.page(), below = tab.below(), over = tab.over();
   $("bar").replaceChildren(...(page ? [] : [
@@ -302,6 +331,7 @@ addEventListener("keydown", (e) => {
     return;
   }
   if (typing || e.altKey) return;
+  if (tab.key(e)) return e.preventDefault();
   if (key === " " && !el.matches("button, summary")) return act(() => { if (tab instanceof Sounds) void tab.listen(); else if (t) { t.playing = !t.playing; t.draw(); } });
   if (key === "delete" || key === "backspace") return act(remove);
   if (key === "escape") return app.select([]);

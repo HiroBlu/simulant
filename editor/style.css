@@ -45,6 +45,7 @@ input[type="color"] { width: 34px; padding: 2px; flex: none; }
 #files { max-height: 42%; padding: 8px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; flex: none; }
 #files > div:first-child { overflow: auto; }
 #files:empty { display: none; }
+#files h3 { margin: 8px 7px 2px; font-size: 11px; font-weight: 600; color: var(--soft); }
 #files .row { margin-top: 6px; }
 #files .row button { flex: 1; }
 #parts { flex: 1; min-height: 0; display: flex; flex-direction: column; }
@@ -105,6 +106,12 @@ summary .icon, summary select { margin-left: auto; }
 .lane .key[aria-pressed="true"] { background: var(--accent); }
 .tracks .over { position: absolute; left: 140px; right: 12px; top: 0; bottom: 0; pointer-events: none; }
 .now { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--accent); }
+
+.tray { padding: 8px 10px; }
+.tray .cards { display: flex; gap: 6px; overflow-x: auto; margin-top: 8px; padding-bottom: 4px; }
+.tray .card { flex: none; width: 100px; height: 96px; padding: 4px; display: grid; justify-items: center; background: var(--back); }
+.tray .card span { font-size: 11px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.tray img { height: 66px; }
 
 #page { flex: 1; overflow: auto; }
 .lab { max-width: 1000px; margin: 0 auto; padding: 16px 20px 40px; display: grid; gap: 12px; }

@@ -17,7 +17,7 @@ const idle: Input = { forward: 0, strafe: 0, sprint: false, jump: false, dash: f
 const TOPS: [number, number, number][] = [[-12, 3, 17], [12, 3.6, 16], [-12, 4.8, -8], [12, 4, -9]];
 const size = 5;
 const room: GameMap = {
-  ...ARENA, trees: [],
+  ...ARENA,
   blocks: [
     { ...ARENA.blocks[0], x: 0, y: -0.5, z: 4, w: 60, h: 1, d: 60, solid: true },
     ...TOPS.map(([x, y, z]) => ({ ...ARENA.blocks[0], x, y: y / 2, z, w: size, h: y, d: size, solid: true })),

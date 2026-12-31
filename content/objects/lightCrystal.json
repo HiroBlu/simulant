@@ -1,0 +1,15 @@
+{
+  "id": "lightCrystal",
+  "order": 31,
+  "name": "Light crystal",
+  "class": "decoration",
+  "parts": [
+    { "id": "stone-1", "type": "octahedron", "scale": [3, 7, 3], "tone": "green", "pos": [0, 0, 0], "group": "wheel" },
+    { "id": "ring-2", "type": "hoop", "around": 5, "thick": 0.3, "segments": 6, "tone": "green", "pos": [0, 0, 0], "group": "wheel" },
+    { "id": "stone-3", "type": "octahedron", "scale": [0.8, 1.6, 0.8], "tone": "mid", "pos": [5, 0, 0], "group": "wheel" },
+    { "id": "stone-4", "type": "octahedron", "scale": [0.8, 1.6, 0.8], "tone": "mid", "pos": [-2.5, 0, 4.33], "group": "wheel" },
+    { "id": "stone-5", "type": "octahedron", "scale": [0.8, 1.6, 0.8], "tone": "mid", "pos": [-2.5, 0, -4.33], "group": "wheel" }
+  ],
+  "joints": { "wheel": { "at": [0, 0, 0], "spin": 18, "axis": "y", "hum": "small", "reach": 5.4 } },
+  "solids": []
+}

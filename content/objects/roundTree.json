@@ -1,0 +1,26 @@
+{
+  "id": "roundTree",
+  "order": 15,
+  "name": "Round tree",
+  "class": "plant",
+  "about": "Branches with bunches of leaves.",
+  "parts": [
+    { "id": "trunk", "type": "tube", "tone": "mullion", "pos": [0.06, 1.45, -0.05], "radiusBottom": 0.24, "radiusTop": 0.156, "height": 3.10393, "segments": 5, "rot": [-0.03222, 0.00062, -0.03867], "group": "trunk" },
+    { "id": "branch-1", "type": "tube", "tone": "mullion", "pos": [0.76, 3.45, 0.2], "radiusBottom": 0.132, "radiusTop": 0.072, "height": 1.67583, "segments": 5, "rot": [0.37238, -0.17887, -0.88859], "group": "trunk" },
+    { "id": "branch-2", "type": "tube", "tone": "mullion", "pos": [-0.39, 3.6, 0.5], "radiusBottom": 0.132, "radiusTop": 0.072, "height": 1.98, "segments": 5, "rot": [0.666, 0.19564, 0.55292], "group": "trunk" },
+    { "id": "branch-3", "type": "tube", "tone": "mullion", "pos": [-0.24, 3.4, -0.725], "radiusBottom": 0.132, "radiusTop": 0.072, "height": 1.64952, "segments": 5, "rot": [-0.89041, -0.22463, 0.46424], "group": "trunk" },
+    { "id": "branch-4", "type": "tube", "tone": "mullion", "pos": [0.12, 4.08, -0.1], "radiusBottom": 0.132, "radiusTop": 0.072, "height": 2.16, "segments": 5, "group": "trunk" },
+    { "id": "leaves-1", "type": "leaves", "tone": "leafA", "pos": [1.4, 4.14, 0.5], "scale": [2.3, 1.45, 2.3], "seed": 3, "group": "crown" },
+    { "id": "leaves-2", "type": "leaves", "tone": "leafB", "pos": [-0.9, 4.44, 1.1], "scale": [2.3, 1.45, 2.3], "seed": 4, "group": "crown" },
+    { "id": "leaves-3", "type": "leaves", "tone": "leafB", "pos": [-0.6, 4.04, -1.35], "scale": [2.3, 1.45, 2.3], "seed": 5, "group": "crown" },
+    { "id": "leaves-4", "type": "leaves", "tone": "leafC", "pos": [0.12, 5.4, -0.1], "scale": [2.5, 1.55, 2.5], "seed": 6, "group": "top" }
+  ],
+  "solids": [
+    { "id": "trunk", "pos": [0, 1.5, 0], "size": [0.4, 3, 0.4], "surface": "deep", "keepWidth": true }
+  ],
+  "joints": {
+    "trunk": { "at": [0, 0, 0], "sway": 1 },
+    "crown": { "parent": "trunk", "at": [0.12, 3, -0.1], "sway": 2 },
+    "top": { "parent": "crown", "at": [0.12, 4.4, -0.1], "sway": 3 }
+  }
+}

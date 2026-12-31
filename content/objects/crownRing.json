@@ -1,0 +1,15 @@
+{
+  "id": "crownRing",
+  "order": 37,
+  "name": "Green ring",
+  "class": "decoration",
+  "parts": [
+    { "id": "ring-1", "type": "hoop", "around": 44, "thick": 0.7, "segments": 8, "tone": "green", "pos": [0, 0, 0], "group": "wheel" },
+    { "id": "stone-2", "type": "octahedron", "scale": [2, 5, 2], "tone": "deep", "pos": [44, 0, 0], "group": "wheel" },
+    { "id": "stone-3", "type": "octahedron", "scale": [2, 5, 2], "tone": "deep", "pos": [0, 0, 44], "group": "wheel" },
+    { "id": "stone-4", "type": "octahedron", "scale": [2, 5, 2], "tone": "deep", "pos": [-44, 0, 0], "group": "wheel" },
+    { "id": "stone-5", "type": "octahedron", "scale": [2, 5, 2], "tone": "deep", "pos": [0, 0, -44], "group": "wheel" }
+  ],
+  "joints": { "wheel": { "at": [0, 0, 0], "spin": 6, "axis": "y", "hum": "large", "reach": 45 } },
+  "solids": []
+}

@@ -1,0 +1,19 @@
+{
+  "id": "giantRing",
+  "order": 35,
+  "name": "Giant ring",
+  "class": "decoration",
+  "parts": [
+    { "id": "ring-1", "type": "hoop", "around": 82, "thick": 1.1, "segments": 8, "tone": "mid", "pos": [0, 0, 0], "group": "wheel" },
+    { "id": "stone-2", "type": "octahedron", "scale": [4, 12, 4], "tone": "deep", "pos": [82, 0, 0], "group": "wheel" },
+    { "id": "stone-3", "type": "octahedron", "scale": [4, 12, 4], "tone": "deep", "pos": [57.983, 0, 57.983], "group": "wheel" },
+    { "id": "stone-4", "type": "octahedron", "scale": [4, 12, 4], "tone": "deep", "pos": [0, 0, 82], "group": "wheel" },
+    { "id": "stone-5", "type": "octahedron", "scale": [4, 12, 4], "tone": "deep", "pos": [-57.983, 0, 57.983], "group": "wheel" },
+    { "id": "stone-6", "type": "octahedron", "scale": [4, 12, 4], "tone": "deep", "pos": [-82, 0, 0], "group": "wheel" },
+    { "id": "stone-7", "type": "octahedron", "scale": [4, 12, 4], "tone": "deep", "pos": [-57.983, 0, -57.983], "group": "wheel" },
+    { "id": "stone-8", "type": "octahedron", "scale": [4, 12, 4], "tone": "deep", "pos": [0, 0, -82], "group": "wheel" },
+    { "id": "stone-9", "type": "octahedron", "scale": [4, 12, 4], "tone": "deep", "pos": [57.983, 0, -57.983], "group": "wheel" }
+  ],
+  "joints": { "wheel": { "at": [0, 0, 0], "spin": 1.5, "axis": "y" } },
+  "solids": []
+}

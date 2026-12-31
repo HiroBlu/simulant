@@ -39,10 +39,10 @@ export function drag(start: PointerEvent, move: (dx: number, dy: number, e: Poin
 }
 
 /** Asks for one line of text, or for a yes. Gives null when it is closed. */
-export function ask(title: string, { words = "", value, yes = "OK" }: { words?: string; value?: string; yes?: string } = {}): Promise<string | null> {
+export function ask(title: string, { words = "", value, yes = "OK", more }: { words?: string; value?: string; yes?: string; /** Another choice, under the text. */ more?: HTMLElement } = {}): Promise<string | null> {
   return new Promise((done) => {
     const input = value === undefined ? null : h("input", { value, "aria-label": title, spellcheck: "false" });
-    const dialog = h("dialog", {}, h("form", { method: "dialog" }, h("h2", {}, title), words && h("p", {}, words), input,
+    const dialog = h("dialog", {}, h("form", { method: "dialog" }, h("h2", {}, title), words && h("p", {}, words), input, more,
       h("div", { class: "row end" }, h("button", { value: "no", type: "submit", formnovalidate: true }, "Cancel"), h("button", { value: "yes", class: "main" }, yes))));
     // Enter means yes, although Cancel comes first.
     input?.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); dialog.close("yes"); } });

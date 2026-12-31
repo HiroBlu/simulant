@@ -18,12 +18,12 @@ import { EnemyHealth } from "./enemyHealth.ts";
 import type { Palette } from "./palettes.ts";
 import { partShape } from "./slab.ts";
 import { tentacleMaterial, Tentacles } from "./tentacles.mjs";
-import type { Bed } from "./map.ts";
+import { overBed, type Bed } from "./map.ts";
 import { SLOTS, weapon } from "./weapons.ts";
 
 /** Boxes float over tall grass, which would hide them. */
 const overGrass = (beds: Bed[], { x, y, z }: Vec) => {
-  const bed = beds.find((b) => b.height && Math.abs(x - b.x) < b.w / 2 && Math.abs(z - b.z) < b.d / 2 && Math.abs(y - b.y) < 0.5);
+  const bed = beds.find((b) => b.height && overBed({ ...b, clear: undefined }, x, z) && Math.abs(y - b.y) < 0.5);
   return bed ? bed.height![1] - 0.3 : 0;
 };
 /** Ammo boxes, as Blu chose them: gray primary, green secondary, purple heavy. */

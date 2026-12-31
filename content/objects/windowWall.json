@@ -1,0 +1,17 @@
+{
+  "id": "windowWall",
+  "order": 8,
+  "name": "Wall with a window",
+  "class": "wall",
+  "parts": [
+    { "id": "below", "type": "box", "tone": "mid", "pos": [0, 0.6, 0], "scale": [4, 1.2, 0.4] },
+    { "id": "above", "type": "box", "tone": "mid", "pos": [0, 3.5, 0], "scale": [4, 1, 0.4] },
+    { "id": "side-1", "type": "box", "tone": "mid", "pos": [-1.7, 2.1, 0], "scale": [0.6, 1.8, 0.4] },
+    { "id": "side-2", "type": "box", "tone": "mid", "pos": [1.7, 2.1, 0], "scale": [0.6, 1.8, 0.4] },
+    { "id": "pane", "type": "box", "tone": "glass", "pos": [0, 2.1, 0], "scale": [2.8, 1.8, 0.1] },
+    { "id": "sill", "type": "box", "tone": "green", "pos": [0, 1.23, 0], "scale": [2.8, 0.06, 0.5] }
+  ],
+  "solids": [
+    { "id": "wall", "pos": [0, 2, 0], "size": [4, 4, 0.4], "surface": "mid" }
+  ]
+}

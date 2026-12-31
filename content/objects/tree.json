@@ -1,0 +1,22 @@
+{
+  "id": "tree",
+  "order": 13,
+  "name": "Tree",
+  "class": "plant",
+  "about": "Leaves in three plates on a straight trunk.",
+  "parts": [
+    { "id": "trunk", "type": "tube", "tone": "mullion", "pos": [0, 2.8, 0], "radiusBottom": 0.21, "radiusTop": 0.084, "height": 5.8, "segments": 5, "group": "trunk" },
+    { "id": "leaves-1", "type": "tube", "tone": "leafA", "pos": [0, 3.36, 0], "radiusBottom": 2.1, "radiusTop": 1.806, "height": 0.21, "segments": 6, "rot": [0.10472, 0.34907, -0.06981], "group": "low" },
+    { "id": "leaves-2", "type": "tube", "tone": "leafB", "pos": [0.15, 4.44, -0.12], "radiusBottom": 1.554, "radiusTop": 1.33644, "height": 0.21, "segments": 6, "rot": [-0.08727, 0.7854, 0.08727], "group": "middle" },
+    { "id": "leaves-3", "type": "tube", "tone": "leafC", "pos": [-0.16, 5.52, 0.14], "radiusBottom": 0.966, "radiusTop": 0.83076, "height": 0.21, "segments": 6, "rot": [0.06981, 0.17453, 0.10472], "group": "top" }
+  ],
+  "solids": [
+    { "id": "trunk", "pos": [0, 1.65, 0], "size": [0.4, 3.3, 0.4], "surface": "deep", "keepWidth": true }
+  ],
+  "joints": {
+    "trunk": { "at": [0, 0, 0], "sway": 1.2 },
+    "low": { "parent": "trunk", "at": [0, 3.36, 0], "sway": 2 },
+    "middle": { "parent": "trunk", "at": [0, 4.44, 0], "sway": 3.5 },
+    "top": { "parent": "trunk", "at": [0, 5.52, 0], "sway": 5 }
+  }
+}

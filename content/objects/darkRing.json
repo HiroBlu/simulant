@@ -1,0 +1,11 @@
+{
+  "id": "darkRing",
+  "order": 36,
+  "name": "Dark ring",
+  "class": "decoration",
+  "parts": [
+    { "id": "ring-1", "type": "hoop", "around": 46, "thick": 1.4, "segments": 6, "tone": "deep", "pos": [0, 0, 0], "group": "wheel" }
+  ],
+  "joints": { "wheel": { "at": [0, 0, 0], "spin": -2.5, "axis": "y" } },
+  "solids": []
+}

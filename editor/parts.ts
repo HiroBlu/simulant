@@ -1,14 +1,16 @@
 import * as THREE from "three";
 import type { Tone } from "../src/gunModels.ts";
+import { partGeometry } from "../src/mapLook.ts";
 import { crease, PIECE_TYPES, pieceShape, placement, type Piece } from "../src/shapes.ts";
 import { toneColors } from "../src/tones.ts";
 import { makeTones, paintTones } from "../src/weaponView.ts";
 import { app, keyOf, type Group } from "./app.ts";
 import { button } from "./dom.ts";
 import { PALETTE } from "./hands.ts";
+import { look as surfaces } from "./objectModel.ts";
 import { newPiece } from "./shapes.ts";
 import type { Item } from "./stage.ts";
-import { get, store, type Op } from "./store.ts";
+import { get, kindOf, store, type Op } from "./store.ts";
 
 // The parts of guns and hands, each as an object of its own that can be moved. Shapes and materials are the game's.
 
@@ -20,12 +22,15 @@ paintTones(look, PALETTE);
 const tones = toneColors(PALETTE);
 
 /** One part as it is drawn in the game. */
-function mesh(p: Piece): THREE.Group {
+function mesh(p: Piece, object: boolean): THREE.Group {
   const g = new THREE.Group(), from = pieceShape(p), shape = from.index ? from.toNonIndexed() : from;
   shape.computeVertexNormals();
-  g.add(new THREE.Mesh(shape, p.color || p.opacity ? look.special(p) : look.tones[p.tone as Tone] ?? look.tones.shell));
-  if (p.tone !== "glow") {
-    const lines = new THREE.LineSegments(new THREE.EdgesGeometry(shape, crease(p)), look.outline);
+  // Panel lines keep their size, however big the part is.
+  if (object && p.type === "box") shape.setAttribute("uv", partGeometry(p).attributes.uv);
+  g.add(new THREE.Mesh(shape, object ? surfaces.part(p) : p.color || p.opacity ? look.special(p) : look.tones[p.tone as Tone] ?? look.tones.shell));
+  const edge = object ? surfaces.lines(p) : p.tone !== "glow" && look.outline;
+  if (edge) {
+    const lines = new THREE.LineSegments(new THREE.EdgesGeometry(shape, crease(p)), edge);
     lines.raycast = () => {};
     g.add(lines);
   }
@@ -44,12 +49,13 @@ export function point(key: string, at: number[], size: number, write: (p: V3) =>
 }
 
 export function pieces(root: THREE.Object3D): Item[] {
+  const object = kindOf(app.path) === "objects";
   return (store.files[app.path].parts as Piece[]).flatMap((p, i): Item[] => {
     const at = ["parts", i], key = keyOf(at);
     if (app.hidden.has(key)) return [];
-    const object = mesh(p);
-    root.add(object);
-    return [{ key, object, can: { translate: true, rotate: true, scale: true }, write: ({ pos, rot, scale }) => {
+    const shown = mesh(p, object);
+    root.add(shown);
+    return [{ key, object: shown, can: { translate: true, rotate: true, scale: true }, write: ({ pos, rot, scale }) => {
       const was = { rot: p.rot ?? [0, 0, 0], scale: p.scale ?? [1, 1, 1] }, turned = [rot.x, rot.y, rot.z].map((v) => round(v)), grown = scale.toArray().map((v) => round(v)), ops: Op[] = [[[...at, "pos"], vec(pos)]];
       // Only what has changed, or a turn could be written in another way than it was.
       if (new THREE.Quaternion().setFromEuler(rot).angleTo(new THREE.Quaternion().setFromEuler(new THREE.Euler(...was.rot as V3))) > 1e-4) ops.push([[...at, "rot"], turned]);
@@ -59,15 +65,15 @@ export function pieces(root: THREE.Object3D): Item[] {
   });
 }
 
-export const pieceColor = (p: Piece) => p.color ?? `#${(tones[p.tone as Tone] ?? tones.shell).getHexString()}`;
+export const pieceColor = (p: Piece) => p.color ?? (PALETTE.roles as Record<string, string>)[p.tone === "thickGlass" ? "glass" : p.tone ?? ""] ?? (p.tone === "energy" ? PALETTE.mint : undefined) ?? `#${(tones[p.tone as Tone] ?? tones.shell).getHexString()}`;
 
-const NAMES: Record<string, string> = { box: "Box", roundedBox: "Rounded box", tube: "Tube", cylinder: "Cylinder", sphere: "Sphere", cone: "Cone", torus: "Ring", plate: "Plate with an outline", dart: "Paper plane", bar: "Bar between two points", block: "Block with two outlines", capsule: "Capsule", octahedron: "Diamond" };
+const NAMES: Record<string, string> = { box: "Box", roundedBox: "Rounded box", tube: "Tube", cylinder: "Cylinder", sphere: "Sphere", cone: "Cone", torus: "Ring", plate: "Plate with an outline", dart: "Paper plane", bar: "Bar between two points", block: "Block with two outlines", capsule: "Capsule", octahedron: "Diamond", taper: "Tapered box", hoop: "Flat-sided ring", leaves: "Bunch of leaves" };
 /** The list of parts, by what moves them. */
 export function pieceGroups(names: Record<string, string>): Group[] {
-  const parts = store.files[app.path].parts as Piece[];
+  const parts = store.files[app.path].parts as Piece[], object = kindOf(app.path) === "objects";
   return Object.entries(names).map(([group, name], n): Group => ({
     name, rows: parts.flatMap((p, i) => ((p.group ?? "body") === group ? [{ key: keyOf(["parts", i]), label: p.id, note: p.pulse !== undefined ? `light ${p.pulse}` : undefined, color: pieceColor(p), part: true }] : [])),
-    add: { options: PIECE_TYPES.map((t): [string, string] => [t, NAMES[t]]), make: (type) => addTo("parts", { ...newPiece(type as Piece["type"]), ...(n && { group }) }, type) },
+    add: { options: PIECE_TYPES.map((t): [string, string] => [t, NAMES[t]]), make: (type) => addTo("parts", { ...newPiece(type as Piece["type"], object), ...(n && { group }) }, type) },
   })).filter((g, i) => g.rows.length || i === 0 || !["slide", "lid", "mag"].includes(Object.keys(names)[i]) || store.files[app.path][Object.keys(names)[i]]);
 }
 

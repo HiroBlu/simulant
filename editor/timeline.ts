@@ -128,7 +128,8 @@ export class Timeline {
     if (keys.some((k) => Math.abs(k.at - t) < 0.004)) return;
     const i = keys.findIndex((k) => k.at > t), n = i < 0 ? keys.length : i, a = keys[Math.max(0, n - 1)], b = keys[Math.min(n, keys.length - 1)], k = b.at > a.at ? (t - a.at) / (b.at - a.at) : 0;
     const between = (p: "move" | "turn") => [0, 1, 2].map((j) => round((a[p]?.[j] ?? 0) + ((b[p]?.[j] ?? 0) - (a[p]?.[j] ?? 0)) * k)) as [number, number, number];
-    store.apply(app.path, [[["clips", this.moment, "tracks", target], [...keys.slice(0, n), { at: t, move: between("move"), turn: between("turn") }, ...keys.slice(n)]]], `Key for ${target}`);
+    const size = (a.size || b.size) && [0, 1, 2].map((j) => round((a.size?.[j] ?? 1) + ((b.size?.[j] ?? 1) - (a.size?.[j] ?? 1)) * k)) as [number, number, number];
+    store.apply(app.path, [[["clips", this.moment, "tracks", target], [...keys.slice(0, n), { at: t, move: between("move"), turn: between("turn"), ...(size && { size }) }, ...keys.slice(n)]]], `Key for ${target}`);
     app.select([keyOf(["clips", this.moment, "tracks", target, n])]);
   }
   private clear(target: string) {

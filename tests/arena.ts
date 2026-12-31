@@ -3,7 +3,7 @@
 // Coordinates here match the 2D lab: x is right, y is up and +z is forward from the
 // start. Three.js looks down -z, so `flip` negates z once when the lists are built.
 
-import { toBox, type Block, type Box, type GameMap, type Role, type Tree } from "../src/map.ts";
+import { toBox, type Block, type Box, type GameMap, type Role } from "../src/map.ts";
 
 /** Inner faces of the four boundary walls, in lab coordinates. */
 export const ROOM = { minX: -22, maxX: 22, minZ: -26, maxZ: 42, height: 20, floorY: -0.15 };
@@ -100,6 +100,7 @@ for (const s of [-1, 1]) {
 }
 
 // ---------- Trees ----------
+interface Tree { x: number; y: number; z: number; height: number }
 /** Only the trunks are solid. */
 export const TREES: Tree[] = ([
   [-11.9, 4.9, 6.2, 4.8], [-11.2, 4.9, 11.6, 5.4], [11.9, 5.7, 8.4, 4.6], [11.2, 5.7, 13.4, 4.2],
@@ -157,8 +158,8 @@ export const COLLIDERS: Box[] = solid.filter((b) => b.solid).map(toBox);
 
 const floor = { id: "arena", x0: ROOM.minX, x1: ROOM.maxX, z0: -ROOM.maxZ, z1: -ROOM.minZ, top: 0 };
 export const ARENA: GameMap = {
-  spawn: SPAWN, fall: { below: 10, damagePct: 20 }, checkpoints: [{ id: "arena", ...SPAWN }], platforms: [floor], gates: [], blocks: solid,
-  trees: [], grass: [], climbDrones: [],
+  spawn: SPAWN, fall: { below: 10, damagePct: 20 }, checkpoints: [{ id: "arena", ...SPAWN }], platforms: [floor], gates: [], machines: [], objects: [], blocks: solid,
+  grass: [], climbDrones: [],
   areas: [{
     id: "arena", name: "arena", bounds: floor, shuts: [], opens: [], ground: GROUND_SPAWNS, air: [], perches: PERCHES,
     waves: [{ trooper: 3 }, { sniper: 1, trooper: 2, drone: 2 }, { brute: 1, trooper: 2 }],

@@ -7,7 +7,7 @@ import { LOOP } from "../src/config.ts";
 import { FIRE_MODES, SHOTS } from "../src/fire/index.ts";
 import { Game, type GameEvent, type Input } from "../src/game.ts";
 import { BUILT, ENEMIES, SHELLS, build, readEnemies } from "../src/models.ts";
-import { ENEMY_MOMENTS, GUN_MOMENTS, GUN_TARGETS, HAND_MOMENTS, HAND_TARGETS } from "../src/clips.ts";
+import { ENEMY_MOMENTS, GUN_MOMENTS, GUN_TARGETS, HAND_MOMENTS, HAND_TARGETS, OBJECT_MOMENTS } from "../src/clips.ts";
 import * as checked from "../tools/check.ts";
 
 const seeded = (n: number) => () => ((n = (n * 1103515245 + 12345) % 2147483648) / 2147483648);
@@ -31,7 +31,7 @@ test("the checker knows every behaviour and every way of firing", () => {
   assert.deepEqual([...checked.BEHAVIOURS].sort(), Object.keys(BEHAVIOURS).sort());
   assert.deepEqual(checked.FIRE_MODES, Object.keys(FIRE_MODES));
   assert.deepEqual(checked.SHOTS, Object.keys(SHOTS));
-  assert.deepEqual(checked.MOMENTS_OF, { gun: Object.keys(GUN_MOMENTS), hands: Object.keys(HAND_MOMENTS), enemy: Object.keys(ENEMY_MOMENTS) });
+  assert.deepEqual(checked.MOMENTS_OF, { gun: Object.keys(GUN_MOMENTS), hands: Object.keys(HAND_MOMENTS), enemy: Object.keys(ENEMY_MOMENTS), object: Object.keys(OBJECT_MOMENTS) });
   assert.deepEqual(checked.TARGETS_OF, { gun: [...GUN_TARGETS], hands: [...HAND_TARGETS] });
 });
 

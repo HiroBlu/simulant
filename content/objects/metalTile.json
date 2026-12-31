@@ -1,0 +1,16 @@
+{
+  "id": "metalTile",
+  "order": 3,
+  "name": "Metal tile",
+  "class": "ground",
+  "about": "A deck plate with green edges.",
+  "grid": 4,
+  "parts": [
+    { "id": "slab", "type": "box", "tone": "mid", "pos": [0, -0.25, 0], "scale": [4, 0.5, 4] },
+    { "id": "edge-1", "type": "box", "tone": "green", "pos": [0, 0.01, 1.9], "scale": [4, 0.04, 0.12] },
+    { "id": "edge-2", "type": "box", "tone": "green", "pos": [0, 0.01, -1.9], "scale": [4, 0.04, 0.12] }
+  ],
+  "solids": [
+    { "id": "slab", "pos": [0, -0.25, 0], "size": [4, 0.5, 4], "surface": "mid" }
+  ]
+}

@@ -7,11 +7,11 @@ import { check, type Content } from "./check.ts";
 import { format } from "./format.ts";
 
 export const CONTENT = join(dirname(fileURLToPath(import.meta.url)), "..", "content");
-const FOLDERS = ["weapons", "enemies", "factions", "maps", "sounds"] as const;
+const FOLDERS = ["weapons", "enemies", "factions", "objects", "maps", "sounds"] as const;
 /** Files there is one of, and what the code calls them. */
 const SINGLES = { player: "PLAYER_FILE", abilities: "ABILITY_FILE" } as const;
 /** The only paths the editor may write in content/. */
-export const ASSET_PATH = /^(?:(?:weapons|enemies|factions|maps|sounds)\/[a-z][A-Za-z0-9_]*|player|abilities)\.json$/;
+export const ASSET_PATH = /^(?:(?:weapons|enemies|factions|objects|maps|sounds)\/[a-z][A-Za-z0-9_]*|player|abilities)\.json$/;
 
 /** Every asset file as text, by its path inside content/. */
 export function readTexts(root = CONTENT): Map<string, string> {
@@ -20,7 +20,7 @@ export function readTexts(root = CONTENT): Map<string, string> {
 }
 
 export function parseAll(texts: Map<string, string>): { content: Content; problems: string[] } {
-  const content: Content = { weapons: {}, enemies: {}, factions: {}, maps: {}, sounds: {}, player: {}, abilities: {} }, problems: string[] = [];
+  const content: Content = { weapons: {}, enemies: {}, factions: {}, objects: {}, maps: {}, sounds: {}, player: {}, abilities: {} }, problems: string[] = [];
   for (const [path, text] of texts) {
     let asset;
     try { asset = JSON.parse(text); } catch (e) { problems.push(`content/${path}: this is not valid JSON (${(e as Error).message})`); continue; }
@@ -39,19 +39,27 @@ export function problemsIn(texts: Map<string, string>): string[] {
 
 const byOrder = (assets: Record<string, any>) => Object.values(assets).sort((a, b) => a.order - b.order).map((a) => a.id as string);
 
-/** The list of files that the game loads. Test maps are left out, so they are never published. */
-export function indexFor({ weapons, enemies, factions, maps, sounds }: Content): string {
-  const shipped = byOrder(maps).filter((id) => !maps[id].test);
+/** Objects that these maps place, and the ones those are based on. */
+function used(maps: any[], objects: Record<string, any>): string[] {
+  const found = new Set<string>(), add = (id?: string) => { if (id && objects[id] && !found.has(id)) { found.add(id); add(objects[id].basedOn); } };
+  for (const m of maps) for (const o of m.objects ?? []) add(o.object);
+  return byOrder(objects).filter((id) => found.has(id));
+}
+
+/** The list of files that the game loads. Test maps and objects that only those have are left out, so they are never published. */
+export function indexFor({ weapons, enemies, factions, objects, maps, sounds }: Content): string {
+  const shipped = byOrder(maps).filter((id) => !maps[id].test), things = used(shipped.map((id) => maps[id]), objects);
   const lines = (folder: string, ids: string[]) => ids.map((id) => `import ${folder}_${id} from "./${folder}/${id}.json" with { type: "json" };`);
   const list = (folder: string, ids: string[]) => ids.map((id) => `${id}: ${folder}_${id}`).join(", ");
   return [
     "// Written by tools/content.ts from the files in this folder. Run `npm run content` after adding or removing one by hand.", "",
-    ...lines("weapons", byOrder(weapons)), ...lines("enemies", byOrder(enemies)), ...lines("factions", byOrder(factions)), ...lines("maps", shipped), ...lines("sounds", byOrder(sounds)),
+    ...lines("weapons", byOrder(weapons)), ...lines("enemies", byOrder(enemies)), ...lines("factions", byOrder(factions)), ...lines("objects", things), ...lines("maps", shipped), ...lines("sounds", byOrder(sounds)),
     ...Object.keys(SINGLES).map((s) => `import ${s} from "./${s}.json" with { type: "json" };`), "",
     `export const WEAPON_FILES = { ${list("weapons", byOrder(weapons))} };`,
     `export const ENEMY_FILES = { ${list("enemies", byOrder(enemies))} };`,
     `export const FACTION_FILES = { ${list("factions", byOrder(factions))} };`,
     `export const SOUND_FILES = { ${list("sounds", byOrder(sounds))} };`,
+    `export const OBJECT_FILES = { ${list("objects", things)} };`,
     `export const MAP_FILES = { ${list("maps", shipped)} };`,
     `export { ${Object.entries(SINGLES).map(([s, name]) => `${s} as ${name}`).join(", ")} };`, "",
   ].join("\n");

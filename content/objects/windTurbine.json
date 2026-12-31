@@ -1,0 +1,20 @@
+{
+  "id": "windTurbine",
+  "order": 18,
+  "name": "Wind turbine",
+  "class": "machine",
+  "about": "Its blades face forward and turn about a level axis.",
+  "parts": [
+    { "id": "mast", "type": "tube", "tone": "mid", "pos": [0, 6.5, 0], "radiusBottom": 0.7, "radiusTop": 0.3, "height": 13, "segments": 6 },
+    { "id": "house", "type": "box", "tone": "base", "pos": [0, 13.4, -0.1], "scale": [0.9, 0.9, 1.9] },
+    { "id": "stripe", "type": "box", "tone": "green", "pos": [0, 13.4, 0.3], "scale": [0.94, 0.18, 0.9] },
+    { "id": "hub", "type": "tube", "tone": "green", "pos": [0, 13.4, -1.2], "radiusBottom": 0.45, "radiusTop": 0.3, "height": 0.6, "segments": 6, "rot": [-1.5708, 0, 0], "group": "rotor" },
+    { "id": "blade-1", "type": "taper", "tone": "base", "pos": [0, 17.25, -1.15], "foot": [0.95, 0.22], "head": [0.35, 0.08], "height": 6.5, "rot": [0, 0.24435, 0], "group": "rotor" },
+    { "id": "blade-2", "type": "taper", "tone": "base", "pos": [-3.3342, 11.475, -1.15], "foot": [0.95, 0.22], "head": [0.35, 0.08], "height": 6.5, "rot": [-0.21266, -0.12126, 2.08144], "group": "rotor" },
+    { "id": "blade-3", "type": "taper", "tone": "base", "pos": [3.3342, 11.475, -1.15], "foot": [0.95, 0.22], "head": [0.35, 0.08], "height": 6.5, "rot": [0.21266, -0.12126, -2.08144], "group": "rotor" }
+  ],
+  "solids": [
+    { "id": "mast", "pos": [0, 6.5, 0], "size": [1, 13, 1], "surface": "mid" }
+  ],
+  "joints": { "rotor": { "at": [0, 13.4, -1.2], "spin": 28, "axis": "z", "hum": "small", "reach": 7 } }
+}

@@ -1,20 +1,23 @@
-import { FORMATIONS } from "../src/formations.ts";
+import { OBJECT_CLASSES } from "../src/objects.ts";
+import { expand } from "../src/variants.ts";
 import { PIECE_TYPES } from "../src/shapes.ts";
 
 // Finds what is wrong in the asset files: a sound that does not exist, a part on an unknown bone, a number in the wrong unit.
 // The editor runs this before it saves, `npm test` and the build run it too, and the dev server shows it on the page.
 
-export interface Content { weapons: Record<string, any>; enemies: Record<string, any>; factions: Record<string, any>; maps: Record<string, any>; sounds: Record<string, any>; player: any; abilities: any }
+export interface Content { weapons: Record<string, any>; enemies: Record<string, any>; factions: Record<string, any>; objects: Record<string, any>; maps: Record<string, any>; sounds: Record<string, any>; player: any; abilities: any }
 
 export const TONES = ["shell", "gray", "dark", "ink", "trim", "glow", "cell"];
 export const GROUPS = ["body", "slide", "lid", "mag"];
 export const ROLES = ["base", "mid", "deep", "mullion", "glass", "green", "leafA", "leafB", "leafC", "door"];
+export const OBJECT_TONES = [...ROLES, "thickGlass", "energy"];
+export const CLASSES: readonly string[] = OBJECT_CLASSES;
 export const ENEMY_TONES = ["shell", "frame", "plate", "glow", "moltCore", "shield", "shieldEdge"];
 // The names in src/fire/index.ts and src/behaviours/index.ts. This file can't read those, because it also has to work while content/index.ts is out of date.
 export const FIRE_MODES = ["repeat", "charge"], SHOTS = ["ray", "shell"];
 export const BEHAVIOURS = ["phases", "stand", "leap", "climb", "dash", "slash", "mortar", "attack", "extras", "dodge", "fly", "cloak", "hex", "sweep"];
 // From src/clips.ts.
-export const MOMENTS_OF = { gun: ["idle", "run", "shot", "reload", "draw"], hands: ["idle", "run", "grenade", "melee"], enemy: ["idle", "run", "aim", "shot", "blow", "stunned"] };
+export const MOMENTS_OF = { gun: ["idle", "run", "shot", "reload", "draw"], hands: ["idle", "run", "grenade", "melee"], enemy: ["idle", "run", "aim", "shot", "blow", "stunned"], object: ["idle", "open"] };
 export const TARGETS_OF = { gun: ["all", "gun", "slide", "lid", "mag", "right", "left"], hands: ["all", "right", "left"] };
 export const EASES = ["smooth", "linear", "in", "out"];
 export const PLACES = ["ground", "air", "perch", "hidden"];
@@ -69,7 +72,7 @@ class Report {
 }
 
 /** Keyframes: `targets` is what they can move here. */
-function clips(r: Report, all: any, moments: readonly string[], targets: readonly string[]) {
+function clips(r: Report, all: any, moments: readonly string[], targets: readonly string[], far = 20) {
   for (const [moment, c] of Object.entries<any>(all ?? {})) {
     r.one("clips", moment, moments, "a moment that can have keyframes");
     r.number(`clips.${moment}.length`, c.length, 0.02, 60, "seconds");
@@ -81,28 +84,30 @@ function clips(r: Report, all: any, moments: readonly string[], targets: readonl
         r.number(`${at}[${i}] at`, k.at, 0, c.length, "seconds");
         if (k.at <= last) r.say(`${at}[${i}] at`, "must come after the key before it");
         last = k.at;
-        if (k.move) r.point(`${at}[${i}] move`, k.move, 3, 20);
+        if (k.move) r.point(`${at}[${i}] move`, k.move, 3, far);
         if (k.turn) r.point(`${at}[${i}] turn`, k.turn);
+        if (k.size) { if (far > 20) r.point(`${at}[${i}] size`, k.size); else r.say(`${at}[${i}] size`, "only works for objects of a map"); }
         if (k.ease) r.one(`${at}[${i}] ease`, k.ease, EASES, "a way to get there");
       });
     }
   }
 }
 
-function pieces(r: Report, parts: any[], groups: string[]) {
+function pieces(r: Report, parts: any[], groups: string[], tones = TONES, far = 5) {
   r.unique("parts", parts);
   for (const p of parts) {
     const at = `part "${p.id}":`;
     if (!PIECE_TYPES.includes(p.type)) { r.one(`${at} type`, p.type, PIECE_TYPES, "a shape"); continue; }
     if (p.group !== undefined) r.one(`${at} group`, p.group, groups, "a moving part");
-    if (p.color !== undefined) { if (!HEX.test(p.color)) r.say(`${at} color`, `is ${JSON.stringify(p.color)}, and should look like #57f2af`); } else r.one(`${at} tone`, p.tone, TONES, "a colour of the theme");
-    r.point(`${at} pos`, p.pos, 3, 5);
+    if (p.color !== undefined) { if (!HEX.test(p.color)) r.say(`${at} color`, `is ${JSON.stringify(p.color)}, and should look like #57f2af`); } else r.one(`${at} tone`, p.tone, tones, "a colour of the theme");
+    r.point(`${at} pos`, p.pos, 3, far);
     if (p.rot) { r.point(`${at} rot`, p.rot); if (p.rot.some((a: number) => Math.abs(a) > 6.3)) r.say(`${at} rot`, "is in radians, so it can't be more than 6.3"); }
     if (p.scale) { r.point(`${at} scale`, p.scale); if (p.scale.some((s: number) => s <= 0)) r.say(`${at} scale`, "must be above 0"); }
     if (p.opacity !== undefined) r.number(`${at} opacity`, p.opacity, 0, 1);
     if (p.pulse !== undefined) { r.number(`${at} pulse`, p.pulse, 0); if (p.group && p.group !== "body") r.say(`${at} pulse`, "only works on the body"); }
-    const sizes = { tube: ["radiusBottom", "radiusTop", "height"], dart: ["length", "width", "height"], plate: ["depth"], bar: ["thick"] }[p.type as string] ?? [];
-    for (const k of sizes) r.number(`${at} ${k}`, p[k], 0, 5, "metres");
+    const sizes = { tube: ["radiusBottom", "radiusTop", "height"], dart: ["length", "width", "height"], plate: ["depth"], bar: ["thick"], taper: ["height"], hoop: ["around", "thick"] }[p.type as string] ?? [];
+    for (const k of sizes) r.number(`${at} ${k}`, p[k], 0, far, "metres");
+    if (p.type === "taper") for (const k of ["foot", "head"]) r.point(`${at} ${k}`, p[k], 2, far);
     if (p.type === "tube" && !(p.segments === undefined || (Number.isInteger(p.segments) && p.segments >= 3))) r.say(`${at} segments`, "must be a whole number from 3");
     if (p.type === "bar") { r.point(`${at} from`, p.from); r.point(`${at} to`, p.to); }
     if (p.type === "plate" && !(p.points?.length >= 3)) r.say(at, "needs at least 3 points");
@@ -266,33 +271,67 @@ function enemy(r: Report, e: any, all: Content) {
   }
 }
 
+function object(r: Report, o: any) {
+  const joints = o.joints ?? {}, names = Object.keys(joints), FAR = 300;
+  r.one("class", o.class, CLASSES, "a class of objects");
+  if (!Array.isArray(o.parts) || !Array.isArray(o.solids)) return r.say("parts and solids", "should be lists");
+  if (o.grid !== undefined) r.number("grid", o.grid, 0.1, 50, "metres");
+  pieces(r, o.parts, names, OBJECT_TONES, FAR);
+  r.unique("solids", o.solids);
+  for (const s of o.solids) {
+    const at = `solid "${s.id}":`;
+    r.point(`${at} pos`, s.pos, 3, FAR);
+    r.point(`${at} size`, s.size, 3, FAR);
+    if (s.size?.some((v: number) => v <= 0)) r.say(`${at} size`, "must be above 0");
+    if (s.surface !== undefined) r.one(`${at} surface`, s.surface, ROLES, "a surface");
+  }
+  const gates = o.solids.filter((s: any) => s.gate).length;
+  if (gates > 1) r.say("solids", "can have only one that opens");
+  if (gates && !o.clips?.open) r.say("clips", "needs an animation for Open, because one of its solid boxes opens");
+  for (const [name, j] of Object.entries<any>(joints)) {
+    const at = `joint "${name}":`;
+    if (name === "all" || !/^[A-Za-z]/.test(name)) r.say(at, "needs another name");
+    r.point(`${at} at`, j.at, 3, FAR);
+    if (j.axis !== undefined) r.one(`${at} axis`, j.axis, ["x", "y", "z"], "an axis");
+    if (j.hum !== undefined) r.one(`${at} hum`, j.hum, ["small", "large"], "a hum");
+    for (const k of ["spin", "sway", "reach"]) if (j[k] !== undefined) r.number(`${at} ${k}`, j[k]);
+    if (j.parent !== undefined) r.one(`${at} parent`, j.parent, names, "a joint of this object");
+    for (let p = j.parent, n = 0; p; p = joints[p]?.parent) if (p === name || n++ > names.length) { r.say(`${at} parent`, "leads back to itself"); break; }
+  }
+  r.unique("grass", o.grass ?? []);
+  for (const g of o.grass ?? []) { r.point(`grass "${g.id}": pos`, g.pos, 3, FAR); r.point(`grass "${g.id}": size`, g.size, 2, FAR); }
+  clips(r, o.clips, MOMENTS_OF.object, ["all", ...names], FAR);
+}
+
 function map(r: Report, m: any, all: Content) {
   const kinds = Object.keys(all.enemies);
   for (const k of ["x", "y", "z", "yaw"]) r.number(`spawn.${k}`, m.spawn?.[k]);
-  for (const k of ["platforms", "checkpoints", "gates", "areas", "formations"]) if (m[k]) r.unique(k, m[k]);
-  for (const k of ["platforms", "checkpoints", "gates", "areas", "blocks", "trees", "grass", "climbDrones"]) if (!Array.isArray(m[k])) return r.say(k, "is missing");
+  for (const k of ["platforms", "checkpoints", "gates", "areas"]) if (m[k]) r.unique(k, m[k]);
+  for (const k of ["platforms", "checkpoints", "areas", "objects", "blocks", "grass", "climbDrones"]) if (!Array.isArray(m[k])) return r.say(k, "is missing");
   if (!m.platforms.length || !m.checkpoints.length) r.say("platforms and checkpoints", "need at least one each");
-  const boxes = [...m.blocks.map((b: any, i: number) => [`blocks[${i}] ${b.id ?? ""}:`, b]), ...m.gates.map((g: any) => [`gate "${g.id}":`, g])];
-  for (const [at, b] of boxes) {
+  for (const [i, b] of m.blocks.entries()) {
+    const at = `blocks[${i}] ${b.id ?? ""}:`;
     for (const k of ["x", "y", "z"]) r.number(`${at} ${k}`, b[k]);
     for (const k of ["w", "h", "d"]) r.number(`${at} ${k}`, b[k], 0.001, 2000, "metres");
   }
   for (const [i, b] of m.blocks.entries()) {
     r.one(`blocks[${i}] ${b.id ?? ""}: role`, b.role, ROLES, "a surface");
-    if (b.id === "trunk") r.say(`blocks[${i}]`, "is a tree trunk. A tree brings its own, so give the tree a trunk height instead");
   }
-  for (const [i, t] of m.trees.entries()) {
-    for (const k of ["x", "y", "z"]) r.number(`trees[${i}] ${k}`, t[k]);
-    r.number(`trees[${i}] height`, t.height, 0.2, 60, "metres");
-    if (t.trunk !== undefined) r.number(`trees[${i}] trunk`, t.trunk, 0, t.height, "metres, no higher than the tree");
+  const doors = new Set(Object.values(all.objects).filter((o) => whole(o, all)?.solids?.some((x: any) => x.gate)).map((o) => o.id)), gates: string[] = [];
+  for (const [i, o] of m.objects.entries()) {
+    const at = `objects[${i}] ${o.id ?? o.object}:`;
+    if (!all.objects[o.object]) { r.say(`${at} object`, `is ${JSON.stringify(o.object)}, which does not exist in content/objects`); continue; }
+    for (const k of ["x", "y", "z"]) r.number(`${at} ${k}`, o[k]);
+    if (o.rot) r.point(`${at} rot`, o.rot);
+    if (o.scale) { r.point(`${at} scale`, o.scale); if (o.scale.some((v: number) => v <= 0)) r.say(`${at} scale`, "must be above 0"); }
+    if (o.speed !== undefined) r.number(`${at} speed`, o.speed);
+    if (!doors.has(o.object)) continue;
+    if (!o.id) r.say(at, "opens and closes, so it needs an id");
+    else if (gates.includes(o.id)) r.say(at, "has the same id as another door");
+    if (o.rot && (o.rot[0] || o.rot[2] || o.rot[1] % 90)) r.say(`${at} rot`, "must be a quarter turn, because it opens and closes");
+    gates.push(o.id);
   }
-  for (const f of m.formations ?? []) {
-    r.one(`formation "${f.id}": preset`, f.preset, Object.keys(FORMATIONS), "a formation");
-    for (const k of ["x", "y", "z"]) r.number(`formation "${f.id}": ${k}`, f[k]);
-    r.point(`formation "${f.id}": scale`, f.scale);
-    if (f.scale?.some((s: number) => s <= 0)) r.say(`formation "${f.id}": scale`, "must be above 0");
-  }
-  const gates = m.gates.map((g: any) => g.id), decks = m.platforms.map((p: any) => p.id), stops = m.checkpoints.map((c: any) => c.id);
+  const decks = m.platforms.map((p: any) => p.id), stops = m.checkpoints.map((c: any) => c.id);
   const squad = (at: string, s: any) => { for (const [k, n] of Object.entries(s)) { r.one(at, k, kinds, "an enemy"); r.number(`${at}.${k}`, n, 0, 50); } };
   for (const a of m.areas) {
     const at = `area "${a.id}":`;
@@ -332,15 +371,19 @@ function abilities(r: Report, { id: _, name: __, ...all }: any) {
   }
 }
 
+/** An object with what it takes from the one it is based on, or null when that can't be found. */
+export function whole(o: any, all: Content): any { try { return expand(o, all.objects); } catch { return null; } }
+
 /** Checks one file, given as its path in content/. */
 export function checkFile(path: string, asset: any, all: Content): string[] {
   const r = new Report(path, all), [folder, file] = path.split("/");
   try {
+    if (folder === "objects") asset = expand(asset, all.objects);
     r.gaps("", asset, /^rig\.joints\.[^.]+\.0$|^voice\.[a-zA-Z]+$/);
     if (file && asset.id !== file.slice(0, -5)) r.say("id", `is "${asset.id}", but the file is called ${file}`);
     if (file) r.number("order", asset.order);
     if (file && !asset.name) r.say("name", "is missing");
-    ({ weapons: weapon, enemies: enemy, factions: faction, maps: map, sounds: sounds } as Record<string, (r: Report, a: any, all: Content) => void>)[folder]?.(r, asset, all);
+    ({ weapons: weapon, enemies: enemy, factions: faction, objects: object, maps: map, sounds: sounds } as Record<string, (r: Report, a: any, all: Content) => void>)[folder]?.(r, asset, all);
     if (folder === "player.json") player(r, asset);
     if (folder === "abilities.json") abilities(r, asset);
   } catch (error) {
@@ -350,8 +393,8 @@ export function checkFile(path: string, asset: any, all: Content): string[] {
 }
 
 export function check(content: Content): string[] {
-  const { weapons, enemies, factions, maps, sounds, player: arm, abilities } = content, out: string[] = [];
-  for (const [folder, assets] of Object.entries({ weapons, enemies, factions, maps, sounds })) for (const [id, a] of Object.entries(assets)) out.push(...checkFile(`${folder}/${id}.json`, a, content));
+  const { weapons, enemies, factions, objects, maps, sounds, player: arm, abilities } = content, out: string[] = [];
+  for (const [folder, assets] of Object.entries({ weapons, enemies, factions, objects, maps, sounds })) for (const [id, a] of Object.entries(assets)) out.push(...checkFile(`${folder}/${id}.json`, a, content));
   out.push(...checkFile("player.json", arm, content), ...checkFile("abilities.json", abilities, content));
   for (const slot of ["primary", "secondary", "heavy"]) if (!Object.values(weapons).some((w) => w.slot === slot)) out.push(`content/weapons: there is no ${slot} weapon`);
   const heard = new Map<string, string>();

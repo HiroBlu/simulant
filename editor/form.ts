@@ -33,7 +33,7 @@ const TYPE = ["type", "shape", "kind"];
 function siblings(path: Path, at: readonly Key[]): any[] {
   const kind = kindOf(path);
   // Those that take their body from another file have little of their own, which says nothing about what others need.
-  let found: any[] = store.list(kind).map((p) => store.files[p]).filter((f) => !f.basedOn === !store.files[path].basedOn), above: Key = "";
+  let found: any[] = store.list(kind).map((p) => store.files[p]).filter((f) => kind !== "enemies" || !f.basedOn === !store.files[path].basedOn), above: Key = "";
   if (kind === "abilities" && at.length) found = [Object.fromEntries(Object.entries(found[0]).filter(([, v]) => plain(v)))];
   for (const [i, k] of at.entries()) {
     const any = typeof k === "number" || (FREE.has(String(above)) && kind !== "weapons") || (kind === "abilities" && i === 0);
@@ -47,7 +47,7 @@ function siblings(path: Path, at: readonly Key[]): any[] {
 /** An object of one design turned into another: it gets what every one of those has, and loses what none has. */
 function redesign(path: Path, at: readonly Key[], key: string, to: string): any {
   const mine = get(store.files[path], at), kind = kindOf(path);
-  const fresh: any = key === "type" ? newPiece(to as never) : key === "shape" ? newPart(to, mine.bone) : key === "kind" && kind === "maps" && mine.kind in { frustum: 1, prism: 1, ring: 1, octa: 1 } ? newShape(to) : null;
+  const fresh: any = key === "type" ? newPiece(to as never, kind === "objects") : key === "shape" ? newPart(to, mine.bone) : key === "kind" && kind === "maps" && mine.kind in { frustum: 1, prism: 1, ring: 1, octa: 1 } ? newShape(to) : null;
   if (!fresh) return { ...mine, [key]: to };
   const shared = ["id", "pos", "rot", "x", "y", "z", "role", "tone", "color", "group", "bone", "mirror", "opacity", "pulse", "zone", "molt", "piece", "warn", "swing", "spin", "aim", "phase"];
   const out = Object.fromEntries(Object.entries(mine).filter(([k]) => shared.includes(k) || k in fresh));
@@ -107,6 +107,8 @@ export class Form {
     const listed = field.keys?.(this.all(), store.files[this.path]) ?? (at.at(-1) === "voice" ? MOMENTS : []);
     for (const k of listed) if (!(k in value) && !more.has(k)) more.set(k, at.at(-1) === "voice" ? { sound: Object.keys(SOUND_FILES.enemies.sounds)[0], gain: 1 } : 1);
     if (field.keys) for (const k of [...more.keys()]) if (!listed.includes(k)) more.delete(k);
+    // A joint of another object would not be there.
+    if (kindOf(this.path) === "objects") for (const k of ["group", "parent"]) if (more.has(k)) { const mine = Object.keys(store.files[this.path].joints ?? {}).filter((j) => j !== at.at(-1)); if (mine.length) more.set(k, mine[0]); else more.delete(k); }
     if (more.size) out.push(select([["", "Add…"], ...[...more.keys()].map((k): [string, string] => [k, this.field([...rel, k]).label])], "", (k) => { if (k) { this.set([...rel, k], structuredClone(more.get(k))); opened.add(k); this.draw(); } }, { class: "add", "aria-label": `Add to ${field.label || "this"}` }));
     return out;
   }
@@ -123,7 +125,9 @@ export class Form {
     const [a, b] = [at.at(-2), at.at(-1)];
     return b === "pitch" || b === "morph" || (a === "comb" && b === "hz") || (a === "fm" && b === "depth") || (a === "filter" && b === 1) || (a === "am" && b === 0);
   }
-  private special(rel: Key[]) { const at = [...this.ats[0], ...rel]; return at.includes("layers") && ["filter", "am"].includes(String(at.at(-1))) || at.at(-2) === "joints"; }
+  private special(rel: Key[]) { const at = [...this.ats[0], ...rel]; return at.includes("layers") && ["filter", "am"].includes(String(at.at(-1))) || this.jointed(at); }
+  /** Joints of enemies are lists: what they hang from, and where they are. */
+  private jointed(at: Key[]) { return at.at(-2) === "joints" && kindOf(this.path) === "enemies"; }
 
   private row(v: any, rel: Key[], remove?: () => void): HTMLElement {
     const field = this.field(rel), id = words(rel), key = String(rel.at(-1) ?? ""), gone = remove && button("×", remove, { class: "icon", title: `Remove ${field.label.toLowerCase()}`, "aria-label": `Remove ${field.label.toLowerCase()}` });
@@ -176,7 +180,7 @@ export class Form {
       return h("input", { value: v, "aria-label": label, "data-at": id, spellcheck: "false", on: { input: (e) => { this.typing = true; this.set(rel, (e.target as HTMLInputElement).value, id); } } });
     }
     if (field.as === "key") return h("div", { class: "row" }, ...(v as string[]).map((k, i) => this.key(k, [...rel, i])));
-    if (rel.length && this.special(rel) || ([...this.ats[0], ...rel].at(-2) === "joints")) return this.mixed(v, rel, field);
+    if (rel.length && this.special(rel) || this.jointed([...this.ats[0], ...rel])) return this.mixed(v, rel, field);
     if (numbers(v)) return h("div", { class: "vector" }, ...v.map((n, i) => h("span", {}, field.parts?.[i] && h("small", {}, field.parts[i]), this.number(n, [...rel, i], field, `${label} ${field.parts?.[i] ?? i + 1}`))));
     // Names, such as the gates of a fight.
     const list = v as string[], options = field.options?.(this.all(), store.files[this.path]) ?? [];
