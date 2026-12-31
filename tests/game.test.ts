@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { ARENA, COLLIDERS, GROUND_SPAWNS, PERCHES, ROOM } from "./arena.ts";
 import { HEALTH, SHIELD, LOOP, type EnemyKind } from "../src/config.ts";
+import { Visor } from "../src/behaviours/visor.ts";
 import { Enemy } from "../src/enemy.ts";
 import { Game, type Input } from "../src/game.ts";
 import { BUILT, ENEMIES } from "../src/models.ts";
@@ -73,6 +74,14 @@ test("only a shot at the head is a critical hit, from the front and from behind"
     const e = dummy(g, kind);
     e.shield = 0;
     const eye = { x: 0, y: 1.65, z: 20 };
+    const visor = e.find(Visor);
+    assert.equal(!!visor, kind !== "trooper", `${kind} visor`);
+    if (visor) {
+      assert.equal(e.hit(eye, toward(eye, headOf(e)))?.zone, "visor", `${kind} behind its visor`);
+      const { hp } = e;
+      e.damage(visor.d.hp, "visor");
+      assert.deepEqual([e.hp, visor.up], [hp, false], "it takes the hit, and breaks");
+    }
     assert.equal(e.hit(eye, toward(eye, headOf(e)))?.zone, "head", `${kind} head`);
     assert.equal(e.hit(eye, toward(eye, chestOf(e)))?.zone, "body", `${kind} chest`);
     const behind = { x: 0, y: headOf(e).y, z: 4 };
@@ -86,6 +95,23 @@ test("only a shot at the head is a critical hit, from the front and from behind"
   assert.equal(e.hit(eye, toward(eye, { x: 0, y: 2.87, z: 12.04 }))?.zone, "head", "the drone's globe of eyes is its head");
   e.damage(20, "head");
   assert.deepEqual([e.hp, e.molted], [ENEMIES.drone.hp - 40, false], "critical, but it never comes off");
+});
+
+test("a visor covers the cameras only from the front, goes out in a stun, and comes back", () => {
+  for (const kind of ["brute", "giant", "sniper"] as const) {
+    const g = new Game(ARENA, "explore", seeded(5)), e = dummy(g, kind), visor = e.find(Visor)!;
+    e.shield = 0;
+    const at = headOf(e), front = { x: 0, y: at.y, z: 20 }, above = { x: 0, y: at.y + 6, z: at.z - 1 }, behind = { x: 0, y: at.y, z: 4 };
+    const zone = (from: typeof at) => e.hit(from, toward(from, at))?.zone;
+    assert.deepEqual([zone(front), zone(above), zone(behind)], ["visor", "head", "head"], kind);
+    g.peace = true;
+    e.shock(1);
+    assert.equal(visor.up, false, `${kind}: a stun puts it out`);
+    run(g, visor.d.recharge - 0.5);
+    assert.equal(visor.up, false);
+    run(g, 3);
+    assert.equal(visor.up, true, `${kind}: it is back`);
+  }
 });
 
 test("losing its head makes an enemy rush in and slash", () => {

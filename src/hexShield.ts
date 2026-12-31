@@ -23,6 +23,15 @@ export interface HexDef {
   rings?: { r: number; y: [number, number]; gapDeg: number; secondsPerTurn: number; fromPhase?: number }[];
 }
 
+/** A small pane over the cameras, which moves with the head. */
+export interface VisorDef {
+  hp: number;
+  /** Seconds until it is back after it broke. */
+  recharge: number;
+  /** Its middle on the unposed body, how tall it is, and how strongly it bends back. */
+  at: [number, number, number]; height: number; bend: number;
+}
+
 /** One hexagon. `order` is when it appears while the shield is raised, from 0 to 1. */
 export interface Cell { center: Vector3; rim: Vector3[]; order: number }
 
@@ -37,9 +46,9 @@ export interface Shell {
   hit(o: Vec, d: Vec): number;
 }
 
-/** A bent pane in the shape of a hexagon, made of 37 hexagons. It faces +z. */
-function pane({ at: [x0, y0, z0], height, bend }: NonNullable<HexDef["pane"]>): Shell {
-  const N = 3, w = height / (2 * N + 1), s = w / Math.sqrt(3), flat: { x: number; y: number }[] = [];
+/** A bent pane in the shape of a hexagon, made of 37 hexagons, or 19 with two rows around the middle one. It faces +z. */
+function pane({ at: [x0, y0, z0], height, bend }: { at: [number, number, number]; height: number; bend: number }, bone = SHIELD_JOINT, N = 3): Shell {
+  const w = height / (2 * N + 1), s = w / Math.sqrt(3), flat: { x: number; y: number }[] = [];
   for (let q = -N; q <= N; q++) for (let r = Math.max(-N, -q - N); r <= Math.min(N, N - q); r++) flat.push({ x: 1.5 * s * q, y: w * (r + q / 2) });
   const at = (x: number, y: number) => new Vector3(x0 + x, y0 + y, z0 - bend * (x * x + y * y));
   const cells = flat.map((c): Cell => ({
@@ -52,7 +61,7 @@ function pane({ at: [x0, y0, z0], height, bend }: NonNullable<HexDef["pane"]>): 
     return v <= 0.501 && u + v <= 1.002;
   });
   return {
-    cells, spin: 0, fromPhase: 1, bone: SHIELD_JOINT,
+    cells, spin: 0, fromPhase: 1, bone,
     hit(o, d) {
       const x = o.x - x0, y = o.y - y0, z = o.z - z0;
       const a = bend * (d.x * d.x + d.y * d.y), b = d.z + 2 * bend * (x * d.x + y * d.y), c = z + bend * (x * x + y * y);
@@ -102,6 +111,9 @@ function ring({ r, y: [low, high], gapDeg, secondsPerTurn, fromPhase = 1 }: NonN
 }
 
 export const shells = (def: HexDef): Shell[] => [...(def.pane ? [pane(def.pane)] : []), ...(def.rings ?? []).map(ring)];
+
+export const visorShell = (def: VisorDef): Shell => pane(def, "head", 2);
+export const scaledVisor = (def: VisorDef, k: number): VisorDef => ({ ...def, at: def.at.map((n) => n * k) as [number, number, number], height: def.height * k, bend: def.bend / k });
 
 export const scaledHex = (def: HexDef, k: number): HexDef => ({
   ...def, pane: def.pane && { ...def.pane, at: def.pane.at.map((n) => n * k) as [number, number, number], height: def.pane.height * k, bend: def.pane.bend / k },

@@ -6,7 +6,7 @@ import type { EnemyKind } from "./config.ts";
 import type { Drop } from "./drops.ts";
 import type { Enemy } from "./enemy.ts";
 import type { Area, Box } from "./map.ts";
-import { BUILT, ENEMIES, type BuiltPart } from "./models.ts";
+import { BUILT, ENEMIES, extent, type BuiltPart } from "./models.ts";
 
 /** GUESS: metres and seconds. */
 export const WRECK = {
@@ -48,10 +48,11 @@ function piecesOf(kind: EnemyKind) {
   PIECES.set(kind, (all = new Map()));
   for (const part of BUILT[kind]) {
     const out = part.toLocal.clone().invert(), corners: Vector3[] = [];
-    const [w, h, d] = part.shape === "cyl" ? [2 * Math.max(part.size[0], part.size[1]), part.size[2], 2 * Math.max(part.size[0], part.size[1])] : part.size;
+    const [w, h, d] = extent(part);
     const ends = part.shape === "slab" ? [...part.bottom!.map(([x, z]) => [x * part.side, -h / 2, z]), ...part.top!.map(([x, z]) => [x * part.side, h / 2, z])]
       : [-1, 1].flatMap((x) => [-1, 1].flatMap((y) => [-1, 1].map((z) => [(x * w) / 2, (y * h) / 2, (z * d) / 2])));
-    for (const [x, y, z] of ends) corners.push(new Vector3(x, y, z).applyMatrix4(out));
+    // Antennas and the like bend, so a piece never lies on them.
+    if (!part.ghost) for (const [x, y, z] of ends) corners.push(new Vector3(x, y, z).applyMatrix4(out));
     const name = pieceOf(kind, part);
     all.set(name, [...(all.get(name) ?? []), { part, corners }]);
   }

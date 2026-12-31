@@ -4,6 +4,7 @@ import { Cloak } from "../../src/behaviours/cloak.ts";
 import { Shield } from "../../src/behaviours/shield.ts";
 import { Enemy } from "../../src/enemy.ts";
 import { build, ENEMIES, tonesOf, type BuiltPart, type Part } from "../../src/models.ts";
+import { lensMaterial } from "../../src/lens.ts";
 import { partShape } from "../../src/slab.ts";
 import { app, keyOf, Tab, type Group } from "../app.ts";
 import { button, h } from "../dom.ts";
@@ -15,6 +16,7 @@ import type { Item } from "../stage.ts";
 import { idOf, store, type Op } from "../store.ts";
 import { Timeline, type MomentInfo } from "../timeline.ts";
 
+let lens: THREE.Material | undefined;
 const DEG = 180 / Math.PI, round = (v: number, k = 1e5) => Math.round(v * k) / k + 0;
 const materials = new Map<string, THREE.Material>(), ink = new THREE.LineBasicMaterial({ color: "#0E1514" });
 const material = (color: string, glows: boolean) => {
@@ -24,10 +26,10 @@ const material = (color: string, glows: boolean) => {
 };
 
 /** One part of an enemy as the game builds it. */
-function mesh(p: BuiltPart, colors: Record<string, string>) {
+function mesh(p: BuiltPart, colors: Record<string, string>): THREE.Group {
   const g = new THREE.Group(), from = partShape(p), shape = from.index ? from.toNonIndexed() : from;
   shape.computeVertexNormals();
-  g.add(new THREE.Mesh(shape, material(colors[p.color], p.color === "glow")));
+  g.add(new THREE.Mesh(shape, p.color === "lens" ? (lens ??= lensMaterial(colors.lens)) : material(colors[p.color], p.color === "glow")));
   if (p.color === "shell") {
     const lines = new THREE.LineSegments(new THREE.EdgesGeometry(shape, 20), ink);
     lines.raycast = () => {};
@@ -108,10 +110,25 @@ export class Enemies extends Tab {
       return;
     }
     const parts = build(def), items: Item[] = [], colors = tonesOf(this.id), list = def.parts, mine = !this.base;
+    const whole = new Map<string, THREE.Group>();
     for (const p of parts) {
-      const i = list.findIndex((o) => o.id === p.id), at = ["parts", i], key = keyOf(at);
+      const i = list.findIndex((o) => o.id === p.from), at = ["parts", i], key = keyOf(at);
       if (app.hidden.has(key)) continue;
-      const object = mesh(p, colors);
+      const object = mesh(p, colors), of = `${p.from} ${p.side}`, first = whole.get(of);
+      if (first) { // the other slabs of a plate move with its first
+        object.position.sub(first.position).applyQuaternion(first.quaternion.clone().invert());
+        object.rotation.set(0, 0, 0);
+        first.add(object);
+        continue;
+      }
+      if (p.plate) { // around the middle of the plate, which is what the file has
+        const at = new THREE.Vector3(...list[i].pos), { position } = object;
+        at.x *= p.side;
+        const lift = position.clone().sub(at).applyQuaternion(object.quaternion.clone().invert());
+        for (const c of object.children) c.position.add(lift);
+        position.copy(at);
+      }
+      whole.set(of, object);
       root.add(object);
       if (!mine || p.side < 0) continue;
       items.push({ key, object, can: { translate: true, rotate: true, scale: true }, write: ({ pos, rot }, grown) => this.write(at, list[i], pos, rot, grown) });
@@ -131,7 +148,7 @@ export class Enemies extends Tab {
     if (new THREE.Quaternion().setFromEuler(rot).angleTo(new THREE.Quaternion().setFromEuler(new THREE.Euler(was[0] / DEG, was[1] / DEG, was[2] / DEG))) > 1e-4) ops.push([[...at, "rot"], [rot.x, rot.y, rot.z].map((v) => round(v * DEG, 1e3))]);
     if ([k.x, k.y, k.z].every((v) => Math.abs(v - 1) < 1e-4)) return ops;
     const s = p.size, side = (k.x + k.z) / 2;
-    ops.push([[...at, "size"], (p.shape === "cyl" ? [s[0] * side, s[1] * side, s[2] * k.y, ...s.slice(3)] : p.shape === "ball" ? s.map((v) => v * Math.max(k.x, k.y, k.z)) : [s[0] * k.x, s[1] * k.y, s[2] * k.z]).map((v) => round(v))]);
+    ops.push([[...at, "size"], (p.shape === "cyl" ? [s[0] * side, s[1] * side, s[2] * k.y, ...s.slice(3)] : p.shape === "ring" ? [s[0] * side, s[1] * k.y, s[2] * side, s[3]] : p.shape === "ball" ? s.map((v) => v * Math.max(k.x, k.y, k.z)) : [s[0] * k.x, s[1] * k.y, s[2] * k.z]).map((v) => round(v))]);
     if (p.bottom) for (const end of ["bottom", "top"] as const) ops.push([[...at, end], p[end]!.map(([x, z]) => [round(x * k.x), round(z * k.z)])]);
     return ops;
   }
@@ -142,7 +159,7 @@ export class Enemies extends Tab {
     const parts = file.parts as Part[], colors = tonesOf(this.id) as Record<string, string>, bones = [...new Set(parts.map((p) => p.bone ?? "body"))];
     const groups = bones.map((bone): Group => ({
       name: bone, rows: parts.flatMap((p, i) => ((p.bone ?? "body") === bone ? [{ key: keyOf(["parts", i]), label: p.id, note: [p.zone, p.mirror && "both sides"].filter(Boolean).join(", "), color: colors[p.color], part: true }] : [])),
-      add: { options: [["box", "Box"], ["cyl", "Cylinder"], ["slab", "Slab with two outlines"], ["ball", "Ball"]], make: (shape) => { const near = parts.find((p) => p.bone === bone); addTo("parts", { ...newPart(shape, bone), pos: near?.pos ?? [0, 1, 0] }, shape); } },
+      add: { options: [["plate", "Armor plate"], ["box", "Box"], ["cyl", "Cylinder"], ["ring", "Ring"], ["slab", "Slab with two outlines"], ["ball", "Ball"]], make: (shape) => { const near = parts.find((p) => p.bone === bone); addTo("parts", { ...newPart(shape, bone), pos: near?.pos ?? [0, 1, 0] }, shape); } },
     }));
     if (this.points) groups.push({ name: "Points", rows: [...file.muzzles.map((_: unknown, i: number) => ({ key: keyOf(["muzzles", i]), label: `Muzzle ${i + 1}` })), ...Object.keys(file.rig.joints).map((n) => ({ key: keyOf(["rig", "joints", n]), label: `Joint ${n}` })), ...Object.keys(file.rig.hinges ?? {}).map((n) => ({ key: keyOf(["rig", "hinges", n, "at"]), label: `Hinge ${n}` })), ...(file.tentacles ?? []).map((_: unknown, i: number) => ({ key: keyOf(["tentacles", i, "from"]), label: `Tentacle ${i + 1}` }))].map((r) => ({ ...r, color: "#d9480f" })) });
     return groups;

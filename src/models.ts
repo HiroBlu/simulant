@@ -1,13 +1,15 @@
 // Turns the enemy files in content/enemies into what the game needs. Numbers in them are untested guesses.
 //
 // Metres, degrees (XYZ Euler order), y up, facing +z, feet at y 0. pos is the part centre.
-// cyl size is [top radius, bottom radius, height, sides]. A slab is a convex block given by its corners.
+// cyl size is [top radius, bottom radius, height, sides], and ring size is [radius, height, thickness, sides].
+// A slab is a convex block given by its corners. A plate is one of the armor plates in armor.ts, as wide, thick and long as its size.
 
+import { sheets, type PlateName } from "./armor.ts";
 import { Box3, Euler, Matrix4, Quaternion, Vector3 } from "three";
 import type { Behaviours } from "./behaviours/index.ts";
 import type { Extra } from "./behaviours/sideGuns.ts";
 import { FACTIONS, type Tone, type Voice } from "./factions.ts";
-import { scaledHex, shells, type Shell } from "./hexShield.ts";
+import { scaledHex, scaledVisor, shells, visorShell, type Shell } from "./hexShield.ts";
 import type { Box } from "./map.ts";
 import type { EnemyKind } from "./config.ts";
 import type { Clips, ENEMY_MOMENTS } from "./clips.ts";
@@ -19,7 +21,9 @@ export type V3 = [number, number, number];
 
 export interface Part {
   id: string;
-  shape: "box" | "cyl" | "slab" | "ball";
+  shape: "box" | "cyl" | "slab" | "ball" | "ring" | "plate";
+  /** Which armor plate. */
+  plate?: PlateName;
   size: number[];
   /** A slab's matching [x, z] corners at its lower and upper end. */
   bottom?: [number, number][];
@@ -31,6 +35,8 @@ export interface Part {
   zone?: "head";
   /** A cylinder without end caps. */
   hollow?: boolean;
+  /** Only for show: shots go through it, as through an antenna or a rotor. */
+  ghost?: boolean;
   /** Also build this part on the other side. */
   mirror?: boolean;
   /** Vanishes when the head is shot off. */
@@ -154,11 +160,11 @@ function scaled(def: EnemyDef, k: number): EnemyDef {
     rig: scaledRig(def.rig, k),
     clips: def.clips && Object.fromEntries(Object.entries(def.clips).map(([m, c]) => [m, { ...c, tracks: Object.fromEntries(Object.entries(c.tracks).map(([t, keys]) => [t, keys.map((key) => ({ ...key, ...(key.move && { move: v(key.move) }) }))])) }])),
     mortar: def.mortar && { ...def.mortar, muzzles: def.mortar.muzzles.map(v) },
-    hex: def.hex && scaledHex(def.hex, k), extras: def.extras?.map((x) => ({ ...x, muzzles: x.muzzles.map(v) })),
+    hex: def.hex && scaledHex(def.hex, k), visor: def.visor && scaledVisor(def.visor, k), extras: def.extras?.map((x) => ({ ...x, muzzles: x.muzzles.map(v) })),
     slash: def.slash && { ...def.slash, range: def.slash.range * k },
     parts: def.parts.map((p) => ({
       // A cylinder's fourth number is how many sides it has.
-      ...p, size: p.size.map((n, i) => (p.shape === "cyl" && i === 3 ? n : n * k)), pos: v(p.pos), bottom: flat(p.bottom), top: flat(p.top),
+      ...p, size: p.size.map((n, i) => ((p.shape === "cyl" || p.shape === "ring") && i === 3 ? n : n * k)), pos: v(p.pos), bottom: flat(p.bottom), top: flat(p.top),
       swing: p.swing && { ...p.swing, pivot: v(p.swing.pivot) }, spin: p.spin && { ...p.spin, pivot: v(p.spin.pivot) },
       aim: p.aim && { ...p.aim, pivot: v(p.aim.pivot) },
     })),
@@ -193,12 +199,15 @@ export function rereadEnemies(files: object) {
     ENEMIES[kind] = def;
     BUILT[kind] = build(def);
     SHELLS[kind] = def.hex ? shells(def.hex) : [];
+    VISORS[kind] = def.visor && visorShell(def.visor);
   }
 }
 /** The colours of an enemy, which are those of its faction. They stay the same in every theme. */
 export const tonesOf = (kind: EnemyKind) => FACTIONS[ENEMIES[kind].faction].colors;
 
 export interface BuiltPart extends Part {
+  /** The part in the file it was made from. A plate becomes several slabs. */
+  from: string;
   rot: V3;
   /** 1 on the side as written, -1 on the mirrored side. */
   side: 1 | -1;
@@ -210,19 +219,31 @@ export interface BuiltPart extends Part {
 
 const flip = (v: V3): V3 => [-v[0], v[1], v[2]];
 
+/** The slabs of a plate, each where it belongs. Other parts stay as they are. */
+const flat = (p: Part): (Part & { from: string })[] => (p.shape !== "plate" ? [{ ...p, from: p.id }] : sheets(p).map(({ id, up, part }) => {
+  const r = (p.rot ?? [0, 0, 0]).map((a) => (a * Math.PI) / 180), at = new Vector3(0, up, 0).applyEuler(new Euler(r[0], r[1], r[2]));
+  return { ...part, id, from: p.id, pos: [p.pos[0] + at.x, p.pos[1] + at.y, p.pos[2] + at.z] };
+}));
+
+/** Width, height and depth of a part around its own middle. */
+export function extent({ shape, size: [a, b, c] }: Part): V3 {
+  if (shape === "ring") return [2 * a, b, 2 * a];
+  return shape === "cyl" ? [2 * Math.max(a, b), c, 2 * Math.max(a, b)] : [a, b, c];
+}
+
 /** Adds mirrored parts and measures every part. */
 export function build(def: EnemyDef): BuiltPart[] {
-  const sides = def.parts.flatMap((p): Omit<BuiltPart, "bounds" | "toLocal">[] => {
+  const sides = def.parts.flatMap(flat).flatMap((p): Omit<BuiltPart, "bounds" | "toLocal">[] => {
     const rot = p.rot ?? [0, 0, 0];
     const right = { ...p, rot, side: 1 as const };
     if (!p.mirror) return [right];
     return [right, {
       ...p, side: -1 as const, bone: p.bone?.replace(/\.R$/, ".L"), pos: flip(p.pos), rot: [rot[0], -rot[1], -rot[2]],
-      swing: p.swing && { ...p.swing, pivot: flip(p.swing.pivot) },
+      swing: p.swing && { ...p.swing, pivot: flip(p.swing.pivot) }, spin: p.spin && { pivot: flip(p.spin.pivot), degPerSec: -p.spin.degPerSec },
     }];
   });
   return sides.map((p) => {
-    const [w, h, d] = p.shape !== "cyl" ? p.size : [2 * Math.max(p.size[0], p.size[1]), p.size[2], 2 * Math.max(p.size[0], p.size[1])];
+    const [w, h, d] = extent(p);
     const box = new Box3(new Vector3(-w / 2, -h / 2, -d / 2), new Vector3(w / 2, h / 2, d / 2));
     const r = p.rot.map((a) => (a * Math.PI) / 180);
     const matrix = new Matrix4().compose(new Vector3(...p.pos), new Quaternion().setFromEuler(new Euler(r[0], r[1], r[2])), new Vector3(1, 1, 1));
@@ -238,3 +259,6 @@ export const BUILT = Object.fromEntries(
 
 /** The hexagons of each kind's shield. */
 export const SHELLS = Object.fromEntries(Object.entries(ENEMIES).map(([kind, def]) => [kind, def.hex ? shells(def.hex) : []])) as Record<EnemyKind, Shell[]>;
+
+/** The small pane over the cameras of those that have one. */
+export const VISORS: Record<EnemyKind, Shell | undefined> = Object.fromEntries(Object.entries(ENEMIES).map(([kind, def]) => [kind, def.visor && visorShell(def.visor)]));

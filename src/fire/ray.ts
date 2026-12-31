@@ -23,7 +23,7 @@ export const ray: Shot = (host, w, eye, d, first, ends) => {
   }
   struck.sort((a, b) => a.distance - b.distance);
   // Most shots stop at the first enemy. A railgun goes on until a shield or a wall.
-  const stop = w.pierce ? struck.findIndex((s) => s.zone === "shield") : 0;
+  const stop = w.pierce ? struck.findIndex((s) => s.zone === "shield" || s.zone === "visor") : 0;
   const through = stop >= 0 && struck.length > 0;
   if (through) struck = struck.slice(0, stop + 1);
   const distance = through ? struck[struck.length - 1].distance : wall;

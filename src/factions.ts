@@ -1,7 +1,7 @@
 // A faction is one file in content/factions: a name, the colours its members are painted in, and the sounds they make unless their own file says otherwise.
 import { FACTION_FILES } from "../content/index.ts";
 
-export type Tone = "shell" | "frame" | "plate" | "glow" | "moltCore" | "shield" | "shieldEdge";
+export type Tone = "shell" | "frame" | "plate" | "glow" | "lens" | "moltCore" | "shield" | "shieldEdge";
 
 /** A sound of an enemy: its name in the bank, how loud, and how fast. */
 export interface Cue {

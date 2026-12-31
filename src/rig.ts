@@ -227,7 +227,7 @@ export class Rig {
     else if (this.def.kind === "boss") this.hover(dt, e, goal);
     else if (this.def.kind === "spider") this.crawl(dt, e, goal, vx, vz);
     else if (this.def.kind === "climber") this.scuttle(dt, e, goal, vx, vz);
-    else this.fly(e);
+    else this.fly(dt, e, goal, vx, vz);
 
     for (const h of this.hinges) {
       // The launcher in the shield hand opens like a flower and the shield grows out of it.
@@ -625,10 +625,16 @@ export class Rig {
   }
 
   /** Drones already move well. This only adds the shock: it sags, rolls and shudders. */
-  private fly(e: Actor) {
+  private lean = { pitch: 0, roll: 0 };
+  private fly(dt: number, e: Actor, goal: Vector3, vx: number, vz: number) {
     const k = this.w.shock, t = e.age, rigid = e.shocked > 0 ? clamp(1 - this.sinceShock / 0.3) : 0;
     H.set(0, -0.35 * k + this.s.dip.x * 0.1, 0);
-    this.turnBy("hull", 0.45 * k + this.s.pitch.x * 0.12, 0.5 * k * Math.sin(t * 2), k * 0.55 * Math.sin(t * 3.1) + this.s.roll.x * 0.12 + rigid * 0.3 * Math.sin(t * 80), H);
+    // The rotors carry it where it leans.
+    const lean = (v: number) => clamp(v * 0.05, -0.3, 0.3) * (1 - k), ease = 1 - Math.exp(-5 * dt);
+    this.lean.pitch += (lean(vz) - this.lean.pitch) * ease;
+    this.lean.roll += (-lean(vx) - this.lean.roll) * ease;
+    this.turnBy("hull", 0.45 * k + this.s.pitch.x * 0.12 + this.lean.pitch, 0.5 * k * Math.sin(t * 2), k * 0.55 * Math.sin(t * 3.1) + this.s.roll.x * 0.12 + this.lean.roll + rigid * 0.3 * Math.sin(t * 80), H);
+    if (this.joints.has("gun")) this.point("gun", goal, e, dt, Math.max(this.w.aim, 0.35) * (1 - k), [0, -0.12 + 0.05 * Math.sin(t * 1.7), 1], 0.4);
   }
 
   // ---------- Matrices ----------

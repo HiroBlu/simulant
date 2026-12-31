@@ -4,7 +4,7 @@ import type { Vec } from "./body.ts";
 import { Pulse } from "./pulse.ts";
 import { BOX, type Drop } from "./drops.ts";
 import type { Enemy } from "./enemy.ts";
-import { shellAt, type Game, type GameEvent } from "./game.ts";
+import type { Game, GameEvent } from "./game.ts";
 import { SuperDome } from "./superDome.ts";
 import { WARD, wardBetween } from "./abilities/dome.ts";
 import { GRENADE, type Thrown } from "./abilities/index.ts";
@@ -12,12 +12,15 @@ import { WARM } from "./bulletView.ts";
 import { ArriveView } from "./arriveView.ts";
 import { WreckView } from "./wreckView.ts";
 import { HexView } from "./hexView.ts";
+import { Visor } from "./behaviours/visor.ts";
 import { BUILT, ENEMIES, SHELLS, tonesOf, type BuiltPart } from "./models.ts";
 import type { EnemyKind } from "./config.ts";
 import { FACTIONS, type Tone } from "./factions.ts";
 import { EnemyHealth } from "./enemyHealth.ts";
 import type { Palette } from "./palettes.ts";
+import { lensMaterial } from "./lens.ts";
 import { partShape } from "./slab.ts";
+import { ShotView } from "./shotView.ts";
 import { tentacleMaterial, Tentacles } from "./tentacles.mjs";
 import { overBed, type Bed } from "./map.ts";
 import { SLOTS, weapon } from "./weapons.ts";
@@ -38,6 +41,8 @@ const vec = (v: Vec) => new THREE.Vector3(v.x, v.y, v.z);
 interface Cluster {
   lit: THREE.BufferGeometry | null;
   glow: THREE.BufferGeometry | null;
+  /** Sapphire over cameras and sensors. */
+  lens: THREE.BufferGeometry | null;
   lines: THREE.BufferGeometry | null;
   pivot: [number, number, number] | null;
   /** Swing in radians, already signed for its side. */
@@ -73,7 +78,7 @@ function cluster(parts: BuiltPart[], height: number, tones: Record<Tone, string>
     const first = group[0], pivot = first.swing?.pivot ?? first.spin?.pivot ?? first.aim?.pivot ?? null;
     // Limbs turn about their joint.
     const origin = pivot;
-    const lit: THREE.BufferGeometry[] = [], glow: THREE.BufferGeometry[] = [], lines: THREE.BufferGeometry[] = [];
+    const lit: THREE.BufferGeometry[] = [], glow: THREE.BufferGeometry[] = [], lens: THREE.BufferGeometry[] = [], lines: THREE.BufferGeometry[] = [];
     for (const p of group) {
       const shape = partShape(p);
       const matrix = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rad(p.rot[0]), rad(p.rot[1]), rad(p.rot[2])));
@@ -88,7 +93,7 @@ function cluster(parts: BuiltPart[], height: number, tones: Record<Tone, string>
         for (let i = 0; i < colors.length; i += 3) c.toArray(colors, i);
         flat.setAttribute("color", new THREE.BufferAttribute(colors, 3));
       }
-      (unlit ? glow : lit).push(flat);
+      (unlit ? glow : p.color === "lens" ? lens : lit).push(flat);
       // Only pale pieces need a dark edge. The rest is dark already.
       if (p.color === "shell") lines.push(new THREE.EdgesGeometry(shape, 20).applyMatrix4(matrix));
     }
@@ -96,7 +101,7 @@ function cluster(parts: BuiltPart[], height: number, tones: Record<Tone, string>
     // Arms swing against the leg on the same side.
     const arm = pivot && pivot[1] > height * SHOULDER;
     return {
-      lit: join(lit), glow: join(glow), lines: join(lines), pivot: origin,
+      lit: join(lit), glow: join(glow), lens: join(lens), lines: join(lines), pivot: origin,
       swing: first.swing ? rad(first.swing.amount) * first.side * (arm ? -1 : 1) : 0,
       spin: rad(first.spin?.degPerSec ?? 0),
       eye: isEye(first),
@@ -118,10 +123,11 @@ Object.keys(BUILT).forEach(prepare);
 class EnemyModel {
   readonly root = new THREE.Group();
   private joints = new Map<string, THREE.Group>();
-  private pieces: { group: THREE.Group; cluster: Cluster; lit: THREE.Mesh | null; glow: THREE.Mesh | null; lines: THREE.LineSegments | null }[] = [];
+  private pieces: { group: THREE.Group; cluster: Cluster; lit: THREE.Mesh | null; glow: THREE.Mesh | null; lens: THREE.Mesh | null; lines: THREE.LineSegments | null; spun: number }[] = [];
   private shield: HexView | null = null;
+  private visor: HexView | null = null;
   /** Used instead of the shared materials while this enemy is cloaked. */
-  private faint: { body: THREE.MeshStandardMaterial; glow: THREE.MeshBasicMaterial; eye: THREE.MeshBasicMaterial } | null = null;
+  private faint: { body: THREE.MeshStandardMaterial; glow: THREE.MeshBasicMaterial; eye: THREE.MeshBasicMaterial; lens: THREE.MeshBasicMaterial } | null = null;
   /** While it teleports in or out. */
   private arrival: ArriveView | null = null;
   private shadow: THREE.Mesh;
@@ -135,9 +141,11 @@ class EnemyModel {
     this.enemy = enemy;
     this.look = look;
     if (enemy.def.hex) this.root.add((this.shield = new HexView(enemy)).group);
+    const visor = enemy.find(Visor);
+    if (visor) this.root.add((this.visor = new HexView(enemy, visor)).group);
     if (enemy.def.cloak) {
       const clear = <M extends THREE.Material>(m: M) => Object.assign(m.clone(), { transparent: true }) as M;
-      this.faint = { body: clear(look.body), glow: clear(look.glow), eye: clear(look.glow) };
+      this.faint = { body: clear(look.body), glow: clear(look.glow), eye: clear(look.glow), lens: Object.assign(lensMaterial(tonesOf(enemy.kind).lens), { transparent: true }) };
     }
     if (enemy.def.tentacles.length) {
       // A cloaked enemy fades, so it needs a material of its own.
@@ -152,10 +160,11 @@ class EnemyModel {
       if (c.pivot) group.position.set(...c.pivot);
       const lit = c.lit && new THREE.Mesh(c.lit, look.body);
       const glow = c.glow && new THREE.Mesh(c.glow, look.glow);
+      const lens = c.lens && new THREE.Mesh(c.lens, look.lens);
       const lines = c.lines && new THREE.LineSegments(c.lines, look.edge);
-      for (const o of [lit, glow, lines]) if (o) group.add(o);
+      for (const o of [lit, glow, lens, lines]) if (o) group.add(o);
       if (lit) lit.castShadow = lit.receiveShadow = true;
-      this.pieces.push({ group, cluster: c, lit, glow, lines });
+      this.pieces.push({ group, cluster: c, lit, glow, lens, lines, spun: 0 });
       this.joint(c.bone).add(group);
     }
     const shadow = this.shadow = new THREE.Mesh(look.shadowShape, look.shadow);
@@ -182,6 +191,7 @@ class EnemyModel {
     this.tentacles?.dispose();
     this.slick?.dispose();
     this.shield?.dispose();
+    this.visor?.dispose();
     this.arrival?.release();
     if (this.faint) for (const m of Object.values(this.faint)) m.dispose();
   }
@@ -219,20 +229,23 @@ class EnemyModel {
     const out = e.rig.limp > 0.3 && Math.sin(e.age * 23) + Math.sin(e.age * 41) < 0.9;
     const safe = e.invulnerable > 0 && Math.sin(e.age * 30) > 0;
     this.shield?.update();
+    this.visor?.update();
     const { cloak } = e.def, hidden = cloak && e.cloaked > 0 && e.flash <= 0 ? this.faint : null;
     if (cloak && hidden) {
       hidden.body.opacity = hidden.glow.opacity = 1 - (1 - cloak.opacity) * e.cloaked;
-      hidden.eye.opacity = 1 - (1 - cloak.eyeOpacity) * e.cloaked;
+      hidden.lens.opacity = hidden.eye.opacity = 1 - (1 - cloak.eyeOpacity) * e.cloaked;
     }
     this.moveTentacles(eye, floor, dt);
     // One-pixel edges would turn a small, distant figure solid black.
     const near = this.root.position.distanceTo(eye) < 16 * Math.max(1, e.height / 3) && e.cloaked === 0;
 
-    for (const { group, cluster: c, lit, glow, lines } of this.pieces) {
+    for (const piece of this.pieces) {
+      const { group, cluster: c, lit, glow, lens, lines } = piece;
       group.visible = !(e.molted && c.removed) && e.presence > 0;
       if (lit) lit.castShadow = !hidden && e.presence > 0.6;
       if (c.swing) group.rotation.x = c.swing * step + (c.pivot![1] > e.height * SHOULDER ? raise : 0);
-      if (c.spin) group.rotation.y = c.spin * e.age;
+      // Rotors and scanners slow down in a shock.
+      if (c.spin) group.rotation.y = piece.spun = (piece.spun + c.spin * dt * (1 - 0.85 * e.rig.limp)) % (2 * Math.PI);
       if (c.aims) group.rotation.x = e.gunPitch;
       if (lines) {
         lines.visible = near || !!making;
@@ -241,6 +254,7 @@ class EnemyModel {
       // The shield takes the flash while it is up.
       const hot = e.flash > 0 && e.shield <= 0;
       if (lit) lit.material = making ? making.body : hot ? this.look.hit : hidden?.body ?? this.look.body;
+      if (lens) lens.material = making ? making.body : hot ? this.look.hit : hidden?.lens ?? this.look.lens;
       if (glow) glow.material = making ? making.glow : hot ? this.look.hit : hidden ? (c.eye ? hidden.eye : hidden.glow) : (c.warn && ((warning[c.warn] && !(smashing && c.warn === "blade")) || (smashing && c.right && c.warn !== "needles"))) || (dying && blink && !c.eye) ? this.look.threat : out ? this.look.off : safe ? this.look.moltCore : this.look.glow;
     }
   }
@@ -272,6 +286,7 @@ class Paint {
   slick = tentacleMaterial();
   body = new THREE.MeshStandardMaterial({ roughness: 1, vertexColors: true });
   glow = new THREE.MeshBasicMaterial();
+  lens: THREE.MeshBasicMaterial;
   /** Sparks of an enemy's shield. */
   shield = new THREE.Color();
   moltCore = new THREE.MeshBasicMaterial();
@@ -283,6 +298,7 @@ class Paint {
 
   constructor(colors: Record<Tone, string>) {
     this.glow.color.set(colors.glow);
+    this.lens = lensMaterial(colors.lens);
     this.shield.set(colors.shieldEdge);
     this.moltCore.color.set(colors.moltCore);
     this.edge.color.set(colors.frame);
@@ -330,8 +346,7 @@ export class CombatView {
   private scene: THREE.Scene;
   private models = new Map<Enemy, EnemyModel>();
   private wrecks: WreckView;
-  private shots: THREE.Mesh[] = [];
-  private shells: THREE.Mesh[] = [];
+  private shotView: ShotView;
   private markers: Marker[] = [];
   private boxes = new Map<Drop, THREE.Group>();
   private boxShape = new THREE.BoxGeometry(0.4, 0.26, 0.26);
@@ -373,6 +388,7 @@ export class CombatView {
     this.scene = scene;
     this.healthLines = new EnemyHealth(scene);
     this.superDome = new SuperDome(scene);
+    this.shotView = new ShotView(scene, this.look.threat);
     this.wrecks = new WreckView(scene, (kind) => this.paint(kind));
     this.bitMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial(), BITS);
     this.bitMesh.frustumCulled = false;
@@ -401,12 +417,11 @@ export class CombatView {
     for (const m of this.models.values()) m.dispose();
     this.healthLines.reset();
     this.wrecks.reset();
-    for (const m of [...this.shots, ...this.shells, ...this.markers.map((m) => m.group), ...this.boxes.values(), ...this.streaks.map((s) => s.mesh), ...this.rounds, ...this.thrown, ...this.flares.map((f) => f.mesh), ...this.pulses.map((d) => d.root), ...[...this.charging.values()].map((d) => d.root), ...this.aims.values(), ...this.beams]) this.scene.remove(m);
+    for (const m of [...this.markers.map((m) => m.group), ...this.boxes.values(), ...this.streaks.map((s) => s.mesh), ...this.rounds, ...this.thrown, ...this.flares.map((f) => f.mesh), ...this.pulses.map((d) => d.root), ...[...this.charging.values()].map((d) => d.root), ...this.aims.values(), ...this.beams]) this.scene.remove(m);
     this.models.clear();
     this.boxes.clear();
     this.aims.clear();
-    this.shots = [];
-    this.shells = [];
+    this.shotView.reset();
     this.markers = [];
     this.beams = [];
     this.streaks = [];
@@ -745,22 +760,8 @@ export class CombatView {
     (r.beam.material as THREE.Material).dispose();
   }
 
-  /** Shells in flight, and circles that fill up until something happens there. */
+  /** Circles that fill up until something happens there. */
   private drawDanger(game: Game) {
-    while (this.shells.length < game.mortars.length) {
-      const m = new THREE.Mesh(this.shotShape, this.look.threat);
-      m.scale.set(0.25, 0.5, 0.25);
-      this.shells.push(m);
-      this.scene.add(m);
-    }
-    this.shells.forEach((mesh, i) => {
-      const m = game.mortars[i];
-      mesh.visible = !!m;
-      if (!m) return;
-      const { x, y, z } = shellAt(m);
-      mesh.position.set(x, y, z);
-    });
-
     const zones = game.mortars.map((m) => ({ at: m.to, radius: m.radius, done: m.time / m.flight }));
     for (const e of game.enemies) {
       const { blast } = e.def;
@@ -874,27 +875,7 @@ export class CombatView {
 
     this.wrecks.update(game.wrecks.list, eye);
 
-    // Enemy shots
-    while (this.shots.length < game.shots.length) {
-      const m = new THREE.Mesh(this.shotShape, this.look.threat);
-      m.add(new THREE.LineSegments(new THREE.EdgesGeometry(this.shotShape), this.look.outline));
-      this.shots.push(m);
-      this.scene.add(m);
-    }
-    this.shots.forEach((m, i) => {
-      const s = game.shots[i];
-      m.visible = !!s;
-      if (!s) return;
-      m.position.set(s.pos.x, s.pos.y, s.pos.z);
-      m.quaternion.setFromUnitVectors(UP, vec(s.dir));
-      if (s.splash) m.scale.set(0.28, 0.4, 0.28);
-      else if (s.weapon === "needles") m.scale.set(0.045, 0.6, 0.045);
-      else if (s.weapon === "seeker") { // wide and flat, and it rolls as it flies, so it can be told apart and shot past
-        m.scale.set(0.2, 0.55, 0.07);
-        m.rotateY(time * 9);
-      } else m.scale.set(0.09, 0.4, 0.09);
-    });
-
+    this.shotView.update(game.shots, game.mortars, dt, time);
     this.drawDanger(game);
     this.drawRounds(game, dt);
     this.drawThrown(game, dt);

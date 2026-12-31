@@ -563,7 +563,7 @@ export class Game {
     if (absorbed) e.struck = { at: { ...at }, age: 0 };
     const had = e.hp + e.shield, dead = e.damage(amount * this.rules.power, zone);
     this.dome.fed(Math.max(0, had - Math.max(0, e.hp) - e.shield));
-    this.emit({ type: "hit", zone: absorbed ? "shield" : zone, at });
+    this.emit({ type: "hit", zone: zone === "visor" ? "shield" : zone, at });
     if (hadShield && e.shield === 0) this.emit({ type: "hexBreak", at: { ...e.pos }, kind: e.kind, yaw: e.yaw });
     if (hadHead && e.molted) {
       this.emit({ type: "molt", at });

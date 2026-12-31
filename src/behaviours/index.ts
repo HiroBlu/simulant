@@ -14,6 +14,7 @@ import { SideGuns } from "./sideGuns.ts";
 import { Slash } from "./slash.ts";
 import { Stand } from "./stand.ts";
 import { Sweep } from "./sweep.ts";
+import { Visor } from "./visor.ts";
 
 /**
  * Everything an enemy can do, by the name its file uses under `behaviours`. An enemy has the ones its file names.
@@ -21,7 +22,7 @@ import { Sweep } from "./sweep.ts";
  */
 export const BEHAVIOURS = {
   phases: Phases, stand: Stand, leap: Leap, climb: Climb, dash: Dash, slash: Slash, mortar: Mortar, attack: Gun, extras: SideGuns,
-  dodge: Dodge, fly: Fly, cloak: Cloak, hex: Shield, sweep: Sweep,
+  dodge: Dodge, fly: Fly, cloak: Cloak, hex: Shield, visor: Visor, sweep: Sweep,
 };
 
 type Data<K extends keyof typeof BEHAVIOURS> = InstanceType<(typeof BEHAVIOURS)[K]> extends Behaviour<infer D> ? D : never;

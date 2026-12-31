@@ -310,7 +310,8 @@ test("a spider jumps aside from some shots, never from all of them, and never in
 });
 
 test("a bigger enemy never has fewer tentacles, and they are always longer", () => {
-  const order = ["drone", "lurker", "rusher", "trooper", "sniper", "brute", "giant", "torus"] as const;
+  for (const k of ["drone", "lurker", "rusher", "trooper"] as const) assert.deepEqual(ENEMIES[k].tentacles, [], `${k} is too small for any`);
+  const order = ["sniper", "brute", "giant", "torus"] as const;
   const of = order.map((k) => ENEMIES[k].tentacles.filter((t) => t.when !== "broken"));
   const count = of.map((l) => l.reduce((n, t) => n + (t.mirror ? 2 : 1), 0)), longest = of.map((l) => Math.max(...l.map((t) => t.len)));
   for (let i = 1; i < order.length; i++) assert.ok(count[i] >= count[i - 1] && longest[i] > longest[i - 1], `${order[i]}: ${count[i]}, ${longest[i]} m`);

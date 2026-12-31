@@ -13,17 +13,19 @@ import { Shield } from "./behaviours/shield.ts";
 import { SideGuns, type Extra } from "./behaviours/sideGuns.ts";
 import { Slash } from "./behaviours/slash.ts";
 import { Sweep } from "./behaviours/sweep.ts";
+import { Visor } from "./behaviours/visor.ts";
 import type { Box } from "./map.ts";
 import { Body, type Vec } from "./body.ts";
 import { SHOCK, type EnemyKind } from "./config.ts";
 import type { Game } from "./game.ts";
-import { BUILT, ENEMIES, SHELLS, type BuiltPart, type EnemyDef, type WeaponName } from "./models.ts";
+import { BUILT, ENEMIES, SHELLS, VISORS, type BuiltPart, type EnemyDef, type WeaponName } from "./models.ts";
 import { raySlab } from "./slabhit.mjs";
 import { SHIELD_JOINT } from "./hexShield.ts";
 import { Rig } from "./rig.ts";
 import { canSee, rayBox, sub, unit } from "./ray.ts";
 
-export type Zone = "head" | "body" | "shield";
+/** The visor is the small pane of energy over the cameras. */
+export type Zone = "head" | "body" | "shield" | "visor";
 
 export type State = "arrive" | "move" | "windup" | "fire" | "recover" | "slash" | "leave" | "stunned" | "spray" | "cloak" | "rest" | "dying";
 
@@ -32,6 +34,23 @@ const clamp = (v: number) => Math.max(0, Math.min(1, v));
 const REAPPEAR = 1.1, VANISH = 0.6;
 /** Shares of the time to teleport in: until the curtain is open, and until the body is there and wakes up. */
 const OPEN = 0.2, SOLID = 0.75;
+
+/** How far around a part a shot may pass and still be worth an exact test, in metres. */
+const ROUGH = 0.16;
+/** A box around everything that hangs from each joint, and how far from its feet any of it is, so that a shot only has to be tested against what it comes close to. */
+interface Reach { boxes: Map<string | undefined, Box>; far: number }
+const reaches = new WeakMap<BuiltPart[], Reach>();
+function reach(parts: BuiltPart[]): Reach {
+  let all = reaches.get(parts);
+  if (all) return all;
+  reaches.set(parts, (all = { boxes: new Map(), far: 0 }));
+  for (const { bone, bounds: b } of parts) {
+    const a = all.boxes.get(bone);
+    all.far = Math.max(all.far, Math.hypot(Math.max(-b.minX, b.maxX), Math.max(-b.minY, b.maxY), Math.max(-b.minZ, b.maxZ)));
+    all.boxes.set(bone, a ? { minX: Math.min(a.minX, b.minX), minY: Math.min(a.minY, b.minY), minZ: Math.min(a.minZ, b.minZ), maxX: Math.max(a.maxX, b.maxX), maxY: Math.max(a.maxY, b.maxY), maxZ: Math.max(a.maxZ, b.maxZ) } : { ...b });
+  }
+  return all;
+}
 
 /**
  * An enemy: its body, its health, and the turn that each of its behaviours gets in every step.
@@ -239,18 +258,31 @@ export class Enemy extends Body {
     // Through the front of a held shield nothing can be hit, not even a gun that sticks out of it.
     if (wall < Infinity && this.def.hex!.pane && against(SHIELD_JOINT).d.z < 0) return { distance: wall, zone: "shield" };
     let gun = Infinity;
+    const around = reach(BUILT[this.kind]), along = -(lo.x * ld.x + lo.y * ld.y + lo.z * ld.z), far = around.far * 1.4 + 1;
+    // It goes by too far away, however the body bends.
+    if (Math.hypot(lo.x + ld.x * along, lo.y + ld.y * along, lo.z + ld.z * along) > far) return wall < Infinity ? { distance: wall, zone: "shield" } : null;
+    const near = new Map<string | undefined, boolean>();
     for (const p of BUILT[this.kind]) {
-      if (this.molted && (p.zone === "head" || p.molt === "remove")) continue;
-      // Limbs are thin, so hits are tested against slightly fatter shapes.
+      if (p.ghost || (this.molted && (p.zone === "head" || p.molt === "remove"))) continue;
+      let close = near.get(p.bone);
+      if (close === undefined) near.set(p.bone, (close = rayBox(against(p.bone).o, against(p.bone).d, around.boxes.get(p.bone)!, ROUGH) < Infinity));
+      if (!close) continue;
       const ray = against(p.bone);
+      if (p.shape === "slab" && rayBox(ray.o, ray.d, p.bounds, ROUGH) === Infinity) continue;
+      // Limbs are thin, so hits are tested against slightly fatter shapes.
       // A spider's legs lie at an angle, so a box around them would fill the empty air between them.
       const limb = (this.def.rig.kind === "spider" || this.def.rig.kind === "climber") && p.zone !== "head";
-      const distance = p.shape === "slab" && (p.zone === "head" || limb) ? this.slabHit(p, ray.o, ray.d, limb ? 0.05 : 0.03) : rayBox(ray.o, ray.d, p.bounds, 0.08);
+      const distance = p.shape === "slab" && (p.zone === "head" || limb || p.plate) ? this.slabHit(p, ray.o, ray.d, limb ? 0.05 : 0.03) : rayBox(ray.o, ray.d, p.bounds, 0.08);
       if (p.aim) gun = Math.min(gun, distance);
       else if (distance < (best?.distance ?? Infinity)) best = { distance, zone: p.zone === "head" ? "head" : "body" };
     }
     // A gun that swings about never covers the head.
     if (gun < (best?.distance ?? Infinity) && best?.zone !== "head") best = { distance: gun, zone: "body" };
+    // The visor only covers the head behind it, and only from the front. A gun held up before it is hit as usual.
+    if (best?.zone === "head" && this.find(Visor)?.up) {
+      const ray = against("head"), pane = ray.d.z < 0 ? VISORS[this.kind]!.hit(ray.o, ray.d) : Infinity;
+      if (pane < best.distance) best = { distance: pane, zone: "visor" };
+    }
     return wall < (best?.distance ?? Infinity) ? { distance: wall, zone: "shield" } : best;
   }
 
@@ -285,6 +317,10 @@ export class Enemy extends Body {
     this.sinceDamage = 0;
     this.rig.jolt((amount / this.def.hp) * (zone === "body" ? 2.2 : 3.2));
     for (const b of this.behaviours) b.noticed();
+    if (zone === "visor") {
+      this.find(Visor)!.take(amount);
+      return false;
+    }
     if (zone === "shield") {
       this.find(Shield)?.take(amount);
       return false;

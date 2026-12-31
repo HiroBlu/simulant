@@ -2,7 +2,16 @@
   "id": "robots",
   "order": 0,
   "name": "Robots",
-  "colors": { "shell": "#F7FBFA", "frame": "#0E1514", "plate": "#74837F", "glow": "#12F08A", "moltCore": "#E9FFF4", "shield": "#9AD8FF", "shieldEdge": "#36AEFF" },
+  "colors": {
+    "shell": "#F7FBFA",
+    "frame": "#0E1514",
+    "plate": "#74837F",
+    "glow": "#12F08A",
+    "lens": "#0B1E52",
+    "moltCore": "#E9FFF4",
+    "shield": "#9AD8FF",
+    "shieldEdge": "#36AEFF"
+  },
   "voice": {
     "aim": { "sound": "trooperAim", "gain": 1.5 },
     "shot": { "sound": "trooperShot", "gain": 1.4 },

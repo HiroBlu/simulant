@@ -4,9 +4,9 @@ import type { Vec } from "./body.ts";
 /** Distance along the ray to the box, or Infinity. A ray starting inside returns 0. */
 export function rayBox(o: Vec, d: Vec, b: Box, pad = 0): number {
   let near = 0, far = Infinity;
-  for (const [p, v, lo, hi] of [
-    [o.x, d.x, b.minX, b.maxX], [o.y, d.y, b.minY, b.maxY], [o.z, d.z, b.minZ, b.maxZ],
-  ]) {
+  for (let i = 0; i < 3; i++) { // runs very often, so it makes no lists
+    const p = i === 0 ? o.x : i === 1 ? o.y : o.z, v = i === 0 ? d.x : i === 1 ? d.y : d.z;
+    const lo = i === 0 ? b.minX : i === 1 ? b.minY : b.minZ, hi = i === 0 ? b.maxX : i === 1 ? b.maxY : b.maxZ;
     if (Math.abs(v) < 1e-9) {
       if (p < lo - pad || p > hi + pad) return Infinity;
       continue;

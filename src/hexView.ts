@@ -2,7 +2,8 @@
 import * as THREE from "three";
 import type { Enemy } from "./enemy.ts";
 import type { Shell } from "./hexShield.ts";
-import { SHELLS, tonesOf } from "./models.ts";
+import { SHELLS, tonesOf, VISORS } from "./models.ts";
+import { Visor } from "./behaviours/visor.ts";
 
 const shapes = new Map<Shell, THREE.BufferGeometry>();
 
@@ -36,10 +37,13 @@ export class HexView {
   readonly group = new THREE.Group();
   private walls: { shell: Shell; mesh: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> }[];
   private enemy: Enemy;
+  /** Set when this is the small pane over the cameras. */
+  private visor: Visor | null;
 
-  constructor(enemy: Enemy) {
+  constructor(enemy: Enemy, visor: Visor | null = null) {
     this.enemy = enemy;
-    this.walls = SHELLS[enemy.kind].map((shell) => {
+    this.visor = visor;
+    this.walls = (visor ? [VISORS[enemy.kind]!] : SHELLS[enemy.kind]).map((shell) => {
       const mesh = new THREE.Mesh(shape(shell), new THREE.ShaderMaterial({
         transparent: true, depthWrite: false, side: THREE.DoubleSide,
         uniforms: {
@@ -74,7 +78,23 @@ export class HexView {
     });
   }
 
+  /** Bright when struck, and stuttering when it is nearly gone. */
+  private updateVisor(v: Visor) {
+    const e = this.enemy, [{ mesh }] = this.walls, u = mesh.material.uniforms;
+    this.group.visible = v.up;
+    if (!v.up) return;
+    mesh.matrix.copy(e.rig.matrix("head")!);
+    mesh.matrixWorldNeedsUpdate = true;
+    u.grown.value = 1;
+    u.strength.value = v.left / v.d.hp;
+    u.time.value = e.age;
+    u.since.value = v.since;
+    u.reach.value = v.d.height;
+    u.struck.value.set(...v.d.at);
+  }
+
   update() {
+    if (this.visor) return this.updateVisor(this.visor);
     const e = this.enemy, raising = e.raising > 0;
     this.group.visible = e.shield > 0 || raising;
     if (!this.group.visible) return;

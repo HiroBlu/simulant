@@ -1,5 +1,6 @@
 import { HUMS, OBJECT_CLASSES } from "../src/objects.ts";
 import { expand } from "../src/variants.ts";
+import { PLATE_NAMES } from "../src/armor.ts";
 import { PIECE_TYPES } from "../src/shapes.ts";
 
 // Finds what is wrong in the asset files: a sound that does not exist, a part on an unknown bone, a number in the wrong unit.
@@ -13,10 +14,10 @@ export const SETS = ["energy", "ballistic"], ROUNDS = ["rocket", "slug"], CASING
 export const ROLES = ["base", "mid", "deep", "mullion", "glass", "green", "leafA", "leafB", "leafC", "door", "water"];
 export const OBJECT_TONES = [...ROLES, "thickGlass", "energy", "falls", "mist"];
 export const CLASSES: readonly string[] = OBJECT_CLASSES;
-export const ENEMY_TONES = ["shell", "frame", "plate", "glow", "moltCore", "shield", "shieldEdge"];
+export const ENEMY_TONES = ["shell", "frame", "plate", "glow", "lens", "moltCore", "shield", "shieldEdge"];
 // The names in src/fire/index.ts and src/behaviours/index.ts. This file can't read those, because it also has to work while content/index.ts is out of date.
 export const FIRE_MODES = ["repeat", "charge", "spin"], SHOTS = ["ray", "bullet", "shell"];
-export const BEHAVIOURS = ["phases", "stand", "leap", "climb", "dash", "slash", "mortar", "attack", "extras", "dodge", "fly", "cloak", "hex", "sweep"];
+export const BEHAVIOURS = ["phases", "stand", "leap", "climb", "dash", "slash", "mortar", "attack", "extras", "dodge", "fly", "cloak", "hex", "visor", "sweep"];
 // From src/clips.ts.
 export const MOMENTS_OF = { gun: ["idle", "run", "shot", "reload", "draw"], hands: ["idle", "run", "grenade", "melee"], enemy: ["idle", "run", "aim", "shot", "blow", "stunned"], object: ["idle", "open"] };
 export const TARGETS_OF = { gun: ["all", "gun", "slide", "lid", "mag", "right", "left"], hands: ["all", "right", "left"] };
@@ -262,7 +263,7 @@ function enemy(r: Report, e: any, all: Content) {
   const parts = e.parts ?? [];
   r.unique("parts", parts);
   if (!parts.some((p: any) => p.zone === "head")) r.say("parts", 'need at least one with the zone "head"');
-  const sizes: Record<string, number> = { box: 3, slab: 3, ball: 3, cyl: 4 };
+  const sizes: Record<string, number> = { box: 3, slab: 3, ball: 3, cyl: 4, ring: 4, plate: 3 };
   for (const p of parts) {
     const at = `part "${p.id}":`;
     r.one(`${at} shape`, p.shape, Object.keys(sizes), "a shape");
@@ -270,6 +271,7 @@ function enemy(r: Report, e: any, all: Content) {
     if (p.rot) r.point(`${at} rot`, p.rot);
     if (sizes[p.shape]) { r.point(`${at} size`, p.size, sizes[p.shape]); if (p.size?.some((n: number) => n < 0)) r.say(`${at} size`, "can't be below 0"); }
     if (p.shape === "slab" && !(p.bottom?.length >= 3 && p.bottom.length === p.top?.length)) r.say(at, "needs as many corners at the top as at the bottom");
+    if (p.shape === "plate") r.one(`${at} plate`, p.plate, PLATE_NAMES, "an armor plate");
     r.one(`${at} color`, p.color, ENEMY_TONES, "a colour of its faction");
     r.one(`${at} bone`, p.bone, bones, "a bone of this enemy");
     if (p.mirror && /\.R$/.test(p.bone ?? "")) r.one(`${at} the bone of its mirror image`, p.bone.replace(/\.R$/, ".L"), bones, "a bone of this enemy");

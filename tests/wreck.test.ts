@@ -32,7 +32,7 @@ const broken = (kind: EnemyKind, seed = 4) => {
 
 test("a destroyed robot falls into a few large pieces that come to rest on the ground", () => {
   const want: [EnemyKind, string[]][] = [
-    ["drone", ["fin.L", "fin.R", "gun", "head"]],
+    ["drone", ["gun", "head", "rotorB.L", "rotorB.R", "rotorF.L", "rotorF.R", "torso"]],
     ["trooper", ["arm.L", "arm.R", "head", "thigh.L", "thigh.R", "torso"]],
     ["rusher", ["arm.L", "arm.R", "femurB.L", "femurB.R", "femurF.L", "femurF.R", "head", "tail", "torso"]],
     ["brute", ["back.L", "back.R", "head", "low.L", "low.R", "thigh.L", "thigh.R", "torso", "up.L", "up.R"]],

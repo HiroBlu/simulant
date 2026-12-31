@@ -27,6 +27,8 @@ export function newPiece(type: Piece["type"], big = false): Omit<Piece, "id"> {
 export const newPart = (shape: string, bone: string) => {
   const at = { shape, pos: [0, 1, 0], color: "shell", bone };
   if (shape === "cyl") return { ...at, size: [0.1, 0.1, 0.3, 8] };
+  if (shape === "ring") return { ...at, size: [0.2, 0.05, 0.03, 12] };
+  if (shape === "plate") return { ...at, plate: "scute", size: [0.3, 0.05, 0.35] };
   if (shape === "slab") return { ...at, size: [0.3, 0.2, 0.3], bottom: [[-0.15, -0.15], [0.15, -0.15], [0.15, 0.15], [-0.15, 0.15]], top: [[-0.1, -0.1], [0.1, -0.1], [0.1, 0.1], [-0.1, 0.1]] };
   return { ...at, size: [0.2, 0.2, 0.2] };
 };

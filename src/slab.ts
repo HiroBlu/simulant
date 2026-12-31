@@ -1,4 +1,4 @@
-import { BoxGeometry, BufferGeometry, CylinderGeometry, Float32BufferAttribute, IcosahedronGeometry } from "three";
+import { BoxGeometry, BufferGeometry, CylinderGeometry, Float32BufferAttribute, IcosahedronGeometry, LatheGeometry, Vector2 } from "three";
 import type { BuiltPart, Part } from "./models.ts";
 
 /** Builds a "slab", a convex block with flat faces. From slab.mjs beside the enemy designs. */
@@ -33,6 +33,10 @@ export function slabGeometry(part: Part, mirrored: boolean): BufferGeometry {
 export function partShape(p: BuiltPart): BufferGeometry {
   const s = p.size;
   if (p.shape === "slab") return slabGeometry(p, p.side < 0);
+  if (p.shape === "ring") {
+    const [r, h, t, sides] = s, edge = [[r - t, -h / 2], [r, -h / 2], [r, h / 2], [r - t, h / 2], [r - t, -h / 2]];
+    return new LatheGeometry(edge.map(([x, y]) => new Vector2(x, y)), sides);
+  }
   if (p.shape === "ball") return new IcosahedronGeometry(s[0] / 2, 1);
   return p.shape === "box" ? new BoxGeometry(s[0], s[1], s[2]) : new CylinderGeometry(s[0], s[1], s[2], s[3], 1, !!p.hollow);
 }

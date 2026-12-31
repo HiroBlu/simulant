@@ -23,6 +23,7 @@
   "behaviours": {
     "extras": { "needles": { "count": 10 } },
     "slash": { "windup": 1, "lands": 0.16, "cooldown": 3.4 },
+    "visor": { "hp": 270 },
     "hex": { "hp": 800, "hurt": 0.2, "energyShots": 4 },
     "phases": [
       { "at": 0.66, "adds": { "drone": 2, "lurker": 1 } },
