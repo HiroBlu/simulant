@@ -15,6 +15,8 @@ export interface Weapon {
   type: string;
   slot: Slot;
   blurb: string;
+  /** When it fires and what comes out: names from FIRE_MODES and SHOTS in fire/index.ts. */
+  fire: { mode: string; shot: string };
   damage: number;
   pellets: number;
   /** Shots per trigger pull, and the gap between them. */
@@ -67,9 +69,9 @@ export interface Weapon {
 }
 
 type File = (typeof WEAPON_FILES)[keyof typeof WEAPON_FILES];
-const read = ({ name, type, slot, blurb, stats, ...file }: File) => {
+const read = ({ name, type, slot, blurb, fire, stats, ...file }: File) => {
   const { scope, sounds, look } = file as Pick<Weapon, "scope" | "sounds" | "look">;
-  return { name, type, slot, blurb, ...stats, scope, sounds, look: look ?? {} } as Weapon;
+  return { name, type, slot, blurb, fire, ...stats, scope, sounds, look: look ?? {} } as Weapon;
 };
 export const WEAPONS = Object.fromEntries(Object.entries(WEAPON_FILES).map(([id, file]) => [id, read(file)])) as Record<keyof typeof WEAPON_FILES, Weapon>;
 

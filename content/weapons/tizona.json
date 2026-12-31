@@ -5,6 +5,7 @@
   "type": "Twin hand cannons",
   "slot": "primary",
   "blurb": "One in each hand. Each round counts.",
+  "fire": { "mode": "repeat", "shot": "ray" },
   "stats": {
     "damage": 62,
     "pellets": 1,

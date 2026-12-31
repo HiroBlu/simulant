@@ -1,3 +1,4 @@
+import { FIRE_MODES, SHOTS } from "../src/fire/index.ts";
 import { FORMATIONS } from "../src/formations.ts";
 import { PIECE_TYPES } from "../src/shapes.ts";
 import { BANK } from "../src/sound/bank.ts";
@@ -80,6 +81,10 @@ function pieces(r: Report, parts: any[], groups: string[]) {
 function weapon(r: Report, w: any) {
   r.one("slot", w.slot, ["primary", "secondary", "heavy"], "a slot");
   const s = w.stats ?? {};
+  r.one("fire.mode", w.fire?.mode, Object.keys(FIRE_MODES), "a way of firing");
+  r.one("fire.shot", w.fire?.shot, Object.keys(SHOTS), "something a gun can fire");
+  if (w.fire?.mode === "charge") r.number("stats.charge", s.charge, 0.02, 5, "seconds");
+  if (w.fire?.shot === "shell") for (const k of ["speed", "radius", "fuse"]) r.number(`stats.shell.${k}`, s.shell?.[k], 0.05);
   r.number("stats.interval", s.interval, 0.02, 5, "seconds between shots");
   for (const k of ["damage", "far", "spread", "bloom", "aimSpread", "kick", "shove"]) r.number(`stats.${k}`, s[k], 0);
   for (const k of ["pellets", "burst", "magazine", "reserve"]) { r.number(`stats.${k}`, s[k], k === "reserve" ? 0 : 1); if (!Number.isInteger(s[k])) r.say(`stats.${k}`, "must be a whole number"); }

@@ -5,6 +5,7 @@
   "type": "Rocket launcher",
   "slot": "heavy",
   "blurb": "One rocket at a time. Stand well back.",
+  "fire": { "mode": "repeat", "shot": "shell" },
   "stats": {
     "damage": 340,
     "pellets": 1,

@@ -5,6 +5,7 @@
   "type": "Auto rifle",
   "slot": "primary",
   "blurb": "Steady at any range you can see.",
+  "fire": { "mode": "repeat", "shot": "ray" },
   "stats": {
     "damage": 20,
     "pellets": 1,

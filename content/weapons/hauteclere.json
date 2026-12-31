@@ -5,6 +5,7 @@
   "type": "Railgun",
   "slot": "secondary",
   "blurb": "Charges, then shoots through everyone in line. Aim first.",
+  "fire": { "mode": "charge", "shot": "ray" },
   "stats": {
     "damage": 170,
     "pellets": 1,

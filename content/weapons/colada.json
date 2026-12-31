@@ -5,6 +5,7 @@
   "type": "Pulse rifle",
   "slot": "primary",
   "blurb": "Three-round bursts for long lanes.",
+  "fire": { "mode": "repeat", "shot": "ray" },
   "stats": {
     "damage": 26,
     "pellets": 1,

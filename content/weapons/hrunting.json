@@ -5,6 +5,7 @@
   "type": "Heavy machine gun",
   "slot": "heavy",
   "blurb": "A long belt and a long reload.",
+  "fire": { "mode": "repeat", "shot": "ray" },
   "stats": {
     "damage": 34,
     "pellets": 1,

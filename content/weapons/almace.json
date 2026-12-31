@@ -5,6 +5,7 @@
   "type": "Grenade launcher",
   "slot": "heavy",
   "blurb": "Grenades bounce off walls and burst on enemies.",
+  "fire": { "mode": "repeat", "shot": "shell" },
   "stats": {
     "damage": 150,
     "pellets": 1,

@@ -5,6 +5,7 @@
   "type": "SMG",
   "slot": "primary",
   "blurb": "Fastest gun here. Get close.",
+  "fire": { "mode": "repeat", "shot": "ray" },
   "stats": {
     "damage": 15,
     "pellets": 1,

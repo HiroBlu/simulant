@@ -2,9 +2,11 @@ import type { Box } from "./map.ts";
 import type { Vec } from "./body.ts";
 import type { EnemyKind } from "./config.ts";
 import type { Enemy, Zone } from "./enemy.ts";
-import { Gear, bounce, toBody, type GearEvent } from "./gear.ts";
-import { along, canSee, castWalls, length, sub, unit } from "./ray.ts";
-import { SELF_DAMAGE, SLOTS, damageOn, weapon, type Loadout, type ReloadStep, type Weapon, type WeaponId } from "./weapons.ts";
+import { FIRE_MODES, SHOTS } from "./fire/index.ts";
+import type { FireMode } from "./fire/mode.ts";
+import { Rounds } from "./fire/rounds.ts";
+import { Gear, type GearEvent } from "./gear.ts";
+import { SLOTS, weapon, type Loadout, type ReloadStep, type Weapon, type WeaponId } from "./weapons.ts";
 
 /** What happened to the player's weapons, for the picture and the sound. */
 export type WeaponEvent =
@@ -51,13 +53,8 @@ export interface Trigger {
   select: number | "last" | "next" | null;
 }
 
-export interface Round { id: WeaponId; pos: Vec; vel: Vec; age: number }
-
 const RAD = Math.PI / 180;
-const isBoss = (e: Enemy) => !!e.def.phases?.length;
-const shieldOf = (e: Enemy) => ({ hp: e.def.shieldHp, shots: e.def.hex!.energyShots });
-
-/** The three weapons you carry: firing, aiming, reloading and swapping. */
+/** The three weapons you carry: aiming, reloading and swapping. When they fire and what comes out is up to the classes in fire/. */
 export class Arsenal {
   readonly ids: WeaponId[];
   ammo: { magazine: number; reserve: number }[];
@@ -66,8 +63,8 @@ export class Arsenal {
   reload: number | null = null;
   /** The reload key was pressed while the gun was busy, so the reload starts as soon as it can. */
   private wanted = false;
-  /** Rounds in flight. */
-  rounds: Round[] = [];
+  /** What they fired and is still in the air. */
+  readonly flying: Rounds;
   /** Grenade and ranged melee. */
   readonly gear: Gear;
   /** 0 from the hip, 1 fully aimed. */
@@ -83,13 +80,10 @@ export class Arsenal {
   /** Counts for the end screen. */
   fired = 0;
   landed = 0;
-  private host: Host;
+  readonly host: Host;
+  private modes: FireMode[];
   private last = 1;
   private untilShot = 0;
-  /** Seconds into a railgun's charge, or null. */
-  private charging: number | null = null;
-  private bursting = 0;
-  private untilBurst = 0;
   private bloom = 0;
   private held = false;
   private cycled = true;
@@ -99,12 +93,17 @@ export class Arsenal {
   constructor(host: Host, loadout: Loadout) {
     this.host = host;
     this.gear = new Gear(host);
+    this.flying = new Rounds(host);
     this.ids = SLOTS.map((s) => loadout[s]);
+    this.modes = this.ids.map((id) => new FIRE_MODES[weapon(id).fire.mode](this));
     this.ammo = this.ids.map((id) => ({ magazine: weapon(id).magazine, reserve: weapon(id).reserve }));
   }
 
   get id(): WeaponId { return this.ids[this.slot]; }
   get now(): Weapon { return weapon(this.id); }
+  private get mode() { return this.modes[this.slot]; }
+  /** Rounds in flight. */
+  get rounds() { return this.flying.list; }
 
   /** Seconds until the grenade and the ranged melee are ready. 0 is ready. */
   get grenadeWait() { return this.gear.wait.grenade; }
@@ -124,13 +123,25 @@ export class Arsenal {
   }
 
   /** How far a railgun has charged, from 0 to 1. */
-  get charge(): number { return this.charging === null ? 0 : Math.min(1, this.charging / this.now.charge!); }
+  get charge(): number { return this.mode.charge; }
 
-  /** Loses the charge, because the weapon was put away or the hands are needed. */
-  dropCharge() {
-    if (this.charging === null) return;
-    this.charging = null;
-    this.host.emit({ type: "chargeEnd", weapon: this.id });
+  /** Loses the charge, because the hands are needed. */
+  dropCharge() { this.mode.drop(); }
+
+  // ---------- For the fire modes ----------
+
+  /** Whether the time since the last shot is up, or will be within `early` seconds. */
+  cooled(early: number) { return this.untilShot <= early; }
+  /** Starts the wait for the next shot. `heat` keeps what was left of the step, so fast guns fire at their exact rate, and `rest` doesn't. */
+  heat() { this.untilShot += this.now.interval; }
+  rest() { this.untilShot = this.now.interval; }
+  /** Whether there is something to fire. If not, it reloads, or clicks on the press. */
+  loaded(pressed: boolean): boolean {
+    const a = this.ammo[this.slot];
+    if (a.magazine > 0) return true;
+    if (a.reserve > 0) this.startReload();
+    else if (pressed) this.host.emit({ type: "empty" });
+    return false;
   }
 
   /** Where a shell-by-shell reload has got to, for the animation. */
@@ -182,41 +193,18 @@ export class Arsenal {
       this.continueReload(dt);
     } else if (this.wanted) this.startReload();
 
-    if (this.charging !== null) {
-      this.charging += dt;
-      if (this.charging >= this.now.charge!) {
-        this.charging = null;
-        this.untilShot = this.now.interval;
-        this.bursting = this.now.burst;
-        this.shoot(t, eye);
-      }
-    } else if (this.bursting > 0) {
-      this.untilBurst -= dt;
-      if (this.untilBurst <= 0) this.shoot(t, eye);
-    } else if (t.fire && ready && this.reload === null && !this.wanted && this.untilShot <= (this.now.charge ?? 0) && !(this.now.pair && this.gear.hand)) {
-      const a = this.ammo[this.slot];
-      if (a.magazine > 0 && this.now.charge) {
-        // The end of the last cycle overlaps the charge, so the rate stays the same.
-        this.charging = 0;
-        this.host.emit({ type: "charge", weapon: this.id, time: this.now.charge });
-      } else if (a.magazine > 0) {
-        this.untilShot += this.now.interval;
-        this.bursting = this.now.burst;
-        this.shoot(t, eye);
-      } else if (a.reserve > 0) this.startReload();
-      else if (pressed) this.host.emit({ type: "empty" });
-    }
-    this.fly(dt);
+    this.mode.step(dt, t, eye, ready && this.reload === null && !this.wanted && !(this.now.pair && this.gear.hand), pressed);
+    this.landed += this.flying.step(dt);
   }
 
   private select(choice: number | "last" | "next") {
     const to = choice === "last" ? this.last : choice === "next" ? (this.slot + 1) % this.ids.length : choice;
     if (to === this.slot || !this.ids[to]) return;
-    this.dropCharge();
+    this.mode.stop();
     this.last = this.slot;
     this.slot = to;
     this.dropReload();
-    this.bursting = this.untilShot = this.sinceSwap = this.aim = this.bloom = 0;
+    this.untilShot = this.sinceSwap = this.aim = this.bloom = 0;
     this.cycled = true;
     this.host.emit({ type: "swap", weapon: this.id });
   }
@@ -228,11 +216,11 @@ export class Arsenal {
 
   private startReload() {
     const a = this.ammo[this.slot];
-    if (a.reserve === 0 || (a.magazine >= this.now.magazine && this.charging === null)) {
+    if (a.reserve === 0 || (a.magazine >= this.now.magazine && !this.mode.busy)) {
       this.wanted = false;
       return;
     }
-    if (this.reload !== null || this.charging !== null || this.gear.hand || this.bursting || this.sinceSwap < this.now.draw) return;
+    if (this.reload !== null || this.mode.busy || this.gear.hand || this.sinceSwap < this.now.draw) return;
     // Let the pump or bolt finish first.
     if (this.now.cycle && this.sinceShot < Math.min(this.now.interval, this.now.cycle + 0.3)) return;
     this.reload = 0;
@@ -272,16 +260,16 @@ export class Arsenal {
     this.host.emit({ type: "loaded", weapon: this.id });
   }
 
-  private shoot(t: Trigger, eye: Vec) {
+  /** One shot. Fire modes call this. */
+  shoot(t: Trigger, eye: Vec) {
     const w = this.now, id = this.id, a = this.ammo[this.slot], { host } = this;
     this.hand = a.magazine % 2 ? "left" : "right";
     a.magazine--;
     this.fired++;
-    this.bursting = a.magazine > 0 ? this.bursting - 1 : 0;
-    this.untilBurst = Math.max(0, this.untilBurst + w.burstGap);
+    this.mode.shot(a.magazine);
     this.sinceShot = 0;
     this.cycled = false;
-    const cone = (this.spread / 2) * RAD, ends: Vec[] = [];
+    const cone = (this.spread / 2) * RAD, ends: Vec[] = [], leaves = SHOTS[w.fire.shot](this);
     let landed = false;
     for (let i = 0; i < w.pellets; i++) {
       // Pellets cover the cone evenly. Single shots land anywhere inside it.
@@ -289,11 +277,7 @@ export class Arsenal {
       const turn = w.pellets > 1 ? i * 2.4 + this.fired : host.random() * 6.283;
       const yaw = t.yaw + this.kick.yaw + r * Math.cos(turn), pitch = t.pitch + this.kick.pitch + r * Math.sin(turn);
       const d = { x: -Math.sin(yaw) * Math.cos(pitch), y: Math.sin(pitch), z: -Math.cos(yaw) * Math.cos(pitch) };
-      if (w.shell) {
-        this.rounds.push({ id, pos: along(eye, d, 0.3), vel: along({ x: 0, y: 0, z: 0 }, d, w.shell.speed), age: 0 });
-        continue;
-      }
-      landed = this.ray(eye, d, i === 0, ends) || landed;
+      landed = leaves(host, w, eye, d, i === 0, ends) || landed;
     }
     if (landed) this.landed++;
     this.bloom = Math.min(3, this.bloom + w.bloom);
@@ -304,101 +288,22 @@ export class Arsenal {
     host.emit({ type: "shot", weapon: id, ends, left: this.ammo[this.slot].magazine / w.magazine, ...(w.pair && { hand: this.hand }) });
   }
 
-  private ray(eye: Vec, d: Vec, first: boolean, ends: Vec[]): boolean {
-    const { host } = this, w = this.now;
-    const wall = castWalls(eye, d, 200, host.walls);
-    let struck: { e: Enemy; distance: number; zone: Zone }[] = [];
-    for (const e of host.enemies) {
-      const hit = e.hit(eye, d);
-      if (hit && hit.distance < wall) struck.push({ e, ...hit });
-    }
-    struck.sort((a, b) => a.distance - b.distance);
-    // Most shots stop at the first enemy. A railgun goes on until a shield or a wall.
-    const stop = w.pierce ? struck.findIndex((s) => s.zone === "shield") : 0;
-    const through = stop >= 0 && struck.length > 0;
-    if (through) struck = struck.slice(0, stop + 1);
-    const distance = through ? struck[struck.length - 1].distance : wall;
-    // Drones and spiders dart aside when a shot passes close.
-    if (first) for (const e of host.enemies) if (!struck.some((s) => s.e === e) && e.nearMiss(eye, d, distance)) host.emit({ type: "dodge", at: { ...e.pos }, kind: e.kind });
-    const at = along(eye, d, distance);
-    ends.push(at);
-    if (!through && wall < 200) host.emit({ type: "wallHit", at });
-    let landed = false;
-    for (const s of struck) {
-      const [full, end] = w.range;
-      const share = 1 - (1 - w.far) * Math.min(1, Math.max(0, (s.distance - full) / (end - full)));
-      if (share <= 0 || s.e.hp <= 0) continue;
-      host.damageEnemy(s.e, share * damageOn(w, s.zone === "shield" ? shieldOf(s.e) : null, isBoss(s.e)), s.zone, along(eye, d, s.distance));
-      landed = true;
-    }
-    return landed;
-  }
-
-  // ---------- Grenades and rockets ----------
-
-  private fly(dt: number) {
-    const { host } = this;
-    if (!this.rounds.length) return;
-    const walls = host.walls, done: Round[] = [];
-    for (const r of this.rounds) {
-      const s = weapon(r.id).shell!;
-      r.age += dt;
-      r.vel.y -= s.gravity * dt;
-      const speed = length(r.vel), d = unit(r.vel), reach = speed * dt;
-      const wall = castWalls(r.pos, d, reach + 0.2, walls);
-      const struck = host.enemies.some((e) => {
-        const hit = e.hit(r.pos, d);
-        return hit && hit.distance <= Math.min(wall, reach + 0.1);
-      });
-      if (struck || r.age >= s.fuse) done.push(r);
-      else if (wall <= reach + 0.05) {
-        r.pos = along(r.pos, d, Math.max(0, wall - 0.06));
-        if (s.bounces) {
-          bounce(r, d, walls);
-          if (speed > 4) host.emit({ type: "bounce", at: { ...r.pos } });
-        } else done.push(r);
-      } else r.pos = along(r.pos, d, reach);
-    }
-    if (!done.length) return;
-    this.rounds = this.rounds.filter((r) => !done.includes(r));
-    for (const r of done) this.explode(r);
-  }
-
-  private explode(r: Round) {
-    const { host } = this, w = weapon(r.id), { radius } = w.shell!, at = { ...r.pos }, walls = host.walls;
-    host.emit({ type: "blast", at, radius, weapon: r.id });
-    const strength = (d: number) => (d >= radius ? 0 : d < 1 ? 1 : 1 - 0.7 * ((d - 1) / (radius - 1)));
-    let landed = false;
-    for (const e of [...host.enemies]) {
-      if (e.presence < 1 || e.hp <= 0) continue;
-      // Measured to the nearest point of the body, so big enemies are easy to catch.
-      const { point, distance } = toBody(e, at), share = strength(distance);
-      if (!share || !canSee(at, point, walls)) continue;
-      landed = true;
-      const covered = e.covers(at);
-      host.damageEnemy(e, share * damageOn(w, covered ? shieldOf(e) : null, isBoss(e)), covered ? "shield" : "body", point);
-    }
-    if (landed) this.landed++;
-    const chest = host.playerChest(), own = strength(length(sub(chest, at)));
-    if (own && canSee(at, chest, walls)) host.hurtPlayer(w.damage * own * SELF_DAMAGE, at);
-  }
-
   // ---------- Ammo ----------
 
   /** Less than one magazine left for the primary, loaded rounds included. */
   get low() { return this.ammo[0].magazine + this.ammo[0].reserve < weapon(this.ids[0]).magazine; }
 
   /** Not a single round left in any gun. Grenades and the blast only stun, so nothing can be destroyed any more. */
-  get empty() { return this.ammo.every((a) => a.magazine + a.reserve === 0) && !this.rounds.length; }
+  get empty() { return this.ammo.every((a) => a.magazine + a.reserve === 0) && !this.flying.list.length; }
 
   /** Back at a checkpoint: everything full, and nothing left in the air. */
   refill() {
-    this.dropCharge();
+    this.mode.stop();
     this.gear.refill();
     this.ammo = this.ids.map((id) => ({ magazine: weapon(id).magazine, reserve: weapon(id).reserve }));
-    this.rounds = [];
+    this.flying.list = [];
     this.dropReload();
-    this.bursting = this.untilShot = this.aim = this.bloom = 0;
+    this.untilShot = this.aim = this.bloom = 0;
     this.kick = { pitch: 0, yaw: 0 };
   }
 

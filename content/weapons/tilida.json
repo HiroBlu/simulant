@@ -5,6 +5,7 @@
   "type": "Scout rifle",
   "slot": "primary",
   "blurb": "Single round bursts for long lanes.",
+  "fire": { "mode": "repeat", "shot": "ray" },
   "stats": {
     "damage": 70,
     "pellets": 1,

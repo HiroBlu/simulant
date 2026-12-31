@@ -5,6 +5,7 @@
   "type": "Shotgun",
   "slot": "secondary",
   "blurb": "Loads shell by shell. Fire to stop loading.",
+  "fire": { "mode": "repeat", "shot": "ray" },
   "stats": {
     "damage": 16,
     "pellets": 9,

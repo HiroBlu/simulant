@@ -3,8 +3,8 @@ import type { Host, Trigger } from "./arsenal.ts";
 import type { Vec } from "./body.ts";
 import type { EnemyKind } from "./config.ts";
 import type { Enemy } from "./enemy.ts";
-import type { Box } from "./map.ts";
 import { along, canSee, castWalls, length, sub, unit } from "./ray.ts";
+import { bounce, toBody } from "./throwing.ts";
 
 export type GearKind = "grenade" | "melee";
 export type GearEvent =
@@ -53,27 +53,6 @@ export interface Thrown { what: GearKind; pos: Vec; vel: Vec; age: number; targe
   floor?: number;
   /** It already bounced off a robot, and falls past the others. */
   touched?: boolean }
-
-/** Nearest point on the middle line of a body, and the distance from its surface. */
-export function toBody(e: Enemy, at: Vec): { point: Vec; distance: number } {
-  const low = e.pos.y + e.lift, y = Math.min(low + e.height, Math.max(low + 0.2, at.y));
-  const flat = Math.max(0, Math.hypot(at.x - e.pos.x, at.z - e.pos.z) - Math.max(e.halfWidth, e.def.solid));
-  return { point: { x: e.pos.x, y, z: e.pos.z }, distance: Math.hypot(flat, at.y - y) };
-}
-
-/** Turns back whichever part of a motion runs into the wall. */
-export function bounce(r: { pos: Vec; vel: Vec }, d: Vec, walls: Box[], keep = 0.85) {
-  let turned = false;
-  for (const axis of ["x", "y", "z"] as const) {
-    const one = { x: 0, y: 0, z: 0 };
-    one[axis] = Math.sign(d[axis]);
-    if (!one[axis] || castWalls(r.pos, one, 0.12, walls) >= 0.12) continue;
-    r.vel[axis] *= -0.45;
-    turned = true;
-  }
-  if (!turned) r.vel = along({ x: 0, y: 0, z: 0 }, r.vel, -0.45);
-  else for (const axis of ["x", "z"] as const) r.vel[axis] *= keep;
-}
 
 const look = ({ yaw, pitch }: Trigger): Vec => ({ x: -Math.sin(yaw) * Math.cos(pitch), y: Math.sin(pitch), z: -Math.cos(yaw) * Math.cos(pitch) });
 
