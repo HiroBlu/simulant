@@ -186,7 +186,7 @@ function ring({ r, y: [low, high], gapDeg, secondsPerTurn, fromPhase = 1 }: NonN
 
 export const shells = (def: HexDef): Shell[] => [...(def.pane ? [pane(def.pane)] : []), ...(def.arc ? [arc(def.arc, [0, def.arc.y[0], 0], def.arc.y[1] - def.arc.y[0], 7)] : []), ...(def.rings ?? []).map(ring)];
 
-export const visorShell = (def: VisorDef): Shell => arc(def, [def.at[0], def.at[1] - def.height / 2, def.at[2]], def.height, 4, "head");
+export const visorShell = (def: VisorDef): Shell => arc(def, [def.at[0], def.at[1] - def.height / 2, def.at[2]], def.height, 3, "head");
 export const scaledVisor = (def: VisorDef, k: number): VisorDef => ({ ...def, at: def.at.map((n) => n * k) as [number, number, number], height: def.height * k, r: def.r * k, arch: def.arch * k });
 
 export const scaledHex = (def: HexDef, k: number): HexDef => ({

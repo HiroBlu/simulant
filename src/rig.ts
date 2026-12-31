@@ -55,9 +55,13 @@ class Spring {
   private damp: number;
   constructor(hz: number, damp: number) { this.hz = hz; this.damp = damp; }
   step(dt: number, to = 0) {
-    const w = this.hz * 2 * Math.PI;
-    this.v += (w * w * (to - this.x) - 2 * this.damp * w * this.v) * dt;
-    return (this.x += this.v * dt);
+    // Long steps are cut up: a stiff spring swings out of control in them when a page draws slowly.
+    const w = this.hz * 2 * Math.PI, parts = Math.ceil(dt * 60 - 1e-6), part = dt / parts;
+    for (let i = 0; i < parts; i++) {
+      this.v += (w * w * (to - this.x) - 2 * this.damp * w * this.v) * part;
+      this.x += this.v * part;
+    }
+    return this.x;
   }
 }
 
