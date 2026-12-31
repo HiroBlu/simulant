@@ -51,6 +51,8 @@ test("game events reach the right sounds", () => {
   assert.equal(says({ type: "land", speed: 1 }), "");
   assert.equal(says({ type: "land", speed: 20 }), "landHard landGrass");
   assert.equal(says({ type: "something new" }), "");
+  assert.equal(says({ type: "shieldHit" }) + says({ type: "hurt", health: 0 }), "shieldHurt", "the shield stopped all of it");
+  assert.equal(says({ type: "shieldBreak" }) + " " + says({ type: "hurt", health: 4 }), "shieldGone hurt");
   const at = { x: 0, y: 0, z: 0 };
   const world = {
     player: { pos: at, vel: { x: 15, y: 0, z: 0 }, grounded: true, sliding: 0.1 }, health: 20,

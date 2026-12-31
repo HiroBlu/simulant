@@ -28,6 +28,8 @@ export interface Heard {
   /** Which kind of ammo: "primary", "secondary" or "heavy". */
   slot?: string;
   crit?: boolean;
+  /** How much of a hit on the player got through the shield. */
+  health?: number;
   heavy?: boolean;
   closed?: boolean;
   sprint?: boolean;
@@ -485,7 +487,8 @@ export class Sound {
         say(size === "big" ? "debrisBig" : size === "medium" ? "debrisMedium" : "debrisSmall", { gain: Math.min(1.7, 0.5 + speed / 8), rate: 0.94 + Math.random() * 0.12 });
         break;
       }
-      case "hurt": tell("hurt"); break;
+      // A shot that the shield stops has its own sound.
+      case "hurt": if (e.health !== 0) tell("hurt"); break;
       case "playerStunned": tell("dazed"); break;
 
       // Enemies
