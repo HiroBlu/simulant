@@ -39,7 +39,6 @@ import objects_bush from "./objects/bush.json" with { type: "json" };
 import objects_lowBush from "./objects/lowBush.json" with { type: "json" };
 import objects_windTurbine from "./objects/windTurbine.json" with { type: "json" };
 import objects_shortTurbine from "./objects/shortTurbine.json" with { type: "json" };
-import objects_solarPanel from "./objects/solarPanel.json" with { type: "json" };
 import objects_cover from "./objects/cover.json" with { type: "json" };
 import objects_glassCover from "./objects/glassCover.json" with { type: "json" };
 import objects_floatingStone from "./objects/floatingStone.json" with { type: "json" };
@@ -65,6 +64,12 @@ import objects_standingSlab from "./objects/standingSlab.json" with { type: "jso
 import objects_slabStack from "./objects/slabStack.json" with { type: "json" };
 import objects_stoneBridge from "./objects/stoneBridge.json" with { type: "json" };
 import objects_generator from "./objects/generator.json" with { type: "json" };
+import objects_ferrySlab from "./objects/ferrySlab.json" with { type: "json" };
+import objects_liftSlab from "./objects/liftSlab.json" with { type: "json" };
+import objects_wheelSlab from "./objects/wheelSlab.json" with { type: "json" };
+import objects_canyonCliff from "./objects/canyonCliff.json" with { type: "json" };
+import objects_caveRoof from "./objects/caveRoof.json" with { type: "json" };
+import objects_sunShaft from "./objects/sunShaft.json" with { type: "json" };
 import maps_spire from "./maps/spire.json" with { type: "json" };
 import maps_falls from "./maps/falls.json" with { type: "json" };
 import sounds_weapons from "./sounds/weapons.json" with { type: "json" };
@@ -90,6 +95,6 @@ export const WEAPON_FILES = { joyeuse: weapons_joyeuse, colada: weapons_colada, 
 export const ENEMY_FILES = { drone: enemies_drone, trooper: enemies_trooper, rusher: enemies_rusher, lurker: enemies_lurker, brute: enemies_brute, sniper: enemies_sniper, giant: enemies_giant, torus: enemies_torus };
 export const FACTION_FILES = { robots: factions_robots };
 export const SOUND_FILES = { weapons: sounds_weapons, ballistics: sounds_ballistics, reloads: sounds_reloads, gear: sounds_gear, movement: sounds_movement, hits: sounds_hits, enemies: sounds_enemies, boss: sounds_boss, world: sounds_world, places: sounds_places, music: sounds_music, menu: sounds_menu, drafts: sounds_drafts, water: sounds_water, river: sounds_river, bomb: sounds_bomb };
-export const OBJECT_FILES = { grassTile: objects_grassTile, stoneTile: objects_stoneTile, wall: objects_wall, glassWall: objects_glassWall, door: objects_door, energyShield: objects_energyShield, tree: objects_tree, tallTree: objects_tallTree, roundTree: objects_roundTree, bush: objects_bush, lowBush: objects_lowBush, windTurbine: objects_windTurbine, shortTurbine: objects_shortTurbine, solarPanel: objects_solarPanel, cover: objects_cover, glassCover: objects_glassCover, floatingStone: objects_floatingStone, skyDial: objects_skyDial, halo: objects_halo, gear: objects_gear, shaftFan: objects_shaftFan, lightCrystal: objects_lightCrystal, largeGear: objects_largeGear, collar: objects_collar, thornHalo: objects_thornHalo, giantRing: objects_giantRing, darkRing: objects_darkRing, crownRing: objects_crownRing, needle: objects_needle, waterTile: objects_waterTile, waterfall: objects_waterfall, cliff: objects_cliff, cliffB: objects_cliffB, basalt: objects_basalt, steppingStone: objects_steppingStone, standingSlab: objects_standingSlab, slabStack: objects_slabStack, stoneBridge: objects_stoneBridge, generator: objects_generator };
+export const OBJECT_FILES = { grassTile: objects_grassTile, stoneTile: objects_stoneTile, wall: objects_wall, glassWall: objects_glassWall, door: objects_door, energyShield: objects_energyShield, tree: objects_tree, tallTree: objects_tallTree, roundTree: objects_roundTree, bush: objects_bush, lowBush: objects_lowBush, windTurbine: objects_windTurbine, shortTurbine: objects_shortTurbine, cover: objects_cover, glassCover: objects_glassCover, floatingStone: objects_floatingStone, skyDial: objects_skyDial, halo: objects_halo, gear: objects_gear, shaftFan: objects_shaftFan, lightCrystal: objects_lightCrystal, largeGear: objects_largeGear, collar: objects_collar, thornHalo: objects_thornHalo, giantRing: objects_giantRing, darkRing: objects_darkRing, crownRing: objects_crownRing, needle: objects_needle, waterTile: objects_waterTile, waterfall: objects_waterfall, cliff: objects_cliff, cliffB: objects_cliffB, basalt: objects_basalt, steppingStone: objects_steppingStone, standingSlab: objects_standingSlab, slabStack: objects_slabStack, stoneBridge: objects_stoneBridge, generator: objects_generator, ferrySlab: objects_ferrySlab, liftSlab: objects_liftSlab, wheelSlab: objects_wheelSlab, canyonCliff: objects_canyonCliff, caveRoof: objects_caveRoof, sunShaft: objects_sunShaft };
 export const MAP_FILES = { spire: maps_spire, falls: maps_falls };
 export { player as PLAYER_FILE, abilities as ABILITY_FILE };

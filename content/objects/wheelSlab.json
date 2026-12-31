@@ -1,0 +1,44 @@
+{
+  "id": "wheelSlab",
+  "order": 52,
+  "name": "Wheel of slabs",
+  "class": "machine",
+  "about": "Four slabs on a slow wheel. They stay level, and carry you over the top. Its middle is at 0.",
+  "parts": [
+    { "id": "post", "type": "tube", "tone": "deep", "pos": [0, -8.2, -3.2], "radiusBottom": 0.9, "radiusTop": 0.9, "height": 15.6, "segments": 6 },
+    { "id": "hub", "type": "tube", "tone": "mid", "pos": [0, 0, -2.9], "radiusBottom": 1.1, "radiusTop": 1.1, "height": 1.2, "segments": 8, "rot": [1.5708, 0, 0], "group": "wheel" },
+    { "id": "eye", "type": "tube", "tone": "green", "pos": [0, 0, -2.25], "radiusBottom": 0.6, "radiusTop": 0.6, "height": 0.2, "segments": 8, "rot": [1.5708, 0, 0], "group": "wheel" },
+    { "id": "ring", "type": "hoop", "tone": "mullion", "pos": [0, 0, -2.6], "around": 5, "thick": 0.14, "segments": 24, "rot": [1.5708, 0, 0], "group": "wheel" },
+    { "id": "arm-1", "type": "box", "tone": "mullion", "pos": [0, 0, -2.6], "scale": [10, 0.3, 0.3], "group": "wheel" },
+    { "id": "arm-2", "type": "box", "tone": "mullion", "pos": [0, 0, -2.6], "scale": [0.3, 10, 0.3], "group": "wheel" },
+    { "id": "seat-1-top", "type": "box", "tone": "base", "pos": [5, -0.18, 0], "scale": [3.6, 0.36, 3.2], "group": "seat-1" },
+    { "id": "seat-1-rim", "type": "box", "tone": "green", "pos": [5, -0.42, 0], "scale": [3.35, 0.12, 2.95], "group": "seat-1" },
+    { "id": "seat-1-under", "type": "taper", "tone": "deep", "pos": [5, -0.93, 0], "foot": [1.26, 1.12], "head": [3.1, 2.7], "height": 0.9, "group": "seat-1" },
+    { "id": "pin-1", "type": "box", "tone": "mullion", "pos": [5, -0.45, -2], "scale": [0.3, 0.3, 1.6], "group": "seat-1" },
+    { "id": "seat-2-top", "type": "box", "tone": "base", "pos": [0, 4.82, 0], "scale": [3.6, 0.36, 3.2], "group": "seat-2" },
+    { "id": "seat-2-rim", "type": "box", "tone": "green", "pos": [0, 4.58, 0], "scale": [3.35, 0.12, 2.95], "group": "seat-2" },
+    { "id": "seat-2-under", "type": "taper", "tone": "deep", "pos": [0, 4.07, 0], "foot": [1.26, 1.12], "head": [3.1, 2.7], "height": 0.9, "group": "seat-2" },
+    { "id": "pin-2", "type": "box", "tone": "mullion", "pos": [0, 4.55, -2], "scale": [0.3, 0.3, 1.6], "group": "seat-2" },
+    { "id": "seat-3-top", "type": "box", "tone": "base", "pos": [-5, -0.18, 0], "scale": [3.6, 0.36, 3.2], "group": "seat-3" },
+    { "id": "seat-3-rim", "type": "box", "tone": "green", "pos": [-5, -0.42, 0], "scale": [3.35, 0.12, 2.95], "group": "seat-3" },
+    { "id": "seat-3-under", "type": "taper", "tone": "deep", "pos": [-5, -0.93, 0], "foot": [1.26, 1.12], "head": [3.1, 2.7], "height": 0.9, "group": "seat-3" },
+    { "id": "pin-3", "type": "box", "tone": "mullion", "pos": [-5, -0.45, -2], "scale": [0.3, 0.3, 1.6], "group": "seat-3" },
+    { "id": "seat-4-top", "type": "box", "tone": "base", "pos": [0, -5.18, 0], "scale": [3.6, 0.36, 3.2], "group": "seat-4" },
+    { "id": "seat-4-rim", "type": "box", "tone": "green", "pos": [0, -5.42, 0], "scale": [3.35, 0.12, 2.95], "group": "seat-4" },
+    { "id": "seat-4-under", "type": "taper", "tone": "deep", "pos": [0, -5.93, 0], "foot": [1.26, 1.12], "head": [3.1, 2.7], "height": 0.9, "group": "seat-4" },
+    { "id": "pin-4", "type": "box", "tone": "mullion", "pos": [0, -5.45, -2], "scale": [0.3, 0.3, 1.6], "group": "seat-4" }
+  ],
+  "solids": [
+    { "id": "seat-1", "pos": [5, -0.3, 0], "size": [3.6, 0.6, 3.2], "surface": "base", "group": "seat-1" },
+    { "id": "seat-2", "pos": [0, 4.7, 0], "size": [3.6, 0.6, 3.2], "surface": "base", "group": "seat-2" },
+    { "id": "seat-3", "pos": [-5, -0.3, 0], "size": [3.6, 0.6, 3.2], "surface": "base", "group": "seat-3" },
+    { "id": "seat-4", "pos": [0, -5.3, 0], "size": [3.6, 0.6, 3.2], "surface": "base", "group": "seat-4" }
+  ],
+  "joints": {
+    "wheel": { "at": [0, 0, 0], "spin": 24, "axis": "z", "hum": "large", "reach": 4 },
+    "seat-1": { "parent": "wheel", "at": [5, 0, 0], "spin": -24, "axis": "z" },
+    "seat-2": { "parent": "wheel", "at": [0, 5, 0], "spin": -24, "axis": "z" },
+    "seat-3": { "parent": "wheel", "at": [-5, 0, 0], "spin": -24, "axis": "z" },
+    "seat-4": { "parent": "wheel", "at": [0, -5, 0], "spin": -24, "axis": "z" }
+  }
+}

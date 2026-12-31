@@ -292,6 +292,8 @@ function object(r: Report, o: any) {
     r.point(`${at} size`, s.size, 3, FAR);
     if (s.size?.some((v: number) => v <= 0)) r.say(`${at} size`, "must be above 0");
     if (s.surface !== undefined) r.one(`${at} surface`, s.surface, ROLES, "a surface");
+    if (s.group !== undefined) r.one(`${at} group`, s.group, names, "a joint of this object");
+    if (s.group && s.gate) r.say(at, "can open or move, but not both");
   }
   const gates = o.solids.filter((s: any) => s.gate).length;
   if (gates > 1) r.say("solids", "can have only one that opens");
@@ -325,6 +327,7 @@ function map(r: Report, m: any, all: Content) {
   for (const [i, b] of m.blocks.entries()) {
     r.one(`blocks[${i}] ${b.id ?? ""}: role`, b.role, ROLES, "a surface");
   }
+  const carriers = new Set(Object.values(all.objects).filter((o) => whole(o, all)?.solids?.some((x: any) => x.group)).map((o) => o.id));
   const doors = new Set(Object.values(all.objects).filter((o) => whole(o, all)?.solids?.some((x: any) => x.gate)).map((o) => o.id)), gates: string[] = [];
   for (const [i, o] of m.objects.entries()) {
     const at = `objects[${i}] ${o.id ?? o.object}:`;
@@ -333,6 +336,8 @@ function map(r: Report, m: any, all: Content) {
     if (o.rot) r.point(`${at} rot`, o.rot);
     if (o.scale) { r.point(`${at} scale`, o.scale); if (o.scale.some((v: number) => v <= 0)) r.say(`${at} scale`, "must be above 0"); }
     if (o.speed !== undefined) r.number(`${at} speed`, o.speed);
+    if (o.ahead !== undefined) r.number(`${at} ahead`, o.ahead);
+    if (carriers.has(o.object) && o.rot && (o.rot[0] || o.rot[2] || o.rot[1] % 90)) r.say(`${at} rot`, "must be a quarter turn, because it carries the player");
     if (!doors.has(o.object)) continue;
     if (!o.id) r.say(at, "opens and closes, so it needs an id");
     else if (gates.includes(o.id)) r.say(at, "has the same id as another door");
@@ -343,7 +348,7 @@ function map(r: Report, m: any, all: Content) {
   const squad = (at: string, s: any) => { for (const [k, n] of Object.entries(s)) { r.one(at, k, kinds, "an enemy"); r.number(`${at}.${k}`, n, 0, 50); } };
   for (const a of m.areas) {
     const at = `area "${a.id}":`;
-    for (const k of ["shuts", "opens"]) for (const g of a[k]) r.one(`${at} ${k}`, g, gates, "a gate");
+    for (const k of ["shuts", "opens", "lets"]) for (const g of a[k] ?? []) r.one(`${at} ${k}`, g, gates, "a gate");
     if (!m.test) r.one(`${at} its checkpoint`, a.id, stops, "a checkpoint");
     if (!(a.bounds?.x0 < a.bounds?.x1 && a.bounds?.z0 < a.bounds?.z1)) r.say(`${at} bounds`, "must go from low to high");
     a.waves?.forEach((w: any, i: number) => squad(`${at} waves[${i}]`, w));
@@ -358,9 +363,9 @@ function map(r: Report, m: any, all: Content) {
     }
     if (!a.ground?.length) r.say(at, "needs at least one place on the ground where enemies appear");
   }
-  for (const [k, v] of Object.entries(m.light ?? {})) if (["sun", "sky", "haze"].includes(k)) { if (!HEX.test(v as string)) r.say(`light.${k}`, `is ${JSON.stringify(v)}, and should look like #57f2af`); } else r.number(`light.${k}`, v, 0);
+  for (const [k, v] of Object.entries(m.light ?? {})) if (k === "cave") for (const e of ["x0", "x1", "z0", "z1", "ambient"]) r.number(`light.cave.${e}`, (v as any)?.[e]); else if (["sun", "sky", "haze"].includes(k)) { if (!HEX.test(v as string)) r.say(`light.${k}`, `is ${JSON.stringify(v)}, and should look like #57f2af`); } else r.number(`light.${k}`, v, 0);
   if (!m.test && !m.areas.length) r.say("areas", "need at least one, or the map can't be won");
-  for (const c of m.climbDrones) { r.one("climbDrones", c.on, decks, "a platform"); if (c.kind) r.one("climbDrones", c.kind, kinds, "an enemy"); }
+  for (const c of m.climbDrones) { r.one("climbDrones", c.on, decks, "a platform"); if (c.kind) r.one("climbDrones", c.kind, kinds, "an enemy"); for (const w of c.walls ?? []) for (const k of ["x", "z", "nx", "nz", "w", "y0", "y1"]) r.number(`climbDrones walls ${k}`, w[k]); }
 }
 
 function player(r: Report, p: any) {

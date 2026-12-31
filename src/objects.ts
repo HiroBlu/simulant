@@ -1,6 +1,6 @@
 import { Euler, Matrix4, Quaternion, Vector3 } from "three";
 import { Offsets, type Clips, type OBJECT_MOMENTS } from "./clips.ts";
-import type { Bed, Block, Gate, Role } from "./map.ts";
+import type { Bed, Block, Box, Gate, Role } from "./map.ts";
 import type { Piece } from "./shapes.ts";
 
 // Objects that maps are built from: walls, doors, trees, turbines, tiles. Each file in content/objects is one class of object, and a map
@@ -24,6 +24,8 @@ export interface Solid {
   surface?: Role;
   /** Part of a stair, which enemies can use. */
   step?: boolean;
+  /** The joint it moves with. It stays level, and carries who stands on it. */
+  group?: string;
   /** Goes away while the object is open. */
   gate?: boolean;
   /** Stays as wide as it is when the object is made bigger, such as a trunk. */
@@ -69,6 +71,8 @@ export interface Placement {
   scale?: V3;
   /** How fast it moves, against how it does by itself. Below 0 it moves backwards. */
   speed?: number;
+  /** How many seconds ahead its movement is. Without this it depends on where it stands, so that no two move alike. */
+  ahead?: number;
 }
 /** Machinery that is heard. */
 export interface Machine { id: string; x: number; y: number; z: number; speed: number; hum: Hum; reach: number }
@@ -107,14 +111,16 @@ export class MapObject {
   }
   /** The part that opens, if it can. */
   get gate(): Solid | undefined { return this.file.solids.find((s) => s.gate); }
+  /** The solid boxes that move. */
+  get carried(): Solid[] { return this.file.solids.filter((s) => s.group); }
   /** Seconds it takes to open. */
   get opening() { return this.file.clips?.open?.length ?? 0.35; }
 
   /** Where every moving joint is, as a matrix on top of the design. `open` goes from 0 to 1. */
   pose(at: Placement, turned: Quaternion, time: number, open: number, out: Map<string, Matrix4>) {
-    const { joints = {}, clips } = this.file, o = this.offsets, t = time * (at.speed ?? 1);
+    const { joints = {}, clips } = this.file, o = this.offsets, t = time * (at.speed ?? 1) + (at.ahead ?? 0);
     o.clear();
-    if (clips?.idle) { const { length } = clips.idle; o.add(clips.idle, ((((t + at.x * 0.37 + at.z * 0.53) % length) + length) % length), true); }
+    if (clips?.idle) { const { length } = clips.idle; o.add(clips.idle, ((((t + (at.ahead === undefined ? at.x * 0.37 + at.z * 0.53 : 0)) % length) + length) % length), true); }
     if (clips?.open && open > 0) o.add(clips.open, open * clips.open.length, false);
     out.clear();
     const whole = o.matrix("all", new Vector3()) ?? new Matrix4();
@@ -188,9 +194,15 @@ export class Placed {
     }).filter((b) => b.w > 0 && b.d > 0);
   }
 
+  /** Puts one of the boxes that move where it is in this pose. */
+  moveBox({ pos, size: [w, h, d], group }: Solid, pose: Map<string, Matrix4>, out: Box) {
+    const [sx, sy, sz] = this.scale, c = new Vector3(...pos).applyMatrix4(pose.get(group!) ?? pose.get("")!).applyMatrix4(this.matrix);
+    const odd = Math.round(this.at.rot?.[1] ?? 0) / 90 % 2 !== 0, x = (odd ? d * sz : w * sx) / 2, y = (h * sy) / 2, z = (odd ? w * sx : d * sz) / 2;
+    out.minX = c.x - x; out.maxX = c.x + x; out.minY = c.y - y; out.maxY = c.y + y; out.minZ = c.z - z; out.maxZ = c.z + z;
+  }
   /** What stops you, as blocks of the map. The object itself is drawn in their place. */
   get blocks(): Block[] {
-    return this.object.file.solids.filter((s) => !s.gate).flatMap((s) => this.boxes(s).map((b): Block => ({ id: s.step ? "step" : this.object.file.id, ...b, role: s.surface ?? "base", solid: true, hidden: true })));
+    return this.object.file.solids.filter((s) => !s.gate && !s.group).flatMap((s) => this.boxes(s).map((b): Block => ({ id: s.step ? "step" : this.object.file.id, ...b, role: s.surface ?? "base", solid: true, hidden: true })));
   }
   get gate(): Gate | null {
     const { gate } = this.object;

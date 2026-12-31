@@ -62,13 +62,14 @@ export class ObjectsView {
     for (const [material, list] of stillLines) this.root.add(new THREE.LineSegments(mergeGeometries(list), material));
   }
 
-  /** `open` is how far each object has opened, from 0 to 1. */
-  update(time: number, eye: THREE.Vector3, open: (name: string) => number) {
+  /** `open` is how far each object has opened, from 0 to 1. What carries the player goes by the time of the game, `played`. */
+  update(time: number, eye: THREE.Vector3, open: (name: string) => number, played = time) {
     const m = new THREE.Matrix4();
     for (const kind of this.kinds) {
+      const now = kind.object.carried.length ? played : time;
       kind.all.forEach((p, i) => {
         if (kind.started && Math.hypot(p.at.x - eye.x, p.at.z - eye.z) > FAR) return;
-        kind.object.pose(p.at, p.turned, time, open(p.name), this.poses);
+        kind.object.pose(p.at, p.turned, now, open(p.name), this.poses);
         for (const { joint, meshes } of kind.movers) {
           m.multiplyMatrices(p.matrix, this.poses.get(joint) ?? this.poses.get("")!);
           for (const { instanceMatrix } of meshes) m.toArray(instanceMatrix.array, i * 16);

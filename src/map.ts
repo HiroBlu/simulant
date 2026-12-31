@@ -95,6 +95,8 @@ export interface Light {
   sky?: string;
   haze?: string;
   clear?: number;
+  /** A place under a roof, and the strength of the light from everywhere else in there. */
+  cave?: { x0: number; x1: number; z0: number; z1: number; ambient: number };
 }
 
 /** A floor where a fight takes place. */
@@ -104,6 +106,8 @@ export interface Area {
   /** Gates that shut while the fight lasts, and gates that open once it is won. */
   shuts: string[];
   opens: string[];
+  /** Gates that stay shut until the fight starts. The enemies come through them. */
+  lets?: string[];
   bounds: Deck;
   waves?: Squad[];
   /** A bomb to plant here. The fight starts with it, and ends when it goes off. */
@@ -116,6 +120,8 @@ export interface Area {
   music?: Mood;
   /** Where enemies appear: x and z on the floor, or x, y, z. */
   ground: [number, number][];
+  /** All of them appear here instead, on the floor or above it, such as in a room behind a door. */
+  from?: [number, number][];
   air: Spot[];
   perches: Spot[];
   /** Behind blocks on the floor, where a lurker waits. */
@@ -166,8 +172,8 @@ export interface GameMap {
   /** The way out of a deck: x, z, then the direction. */
   exits?: Record<string, [number, number, number, number]>;
   areas: Area[];
-  /** Enemies that wait at a platform. Drones unless it says so. */
-  climbDrones: { on: string; at: Spot[]; kind?: EnemyKind }[];
+  /** Enemies that wait at a platform. Drones unless it says so. With walls there is one lurker on each, and it stays there. */
+  climbDrones: { on: string; at: Spot[]; kind?: EnemyKind; walls?: Climb[] }[];
 }
 
 /** Every object by its id. The editor and test maps add to it. */

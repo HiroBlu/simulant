@@ -32,6 +32,13 @@ export class Body {
     this.vel = { x: 0, y: 0, z: 0 };
   }
 
+  /** Taken along by the floor under the feet, which is this high now. */
+  carry(dx: number, y: number, dz: number) {
+    this.pos.y = y;
+    this.slide(this.pos, "x", dx);
+    this.slide(this.pos, "z", dz);
+  }
+
   /** Advance by the current velocity, with gravity. */
   move(dt: number) {
     this.moveHorizontally(this.vel.x * dt, this.vel.z * dt);

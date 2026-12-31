@@ -63,6 +63,8 @@ export interface World {
   mortars?: { to: Place; time: number; flight: number }[];
   /** Ammo boxes and regen orbs on their way down or on the floor. */
   drops?: { list: { slot: string; pos: Place; landed: boolean }[] };
+  /** A slab or a lift that moves with the player on it. */
+  carriers?: { riding: { surface: string } | null };
   enemies: {
     /** Seconds before a raised launcher fires, or 0. */
     lobbing?: number;
@@ -164,6 +166,8 @@ export class Sound {
   }
 
   private surface(): Surface {
+    const slab = this.world?.carriers?.riding;
+    if (slab) return slab.surface === "mid" ? "Metal" : "Stone";
     return (this.world && surfaceAt(this.world.player.pos, this.world.map)) ?? (this.now === "field" ? "Grass" : "Stone");
   }
 

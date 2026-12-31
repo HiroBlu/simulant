@@ -2,6 +2,8 @@ import type { Vec } from "./body.ts";
 import { Arsenal, type WeaponEvent } from "./arsenal.ts";
 import { DIFFICULTY, FIGHT, HEALTH, PLAYER, SHIELD, STUN, type Difficulty, type EnemyKind } from "./config.ts";
 import { Bomb, type BombEvent } from "./bomb.ts";
+import { Carriers } from "./carriers.ts";
+import { Climb as OnWall } from "./behaviours/climb.ts";
 import { Drops, type DropEvent } from "./drops.ts";
 import { Wrecks, type WreckEvent } from "./wreck.ts";
 import { Enemy, type Zone } from "./enemy.ts";
@@ -186,6 +188,8 @@ export class Game {
   private climbed = new Set<string>();
   private fences: Box[] = [];
   private untilRoute = 0;
+  /** Slabs and lifts that move, and take the player along. */
+  readonly carriers: Carriers;
   /** Stairs between platforms, where you may stand as long as you like. */
   private steps: Box[] = [];
   /** Fixed enemies the routes currently lead around. */
@@ -202,13 +206,15 @@ export class Game {
     this.walls = map.blocks.filter((b) => b.solid).map(toBox);
     this.player = new Player(this.walls, map.spawn);
     this.deck = map.platforms[0];
-    const waiting = new Set(map.areas.flatMap((a) => a.opens.filter((id) => !a.shuts.includes(id))));
+    const waiting = new Set(map.areas.flatMap((a) => [...a.opens.filter((id) => !a.shuts.includes(id)), ...(a.lets ?? [])]));
     // What a bomb is for stands until then, also when there is nothing to win.
     const targets = new Set(map.areas.flatMap((a) => (a.bomb ? a.opens.filter((id) => !a.shuts.includes(id)) : [])));
     for (const g of map.gates) {
       this.gates.set(g.id, { box: toBox(g), at: { x: g.x, y: g.y, z: g.z }, closed: false });
       if (targets.has(g.id) || (mode === "mission" && waiting.has(g.id))) this.setGate(g.id, true);
     }
+    this.carriers = new Carriers(map.objects);
+    this.walls.push(...this.carriers.list.map((c) => c.box));
     this.steps = map.blocks.filter((b) => b.solid && b.id === "step").map(toBox);
     this.events.length = 0;
   }
@@ -288,7 +294,9 @@ export class Game {
       return;
     }
     this.untilStun = Math.max(0, this.untilStun - dt);
+    this.carriers.step(this.time, dt, this.player);
     this.player.update(dt, input);
+    this.carriers.leave(this.player);
     this.listen(dt);
     this.followPlayer(dt);
     this.bomb.step(dt, input);
@@ -385,7 +393,7 @@ export class Game {
         }
         this.stranded = 0;
         if (over(deck, p.x, p.z, 0.9) && Math.abs(p.y - deck.top) < 0.05) this.safe = { ...p };
-      } else if (!this.steps.some((b) => Math.abs(p.y - b.maxY) < 0.05 && p.x > b.minX - 0.4 && p.x < b.maxX + 0.4 && p.z > b.minZ - 0.4 && p.z < b.maxZ + 0.4)) {
+      } else if (!this.carriers.riding && !this.steps.some((b) => Math.abs(p.y - b.maxY) < 0.05 && p.x > b.minX - 0.4 && p.x < b.maxX + 0.4 && p.z > b.minZ - 0.4 && p.z < b.maxZ + 0.4)) {
         // On a beam under the map, with no way back up.
         this.stranded += dt;
         if (this.stranded > 1.5) this.backToDeck();
@@ -431,10 +439,16 @@ export class Game {
   }
 
   private sendClimbDrones(deck: Deck) {
-    const group = this.map.climbDrones.find((c) => c.on === deck.id);
-    if (!group || this.mode !== "mission" || this.climbed.has(deck.id)) return;
+    if (this.mode !== "mission" || this.climbed.has(deck.id)) return;
     this.climbed.add(deck.id);
-    for (const [x, y, z] of group.at) this.place(group.kind ?? "drone", { x, y, z });
+    for (const { on, kind, at, walls = [] } of this.map.climbDrones) {
+      if (on !== deck.id) continue;
+      for (const [x, y, z] of at) this.place(kind ?? "drone", { x, y, z });
+      for (const w of walls) {
+        const e = this.place("lurker", { x: w.x + w.nx, y: (w.y0 + w.y1) / 2, z: w.z + w.nz });
+        (e.find(OnWall) as unknown as { cling?(face: Climb): void } | undefined)?.cling?.(w);
+      }
+    }
   }
 
   /** The orb floats where the player stood. */
@@ -455,6 +469,7 @@ export class Game {
     this.queue = [];
     this.boss = null;
     for (const id of this.fight?.area.shuts ?? []) this.setGate(id, false);
+    for (const id of this.fight?.area.lets ?? []) this.setGate(id, true);
     this.fight = null;
     this.fence(null);
     this.climbed.clear();
@@ -702,6 +717,9 @@ export class Game {
     this.fight = { area, wave: 0, timer: FIGHT.firstWave, time: 0, sent: 0, pressure: 0, dry: 0 };
     this.reach(this.map.checkpoints.findIndex((c) => c.id === area.id));
     for (const id of area.shuts) this.setGate(id, true);
+    for (const id of area.lets ?? []) this.setGate(id, false);
+    // The way out of there is new.
+    if (area.lets) this.enter(area);
     this.fence(area);
     this.emit({ type: "fight", area });
   }
@@ -813,10 +831,10 @@ export class Game {
 
   /** A place to appear, away from the player and from other enemies. */
   private spotFor(kind: EnemyKind): Vec {
-    const { ground, air, perches, bounds, hides = [] } = this.area!;
+    const { ground, air, perches, bounds, hides = [], from: door } = this.area!;
     const at = ([x, y, z]: [number, number, number]) => ({ x, y, z });
     const { room, appears } = ENEMIES[kind], own = { perch: perches, air, hidden: hides, ground: [] }[appears.where].map(at);
-    const spots: Vec[] = !own.length ? ground.map(([x, z]) => ({ x, y: this.floorBelow(x, bounds.top + 1, z), z })) : appears.where === "hidden" ? this.hidden(own) : own;
+    const spots: Vec[] = door ? door.map(([x, z]) => ({ x, y: bounds.top + (ENEMIES[kind].fly ? 2.5 : 0), z })) : !own.length ? ground.map(([x, z]) => ({ x, y: this.floorBelow(x, bounds.top + 1, z), z })) : appears.where === "hidden" ? this.hidden(own) : own;
     const far = (s: Vec) => length(sub(s, this.player.pos));
     const free = spots.filter((s) => this.enemies.every((e) => length(sub(e.pos, s)) > e.def.room + room));
     const pool = (free.length ? free : spots).sort((a, b) => far(b) - far(a));
@@ -861,6 +879,8 @@ export class Game {
   /** A clear place to teleport to, at a distance between `min` and `max` from the player. */
   spotNearPlayer(e: Enemy, [min, max]: [number, number]): Vec | null {
     const p = this.player.pos;
+    // Everyone comes in through the door.
+    if (this.area?.from?.some(([x, z]) => Math.hypot(x - e.pos.x, z - e.pos.z) < 8)) return null;
     for (let i = 0; i < 40; i++) {
       const a = this.random() * Math.PI * 2, r = min + this.random() * (max - min);
       const x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r;

@@ -58,6 +58,9 @@ export function partGeometry(p: Piece, matrix?: THREE.Matrix4): THREE.BufferGeom
 
 const STONE = ["base", "mid", "deep"];
 
+/** GUESS: parts less opaque than this are light, and not a thing. */
+const FAINT = 0.2;
+
 export class MapLook {
   private panel = panelTexture();
   private materials = {} as Record<Role, THREE.MeshStandardMaterial>;
@@ -92,7 +95,9 @@ export class MapLook {
       let m = this.own.get(key);
       if (!m) {
         const see = (p.opacity ?? 1) < 1;
-        this.own.set(key, (m = new THREE.MeshStandardMaterial({ roughness: 1, ...(p.color && { color: p.color }), ...(see && { transparent: true, opacity: p.opacity, depthWrite: false }) })));
+        // As faint as this it is a beam of light, which nothing shades.
+        const light = (p.opacity ?? 1) < FAINT;
+        this.own.set(key, (m = light ? new THREE.MeshBasicMaterial({ color: p.color, transparent: true, opacity: p.opacity, depthWrite: false }) : new THREE.MeshStandardMaterial({ roughness: 1, ...(p.color && { color: p.color }), ...(see && { transparent: true, opacity: p.opacity, depthWrite: false }) })));
         if (!p.color) m.userData.tone = p.tone;
         if (!p.color && this.painted) this.paintOwn(m, this.painted);
       }
@@ -104,6 +109,7 @@ export class MapLook {
   }
   /** The lines along its edges. Plants have none. */
   lines(p: Piece): THREE.LineBasicMaterial | null {
+    if ((p.opacity ?? 1) < FAINT) return null;
     if (p.color) return this.seams;
     if (p.tone === "mullion" || p.tone === "energy" || p.tone === "door" || p.tone === "water" || p.tone === "falls" || p.tone === "mist" || p.tone?.startsWith("leaf")) return null;
     return p.type === "box" && (p.tone === "green" || p.tone === "thickGlass") ? this.outlines : this.seams;

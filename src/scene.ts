@@ -211,8 +211,8 @@ export class MapModel {
   /** Opens one this far, from 0 to 1. For the editor. */
   open(name: string, much: number) { this.opened.get(name)!.much = much; }
 
-  animate(time: number, eye: THREE.Vector3) {
-    this.objects.update(time, eye, (name) => this.opened.get(name)?.much ?? 0);
+  animate(time: number, eye: THREE.Vector3, played = time) {
+    this.objects.update(time, eye, (name) => this.opened.get(name)?.much ?? 0, played);
     this.grass.update(time, eye);
     this.look.water.animate(time);
     this.look.energy.opacity = 0.4 + 0.1 * Math.sin(time * 3);
@@ -270,6 +270,14 @@ export class MapView {
     sun.position.copy(sun.target.position).addScaledVector(SUN, 120);
   }
 
+  /** Darker inside a cave, over the last few metres to it. */
+  private dim() {
+    const { ambient = 1.75, cave } = this.light, { x, z } = this.camera.position;
+    if (!cave || this.palette?.sky.stars) return;
+    const out = Math.hypot(Math.max(cave.x0 - x, 0, x - cave.x1), Math.max(cave.z0 - z, 0, z - cave.z1)), k = Math.min(1, out / 8);
+    this.ambient.intensity = cave.ambient + (ambient - cave.ambient) * k;
+  }
+
   applyPalette(p: Palette) {
     this.palette = p;
     // A sunny map is still dark at night.
@@ -308,8 +316,10 @@ export class MapView {
     if (this.palette) this.applyPalette(this.palette);
   }
 
-  render(time: number) {
-    this.model.animate(time, this.camera.position);
+  /** `played` is the time of the game, which stands still in a menu. */
+  render(time: number, played = time) {
+    this.model.animate(time, this.camera.position, played);
+    this.dim();
     this.moveSun();
     this.renderer.render(this.scene, this.camera);
   }

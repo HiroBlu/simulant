@@ -1,0 +1,14 @@
+{
+  "id": "sunShaft",
+  "order": 55,
+  "name": "Shaft of sunlight",
+  "class": "decoration",
+  "about": "Light that falls in through a hole 13 metres up, along the way the sun shines. Stand it where the light lands.",
+  "parts": [
+    { "id": "wide", "type": "box", "tone": "base", "color": "#FFF1C2", "opacity": 0.05, "pos": [4.76, 6.75, 3.029], "scale": [7, 17.59, 7], "rot": [0.3535, -0.1056, -0.5753] },
+    { "id": "middle", "type": "box", "tone": "base", "color": "#FFF1C2", "opacity": 0.05, "pos": [5.56, 6.75, 2.429], "scale": [4.2, 17.59, 4.2], "rot": [0.3535, -0.1056, -0.5753] },
+    { "id": "thin", "type": "box", "tone": "base", "color": "#FFF1C2", "opacity": 0.08, "pos": [2.76, 6.75, 4.629], "scale": [1.3, 17.59, 1.3], "rot": [0.3535, -0.1056, -0.5753] },
+    { "id": "other", "type": "box", "tone": "base", "color": "#FFF1C2", "opacity": 0.08, "pos": [7.16, 6.75, 4.929], "scale": [0.9, 17.59, 0.9], "rot": [0.3535, -0.1056, -0.5753] }
+  ],
+  "solids": []
+}

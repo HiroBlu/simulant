@@ -2,7 +2,7 @@
 
 A single-player first-person shooter. Land on an alien planet, go down into its under areas, climb the Spire, win three fights, beat the mid boss to drop the energy shields, and destroy the Sentry in the glass crown. No imported 3D assets or audio files.
 
-There is a second map, the Falls: follow a river through two chasms to a power generator, plant a bomb, and hold out until it explodes. You choose the map in the menu.
+There is a second map, the Falls: follow a river into a canyon, cross it on slabs that move, plant a bomb at the reactor in the cave at its end, and hold out until it explodes. You choose the map in the menu.
 
 ## Play
 
@@ -47,7 +47,7 @@ Everything you can see, hear or tune is one file in `content/`: `weapons/joyeuse
 - **Checks:** a missing sound, an unknown bone or a number in the wrong unit stops the save, the tests and the build, and the message names the file and the part.
 - **Units:** seconds, metres and the game's own numbers, such as `interval` for the seconds between shots. Weapons and the arm use radians with forward at -z, and the editor shows them in degrees. Enemies use degrees and face +z.
 - **Test maps:** a map with `"test": true` is never published. Open one with `?map=arena` on the dev server. `?map=yard` is built only from objects. Add `&weapon=tilida` to hold a weapon, `&enemy=brute` to meet an enemy or `&object=slidingDoor` to stand in front of an object. The panel calls enemies, freezes them, slows time and shows your damage. `?tools` has it on any other map.
-- **Objects:** maps are built from the files in `objects/`: tiles, walls, doors, plants, machines, cover and decoration. An object has parts, solid boxes, joints that spin or sway, beds of grass, and keyframes. A map only says where each one stands: `{ "object": "tree", "x": 4, "y": 0, "z": -9, "rot": [0, 30, 0], "scale": [1, 1, 1], "speed": 1 }`, with `rot` in degrees, and `scale` and `speed` only where they differ from 1. A change to an object shows everywhere it stands. A door also needs an `id`, which fights use to shut and open it, and only stands at quarter turns.
+- **Objects:** maps are built from the files in `objects/`: tiles, walls, doors, plants, machines, cover and decoration. An object has parts, solid boxes, joints that spin or sway, beds of grass, and keyframes. A map only says where each one stands: `{ "object": "tree", "x": 4, "y": 0, "z": -9, "rot": [0, 30, 0], "scale": [1, 1, 1], "speed": 1 }`, with `rot` in degrees, and `scale` and `speed` only where they differ from 1. A change to an object shows everywhere it stands. A door also needs an `id`, which fights use to shut and open it, and only stands at quarter turns. A solid box with a `group` moves with that joint and carries the player, such as in `ferrySlab.json`, `liftSlab.json` and `wheelSlab.json`. `ahead` sets how many seconds ahead of the others such an object is.
 - **Variants:** an object with `basedOn` holds only what differs from its original, and follows it in everything else.
 - **Drafts:** sounds in `sounds/drafts.json` can be played and changed like all others, but nothing in the game uses them yet.
 
@@ -102,6 +102,7 @@ git push origin v0.1.0
 | `src/clips.ts` | Keyframes from the files, on top of the game's own movement |
 | `src/bomb.ts`, `src/bombView.ts` | The bomb to plant, and how it and its explosion look |
 | `src/water.ts` | Rivers, waterfalls and mist |
+| `src/carriers.ts` | Slabs and lifts that move with the player on them |
 | `src/map.ts` | What a map contains, and which gates each fight shuts and opens |
 | `src/objects.ts`, `src/variants.ts` | What an object is, how it moves and what is solid about it, and how variants follow their original |
 | `src/objectView.ts`, `src/mapLook.ts` | Drawing objects, and the surfaces of maps |
@@ -157,7 +158,7 @@ A fight shuts its doors until it is won. When you die, an energy orb is left whe
 
 ## Planting a bomb
 
-An area with a `bomb` in its map file has no fight until you plant it. The fight starts with the fuse, its waves come by the clock, and the explosion ends it: the gates the area opens fall apart, all robots with them. If you die, the bomb is gone and you plant it again. The explosion costs health when you are too close, but never kills. On the Falls (all GUESS): 2.5 seconds to plant, a fuse of 90 seconds, 6 waves 14 seconds apart, and half your health within 15 m. `tests/falls.test.ts` plays the whole route.
+An area with a `bomb` in its map file has no fight until you plant it. The fight starts with the fuse, its waves come by the clock, and the explosion ends it: the gates the area opens fall apart, all robots with them. If you die, the bomb is gone and you plant it again. The explosion costs health when you are too close, but never kills. On the Falls (all GUESS): 2.5 seconds to plant, a fuse of 90 seconds, 6 waves 14 seconds apart, and half your health within 15 m. With `from`, all enemies of an area appear in those places, and the doors in `lets` open when its fight starts. In `climbDrones`, `walls` puts one lurker on each of those walls. `tests/falls.test.ts` plays the whole route.
 
 ## Not in the alpha yet
 

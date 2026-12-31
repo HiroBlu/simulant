@@ -1,0 +1,35 @@
+{
+  "id": "liftSlab",
+  "order": 51,
+  "name": "Rising slab",
+  "class": "machine",
+  "about": "Goes up 6 metres and down again, with you on it.",
+  "parts": [
+    { "id": "top", "type": "box", "tone": "base", "pos": [0, -0.18, 0], "scale": [3.6, 0.36, 3.6], "group": "slab" },
+    { "id": "rim", "type": "box", "tone": "green", "pos": [0, -0.42, 0], "scale": [3.35, 0.12, 3.35], "group": "slab" },
+    { "id": "under", "type": "taper", "tone": "deep", "pos": [0, -0.93, 0], "foot": [1.26, 1.26], "head": [3.1, 3.1], "height": 0.9, "group": "slab" },
+    { "id": "glow", "type": "octahedron", "tone": "energy", "pos": [0, -1.75, 0], "scale": [0.9, 0.9, 0.9], "group": "slab" },
+    { "id": "rail-1", "type": "box", "tone": "mullion", "pos": [-2.05, -2, 0], "scale": [0.22, 18, 0.3] },
+    { "id": "rail-2", "type": "box", "tone": "mullion", "pos": [2.05, -2, 0], "scale": [0.22, 18, 0.3] },
+    { "id": "cap-1", "type": "box", "tone": "green", "pos": [-2.05, 7.1, 0], "scale": [0.34, 0.3, 0.42] },
+    { "id": "cap-2", "type": "box", "tone": "green", "pos": [2.05, 7.1, 0], "scale": [0.34, 0.3, 0.42] }
+  ],
+  "solids": [
+    { "id": "slab", "pos": [0, -0.3, 0], "size": [3.6, 0.6, 3.6], "surface": "base", "group": "slab" }
+  ],
+  "joints": { "slab": { "at": [0, 0, 0], "hum": "small", "reach": 1 } },
+  "clips": {
+    "idle": {
+      "length": 7,
+      "tracks": {
+        "slab": [
+          { "at": 0, "move": [0, 0, 0] },
+          { "at": 0.7, "move": [0, 0, 0] },
+          { "at": 3.5, "move": [0, 6, 0] },
+          { "at": 4.2, "move": [0, 6, 0] },
+          { "at": 7, "move": [0, 0, 0] }
+        ]
+      }
+    }
+  }
+}

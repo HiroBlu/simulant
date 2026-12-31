@@ -560,7 +560,7 @@ function start(map: GameMap, tools?: Tools) {
     bullets.update(arms.bullets.list, moving, gun.muzzle(view.camera), view.camera.position);
     bomb.update(game, moving, now / 1000, view.camera.position);
     view.update(game, moving);
-    view.render(now / 1000);
+    view.render(now / 1000, game.time - LOOP.step * (1 - t));
     const calls = view.renderer.info.render.calls;
     message.left -= moving;
     if (input.playing && !revive && (!arms.now.scope || arms.aim < 0.9)) gun.render(view.renderer);
