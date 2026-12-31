@@ -1,6 +1,6 @@
 # Simulant: first alpha
 
-A single-player first-person shooter. Land on an alien planet, go down into its under areas, climb the Spire, win three fights, beat the mid boss to drop the energy shields, and destroy Torus in the glass crown. No imported 3D assets or audio files.
+A single-player first-person shooter. Land on an alien planet, go down into its under areas, climb the Spire, win three fights, beat the mid boss to drop the energy shields, and destroy the Sentry in the glass crown. No imported 3D assets or audio files.
 
 ## Play
 
@@ -32,19 +32,46 @@ npm install
 npm run editor   # the editor, and the game with every change you save
 npm run dev      # only the game
 npm test         # plays recorded runs, and checks movement, fights and every asset file
+npm run sound -- tilida joyeuse   # what a sound is like, in words and as a picture, against another
 npm run content  # checks the asset files and names what is wrong
 npm run build    # writes dist/index.html, the whole game in one file
 ```
 
 ### Assets
 
-Everything you can see or tune is one file in `content/`: `weapons/joyeuse.json`, `enemies/rusher.json`, `maps/spire.json`, `player.json` and so on. The game and the editor read the same files, and there are no other copies. Older versions are in git, so files don't need version numbers in their names.
+Everything you can see, hear or tune is one file in `content/`: `weapons/joyeuse.json`, `enemies/rusher.json`, `factions/robots.json`, `maps/spire.json`, `sounds/weapons.json`, `player.json`, `abilities.json`. The game and the editor read the same files, and there are no other copies. Older versions are in git, so files don't need version numbers in their names.
 
-- **Editor:** `npm run editor` opens Simulant Studio. **Save** writes to `content/`. **Play** saves and opens the real game with that weapon or on that map. The editor is never part of the published game.
 - **Checks:** a missing sound, an unknown bone or a number in the wrong unit stops the save, the tests and the build, and the message names the file and the part.
-- **Units:** as the game uses them, such as `interval` for the seconds between shots. The editor shows shots per second and saves the interval. Weapons and the arm use radians with forward at -z. Enemies use degrees and face +z.
-- **Test maps:** a map with `"test": true` is never published. Open one with `?map=arena` on the dev server, and add `&weapon=tilida` for a weapon. On the arena, H lets enemies fight or stand still, J calls all seven, K clears them, and Alt+1 to 7 calls one.
-- **Drafts:** sounds and animations made in the editor stay in `simulant_editor/src/data/`. The game can't play them yet.
+- **Units:** seconds, metres and the game's own numbers, such as `interval` for the seconds between shots. Weapons and the arm use radians with forward at -z, and the editor shows them in degrees. Enemies use degrees and face +z.
+- **Test maps:** a map with `"test": true` is never published. Open one with `?map=arena` on the dev server. Add `&weapon=tilida` to hold a weapon or `&enemy=brute` to meet an enemy. The panel calls enemies, freezes them, slows time and shows your damage. `?tools` has it on any other map.
+- **Drafts:** sounds in `sounds/drafts.json` can be played and changed like all others, but nothing in the game uses them yet.
+
+### The editor
+
+`npm run editor` opens it. It is never part of the published game. It has no model, sound or animation code of its own: an edited file goes into the game's own modules, and those draw and play it. **Save** (Ctrl+S) writes the files, and an open game reloads with them. **Play** saves and opens the game with that weapon, enemy or map. Files that change on disk meanwhile appear in the editor by themselves.
+
+| Key | Action |
+| :--- | :--- |
+| Click, Shift+click | Select in the picture or in the list, or several |
+| W, E, R | Move, turn, size |
+| Ctrl+C, V, D, Delete | Copy, paste (also into another file), duplicate, remove |
+| Ctrl+Z, Ctrl+Y | Undo, redo |
+| F, Esc | Fill the picture with the selection, select nothing |
+| Space | Play or pause the animation or the sound |
+
+Drag a name sideways to change its number. In the timeline, choose a moment such as Reload, then **Animate…** to give a part keyframes. They are added to how the game already moves it. **Copy as text** in the sound lab puts everything it measures into words, to paste into a chat with Claude.
+
+### Adding things
+
+| New | How |
+| :--- | :--- |
+| Gun, enemy, faction, map, sound | **New** in the editor, which starts from a copy. No code |
+| Class of guns | A `FireMode` in `src/fire/`, named in `FIRE_MODES` |
+| Something an enemy can do | A `Behaviour` in `src/behaviours/`, named in `BEHAVIOURS` |
+| Player ability | An `Ability` in `src/abilities/`, and its numbers, key, icon and sounds in `content/abilities.json` |
+| Way to move | A `MoveState` in `src/moves/` |
+
+New names also go into the lists at the top of `tools/check.ts`, and their numbers into `tools/fields.ts` for a name and a unit in the editor.
 
 ## Publish a version
 
@@ -59,10 +86,12 @@ git push origin v0.1.0
 
 | File | What it holds |
 | :--- | :--- |
-| `src/config.ts` | Speeds, jump, health, pauses in a fight |
-| `content/` | Weapons, enemies, maps, and the player's arm and display |
+| `content/` | Every asset, and the player's movement, arm and display |
+| `src/config.ts` | Health, pauses in a fight and other rules |
 | `tools/` | Reads, checks and writes `content/`, and connects it to the dev server and the build |
-| `simulant_editor/` | The editor. `src/assets.ts` turns the asset files into what it shows, and back |
+| `editor/` | The editor. `live.ts` puts edited files into the game's modules, `form.ts` shows any value of any file, and `tabs/` has a page for each kind |
+| `src/moves/`, `src/fire/`, `src/abilities/`, `src/behaviours/` | One class for each way to move, way to fire, ability, and thing an enemy can do |
+| `src/clips.ts` | Keyframes from the files, on top of the game's own movement |
 | `src/map.ts` | What a map contains, and which gates each fight shuts and opens |
 | `src/shapes.ts`, `src/formations.ts`, `src/tones.ts` | The shapes and colours of guns, arms and rocks, for the game and the editor |
 | `src/dev.ts` | Choosing a map and a weapon, and calling enemies, on the dev server only |
@@ -72,7 +101,7 @@ git push origin v0.1.0
 | `src/weapons.ts`, `src/arsenal.ts` | What a weapon is, and firing, reloading, aiming, grenades and rockets |
 | `src/loadout.ts`, `src/gunModels.ts` | The setup screen and the gun models |
 | `src/sky.ts`, `src/foliage.ts` | The sky with its moons and mountains, and trees and grass |
-| `src/sound/` | The synthesizer and its sounds |
+| `src/sound/` | The synthesizer, and what plays its sounds |
 | `src/enemy.ts` | How enemies move, aim, fly, attack, cloak, teleport and rush |
 | `src/drops.ts` | Ammo boxes that enemies drop: who drops which, how often, and how they are picked up |
 | `src/game.ts` | The rules: damage, mortars, doors, fights, checkpoints, falling and winning |
@@ -93,16 +122,16 @@ git push origin v0.1.0
 - **Ammo (decided):** JOYEUSE has 30 / 120 with R to reload.
 - **Guesses to tune:** health that returns after 5 s without damage, and all enemy and weapon numbers.
 
-## The five enemies
+## The enemies
 
-- **Vector** (trooper): walks in and fires three-shot bursts.
-- **Locus** (drone): circles overhead, stops to fire, and darts aside when a shot passes close. Its eyes are the weak spot.
-- **Axiom** (four-armed heavy): slow exploding bolts from its lower arms, mortars from its upper arms every 6 s, and an arm swing up close.
-- **Tangent** (sniper): after each shot it turns nearly invisible and walks to a new spot on the same level. Damage reveals it for 3 s. It hums within 10 m.
-- **Giant Axiom** (mid boss): Axiom at one and a half times the size. Calls drones at 66% health and Vectors at 33%.
-- **Torus** (final boss): floats in the middle of the crown behind turning shield panels. Shoot through the gap or break the shield, which stuns it. At 66% it gains a second ring and beams that sweep the floor: jump over them or hide. At 33% its head can be shot off, which ends the shield.
+- **Soldier** (`trooper`): walks in and fires three-shot bursts.
+- **Drone** (`drone`): circles overhead, stops to fire, and darts aside when a shot passes close. Its eyes are the weak spot.
+- **Knight** (`brute`, four arms): slow exploding bolts from its lower arms, mortars from its upper arms every 6 s, and an arm swing up close.
+- **Stalker** (`sniper`): after each shot it turns nearly invisible and walks to a new spot on the same level. Damage reveals it for 3 s. It hums within 10 m.
+- **Giant Knight** (`giant`, mid boss): the Knight at one and a half times the size. Calls drones at 66% health and Soldiers at 33%.
+- **Sentry** (`torus`, final boss): floats in the middle of the crown behind turning shield panels. Shoot through the gap or break the shield, which stuns it. At 66% it gains a second ring and beams that sweep the floor: jump over them or hide. At 33% its head can be shot off, which ends the shield.
 
-Shooting off a head makes Vector, Axiom and Tangent rush you.
+Shooting off a head makes Soldier, Knight and Stalker rush you.
 
 ## Rules on the way up
 

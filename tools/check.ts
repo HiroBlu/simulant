@@ -6,21 +6,21 @@ import { PIECE_TYPES } from "../src/shapes.ts";
 
 export interface Content { weapons: Record<string, any>; enemies: Record<string, any>; factions: Record<string, any>; maps: Record<string, any>; sounds: Record<string, any>; player: any; abilities: any }
 
-const TONES = ["shell", "gray", "dark", "ink", "trim", "glow", "cell"];
-const GROUPS = ["body", "slide", "lid", "mag"];
-const ROLES = ["base", "mid", "deep", "mullion", "glass", "green", "leafA", "leafB", "leafC", "door"];
-const ENEMY_TONES = ["shell", "frame", "plate", "glow", "moltCore", "shield", "shieldEdge"];
+export const TONES = ["shell", "gray", "dark", "ink", "trim", "glow", "cell"];
+export const GROUPS = ["body", "slide", "lid", "mag"];
+export const ROLES = ["base", "mid", "deep", "mullion", "glass", "green", "leafA", "leafB", "leafC", "door"];
+export const ENEMY_TONES = ["shell", "frame", "plate", "glow", "moltCore", "shield", "shieldEdge"];
 // The names in src/fire/index.ts and src/behaviours/index.ts. This file can't read those, because it also has to work while content/index.ts is out of date.
 export const FIRE_MODES = ["repeat", "charge"], SHOTS = ["ray", "shell"];
 export const BEHAVIOURS = ["phases", "stand", "leap", "climb", "dash", "slash", "mortar", "attack", "extras", "dodge", "fly", "cloak", "hex", "sweep"];
 // From src/clips.ts.
 export const MOMENTS_OF = { gun: ["idle", "run", "shot", "reload", "draw"], hands: ["idle", "run", "grenade", "melee"], enemy: ["idle", "run", "aim", "shot", "blow", "stunned"] };
 export const TARGETS_OF = { gun: ["all", "gun", "slide", "lid", "mag", "right", "left"], hands: ["all", "right", "left"] };
-const EASES = ["smooth", "linear", "in", "out"];
-const PLACES = ["ground", "air", "perch", "hidden"];
-const MOMENTS = ["loop", "step", "awake", "aim", "shot", "lobAim", "lob", "blowAim", "blow", "blowHit", "smash", "leap", "land", "charge", "dodge", "molt", "writhe", "hexUp", "stunned", "fuse", "death", "breaks"];
-const SCENES = ["field", "under", "spire", "summit"];
-const STEPS = ["open", "magOut", "magIn", "shell", "close", "rack"];
+export const EASES = ["smooth", "linear", "in", "out"];
+export const PLACES = ["ground", "air", "perch", "hidden"];
+export const MOMENTS = ["loop", "step", "awake", "aim", "shot", "lobAim", "lob", "blowAim", "blow", "blowHit", "smash", "leap", "land", "charge", "dodge", "molt", "writhe", "hexUp", "stunned", "fuse", "death", "breaks"];
+export const SCENES = ["field", "under", "spire", "summit"];
+export const STEPS = ["open", "magOut", "magIn", "shell", "close", "rack"];
 const HEX = /^#[0-9a-fA-F]{6}$/;
 
 /** What is wrong with one file. Every message starts with the file and the place in it. */

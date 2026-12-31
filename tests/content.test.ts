@@ -5,10 +5,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { CONTENT, indexFor, parseAll, problemsIn, readTexts, save } from "../tools/content.ts";
 import { format } from "../tools/format.ts";
-import { toText, toView, type Tab } from "../simulant_editor/src/assets.ts";
+import { described, fieldOf, type Key, type Kind } from "../tools/fields.ts";
 
 const texts = readTexts();
-const tabOf = (path: string) => (path === "player.json" ? "player" : path.split("/")[0]) as Tab;
 /** The problems after one change to one file. */
 const broken = (path: string, change: (asset: any) => void) => {
   const asset = JSON.parse(texts.get(path)!);
@@ -26,26 +25,25 @@ test("test maps are never published", () => {
 });
 
 test("opening a file in the editor and saving it changes nothing", () => {
-  for (const [path, text] of texts) {
-    if (path === "enemies/colors.json") continue;
-    const tab = tabOf(path);
-    assert.equal(toText(tab, toView(tab, JSON.parse(text))), text, path);
-  }
+  for (const [path, text] of texts) assert.equal(format(JSON.parse(text)), text, path);
 });
 
-test("a change in the editor reaches the file in the game's units", () => {
-  const enemy = toView("enemies", JSON.parse(texts.get("enemies/tangent.json")!)), thigh = enemy.parts.find((p: any) => p.id === "thigh");
-  thigh.rot = [0, 0, Math.PI / 4];
-  thigh.scale = [2, 1, 1];
-  const part = JSON.parse(toText("enemies", enemy)).parts.find((p: any) => p.id === "thigh");
-  assert.deepEqual(part.rot, [0, 0, 45]);
-  assert.equal(part.size[0], 1.886);
-  assert.equal(part.bottom[0][0], -0.798);
-  const map = toView("maps", JSON.parse(texts.get("maps/spire.json")!));
-  map.trees[0].pos[0] = 5;
-  const file = JSON.parse(toText("maps", map));
-  assert.equal(file.trees[0].x, 5);
-  assert.equal(file.trees.length, map.trees.length);
+test("the editor offers every name that is in use, and has words for nearly everything", () => {
+  const { content } = parseAll(texts), missing = new Set<string>();
+  let known = 0;
+  for (const [path, text] of texts) {
+    const kind = path.split(/[/.]/)[0] as Kind, asset = JSON.parse(text);
+    const walk = (v: any, at: Key[]) => {
+      if (typeof at.at(-1) === "string") { if (described(kind, at)) known++; else missing.add([kind, ...at.filter((k) => typeof k === "string")].join(".")); }
+      if (typeof v === "string") {
+        const { options } = fieldOf(kind, at), last = at.findLast((k) => typeof k === "string");
+        // Filters and joints are lists with something else in each place, which the editor has controls of its own for.
+        if (options && !["filter", "am"].includes(String(last)) && !at.includes("joints")) assert.ok(options(content, asset).includes(v), `${path} ${at.join(".")}: "${v}" can't be picked`);
+      } else if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) walk(x, [...at, Array.isArray(v) ? Number(k) : k]);
+    };
+    walk(asset, []);
+  }
+  assert.ok(known > missing.size * 10, `no words for ${[...missing].join(", ")}`);
 });
 
 test("mistakes are named with their file and place", () => {
@@ -55,7 +53,7 @@ test("mistakes are named with their file and place", () => {
   assert.match(broken("weapons/joyeuse.json", (w) => { w.parts[0].rot = [90, 0, 0]; }), /radians/);
   assert.match(broken("weapons/joyeuse.json", (w) => { delete w.stats; }), /joyeuse\.json/);
   assert.match(broken("enemies/rusher.json", (e) => { e.parts[3].bone = "wing"; }), /enemies\/rusher\.json: part ".+": bone is "wing", which is not a bone/);
-  assert.match(broken("enemies/vector.json", (e) => { e.hp = null; }), /hp is empty/);
+  assert.match(broken("enemies/trooper.json", (e) => { e.hp = null; }), /hp is empty/);
   assert.match(broken("maps/spire.json", (m) => { m.areas[0].opens = ["nowhere"]; }), /"nowhere", which is not a gate/);
   assert.match(broken("player.json", (p) => { p.display.health.color = "green"; }), /health color/);
 });

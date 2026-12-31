@@ -116,7 +116,7 @@ const PAIR = {
 };
 const mirror = ([x, y, f]: P3): P3 => [-x, y, f];
 
-const HAND_CLIPS = (PLAYER_FILE as { clips?: Clips<keyof typeof HAND_MOMENTS> }).clips ?? {};
+const handClips = () => (PLAYER_FILE as { clips?: Clips<keyof typeof HAND_MOMENTS> }).clips ?? {};
 const IDENTITY = new THREE.Matrix4(), tmp = new THREE.Vector3();
 const STILL = { move: new THREE.Vector3(), turn: new THREE.Vector3() };
 
@@ -184,7 +184,8 @@ export class WeaponView {
   private offsets = new Offsets();
   private lean = { x: 0, y: 0 };
   private last = { yaw: 0, pitch: 0 };
-  private drawn = 9;
+  /** Seconds since the gun came up. */
+  drawn = 9;
   private shown: WeaponId = "joyeuse";
 
   private readonly ids: WeaponId[];
@@ -386,17 +387,17 @@ export class WeaponView {
 
   /** Works out what the keyframes add at this moment, and moves the gun and its parts by it. Hands and `all` are read where they are placed. */
   private keyframes(arms: Arsenal, { clips }: Gun, guns: BuiltGun[], dt: number, running: number) {
-    const o = this.offsets, { hand } = arms.gear;
+    const o = this.offsets, { hand } = arms.gear, hands = handClips();
     this.clock += dt;
     o.clear();
-    for (const c of [clips, HAND_CLIPS]) {
+    for (const c of [clips, hands]) {
       o.add(c.idle, this.clock, true);
       o.add(c.run, this.clock, true, running);
     }
     o.add(clips.shot, arms.sinceShot, false);
     o.add(clips.reload, arms.reload ?? -1, false);
     o.add(clips.draw, this.drawn, false);
-    if (hand) o.add(HAND_CLIPS[hand.what as "grenade" | "melee"], hand.time, false);
+    if (hand) o.add(hands[hand.what as "grenade" | "melee"], hand.time, false);
     const { move, turn } = o.all.get("gun") ?? STILL;
     guns.forEach((g, i) => {
       const side = i ? -1 : 1; // the second one of a pair is a mirror image
@@ -630,7 +631,8 @@ export class WeaponView {
   }
 
   render(renderer: THREE.WebGLRenderer) {
-    this.camera.aspect = innerWidth / innerHeight;
+    const { x, y } = renderer.getSize(new THREE.Vector2());
+    this.camera.aspect = x / y;
     this.camera.updateProjectionMatrix();
     renderer.autoClear = false;
     renderer.clearDepth();

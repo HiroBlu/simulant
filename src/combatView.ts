@@ -258,6 +258,14 @@ class EnemyModel {
   }
 }
 
+/** One enemy by itself, posed by whoever moves it. The editor shows enemies with this. */
+export function showEnemy(enemy: Enemy, scene: THREE.Scene, p: Palette) {
+  const look = new Look(), paint = new Paint(tonesOf(enemy.kind));
+  look.threat.color.set(p.threatPeak);
+  look.core.color.set(p.core);
+  return new EnemyModel(enemy, { ...look, ...paint } as Look & Paint, scene);
+}
+
 /** How the members of a faction are drawn. */
 class Paint {
   slick = tentacleMaterial();

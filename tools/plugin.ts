@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { join, relative } from "node:path";
 import type { Plugin } from "vite";
@@ -6,10 +6,6 @@ import { CONTENT, indexFor, parseAll, problemsIn, readTexts, save, type Changes 
 
 // Connects content/ to Vite. A wrong asset file stops the build, and shows up on the page of the dev server with what is wrong.
 // The dev server also gives the editor its files and writes them back. None of that is in a build.
-
-/** Sounds and animations of the editor that the game can't play yet. */
-const DRAFTS = join(CONTENT, "..", "simulant_editor", "src", "data");
-const DRAFT_FILES = ["audio.json", "animations.json"];
 
 const send = (res: ServerResponse, status: number, body: unknown) => {
   res.statusCode = status;
@@ -55,18 +51,14 @@ export function content(): Plugin {
     },
     configureServer(server) {
       server.middlewares.use("/__editor/content", (_, res) => {
-        const drafts = Object.fromEntries(DRAFT_FILES.map((f) => [f, readFileSync(join(DRAFTS, f), "utf8")]));
         const texts = readTexts();
-        send(res, 200, { files: Object.fromEntries(texts), drafts, problems: problemsIn(texts) });
+        send(res, 200, { files: Object.fromEntries(texts), problems: problemsIn(texts) });
       });
       server.middlewares.use("/__editor/save", async (req, res) => {
         // Asking for JSON keeps other websites from writing here: a browser would have to ask this server first.
         if (req.method !== "POST" || !req.headers["content-type"]?.startsWith("application/json")) return send(res, 405, { problems: ["Only the editor can save here"] });
         try {
-          const { drafts = {}, ...changes } = JSON.parse(await body(req)) as Changes & { drafts?: Record<string, object> };
-          const problems = Object.keys(drafts).filter((f) => !DRAFT_FILES.includes(f)).map((f) => `${f} is not a draft`);
-          if (!problems.length) problems.push(...save(changes));
-          if (!problems.length) for (const [f, draft] of Object.entries(drafts)) if (existsSync(join(DRAFTS, f))) writeFileSync(join(DRAFTS, f), `${JSON.stringify(draft, null, 2)}\n`);
+          const problems = save(JSON.parse(await body(req)) as Changes);
           send(res, problems.length ? 422 : 200, { problems, files: Object.fromEntries(readTexts()) });
         } catch (error) {
           send(res, 400, { problems: [(error as Error).message] });

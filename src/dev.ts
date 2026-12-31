@@ -5,7 +5,7 @@ import { ENEMIES } from "./models.ts";
 import { WEAPONS, type WeaponId } from "./weapons.ts";
 
 // Only for playing from the source: any map by its file name (?map=arena), any weapon (?weapon=tilida), and a panel to try
-// things out with. On a test map it is always there. Add ?tools to get it on any other map. A build leaves this file out.
+// things out with. On a test map it is always there. ?enemy=brute calls that one at the start. Add ?tools to get it on any other map. A build leaves this file out.
 
 const { files } = await (await fetch("/__editor/content")).json() as { files: Record<string, string> };
 const asked = new URLSearchParams(location.search);
@@ -33,6 +33,8 @@ class Playtest {
   safe = false;
   endless = false;
   slow = false;
+  /** Called once the game runs. */
+  first = asked.get("enemy");
   /** Damage dealt lately, for the readout: when, and how much. */
   private hits: { at: number; amount: number }[] = [];
   private left = new Map<object, number>();
@@ -49,6 +51,10 @@ class Playtest {
 
   /** After each frame of the game. */
   update(game: Game) {
+    if (this.first && game.area) {
+      if (this.first in ENEMIES) this.call(this.first);
+      this.first = null;
+    }
     game.peace = this.still;
     if (this.safe && !game.down) game.restore();
     if (this.endless) game.arms.refill();

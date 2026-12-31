@@ -88,7 +88,7 @@ export class Arsenal {
   private held = false;
   private cycled = true;
   /** For shell-by-shell guns: seconds into the closing pump, or null while loading. */
-  private closing: number | null = null;
+  closing: number | null = null;
 
   constructor(host: Host, loadout: Loadout) {
     this.host = host;

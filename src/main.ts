@@ -79,8 +79,10 @@ function start(map: GameMap, tools?: Tools) {
   // With one map there is nothing to choose.
   const mapSelect = $<HTMLSelectElement>("map");
   mapSelect.append(...Object.entries(MAPS).map(([id, m]) => new Option(m.name, id)));
+  const listed = Object.values<GameMap>(MAPS).includes(map);
+  if (!listed) mapSelect.append(new Option(map.name, map.id));
   mapSelect.value = map.id ?? "";
-  $("mapChoice").hidden = Object.keys(MAPS).length < 2;
+  $("mapChoice").hidden = mapSelect.options.length < 2;
   $("mapNote").textContent = $("mapAbout").textContent = map.about ?? "";
   mapSelect.addEventListener("change", () => {
     store.set("map", mapSelect.value);

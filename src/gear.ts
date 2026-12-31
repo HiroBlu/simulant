@@ -27,7 +27,7 @@ const look = ({ yaw, pitch }: Trigger): Vec => ({ x: -Math.sin(yaw) * Math.cos(p
 export class Gear {
   readonly abilities: HandAbility[];
   /** What the hand is doing. `time` counts from the press. */
-  private busy: { with: HandAbility; time: number } | null = null;
+  busy: { with: HandAbility; time: number } | null = null;
   private host: Host;
 
   constructor(host: Host) {

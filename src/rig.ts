@@ -97,7 +97,8 @@ export class Rig {
 
   private clips: Clips<keyof typeof ENEMY_MOMENTS>;
   private offsets = new Offsets();
-  private sinceShot = 9;
+  /** Seconds since one of its guns fired. */
+  sinceShot = 9;
   private changes = new Map<Joint, Matrix4>();
 
   constructor(def: RigDef, clips: Rig["clips"] = {}) {
