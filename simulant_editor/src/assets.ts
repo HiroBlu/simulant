@@ -112,7 +112,7 @@ export function toView(tab: Tab, file: Any): Any {
     return { id: file.id, name: file.name, test: !!file.test, spawn: { pos: at(file.spawn), yaw: file.spawn.yaw }, ...lists, file: copy(file) };
   }
   const view = copy(file);
-  for (const p of view.parts) { p.rot ??= [...ZERO]; p.scale ??= [...ONE]; }
+  for (const p of view.parts ?? []) { p.rot ??= [...ZERO]; p.scale ??= [...ONE]; }
   return view;
 }
 

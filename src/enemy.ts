@@ -8,7 +8,7 @@ import { BUILT, ENEMIES, SHELLS, type BuiltPart, type EnemyDef, type Extra, type
 import { raySlab } from "./slabhit.mjs";
 import { SHIELD_JOINT } from "./hexShield.ts";
 import { Rig } from "./rig.ts";
-import { wardStops } from "./ward.ts";
+import { wardStops } from "./abilities/dome.ts";
 import { along, canSee, castWalls, length, rayBox, sub, unit } from "./ray.ts";
 
 export type Zone = "head" | "body" | "shield";

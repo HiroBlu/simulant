@@ -1,10 +1,11 @@
 import { actionFor, fresh, type Action, type Bindings } from "./bindings.ts";
+import { ABILITY_IDS, type AbilityId } from "./abilities/files.ts";
 import { VIEW } from "./config.ts";
 import type { Input as GameInput } from "./game.ts";
 
 /** Presses that count once, however long the key is held. */
-type Tap = "jump" | "dash" | "slide" | "reload" | "grenade" | "melee" | "ultimate";
-const TAPS = new Set<Action>(["jump", "dash", "slide", "reload", "grenade", "melee", "ultimate"]);
+type Tap = "jump" | "dash" | "slide" | "reload" | AbilityId;
+const TAPS = new Set<Action>(["jump", "dash", "slide", "reload", ...ABILITY_IDS]);
 const SLOTS: Partial<Record<Action, GameInput["select"]>> = { primary: 0, secondary: 1, heavy: 2, last: "last" };
 
 /** Keyboard and mouse state. Uses pointer lock, or dragging where the browser refuses it. */
@@ -137,7 +138,7 @@ export class Input {
       strafe: Number(on("right")) - Number(on("left")),
       sprint: on("sprint"), fire: on("fire"), aim: on("aim"),
       jump: taps.has("jump"), dash: taps.has("dash"), slide: taps.has("slide"), reload: taps.has("reload"),
-      grenade: taps.has("grenade"), melee: taps.has("melee"), ultimate: taps.has("ultimate"), glide: on("jump"),
+      ...Object.fromEntries(ABILITY_IDS.map((id) => [id, taps.has(id)])), glide: on("jump"),
       yaw: this.yaw, pitch: this.pitch, select,
     };
     taps.clear();

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Arsenal, type Host, type Trigger, type WeaponEvent } from "../src/arsenal.ts";
-import { MELEE } from "../src/gear.ts";
+import { MELEE } from "../src/abilities/index.ts";
 import { BONUS, DEFAULT_LOADOUT, SLOTS, WEAPON_IDS, inSlot, readLoadout, weapon, type WeaponId } from "../src/weapons.ts";
 
 const DT = 1 / 120, eye = { x: 0, y: 1.65, z: 0 };

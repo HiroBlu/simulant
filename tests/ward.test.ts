@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { HEALTH, LOOP, SHIELD } from "../src/config.ts";
 import { Game, type GameEvent, type Input } from "../src/game.ts";
-import { WARD, wardBetween } from "../src/ward.ts";
+import { WARD, wardBetween } from "../src/abilities/dome.ts";
 import { ARENA } from "./arena.ts";
 import { idle } from "./pilot.ts";
 

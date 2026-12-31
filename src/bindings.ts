@@ -1,11 +1,14 @@
 // Which key or mouse button does what. The player can change every one of them in the menu.
+import { ABILITIES, ABILITY_IDS, type AbilityId } from "./abilities/files.ts";
+
+const ability = <T>(of: (id: AbilityId) => T) => Object.fromEntries(ABILITY_IDS.map((id) => [id, of(id)])) as Record<AbilityId, T>;
 
 export const ACTIONS = {
   forward: "Forward", back: "Back", left: "Left", right: "Right",
   jump: "Jump, hold to float", sprint: "Sprint", dash: "Dash", slide: "Slide",
-  fire: "Fire", aim: "Aim", reload: "Reload", grenade: "Grenade", melee: "Energy blast", ultimate: "Ultimate: protective dome",
+  fire: "Fire", aim: "Aim", reload: "Reload", ...ability((id) => ABILITIES[id].action),
   primary: "Primary weapon", secondary: "Secondary weapon", heavy: "Heavy weapon", last: "Last weapon",
-} as const;
+};
 export type Action = keyof typeof ACTIONS;
 /** Two places for each action. A code is a KeyboardEvent code, or "Mouse" and the button number. */
 export type Bindings = Record<Action, [string, string]>;
@@ -13,7 +16,7 @@ export type Bindings = Record<Action, [string, string]>;
 export const DEFAULTS: Bindings = {
   forward: ["KeyW", "ArrowUp"], back: ["KeyS", "ArrowDown"], left: ["KeyA", "ArrowLeft"], right: ["KeyD", "ArrowRight"],
   jump: ["Space", ""], sprint: ["CapsLock", "ShiftRight"], dash: ["Mouse4", "ShiftLeft"], slide: ["Mouse3", "ControlLeft"],
-  fire: ["Mouse0", "KeyF"], aim: ["Mouse2", ""], reload: ["KeyR", ""], grenade: ["KeyQ", ""], melee: ["Mouse1", "KeyE"], ultimate: ["KeyX", ""],
+  fire: ["Mouse0", "KeyF"], aim: ["Mouse2", ""], reload: ["KeyR", ""], ...ability((id) => [...ABILITIES[id].keys] as [string, string]),
   primary: ["Digit1", ""], secondary: ["Digit2", ""], heavy: ["Digit3", ""], last: ["KeyC", ""],
 };
 

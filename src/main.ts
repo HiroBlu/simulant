@@ -4,13 +4,12 @@ import { PLAYER_FILE } from "../content/index.ts";
 import { ArmDisplay, LOW_HEALTH } from "./armDisplay.ts";
 import { CombatView } from "./combatView.ts";
 import { Sound } from "./audio.ts";
-import { WARD } from "./ward.ts";
+import { ABILITIES, ABILITY_IDS, WARD } from "./abilities/index.ts";
 import { Mixer } from "./sound/mixer.ts";
 import reloads from "./sound/samples/reloads.mp3?inline";
 import SoundWorker from "./sound/worker.ts?worker&inline";
 import { ACTIONS, assign, fresh, label, parse, RESERVED, type Action } from "./bindings.ts";
 import { DEFAULT_DIFFICULTY, DIFFICULTY, FIGHT, HEALTH, LOOP, PLAYER, SHIELD, type Difficulty } from "./config.ts";
-import { GRENADE, MELEE } from "./gear.ts";
 import { Game, type GameEvent, type Mode } from "./game.ts";
 import { Input } from "./input.ts";
 import { MAPS, type GameMap } from "./map.ts";
@@ -171,7 +170,7 @@ function start(map: GameMap, tools?: Tools) {
     const b = input.bindings, key = (...actions: Action[]) => actions.map((a) => label(b[a][0] || b[a][1])).join(" ");
     const list: [string, string][] = [
       [key("forward", "left", "back", "right"), "Move"], [key("jump"), "Jump, twice in the air, hold to float"], [key("sprint"), "Sprint"],
-      [key("dash"), "Dash"], [key("slide"), "Slide"], [key("fire"), "Fire"], [key("reload"), "Reload"], [key("aim"), "Aim"], [key("grenade"), "Grenade"], [key("melee"), "Energy blast"], [key("ultimate"), "Dome"], [key("primary", "secondary", "heavy"), "Weapons"], ["Esc", "Pause"],
+      [key("dash"), "Dash"], [key("slide"), "Slide"], [key("fire"), "Fire"], [key("reload"), "Reload"], [key("aim"), "Aim"], ...ABILITY_IDS.map((id): [string, string] => [key(id), ABILITIES[id].name]), [key("primary", "secondary", "heavy"), "Weapons"], ["Esc", "Pause"],
     ];
     $("keys").replaceChildren(...list.flatMap(([k, what]) => {
       const dt = document.createElement("dt"), dd = document.createElement("dd");
@@ -375,7 +374,8 @@ function start(map: GameMap, tools?: Tools) {
     health: game.health / HEALTH.max,
     shield: game.shield / SHIELD.max,
     // The two dashes, then grenade and melee.
-    ready: [0, 1].map((i) => i < game.player.dashesReady ? 1 : i === game.player.dashesReady ? game.player.dashProgress : 0).concat(1 - game.arms.grenadeWait / GRENADE.cooldown, 1 - game.arms.meleeWait / MELEE.cooldown),
+    dashes: Array.from({ length: PLAYER.dashes }, (_, i) => i < game.player.dashesReady ? 1 : i === game.player.dashesReady ? game.player.dashProgress : 0),
+    ready: Object.fromEntries(game.arms.gear.abilities.map((a) => [a.id, a.ready])),
     ultimate: { charge: game.charge, left: game.ward ? 1 - game.ward.time / WARD.time : 0 },
     daze: game.player.daze,
   });

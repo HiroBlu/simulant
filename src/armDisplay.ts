@@ -1,5 +1,6 @@
 import * as THREE from "three";
-import { bar, Hologram, trace, type Points } from "./hologram.ts";
+import { bar, Hologram, trace } from "./hologram.ts";
+import { ABILITIES, type AbilityId } from "./abilities/files.ts";
 import type { Palette } from "./palettes.ts";
 import { PLAYER_FILE } from "../content/index.ts";
 
@@ -11,8 +12,9 @@ export interface ArmReading {
   /** Shares from 0 to 1. */
   health: number;
   shield: number;
-  /** One entry per pip at the wrist, from 0 (just used) to 1 (ready): two dashes, grenade, melee. */
-  ready: number[];
+  /** From 0 (just used) to 1 (ready): each stored dash, and the abilities of the hand by id. */
+  dashes: number[];
+  ready: Partial<Record<AbilityId, number>>;
   /** `charge` is 1 when the ultimate is ready. `left` runs from 1 to 0 while its dome is up. Without this there is no bar for it. */
   ultimate?: { charge: number; left: number };
   /** How badly you are stunned, from 0 to 1. The display breaks up with it. */
@@ -27,21 +29,6 @@ const TRACE_SPEED = 0.7, TRACE_WAIT = 0.35;
 /** With the shield broken, the arm blinks on this beat, in seconds. The warning beep keeps the same one. */
 export const ALARM_BEAT = 0.5;
 
-/** A curved band around (x, 0) that opens to the right. */
-const wave = (x: number, r: number): Points => [...[r, r - 0.2].entries()].flatMap(([side, at]) =>
-  Array.from({ length: 9 }, (_, i): [number, number] => {
-    const turn = (i / 4 - 1) * (side ? -0.75 : 0.75);
-    return [x + Math.cos(turn) * at, Math.sin(turn) * at];
-  }));
-
-/** Icons, drawn around their centre, one unit to each side: two arrowheads, a round grenade with its pin, and a blast with three waves. */
-const ICONS: Record<"dash" | "grenade" | "melee", Points[]> = {
-  dash: [-0.95, -0.05].map((x): Points => [[x, -0.8], [x + 0.42, -0.8], [x + 1, 0], [x + 0.42, 0.8], [x, 0.8], [x + 0.56, 0]]),
-  grenade: [Array.from({ length: 20 }, (_, i) => [Math.sin(i * Math.PI / 10) * 0.66 - 0.1, 0.3 - Math.cos(i * Math.PI / 10) * 0.66]),
-    [[-0.34, -0.52], [-0.34, -0.86], [0.5, -0.86], [0.86, -0.3], [0.62, -0.18], [0.36, -0.6], [0.14, -0.6], [0.14, -0.52]]],
-  melee: [[[-1, -0.42], [-0.42, 0], [-1, 0.42]], ...[0.55, 0.95, 1.35].map((r) => wave(-0.55, r))],
-};
-const HEXAGON: Points = Array.from({ length: 6 }, (_, i) => [Math.sin(i * Math.PI / 3), Math.cos(i * Math.PI / 3)]);
 const LAYOUT = PLAYER_FILE.display;
 const W = 300, H = 600;
 /** How far the display sits from its mount toward the elbow, clear of the gun, in metres. */
@@ -55,7 +42,7 @@ export class ArmDisplay {
   readonly root = new THREE.Group();
   readonly holo = new Hologram(W, H, 0.066);
   /** What the panel shows: shares from 0 to 1, with the white trace of what was just lost. */
-  readonly shown = { health: 1, shield: 1, lostHealth: 1, lostShield: 1, ready: [1, 1, 1, 1], charge: null as number | null, left: 0 };
+  readonly shown = { health: 1, shield: 1, lostHealth: 1, lostShield: 1, dashes: [1, 1], ready: {} as Partial<Record<AbilityId, number>>, charge: null as number | null, left: 0 };
   private panel = new THREE.MeshBasicMaterial();
   private night = new THREE.Color();
   private threat = new THREE.Color();
@@ -116,7 +103,9 @@ export class ArmDisplay {
     // A broken shield: its bar and the plate blink until it starts to come back.
     this.warning = alarmLit(now.shield, this.broken);
     this.broken = now.shield > 0 ? 0 : this.broken + dt;
-    shown.ready = [0, 1, 2, 3].map((i) => Math.min(1, Math.max(0, now.ready[i] ?? 1)));
+    const share = (v = 1) => Math.min(1, Math.max(0, v));
+    shown.dashes = now.dashes.map(share);
+    shown.ready = Object.fromEntries(Object.entries(now.ready).map(([id, v]) => [id, share(v)]));
     shown.charge = now.ultimate?.charge ?? null;
     shown.left = now.ultimate?.left ?? 0;
     this.paint();
@@ -133,10 +122,10 @@ export class ArmDisplay {
     if (warning) this.panel.color.lerp(this.threat, 0.4);
     // Low health pulses, in a few steps.
     const pulse = low ? Math.round((0.5 + 0.5 * Math.sin(this.time * 9)) * 4) / 4 : 1;
-    const { health, shield, lostHealth, lostShield, ready, charge, left } = shown;
+    const { health, shield, lostHealth, lostShield, dashes, ready, charge, left } = shown;
     // The ultimate is white while it is ready or in use, and beats slowly until you use it.
     const ultimate = charge !== null, active = ultimate && left > 0, primed = ultimate && !active && charge >= 1, beat = primed && this.time % 1.2 < 0.6;
-    const key = [...[health, shield, lostHealth, lostShield].map((v) => Math.round(v * 200)), ...ready.map((v) => v < 1 ? Math.floor(v * 40) : 99), warning, struck, pulse, ultimate ? Math.floor((active ? left : charge) * 200) : "", active, beat].join();
+    const key = [...[health, shield, lostHealth, lostShield].map((v) => Math.round(v * 200)), ...[...dashes, ...Object.values(ready)].map((v) => v < 1 ? Math.floor(v * 40) : 99), warning, struck, pulse, ultimate ? Math.floor((active ? left : charge) * 200) : "", active, beat].join();
     this.holo.draw(key, (c) => {
       const { health: healthBar, shield: shieldBar, ultimate: ultimateBar } = LAYOUT, box = ({ x, y, w, h }: typeof healthBar): [number, number, number, number] => [x, y, w, h];
       // The bars run along the arm and empty toward the elbow.
@@ -148,17 +137,17 @@ export class ArmDisplay {
         bar(c, box(ultimateBar), active ? left : charge, paint);
         c.fillStyle = c.strokeStyle = paint;
         c.globalAlpha = active || primed ? 1 : 0.4;
-        trace(c, HEXAGON, ultimateBar.x + ultimateBar.w / 2, ultimateBar.y + ultimateBar.h + 34, 24);
+        trace(c, ABILITIES.ultimate.icon[0], ultimateBar.x + ultimateBar.w / 2, ultimateBar.y + ultimateBar.h + 34, 24);
         c.lineWidth = 6;
         if (active || primed) c.fill();
         else c.stroke();
         c.globalAlpha = 1;
       }
       // One icon for each ability. It fills up from below while it recharges, and is dim until it is ready.
-      const icon = (what: keyof typeof ICONS, share: number) => {
-        const { x, y, size, color } = LAYOUT[what], full = share >= 1;
+      const icon = ({ x, y, size, color }: typeof LAYOUT.grenade, shapes: number[][][], share: number) => {
+        const full = share >= 1;
         const draw = () => {
-          for (const part of ICONS[what]) {
+          for (const part of shapes) {
             trace(c, part, x, y, size);
             c.fill();
           }
@@ -177,12 +166,11 @@ export class ArmDisplay {
         }
         c.globalAlpha = 1;
       };
-      const [first, second, grenade, melee] = ready, { dash } = LAYOUT;
-      // The dash is ready while one of the two is left. The marks under it count them.
-      icon("dash", Math.max(first, second));
-      [first, second].forEach((share, i) => bar(c, [dash.x - 60 + i * 60, dash.y + Math.round(dash.size * 1.18), 52, 14], Math.min(1, share), dash.color));
-      icon("grenade", grenade);
-      icon("melee", melee);
+      const { dash } = LAYOUT, step = 120 / dashes.length;
+      // The dash is ready while one of them is left. The marks under it count them.
+      icon(dash, dash.icon, Math.max(0, ...dashes));
+      dashes.forEach((share, i) => bar(c, [dash.x - 60 + i * step, dash.y + Math.round(dash.size * 1.18), step - 8, 14], share, dash.color));
+      for (const [id, share] of Object.entries(ready) as [AbilityId, number][]) if (id in LAYOUT) icon(LAYOUT[id as "grenade"], ABILITIES[id].icon, share);
     });
   }
 }

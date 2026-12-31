@@ -1,67 +1,9 @@
-// Every number worth tuning lives here. Distances are metres, times are seconds.
+import { PLAYER_FILE } from "../content/index.ts";
 
-export const PLAYER = {
-  halfWidth: 0.4,
-  height: 1.8,
-  eyeHeight: 1.65,
-  walkSpeed: 7.5,
-  sprintSpeed: 12.5,
-  /** How quickly velocity approaches the wanted speed (higher is snappier). */
-  groundAccel: 14,
-  airAccel: 4,
-  gravity: 22,
-  jumpHeight: 1.7,
-  /** Ledges up to this height are walked over without jumping. */
-  stepHeight: 0.4,
-  /** You can still jump this long after leaving a ledge. */
-  coyoteTime: 0.1,
-  /** A jump pressed this long before landing still counts. */
-  jumpBuffer: 0.12,
+// Rules of the game that are not in an asset file. Distances are metres, times are seconds.
 
-  /** Extra jumps before you land, and how high each one goes. */
-  airJumps: 1,
-  airJumpHeight: 1.5,
-  /** How much of your speed an air jump turns toward the keys you hold. */
-  airJumpTurn: 0.6,
-  /** Holding jump in the air makes you float: less gravity, a slow fall, and better steering, for this long before you land. */
-  glideTime: 1.3,
-  glideGravity: 0.22,
-  glideFall: 2.2,
-  glideAccel: 7,
-  /** Floating starts once you rise no faster than this. */
-  glideFrom: 2,
-
-  /** Speeds of the dash and slide come from the combat spec. */
-  dashSpeed: 26,
-  dashTime: 0.2,
-  /** How many you can store, and the seconds until each comes back. */
-  dashes: 2,
-  dashCooldown: 1.1,
-  /** From the start of one dash to the next. */
-  dashGap: 0.26,
-  /** Dashes before you land. */
-  airDashes: 2,
-
-  /** In the air, you pull yourself onto an edge this far above your feet, within this distance, unless you still rise faster than `climbBelow`. */
-  climbFrom: 0.4,
-  climbReach: 1.7,
-  climbNear: 0.35,
-  climbBelow: 3,
-  climbTime: 0.4,
-
-  slideSpeed: 15,
-  slideTime: 0.8,
-  /** What a slide slows down to by its end, and the speed for crawling when there is no room to stand. */
-  slideEndSpeed: 8,
-  crawlSpeed: 4,
-  slideCooldown: 0.25,
-  /** How fast a slide can be steered, in degrees a second. */
-  slideTurn: 70,
-  slideHeight: 1,
-  slideEyeHeight: 0.8,
-  /** A slide pressed this long before landing still counts. */
-  slideBuffer: 0.25,
-};
+/** How the player moves. The numbers are in content/player.json, and tools/fields.ts says what each one means. */
+export const PLAYER = PLAYER_FILE.movement;
 
 export const VIEW = {
   /** Vertical field of view in degrees. 62 is about 94 across at 16:9. */
@@ -77,18 +19,11 @@ export const LOOP = {
   maxFrame: 0.1,
 };
 
-export const HEALTH = {
-  max: 100,
-  /** The HUD shows health on this scale, as in the style guide. */
-  shown: 5000,
-  /** Health returns slowly, after this many seconds without a hit during a fight, or outside one. */
-  regenDelay: 8,
-  regenDelayCalm: 5,
-  regenRate: 5,
-};
+/** The HUD shows health on the scale of `shown`, as in the style guide. */
+export const HEALTH = PLAYER_FILE.health;
 
 /** The player's shield. It takes damage before health does. Any hit starts the wait again, so you have to hide. */
-export const SHIELD = { max: 60, regenDelay: 4, regenRate: 15 };
+export const SHIELD = PLAYER_FILE.shield;
 
 /**
  * GUESS: a spider's sting or a stalker's blade stuns the player: slower for `time` seconds, down to the share `speed` of the normal pace,

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { Arsenal, type Host, type Trigger, type WeaponEvent } from "../src/arsenal.ts";
 import type { Box } from "../src/map.ts";
-import { GRENADE, MELEE, THROW } from "../src/gear.ts";
+import { GRENADE, MELEE } from "../src/abilities/index.ts";
 import { DEFAULT_LOADOUT } from "../src/weapons.ts";
 
 const DT = 1 / 120, eye = { x: 0, y: 1.65, z: 0 };
@@ -40,7 +40,7 @@ test("the blast charges, goes where you look then, bends to a close enemy, and s
   s.run(1);
   assert.deepEqual([near.hurt, near.stunned, other.hurt, other.stunned], [0, MELEE.stun, 0, 0]);
   assert.deepEqual([s.count("stunned"), s.count("armBlast")], [1, 1]);
-  assert.ok(Math.abs(s.a.meleeWait - (MELEE.cooldown - MELEE.release - 0.95 - DT)) < 0.03);
+  assert.ok(Math.abs(s.a.gear.get("melee")!.wait - (MELEE.cooldown - MELEE.release - 0.95 - DT)) < 0.03);
 });
 
 test("the blast has no range limit, does not pull far to the side, and stops at walls", () => {
@@ -65,7 +65,7 @@ test("a charge is lost when you start again", () => {
 });
 
 /** Throws a grenade level and runs until it has discharged. */
-const grenade = (s: ReturnType<typeof setup>) => { s.run(DT, { grenade: true }); s.run(THROW.release + GRENADE.air + 0.1); };
+const grenade = (s: ReturnType<typeof setup>) => { s.run(DT, { grenade: true }); s.run(GRENADE.release + GRENADE.air + 0.1); };
 const at = (s: ReturnType<typeof setup>, type: string) => s.events.find((e) => e.type === type) as unknown as { at: { x: number; y: number; z: number }; time: number };
 
 test("a grenade rises off the ground where it lands, charges, and goes off once", () => {
@@ -129,11 +129,11 @@ test("each one recharges, says when it is ready, and refuses until then", () => 
   s.run(DT, { melee: true });
   assert.equal(s.count("throw"), 2);
   s.run(GRENADE.cooldown);
-  assert.deepEqual([s.count("gearReady"), s.a.grenadeWait, s.a.meleeWait], [2, 0, 0]);
+  assert.deepEqual([s.count("gearReady"), s.a.gear.get("grenade")!.wait, s.a.gear.get("melee")!.wait], [2, 0, 0]);
   s.run(DT, { grenade: true });
   assert.equal(s.count("throw"), 3);
   s.a.refill();
-  assert.deepEqual([s.a.grenadeWait, s.a.gear.thrown.length, s.a.gear.hand], [0, 0, null]);
+  assert.deepEqual([s.a.gear.get("grenade")!.wait, s.a.gear.thrown.length, s.a.gear.hand], [0, 0, null]);
 });
 
 test("a throw breaks off a reload, and a reload waits for the hand to come back", () => {

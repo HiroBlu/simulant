@@ -9,7 +9,8 @@ import { ENEMIES, type Phase, type WeaponName } from "./models.ts";
 import { FlowField } from "./nav.ts";
 import { Player, type Move, type MoveInput } from "./player.ts";
 import { along, canSee, castWalls, length, rayBox, sub, unit } from "./ray.ts";
-import { CHARGE, inside, WARD, wardBetween, wardStops, type Ward, type WardEvent } from "./ward.ts";
+import { Dome, wardBetween, wardStops, type WardEvent } from "./abilities/dome.ts";
+import { HAND_ABILITIES, type AbilityId } from "./abilities/index.ts";
 import { DEFAULT_LOADOUT, type Loadout, type Slot } from "./weapons.ts";
 
 /** Things that happened, for the picture and the sound to react to. The rules never read these. */
@@ -66,17 +67,13 @@ export type GameEvent =
   | { type: "orb"; at: Vec } | { type: "revive"; at: Vec } | { type: "risen" }
   | { type: "won" } | { type: "lost" };
 
-export interface Input extends MoveInput {
+/** Abilities are under their id, and true only on the step of the press. */
+export interface Input extends MoveInput, Partial<Record<AbilityId, boolean>> {
   pitch: number;
   fire: boolean;
   /** Held to look down the sights. */
   aim: boolean;
   reload: boolean;
-  /** Throw a grenade, or the ranged shock melee. True only on the step of the press. */
-  grenade?: boolean;
-  melee?: boolean;
-  /** Opens the dome. True only on the step of the press. */
-  ultimate?: boolean;
   /** Slot to switch to (0 primary, 1 secondary, 2 heavy), "last", "next", or null. */
   select: number | "last" | "next" | null;
 }
@@ -99,6 +96,11 @@ const RADIUS = { small: 0.5, big: 0.95 };
 const INSIDE = 1.8;
 const KIND: Record<DesignName, EnemyKind> = { tangent: "sniper", axiom: "brute", vector: "trooper", rusher: "rusher", locus: "drone", secant: "lurker" };
 const BOSS = { axiom: "giant", torusBoss: "torus" } as const;
+
+/** While both hands are on an edge. */
+const HANDS_OFF = { fire: false, aim: false, ...Object.fromEntries(Object.keys(HAND_ABILITIES).map((id) => [id, false])) };
+/** GUESS: shares of a full dome for each kind of enemy. */
+const KILL_CHARGE: Record<EnemyKind, number> = { drone: 0.01, trooper: 0.015, rusher: 0.015, lurker: 0.02, brute: 0.04, sniper: 0.04, giant: 0.1, torus: 0 };
 
 /** Up close a homing shot flies straight, so a late dash still dodges it. */
 const HOMING_ENDS = 3;
@@ -134,8 +136,11 @@ export class Game {
   /** Ammo boxes left by enemies. */
   readonly drops = new Drops(this);
   /** The dome of the ultimate while it stands, and how much of the next one is charged, from 0 to 1. */
-  ward: Ward | null = null;
-  charge = 0;
+  readonly dome = new Dome(this);
+  get ward() { return this.dome.up; }
+  set ward(w) { this.dome.up = w; }
+  get charge() { return this.dome.charge; }
+  set charge(share) { this.dome.charge = share; }
   /** What is left of destroyed robots, until the player moves on. */
   readonly wrecks = new Wrecks(this);
   /** Can change at any time, also in the middle of a fight. */
@@ -283,10 +288,10 @@ export class Game {
     this.listen(dt);
     this.followPlayer(dt);
     this.regenerate(dt);
-    this.shelter(dt, !!input.ultimate);
+    this.dome.step(dt, input);
     // Both hands are on the edge while you climb.
     if (this.player.climbing) this.arms.dropCharge();
-    const hands = this.player.climbing ? { ...input, fire: false, aim: false, grenade: false, melee: false } : input;
+    const hands = this.player.climbing ? { ...input, ...HANDS_OFF } : input;
     this.arms.step(dt, hands, { ...this.player.pos, y: this.player.pos.y + this.player.eye });
     this.drops.step(dt);
     this.wrecks.step(dt);
@@ -446,7 +451,7 @@ export class Game {
     this.fight = null;
     this.fence(null);
     this.climbed.clear();
-    this.closeWard();
+    this.dome.reset();
     this.health = HEALTH.max;
     this.shield = SHIELD.max;
     this.arms.refill();
@@ -476,7 +481,7 @@ export class Game {
     if (this.health === 0) {
       this.down = FIGHT.respawn;
       this.deaths++;
-      this.closeWard();
+      this.dome.reset();
       this.emit({ type: "lost" });
     }
   }
@@ -518,44 +523,12 @@ export class Game {
     if (this.sinceHurt > (this.fight || this.enemies.length ? HEALTH.regenDelay : HEALTH.regenDelayCalm)) this.health = Math.min(HEALTH.max, this.health + HEALTH.regenRate * dt);
   }
 
-  // ---------- The ultimate ----------
-
-  private shelter(dt: number, pressed: boolean) {
-    const p = this.player.pos;
-    if (!this.ward) this.fill(CHARGE.time * dt);
-    if (pressed && !this.ward) {
-      if (this.charge < 1) this.emit({ type: "ultWait" });
-      else {
-        this.charge = 0;
-        // It stands on the floor, also when it is opened in the middle of a jump.
-        const floor = Math.max(p.y - 6, this.floorBelow(p.x, p.y + 0.5, p.z));
-        this.ward = { at: { x: p.x, y: Math.max(floor, p.y - 2) + WARD.up, z: p.z }, time: 0 };
-        this.emit({ type: "ward", at: { ...this.ward.at }, radius: WARD.radius, time: WARD.time });
-      }
-    }
-    const { ward } = this;
-    if (!ward) return;
-    const before = ward.time, warn = WARD.time - WARD.warn;
-    ward.time += dt;
-    if (before < warn && ward.time >= warn) this.emit({ type: "wardEnding", at: { ...ward.at } });
-    if (ward.time >= WARD.time) return this.closeWard();
-    if (!inside(ward, this.playerChest())) return;
-    this.health = Math.min(HEALTH.max, this.health + WARD.heal * dt);
+  /** Health and shield at once, as inside the dome. */
+  heal(amount: number) {
+    this.health = Math.min(HEALTH.max, this.health + amount);
     if (this.shield === SHIELD.max) return;
-    this.shield = Math.min(SHIELD.max, this.shield + WARD.heal * dt);
+    this.shield = Math.min(SHIELD.max, this.shield + amount);
     if (this.shield === SHIELD.max) this.emit({ type: "shieldBack" });
-  }
-
-  private closeWard() {
-    if (!this.ward) return;
-    this.emit({ type: "wardEnd", at: { ...this.ward.at } });
-    this.ward = null;
-  }
-
-  private fill(share: number) {
-    if (this.charge >= 1 || this.ward) return;
-    this.charge = Math.min(1, this.charge + share);
-    if (this.charge === 1) this.emit({ type: "ultReady" });
   }
 
   /** Whether the dome keeps this from reaching the player. `from` is where it was fired or went off. */
@@ -573,7 +546,7 @@ export class Game {
     const hadHead = !e.molted, hadShield = e.shield > 0, absorbed = zone === "shield";
     if (absorbed) e.struck = { at: { ...at }, age: 0 };
     const had = e.hp + e.shield, dead = e.damage(amount * this.rules.power, zone);
-    this.fill(CHARGE.damage * Math.max(0, had - Math.max(0, e.hp) - e.shield));
+    this.dome.fed(Math.max(0, had - Math.max(0, e.hp) - e.shield));
     this.emit({ type: "hit", zone: absorbed ? "shield" : zone, at });
     if (hadShield && e.shield === 0) this.emit({ type: "hexBreak", at: { ...e.pos }, kind: e.kind, yaw: e.yaw });
     if (hadHead && e.molted) {
@@ -585,7 +558,7 @@ export class Game {
       return;
     }
     this.kills++;
-    this.fill(CHARGE.kill[e.kind]);
+    this.dome.fill(KILL_CHARGE[e.kind]);
     this.drops.roll(e.kind, this.dropSpot(e));
     // A kill through the head counts double, and so does one that has lost it.
     const headshot = zone === "head" && hadHead;

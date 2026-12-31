@@ -6,7 +6,7 @@ import { BANK } from "../src/sound/bank.ts";
 // Finds what is wrong in the asset files: a sound that does not exist, a part on an unknown bone, a number in the wrong unit.
 // The editor runs this before it saves, `npm test` and the build run it too, and the dev server shows it on the page.
 
-export interface Content { weapons: Record<string, any>; enemies: Record<string, any>; maps: Record<string, any>; player: any; colors: any }
+export interface Content { weapons: Record<string, any>; enemies: Record<string, any>; maps: Record<string, any>; player: any; abilities: any; colors: any }
 
 const TONES = ["shell", "gray", "dark", "ink", "trim", "glow", "cell"];
 const GROUPS = ["body", "slide", "lid", "mag"];
@@ -212,6 +212,15 @@ function player(r: Report, p: any) {
   pieces(r, p.parts ?? [], ["body", "arm"]);
 }
 
+function abilities(r: Report, { id: _, name: __, ...all }: any) {
+  for (const [id, a] of Object.entries<any>(all)) {
+    if (!a.name || !a.action) r.say(`${id}.name and action`, "are missing");
+    if (!Array.isArray(a.keys) || a.keys.length !== 2) r.say(`${id}.keys`, "should be two keys. The second can be empty");
+    for (const k of ["use", "burst", "ready", "wait"]) r.sound(`${id}.sounds.${k}`, a.sounds?.[k]);
+    for (const [k, n] of Object.entries(a.numbers ?? {})) r.number(`${id}.numbers.${k}`, n, 0);
+  }
+}
+
 /** Checks one file, given as its path in content/. */
 export function checkFile(path: string, asset: any, colors: any): string[] {
   const r = new Report(path), [folder, file] = path.split("/");
@@ -221,16 +230,17 @@ export function checkFile(path: string, asset: any, colors: any): string[] {
     if (file) r.number("order", asset.order);
     if (file && !asset.name) r.say("name", "is missing");
     ({ weapons: weapon, enemies: enemy, maps: map } as Record<string, (r: Report, a: any, c: any) => void>)[folder]?.(r, asset, colors);
-    if (!file) player(r, asset);
+    if (folder === "player.json") player(r, asset);
+    if (folder === "abilities.json") abilities(r, asset);
   } catch (error) {
     r.say("this file", `is missing something the game needs (${(error as Error).message})`);
   }
   return r.problems;
 }
 
-export function check({ weapons, enemies, maps, player: arm, colors }: Content): string[] {
+export function check({ weapons, enemies, maps, player: arm, abilities, colors }: Content): string[] {
   const all = (folder: string, assets: Record<string, any>) => Object.entries(assets).flatMap(([id, a]) => checkFile(`${folder}/${id}.json`, a, colors));
-  const out = [...all("weapons", weapons), ...all("enemies", enemies), ...all("maps", maps), ...checkFile("player.json", arm, colors)];
+  const out = [...all("weapons", weapons), ...all("enemies", enemies), ...all("maps", maps), ...checkFile("player.json", arm, colors), ...checkFile("abilities.json", abilities, colors)];
   for (const slot of ["primary", "secondary", "heavy"]) if (!Object.values(weapons).some((w) => w.slot === slot)) out.push(`content/weapons: there is no ${slot} weapon`);
   for (const id of Object.keys(KINDS)) if (!enemies[id]) out.push(`content/enemies: ${id}.json is missing`);
   if (!Object.values(maps).some((m) => !m.test)) out.push("content/maps: there is no map to publish");

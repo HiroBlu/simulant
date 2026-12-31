@@ -1,3 +1,4 @@
+import type { AbilityId } from "./abilities/index.ts";
 import type { Box } from "./map.ts";
 import type { Vec } from "./body.ts";
 import type { EnemyKind } from "./config.ts";
@@ -41,14 +42,13 @@ export interface Host {
   playerChest(): Vec;
 }
 
-export interface Trigger {
+/** Abilities are under their id, and true only on the step of the press. */
+export interface Trigger extends Partial<Record<AbilityId, boolean>> {
   yaw: number;
   pitch: number;
   fire: boolean;
   aim: boolean;
   reload: boolean;
-  grenade?: boolean;
-  melee?: boolean;
   /** Slot to switch to: 0 primary, 1 secondary, 2 heavy. */
   select: number | "last" | "next" | null;
 }
@@ -105,9 +105,6 @@ export class Arsenal {
   /** Rounds in flight. */
   get rounds() { return this.flying.list; }
 
-  /** Seconds until the grenade and the ranged melee are ready. 0 is ready. */
-  get grenadeWait() { return this.gear.wait.grenade; }
-  get meleeWait() { return this.gear.wait.melee; }
 
   /** With a pair, the rounds in the right and in the left gun. They take turns, and a full pair starts on the right. */
   get split(): [right: number, left: number] {

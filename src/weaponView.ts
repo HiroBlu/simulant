@@ -2,7 +2,7 @@ import * as THREE from "three";
 import type { Arsenal } from "./arsenal.ts";
 import { GunDisplay } from "./gunDisplay.ts";
 import { COUNTER, GUN_PARTS, GUNS, Kit, buildBlaster, buildHand, type Blaster, type Gun, type Look, type P3, type Part, type Tone } from "./gunModels.ts";
-import { MELEE, THROW, motion } from "./gear.ts";
+import { GRENADE, MELEE } from "./abilities/index.ts";
 import type { Palette } from "./palettes.ts";
 import type { Piece } from "./shapes.ts";
 import { toneColors } from "./tones.ts";
@@ -331,7 +331,7 @@ export class WeaponView {
     if (twin) {
       const { hip, aimed } = PAIR, h = arms.gear.hand, mix = (a: number, b: number) => a + (b - a) * aim;
       // The left gun goes down out of the way while that hand throws.
-      const end = h ? motion(h.what).time : 0, away = h ? ease(h.time / 0.09) * (1 - ease((h.time - end + 0.2) / 0.2)) : 0;
+      const end = h ? h.numbers.time : 0, away = h ? ease(h.time / 0.09) * (1 - ease((h.time - end + 0.2) / 0.2)) : 0;
       const at = mix3(hip.at, aimed.at, aim), yaw = mix(hip.yaw, aimed.yaw), roll = mix(hip.roll, aimed.roll), elbow = mix3(hip.elbow, aimed.elbow, aim);
       place(this.rig, at, this.recoil.right.at, down, yaw, roll, 1);
       place(this.off, mirror(at), this.recoil.left.at, Math.max(down, away * 1.3), -yaw, -roll, -1);
@@ -375,7 +375,7 @@ export class WeaponView {
   /** Swings the left hand from the gun to a throw or a blast, and back. */
   private throwing(arms: Arsenal, left: P3): P3 {
     const { hand } = arms.gear, t = hand?.time ?? 0, blast = hand?.what === "melee";
-    this.grenade.visible = hand?.what === "grenade" && t < THROW.release;
+    this.grenade.visible = hand?.what === "grenade" && t < GRENADE.release;
     this.transform(blast ? t : null);
     if (!hand) return left;
     // Stops on screen: right, up and forward from the eye.
@@ -389,7 +389,7 @@ export class WeaponView {
       return follow([[0, left], [0.12, seen(-0.15, -0.115, 0.54)], [go - 0.12, seen(-0.145 + shake(83), -0.105 + shake(97), 0.51)], [go, seen(-0.13, -0.095, 0.58)],
         [go + 0.04, seen(-0.15, -0.095, 0.46)], [go + 0.18, seen(-0.15, -0.115, 0.54)], [MELEE.time, left]].map(([at, p]) => [at, at === 0.12 ? plus(p as P3, [shake(83), shake(97), 0]) : p] as [number, P3]), t);
     }
-    return follow([[0, left], [0.07, seen(-0.26, -0.12, 0.34)], [THROW.release, seen(-0.1, -0.02, 0.6)], [0.22, seen(-0.06, -0.13, 0.62)], [THROW.time, left]], t);
+    return follow([[0, left], [0.07, seen(-0.26, -0.12, 0.34)], [GRENADE.release, seen(-0.1, -0.02, 0.6)], [0.22, seen(-0.06, -0.13, 0.62)], [GRENADE.time, left]], t);
   }
 
   /** The glove folds into the wrist and the blaster comes out of it, then the other way round. `t` counts from the press. */

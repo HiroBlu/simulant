@@ -7,7 +7,7 @@ import { rayBox } from "../src/ray.ts";
 import { RevivePath, type ReviveView } from "../src/revive.ts";
 
 test("the arm keeps a trace of lost health for a moment, and forgets it after a reset", () => {
-  const arm = new ArmDisplay(), reading = (health: number, shield: number) => ({ health, shield, ready: [1, 1, 1, 1] });
+  const arm = new ArmDisplay(), reading = (health: number, shield: number) => ({ health, shield, dashes: [1, 1], ready: {} });
   arm.update(reading(1, 1), 0.016);
   arm.update(reading(0.4, 0.5), 0.016);
   assert.equal(arm.shown.health, 0.4);

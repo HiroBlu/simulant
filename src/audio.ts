@@ -1,3 +1,4 @@
+import { ABILITIES, type AbilityId } from "./abilities/files.ts";
 import { BANK, type SoundId } from "./sound/bank.ts";
 import { Mixer, type Channel, type Place, type PlayOptions } from "./sound/mixer.ts";
 import { Music, type Mood } from "./sound/music.ts";
@@ -352,6 +353,7 @@ export class Sound {
     const side = e.hand === "left" ? -0.3 : e.hand === "right" ? 0.3 : 0;
     const gun = typeof e.weapon === "number" ? OLD_NUMBERS[e.weapon] : e.weapon, own = WEAPONS[gun as WeaponId] as Weapon | undefined;
     const { fire, reload, swap, blast }: Partial<Weapon["sounds"]> = own?.sounds ?? { fire: gun, reload: gun };
+    const ability = ABILITIES[e.what as AbilityId]?.sounds;
     const cancelReload = () => mixer.cut((id) => id === "reload" || id.includes("_"));
 
     const kind = e.kind ?? (at && (e.type === "slash" || APPROACH.includes(e.type)) ? this.whoIsAt(at)?.kind : undefined), spider = kind === "rusher";
@@ -411,24 +413,24 @@ export class Sound {
 
       // Grenade, arm blaster and the player's shield
       case "throw":
-        if (e.what !== "melee") { say("throwGrenade"); break; }
-        // The left hand turns into a blaster, which charges and fires 1.2 s after the key press.
-        say("armOpen", { side: -0.3 });
+        if (e.what !== "melee") { say(ability!.use as SoundId); break; }
+        // The left hand turns into a blaster, which charges and fires by itself.
+        say(ability!.use as SoundId, { side: -0.3 });
         say("armCharge", { side: -0.2, last: e.time ?? 1.2 });
         break;
-      case "armLost": mixer.cut((id) => id === "armOpen" || id === "armCharge"); break;
+      case "armLost": mixer.cut((id) => id === ABILITIES.melee.sounds.use || id === "armCharge"); break;
       case "armBlast":
         mixer.play("armBlast");
         mixer.play("armClose", { side: -0.3, delay: 0.18 });
         break;
       case "grenadeBounce": say("shockBounce", { gain: 1.5 }); break;
       case "grenadeLand": say("grenadeCharge", { gain: 1.5, last: e.time }); break;
-      case "shock": say(e.what === "melee" ? "shockSmall" : "shockBig", { gain: 1.4 }); break;
-      case "ultReady": say("superReady"); break;
-      case "ultWait": say("superWait"); break;
+      case "shock": say(ability!.burst as SoundId, { gain: 1.4 }); break;
+      case "ultReady": say(ABILITIES.ultimate.sounds.ready as SoundId); break;
+      case "ultWait": say(ABILITIES.ultimate.sounds.wait as SoundId); break;
       case "ward":
         if (at) this.dome = { at: { ...at }, radius: e.radius ?? 5, left: e.time ?? 10 };
-        mixer.play("domeUp");
+        mixer.play(ABILITIES.ultimate.sounds.use as SoundId);
         break;
       case "wardHit":
         // A volley can hit it many times a second, so it thins out instead of turning into noise.
@@ -440,10 +442,10 @@ export class Sound {
       case "wardEnd":
         this.dome = undefined;
         mixer.cut((id) => id === "domeEnding");
-        say("domeDown", { gain: 1.4 });
+        say(ABILITIES.ultimate.sounds.burst as SoundId, { gain: 1.4 });
         break;
-      case "gearReady": say("gearReady", { rate: e.what === "melee" ? 1.26 : 1 }); break;
-      case "gearWait": say("gearWait", { rate: e.what === "melee" ? 1.26 : 1 }); break;
+      case "gearReady": say(ability!.ready as SoundId, { rate: ability!.pitch ?? 1 }); break;
+      case "gearWait": say(ability!.wait as SoundId, { rate: ability!.pitch ?? 1 }); break;
       case "shieldHit": say("shieldHurt"); break;
       case "shieldBreak": say("shieldGone"); break;
       case "shieldBack": say("shieldFill"); break;

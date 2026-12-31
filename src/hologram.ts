@@ -98,7 +98,7 @@ export function lilac(c: CanvasRenderingContext2D, w: number, h: number) {
   return g;
 }
 
-export type Points = readonly (readonly [number, number])[];
+export type Points = readonly (readonly number[])[];
 
 export function trace(c: CanvasRenderingContext2D, points: Points, x = 0, y = 0, size = 1) {
   c.beginPath();
