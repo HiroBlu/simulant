@@ -274,25 +274,26 @@
       ]
     },
     "seekerShot": {
-      "about": "The Lurker fires, the first you hear of it: a homing energy ball is let go, warbling",
+      "about": "The Lurker fires, the first you hear of it: a stunning orb of energy is let go with a soft, deep push",
       "takes": 4,
       "seed": 130,
-      "level": -18,
+      "level": -21,
+      "drive": 1.1,
       "layers": [
-        { "name": "Snap", "noise": "white", "gain": 0.8, "at": 0, "a": 0.0004, "d": 0.006, "wide": true, "drive": 2, "filter": ["band", 3000, 0.6], "vary": { "pitch": 0.08 } },
-        { "name": "Weight", "noise": "pink", "gain": 0.5, "a": 0.001, "d": 0.03, "wide": true, "drive": 2.4, "rough": [90, 0.5], "filter": ["band", 520, 0.8], "vary": { "pitch": 0.08 } },
-        { "name": "Warble", "wave": "sync", "morph": ["line", 0.5, 0.2, 0.35], "pitch": ["glide", 260, 640, 0.3], "unison": 3, "spread": 26, "gain": 1, "a": 0.01, "h": 0.2, "d": 0.07, "wide": true, "drive": 1.6, "fm": { "ratio": 0.09, "depth": 5 }, "am": [18, 0.5], "filter": ["low", 4600], "vary": { "pitch": 0.03 } },
-        { "name": "Sizzle", "noise": "white", "gain": 0.5, "a": 0.002, "h": 0.08, "d": 0.08, "wide": true, "drive": 2, "rough": [170, 0.95], "filter": ["band", ["drop", 4200, 1900, 0.2], 0.7], "vary": { "pitch": 0.08 } }
+        { "name": "Weight", "noise": "pink", "gain": 1, "a": 0.001, "d": 0.05, "wide": true, "drive": 2.4, "rough": [90, 0.5], "filter": ["band", 340, 0.8], "vary": { "pitch": 0.08 } },
+        { "name": "Snap", "noise": "white", "gain": 0.35, "at": 0, "a": 0.0004, "d": 0.006, "wide": true, "drive": 2, "filter": ["band", 1900, 0.6], "vary": { "pitch": 0.08 } },
+        { "name": "Orb", "wave": "reese", "morph": 0.35, "pitch": ["glide", 165, 110, 0.35], "unison": 4, "spread": 22, "gain": 0.9, "a": 0.02, "h": 0.16, "d": 0.1, "wide": true, "drive": 1.4, "filter": ["low", ["glide", 1900, 600, 0.35], 0.8], "vary": { "pitch": 0.03 } },
+        { "name": "Air", "noise": "pink", "gain": 0.5, "a": 0.03, "h": 0.05, "d": 0.09, "wide": true, "filter": ["band", ["glide", 1300, 600, 0.25], 0.6], "vary": { "pitch": 0.06 } }
       ]
     },
     "seekerLoop": {
-      "about": "A homing shot in the air: an unsteady energy whine that gets higher as it closes in (repeats)",
+      "about": "The Lurker's orb in the air: a soft, low hum that rises a little as it closes in (repeats)",
       "seed": 131,
-      "level": -23,
+      "level": -34,
       "loop": 2,
       "layers": [
-        { "name": "Whine", "wave": "sync", "morph": ["wobble", 0.3, 0.12, 1, 0], "pitch": ["wobble", 440, 26, 9, 0], "unison": 3, "spread": 24, "gain": 1, "d": 1, "wide": true, "drive": 1.4, "am": [9, 0.6], "filter": ["band", ["wobble", 1500, 260, 1, 0], 0.7] },
-        { "name": "Burn", "noise": "white", "gain": 0.4, "d": 1, "wide": true, "rough": [60, 0.8], "am": [9, 0.5], "filter": ["band", 3100, 0.9] }
+        { "name": "Orb", "wave": "reese", "morph": ["wobble", 0.35, 0.15, 0.5, 0], "pitch": 98, "unison": 4, "spread": 16, "gain": 1, "d": 1, "wide": true, "drive": 1.2, "am": [3, 0.3], "filter": ["low", ["wobble", 620, 140, 0.5, 0], 0.7] },
+        { "name": "Air", "noise": "pink", "gain": 0.35, "d": 1, "wide": true, "am": [3, 0.4], "filter": ["band", 800, 0.6] }
       ]
     },
     "deathLurker": {

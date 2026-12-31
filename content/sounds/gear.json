@@ -214,35 +214,19 @@
       ]
     },
     "domeUp": {
-      "about": "The dome opens: a wave of energy spreads and hexagons of light lock into place around you",
+      "about": "The dome opens: a wave of energy spreads, closes over you and settles into a hum",
       "takes": 2,
       "seed": 94,
-      "level": -13,
-      "drive": 1.4,
+      "level": -14,
+      "drive": 1.3,
       "squash": 0.3,
-      "slaps": [[0.13, 0.2, 1900], [0.29, 0.12, 1300]],
+      "slaps": [[0.13, 0.18, 1500], [0.29, 0.1, 1000]],
       "layers": [
-        { "wave": "reese", "noise": "pink", "morph": ["wobble", 0.5, 0.35, 3, 0], "pitch": ["glide", 73.4493, 146.8, 0.36], "unison": 5, "spread": 44, "gain": 1, "a": 0.04, "h": 0.32, "d": 0.4, "wide": true, "drive": 1.8, "rough": [48, 0.5], "filter": ["low", ["glide", 500, 4200, 0.4], 0.9], "vary": { "pitch": 0.005 } },
-        { "noise": "white", "gain": 0.7, "a": 0.1, "h": 0.2, "d": 0.3, "wide": true, "rough": [95, 0.7], "filter": ["band", ["glide", 900, 5200, 0.42], 0.7] },
-        { "modes": [[881.636, 1, 0.09], [2362.72, 0.45, 0.05]], "gain": 0.4, "at": 0.07, "a": 0.002, "d": 0.08, "wide": true, "vary": { "pitch": 0.01 } },
-        { "noise": "white", "gain": 0.2, "at": 0.07, "a": 0.0003, "d": 0.0025, "drive": 1.5, "filter": ["band", 3200, 0.6] },
-        { "modes": [[971.666, 1, 0.09], [2557.16, 0.45, 0.05]], "gain": 0.4, "at": 0.14, "a": 0.002, "d": 0.08, "wide": true, "vary": { "pitch": 0.005 } },
-        { "noise": "white", "gain": 0.2, "at": 0.14, "a": 0.0003, "d": 0.0025, "drive": 1.5, "filter": ["band", 3200, 0.6] },
-        { "modes": [[1050.53, 1, 0.09], [2689.53, 0.45, 0.05]], "gain": 0.4, "at": 0.2, "a": 0.002, "d": 0.08, "wide": true, "vary": { "pitch": 0.02 } },
-        { "noise": "white", "gain": 0.2, "at": 0.2, "a": 0.0003, "d": 0.0025, "drive": 1.5, "filter": ["band", 3200, 0.6] },
-        { "modes": [[1160.47, 1, 0.09], [2817.39, 0.45, 0.05]], "gain": 0.4, "at": 0.25, "a": 0.002, "d": 0.08, "wide": true, "vary": { "pitch": 0.01 } },
-        { "noise": "white", "gain": 0.2, "at": 0.25, "a": 0.0003, "d": 0.0025, "drive": 1.5, "filter": ["band", 3200, 0.6] },
-        { "modes": [[1242.92, 1, 0.09], [2964.47, 0.45, 0.05]], "gain": 0.4, "at": 0.3, "a": 0.002, "d": 0.08, "wide": true },
-        { "noise": "white", "gain": 0.2, "at": 0.3, "a": 0.0003, "d": 0.0025, "drive": 1.5, "filter": ["band", 3200, 0.6] },
-        { "modes": [[1345.38, 1, 0.09], [3197, 0.45, 0.05]], "gain": 0.4, "at": 0.34, "a": 0.002, "d": 0.08, "wide": true, "vary": { "pitch": 0.015 } },
-        { "noise": "white", "gain": 0.2, "at": 0.34, "a": 0.0003, "d": 0.0025, "drive": 1.5, "filter": ["band", 3200, 0.6] },
-        { "modes": [[1432.8, 1, 0.09], [3298.11, 0.45, 0.05]], "gain": 0.4, "at": 0.37, "a": 0.002, "d": 0.08, "wide": true, "vary": { "pitch": 0.005 } },
-        { "noise": "white", "gain": 0.2, "at": 0.37, "a": 0.0003, "d": 0.0025, "drive": 1.5, "filter": ["band", 3200, 0.6] },
-        { "modes": [[1560, 1, 0.09], [3530.57, 0.45, 0.05]], "gain": 0.4, "at": 0.4, "a": 0.002, "d": 0.08, "wide": true, "vary": { "pitch": 0.005 } },
-        { "noise": "white", "gain": 0.2, "at": 0.4, "a": 0.0003, "d": 0.0025, "drive": 1.5, "filter": ["band", 3200, 0.6] },
-        { "modes": [[146.8, 1, 6], [147.387, 0.8, 6], [294.04, 0.45, 6], [295.215, 0.3, 6], [438.932, 0.16, 6], [590.136, 0.1, 6]], "gain": 0.5, "at": 0.38, "a": 0.06, "h": 0.2, "d": 0.7, "wide": true, "am": [3.1, 0.18], "filter": ["low", 2600] },
-        { "modes": [[220, 1, 6], [220.88, 0.8, 6], [440.66, 0.45, 6], [442.42, 0.3, 6], [657.8, 0.16, 6], [884.4, 0.1, 6]], "gain": 0.5, "at": 0.38, "a": 0.06, "h": 0.2, "d": 0.7, "wide": true, "am": [3.1, 0.18], "filter": ["low", 2600] },
-        { "modes": [[293.7, 1, 6], [294.875, 0.8, 6], [588.281, 0.45, 6], [590.631, 0.3, 6], [878.163, 0.16, 6], [1180.67, 0.1, 6]], "gain": 0.5, "at": 0.38, "a": 0.06, "h": 0.2, "d": 0.7, "wide": true, "am": [3.1, 0.18], "filter": ["low", 2600] }
+        { "name": "Spreads", "wave": "reese", "noise": "pink", "morph": ["wobble", 0.5, 0.3, 1.5, 0], "pitch": ["glide", 73.4, 110, 0.36], "unison": 5, "spread": 40, "gain": 1, "a": 0.05, "h": 0.3, "d": 0.38, "wide": true, "drive": 1.8, "rough": [48, 0.4], "filter": ["low", ["glide", 350, 2600, 0.38], 0.8] },
+        { "name": "Air", "noise": "white", "gain": 0.6, "a": 0.28, "h": 0.08, "d": 0.2, "wide": true, "rough": [80, 0.5], "filter": ["band", ["glide", 500, 2400, 0.4], 0.6] },
+        { "name": "Weight", "noise": "pink", "gain": 0.9, "a": 0.004, "d": 0.1, "wide": true, "drive": 2.4, "rough": [90, 0.5], "filter": ["band", 260, 0.8], "vary": { "pitch": 0.08 }, "at": 0.36 },
+        { "name": "Closes", "noise": "white", "gain": 0.5, "at": 0.36, "a": 0.003, "h": 0.02, "d": 0.09, "wide": true, "drive": 2, "filter": ["low", ["drop", 3400, 600, 0.08], 0.7] },
+        { "name": "Settles", "wave": "reese", "morph": 0.3, "pitch": 73.4, "unison": 4, "spread": 12, "gain": 0.6, "at": 0.3, "a": 0.15, "h": 0.4, "d": 0.5, "wide": true, "filter": ["low", ["glide", 1300, 480, 1], 0.8] }
       ]
     },
     "domeLoop": {
@@ -268,46 +252,26 @@
       ]
     },
     "domeEnding": {
-      "about": "Two seconds of dome left: it flickers faster and faster, and its tone sinks",
+      "about": "Two seconds of dome left: its power fails in one long flicker, with no beeps",
       "seed": 97,
-      "level": -20,
+      "level": -22,
       "channel": "rest",
-      "drive": 1.3,
+      "drive": 1.2,
       "layers": [
-        { "wave": "reese", "morph": ["wobble", 0.5, 0.4, 2.3, 0], "pitch": 73.4, "unison": 4, "spread": 34, "gain": 0.4, "at": 0, "a": 0.3, "h": 1.5, "d": 0.15, "wide": true, "rough": [46, 0.6], "drive": 2, "filter": ["low", 1300, 0.9] },
-        { "wave": "glass", "morph": 0.5, "pitch": 587.3, "unison": 3, "spread": 18, "gain": 0.7, "at": 0, "a": 0.008, "h": 0.05, "d": 0.06, "wide": true, "filter": ["low", 3800] },
-        { "noise": "white", "gain": 0.4, "at": 0, "a": 0.004, "h": 0.02, "d": 0.05, "wide": true, "rough": [110, 0.9], "filter": ["band", 2600, 0.8] },
-        { "wave": "glass", "morph": 0.5, "pitch": 554.337, "unison": 3, "spread": 18, "gain": 0.7, "at": 0.45, "a": 0.008, "h": 0.047, "d": 0.056, "wide": true, "filter": ["low", 3800] },
-        { "noise": "white", "gain": 0.4, "at": 0.45, "a": 0.004, "h": 0.02, "d": 0.05, "wide": true, "rough": [110, 0.9], "filter": ["band", 2600, 0.8] },
-        { "wave": "glass", "morph": 0.5, "pitch": 523.225, "unison": 3, "spread": 18, "gain": 0.7, "at": 0.83, "a": 0.008, "h": 0.044, "d": 0.052, "wide": true, "filter": ["low", 3800] },
-        { "noise": "white", "gain": 0.4, "at": 0.83, "a": 0.004, "h": 0.02, "d": 0.05, "wide": true, "rough": [110, 0.9], "filter": ["band", 2600, 0.8] },
-        { "wave": "glass", "morph": 0.5, "pitch": 493.858, "unison": 3, "spread": 18, "gain": 0.7, "at": 1.13, "a": 0.008, "h": 0.041, "d": 0.048, "wide": true, "filter": ["low", 3800] },
-        { "noise": "white", "gain": 0.4, "at": 1.13, "a": 0.004, "h": 0.02, "d": 0.05, "wide": true, "rough": [110, 0.9], "filter": ["band", 2600, 0.8] },
-        { "wave": "glass", "morph": 0.5, "pitch": 466.14, "unison": 3, "spread": 18, "gain": 0.7, "at": 1.37, "a": 0.008, "h": 0.038, "d": 0.044, "wide": true, "filter": ["low", 3800] },
-        { "noise": "white", "gain": 0.4, "at": 1.37, "a": 0.004, "h": 0.02, "d": 0.05, "wide": true, "rough": [110, 0.9], "filter": ["band", 2600, 0.8] },
-        { "wave": "glass", "morph": 0.5, "pitch": 439.978, "unison": 3, "spread": 18, "gain": 0.7, "at": 1.56, "a": 0.008, "h": 0.035, "d": 0.04, "wide": true, "filter": ["low", 3800] },
-        { "noise": "white", "gain": 0.4, "at": 1.56, "a": 0.004, "h": 0.02, "d": 0.05, "wide": true, "rough": [110, 0.9], "filter": ["band", 2600, 0.8] },
-        { "wave": "glass", "morph": 0.5, "pitch": 415.284, "unison": 3, "spread": 18, "gain": 0.7, "at": 1.71, "a": 0.008, "h": 0.032, "d": 0.036, "wide": true, "filter": ["low", 3800] },
-        { "noise": "white", "gain": 0.4, "at": 1.71, "a": 0.004, "h": 0.02, "d": 0.05, "wide": true, "rough": [110, 0.9], "filter": ["band", 2600, 0.8] },
-        { "wave": "glass", "morph": 0.5, "pitch": 391.976, "unison": 3, "spread": 18, "gain": 0.7, "at": 1.83, "a": 0.008, "h": 0.029, "d": 0.032, "wide": true, "filter": ["low", 3800] },
-        { "noise": "white", "gain": 0.4, "at": 1.83, "a": 0.004, "h": 0.02, "d": 0.05, "wide": true, "rough": [110, 0.9], "filter": ["band", 2600, 0.8] }
+        { "name": "Failing power", "wave": "reese", "morph": ["wobble", 0.5, 0.3, 1.1, 0], "pitch": ["glide", 110, 62, 2], "unison": 4, "spread": 26, "gain": 1, "a": 0.35, "h": 1.5, "d": 0.05, "wide": true, "drive": 1.6, "am": [["line", 3, 13, 2], 0.6], "filter": ["low", ["glide", 1300, 420, 2], 0.8] },
+        { "name": "Static", "noise": "pink", "gain": 0.45, "a": 1, "h": 0.85, "d": 0.05, "wide": true, "rough": [24, 0.9], "filter": ["band", 1100, 0.6] }
       ]
     },
     "domeDown": {
-      "about": "The dome closes: its panes go out one after another and the energy drains away",
+      "about": "The dome closes: it gives way and the energy drains off",
       "takes": 2,
       "seed": 98,
       "level": -17,
       "squash": 0.2,
       "layers": [
-        { "wave": "reese", "noise": "pink", "morph": ["wobble", 0.5, 0.35, 3, 0], "pitch": ["glide", 146.007, 61.7, 0.6], "unison": 5, "spread": 40, "gain": 1, "a": 0.01, "h": 0.2, "d": 0.45, "wide": true, "drive": 1.6, "rough": [40, 0.6], "filter": ["low", ["glide", 3600, 350, 0.6], 0.9], "vary": { "pitch": 0.005 } },
-        { "noise": "white", "gain": 0.5, "a": 0.01, "h": 0.12, "d": 0.35, "wide": true, "rough": [80, 0.8], "filter": ["band", ["glide", 4800, 900, 0.55], 0.7] },
-        { "modes": [[1403.36, 1, 0.08], [3354.21, 0.4, 0.05]], "gain": 0.4, "at": 0.02, "a": 0.002, "d": 0.08, "wide": true },
-        { "modes": [[1247.07, 1, 0.08], [3025.55, 0.4, 0.05]], "gain": 0.4, "at": 0.07, "a": 0.002, "d": 0.08, "wide": true },
-        { "modes": [[1165.09, 1, 0.08], [2787.87, 0.4, 0.05]], "gain": 0.4, "at": 0.13, "a": 0.002, "d": 0.08, "wide": true, "vary": { "pitch": 0.01 } },
-        { "modes": [[1021.93, 1, 0.08], [2498.74, 0.4, 0.05]], "gain": 0.4, "at": 0.2, "a": 0.002, "d": 0.08, "wide": true, "vary": { "pitch": 0.025 } },
-        { "modes": [[895.817, 1, 0.08], [2212.3, 0.4, 0.05]], "gain": 0.4, "at": 0.28, "a": 0.002, "d": 0.08, "wide": true, "vary": { "pitch": 0.005 } },
-        { "modes": [[803.288, 1, 0.08], [1988.63, 0.4, 0.05]], "gain": 0.4, "at": 0.37, "a": 0.002, "d": 0.08, "wide": true, "vary": { "pitch": 0.01 } }
+        { "name": "Drains", "wave": "reese", "noise": "pink", "morph": ["wobble", 0.5, 0.35, 3, 0], "pitch": ["glide", 146, 61.7, 0.6], "unison": 5, "spread": 40, "gain": 1, "a": 0.01, "h": 0.2, "d": 0.4, "wide": true, "drive": 1.6, "rough": [40, 0.6], "filter": ["low", ["glide", 3200, 350, 0.6], 0.8], "vary": { "pitch": 0.02 } },
+        { "name": "Air", "noise": "white", "gain": 0.5, "a": 0.01, "h": 0.1, "d": 0.3, "wide": true, "rough": [80, 0.7], "filter": ["band", ["glide", 3200, 600, 0.55], 0.6] },
+        { "name": "Weight", "noise": "pink", "gain": 0.6, "a": 0.001, "d": 0.08, "wide": true, "drive": 2.4, "rough": [90, 0.5], "filter": ["band", 300, 0.8], "vary": { "pitch": 0.08 } }
       ]
     },
     "shieldHurt": {

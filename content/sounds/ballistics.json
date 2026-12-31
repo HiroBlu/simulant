@@ -19,7 +19,7 @@
         { "name": "Bark", "noise": "white", "gain": 1.3, "a": 0.0005, "d": 0.0238, "wide": true, "drive": 2, "filter": ["band", ["drop", 2195, 842, 0.0204], 0.9], "vary": { "pitch": 0.06 } },
         { "name": "Thump", "wave": "fold", "morph": 0, "pitch": ["drop", 158, 60, 0.021], "gain": 0.29, "a": 0.001, "d": 0.0535, "filter": ["low", 420], "vary": { "pitch": 0.05 } },
         { "name": "Air", "noise": "pink", "gain": 0.24, "at": 0.008, "a": 0.012, "d": 0.1088, "wide": true, "rough": [55, 0.85], "filter": ["band", ["drop", 1900, 420, 0.085], 0.6] },
-        { "name": "Action", "modes": [[1480, 1, 0.03], [2495, 0.7, 0.024], [4160, 0.5, 0.018], [6425, 0.3, 0.012]], "gain": 0.24, "at": 0.033, "a": 0.0003, "h": 0.006, "d": 0.016, "wide": true, "drive": 1.3, "filter": ["high", 700], "vary": { "pitch": 0.05, "time": 0.12 } }
+        { "name": "Action", "noise": "pink", "gain": 0.192, "at": 0.033, "a": 0.001, "d": 0.012, "wide": true, "drive": 1.8, "filter": ["band", 666, 0.8], "vary": { "pitch": 0.08, "time": 0.12 } }
       ]
     },
     "triaina": {
@@ -53,7 +53,7 @@
         { "name": "Bark", "noise": "white", "gain": 1.3, "a": 0.0005, "d": 0.0105, "wide": true, "drive": 2, "filter": ["band", ["drop", 2528, 972, 0.009], 0.9], "vary": { "pitch": 0.06 } },
         { "name": "Thump", "wave": "fold", "morph": 0, "pitch": ["drop", 184, 71, 0.0136], "gain": 0.216, "a": 0.001, "d": 0.0276, "filter": ["low", 420], "vary": { "pitch": 0.05 } },
         { "name": "Air", "noise": "pink", "gain": 0.1, "at": 0.008, "a": 0.012, "d": 0.048, "wide": true, "rough": [55, 0.85], "filter": ["band", ["drop", 1900, 420, 0.0375], 0.6] },
-        { "name": "Action", "modes": [[1702, 1, 0.03], [2828, 0.7, 0.024], [4604, 0.5, 0.018], [6980, 0.3, 0.012]], "gain": 0.34, "at": 0.0256, "a": 0.0003, "h": 0.006, "d": 0.016, "wide": true, "drive": 1.3, "filter": ["high", 700], "vary": { "pitch": 0.05, "time": 0.12 } }
+        { "name": "Action", "noise": "pink", "gain": 0.272, "at": 0.0256, "a": 0.001, "d": 0.012, "wide": true, "drive": 1.8, "filter": ["band", 766, 0.8], "vary": { "pitch": 0.08, "time": 0.12 } }
       ]
     },
     "failnot": {
@@ -71,7 +71,7 @@
         { "name": "Bark", "noise": "white", "gain": 1.3, "a": 0.0005, "d": 0.028, "wide": true, "drive": 2, "filter": ["band", ["drop", 2150, 825, 0.024], 0.9], "vary": { "pitch": 0.06 } },
         { "name": "Thump", "wave": "fold", "morph": 0, "pitch": ["drop", 155, 58, 0.022], "gain": 0.3, "a": 0.001, "d": 0.057, "filter": ["low", 420], "vary": { "pitch": 0.05 } },
         { "name": "Air", "noise": "pink", "gain": 0.4, "at": 0.008, "a": 0.012, "d": 0.128, "wide": true, "rough": [55, 0.85], "filter": ["band", ["drop", 1900, 420, 0.1], 0.6] },
-        { "name": "Action", "modes": [[1450, 1, 0.03], [2450, 0.7, 0.024], [4100, 0.5, 0.018], [6350, 0.3, 0.012]], "gain": 0.2, "at": 0.034, "a": 0.0003, "h": 0.006, "d": 0.016, "wide": true, "drive": 1.3, "filter": ["high", 700], "vary": { "pitch": 0.05, "time": 0.12 } }
+        { "name": "Action", "noise": "pink", "gain": 0.16, "at": 0.034, "a": 0.001, "d": 0.012, "wide": true, "drive": 1.8, "filter": ["band", 653, 0.8], "vary": { "pitch": 0.08, "time": 0.12 } }
       ]
     },
     "gaebolg": {
@@ -89,8 +89,8 @@
         { "name": "Bark", "noise": "white", "gain": 1.3, "a": 0.0005, "d": 0.0525, "wide": true, "drive": 2, "filter": ["band", ["drop", 1880, 720, 0.045], 0.9], "vary": { "pitch": 0.06 } },
         { "name": "Thump", "wave": "fold", "morph": 0, "pitch": ["drop", 134, 48, 0.028], "gain": 0.36, "a": 0.001, "d": 0.078, "filter": ["low", 420], "vary": { "pitch": 0.05 } },
         { "name": "Air", "noise": "pink", "gain": 0.42, "at": 0.008, "a": 0.012, "d": 0.24, "wide": true, "rough": [55, 0.85], "filter": ["band", ["drop", 1900, 420, 0.1875], 0.6] },
-        { "name": "Action", "modes": [[1270, 1, 0.03], [2180, 0.7, 0.024], [3740, 0.5, 0.018], [5900, 0.3, 0.012]], "gain": 0.2, "at": 0.04, "a": 0.0003, "h": 0.006, "d": 0.016, "wide": true, "drive": 1.3, "filter": ["high", 700], "vary": { "pitch": 0.05, "time": 0.12 } },
-        { "name": "Darts", "noise": "white", "gain": 0.4, "at": 0.012, "a": 0.006, "d": 0.05, "wide": true, "rough": [240, 0.9], "filter": ["band", ["glide", 6800, 3200, 0.14], 1.6], "vary": { "pitch": 0.12 } }
+        { "name": "Action", "noise": "pink", "gain": 0.16, "at": 0.04, "a": 0.001, "d": 0.012, "wide": true, "drive": 1.8, "filter": ["band", 572, 0.8], "vary": { "pitch": 0.08, "time": 0.12 } },
+        { "name": "Darts", "noise": "white", "gain": 0.28, "at": 0.012, "a": 0.006, "d": 0.05, "wide": true, "rough": [240, 0.9], "filter": ["band", ["glide", 3600, 1700, 0.14], 0.7], "vary": { "pitch": 0.12 } }
       ]
     },
     "gungnir": {
@@ -108,7 +108,7 @@
         { "name": "Bark", "noise": "white", "gain": 1.3, "a": 0.0005, "d": 0.077, "wide": true, "drive": 2, "filter": ["band", ["drop", 1700, 650, 0.066], 0.9], "vary": { "pitch": 0.06 } },
         { "name": "Thump", "wave": "fold", "morph": 0, "pitch": ["drop", 120, 42, 0.032], "gain": 0.4, "a": 0.001, "d": 0.092, "filter": ["low", 420], "vary": { "pitch": 0.05 } },
         { "name": "Air", "noise": "pink", "gain": 0.6, "at": 0.008, "a": 0.012, "d": 0.352, "wide": true, "rough": [55, 0.85], "filter": ["band", ["drop", 1900, 420, 0.275], 0.6] },
-        { "name": "Action", "modes": [[1150, 1, 0.03], [2000, 0.7, 0.024], [3500, 0.5, 0.018], [5600, 0.3, 0.012]], "gain": 0.14, "at": 0.044, "a": 0.0003, "h": 0.006, "d": 0.016, "wide": true, "drive": 1.3, "filter": ["high", 700], "vary": { "pitch": 0.05, "time": 0.12 } }
+        { "name": "Action", "noise": "pink", "gain": 0.112, "at": 0.044, "a": 0.001, "d": 0.012, "wide": true, "drive": 1.8, "filter": ["band", 518, 0.8], "vary": { "pitch": 0.08, "time": 0.12 } }
       ]
     },
     "brionac": {
@@ -126,7 +126,7 @@
         { "name": "Bark", "noise": "white", "gain": 1.3, "a": 0.0005, "d": 0.0315, "wide": true, "drive": 2, "filter": ["band", ["drop", 1925, 738, 0.027], 0.9], "vary": { "pitch": 0.06 } },
         { "name": "Thump", "wave": "fold", "morph": 0, "pitch": ["drop", 138, 50, 0.027], "gain": 0.35, "a": 0.001, "d": 0.0745, "filter": ["low", 420], "vary": { "pitch": 0.05 } },
         { "name": "Air", "noise": "pink", "gain": 0.2, "at": 0.008, "a": 0.012, "d": 0.144, "wide": true, "rough": [55, 0.85], "filter": ["band", ["drop", 1900, 420, 0.1125], 0.6] },
-        { "name": "Action", "modes": [[1300, 1, 0.03], [2225, 0.7, 0.024], [3800, 0.5, 0.018], [5975, 0.3, 0.012]], "gain": 0.3, "at": 0.039, "a": 0.0003, "h": 0.006, "d": 0.016, "wide": true, "drive": 1.3, "filter": ["high", 700], "vary": { "pitch": 0.05, "time": 0.12 } },
+        { "name": "Action", "noise": "pink", "gain": 0.24, "at": 0.039, "a": 0.001, "d": 0.012, "wide": true, "drive": 1.8, "filter": ["band", 585, 0.8], "vary": { "pitch": 0.08, "time": 0.12 } },
         { "name": "Tube", "noise": "pink", "gain": 0.7, "a": 0.001, "d": 0.05, "wide": true, "filter": ["band", 520, 1.2], "comb": { "hz": ["drop", 210, 150, 0.05], "feedback": 0.72, "damp": 0.5 }, "vary": { "pitch": 0.05 } }
       ]
     },
@@ -144,7 +144,7 @@
         { "name": "Bark", "noise": "white", "gain": 1.3, "a": 0.0005, "d": 0.0133, "wide": true, "drive": 2, "filter": ["band", ["drop", 2240, 860, 0.0114], 0.9], "vary": { "pitch": 0.06 } },
         { "name": "Thump", "wave": "fold", "morph": 0, "pitch": ["drop", 162, 61, 0.02], "gain": 0.28, "a": 0.001, "d": 0.05, "filter": ["low", 420], "vary": { "pitch": 0.05 } },
         { "name": "Air", "noise": "pink", "gain": 0.14, "at": 0.008, "a": 0.012, "d": 0.0608, "wide": true, "rough": [55, 0.85], "filter": ["band", ["drop", 1900, 420, 0.0475], 0.6] },
-        { "name": "Action", "modes": [[1510, 1, 0.03], [2540, 0.7, 0.024], [4220, 0.5, 0.018], [6500, 0.3, 0.012]], "gain": 0.26, "at": 0.032, "a": 0.0003, "h": 0.006, "d": 0.016, "wide": true, "drive": 1.3, "filter": ["high", 700], "vary": { "pitch": 0.05, "time": 0.12 } }
+        { "name": "Action", "noise": "pink", "gain": 0.208, "at": 0.032, "a": 0.001, "d": 0.012, "wide": true, "drive": 1.8, "filter": ["band", 680, 0.8], "vary": { "pitch": 0.08, "time": 0.12 } }
       ]
     }
   }
