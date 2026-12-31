@@ -7,11 +7,11 @@ import { check, type Content } from "./check.ts";
 import { format } from "./format.ts";
 
 export const CONTENT = join(dirname(fileURLToPath(import.meta.url)), "..", "content");
-const FOLDERS = ["weapons", "enemies", "maps"] as const;
+const FOLDERS = ["weapons", "enemies", "factions", "maps"] as const;
 /** Files there is one of, and what the code calls them. */
 const SINGLES = { player: "PLAYER_FILE", abilities: "ABILITY_FILE" } as const;
 /** The only paths the editor may write in content/. */
-export const ASSET_PATH = /^(?:(?:weapons|enemies|maps)\/[a-z][A-Za-z0-9_]*|player|abilities)\.json$/;
+export const ASSET_PATH = /^(?:(?:weapons|enemies|factions|maps)\/[a-z][A-Za-z0-9_]*|player|abilities)\.json$/;
 
 /** Every asset file as text, by its path inside content/. */
 export function readTexts(root = CONTENT): Map<string, string> {
@@ -20,13 +20,12 @@ export function readTexts(root = CONTENT): Map<string, string> {
 }
 
 export function parseAll(texts: Map<string, string>): { content: Content; problems: string[] } {
-  const content: Content = { weapons: {}, enemies: {}, maps: {}, player: {}, abilities: {}, colors: {} }, problems: string[] = [];
+  const content: Content = { weapons: {}, enemies: {}, factions: {}, maps: {}, player: {}, abilities: {} }, problems: string[] = [];
   for (const [path, text] of texts) {
     let asset;
     try { asset = JSON.parse(text); } catch (e) { problems.push(`content/${path}: this is not valid JSON (${(e as Error).message})`); continue; }
     const [folder, file] = path.split("/");
     if (!file) content[folder.slice(0, -5) as keyof typeof SINGLES] = asset;
-    else if (path === "enemies/colors.json") content.colors = asset;
     else content[folder as (typeof FOLDERS)[number]][file.slice(0, -5)] = asset;
   }
   return { content, problems };
@@ -41,18 +40,19 @@ export function problemsIn(texts: Map<string, string>): string[] {
 const byOrder = (assets: Record<string, any>) => Object.values(assets).sort((a, b) => a.order - b.order).map((a) => a.id as string);
 
 /** The list of files that the game loads. Test maps are left out, so they are never published. */
-export function indexFor({ weapons, enemies, maps }: Content): string {
+export function indexFor({ weapons, enemies, factions, maps }: Content): string {
   const shipped = byOrder(maps).filter((id) => !maps[id].test);
   const lines = (folder: string, ids: string[]) => ids.map((id) => `import ${folder}_${id} from "./${folder}/${id}.json" with { type: "json" };`);
   const list = (folder: string, ids: string[]) => ids.map((id) => `${id}: ${folder}_${id}`).join(", ");
   return [
     "// Written by tools/content.ts from the files in this folder. Run `npm run content` after adding or removing one by hand.", "",
-    ...lines("weapons", byOrder(weapons)), ...lines("enemies", byOrder(enemies)), ...lines("maps", shipped),
-    'import colors from "./enemies/colors.json" with { type: "json" };', ...Object.keys(SINGLES).map((s) => `import ${s} from "./${s}.json" with { type: "json" };`), "",
+    ...lines("weapons", byOrder(weapons)), ...lines("enemies", byOrder(enemies)), ...lines("factions", byOrder(factions)), ...lines("maps", shipped),
+    ...Object.keys(SINGLES).map((s) => `import ${s} from "./${s}.json" with { type: "json" };`), "",
     `export const WEAPON_FILES = { ${list("weapons", byOrder(weapons))} };`,
     `export const ENEMY_FILES = { ${list("enemies", byOrder(enemies))} };`,
+    `export const FACTION_FILES = { ${list("factions", byOrder(factions))} };`,
     `export const MAP_FILES = { ${list("maps", shipped)} };`,
-    `export { colors as ENEMY_COLORS, ${Object.entries(SINGLES).map(([s, name]) => `${s} as ${name}`).join(", ")} };`, "",
+    `export { ${Object.entries(SINGLES).map(([s, name]) => `${s} as ${name}`).join(", ")} };`, "",
   ].join("\n");
 }
 

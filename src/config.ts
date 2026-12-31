@@ -34,8 +34,8 @@ export const STUN = { time: 2, speed: 0.5, ease: 0.6, every: 7 };
 /** GUESS: bosses are shocked for a share of the time, and then not again for a while. */
 export const SHOCK = { bossShare: 0.35, bossRest: 6 };
 
-/** The giant is the mid boss, a larger heavy. Torus is the final boss. */
-export type EnemyKind = "trooper" | "rusher" | "lurker" | "sniper" | "brute" | "drone" | "giant" | "torus";
+/** The name of an enemy's file in content/enemies. */
+export type EnemyKind = string;
 
 // GUESS: how much time you get between things. Who appears where is in the map file.
 /**

@@ -55,8 +55,8 @@ test("a badly hurt heavy raises a shield that stops shots and stuns, stays up un
 test("a held shield covers the front, and leaves the sides, the back and the feet open", () => {
   for (const kind of ["brute", "giant", "sniper"] as const) {
     const { g, e } = facing(kind), k = e.height / 3;
-    e.shield = e.def.shieldHp;
-    const keep = () => { e.shield = e.def.shieldHp; e.yaw = 0; };
+    e.shield = e.def.hex!.hp;
+    const keep = () => { e.shield = e.def.hex!.hp; e.yaw = 0; };
     for (let i = 0; i < 60; i++) { keep(); g.step(LOOP.step, idle); }
     keep();
     const from = (x: number, z: number, at: number) => {
@@ -79,13 +79,13 @@ test("a knight shoots through its own shield", () => {
   let launched = 0;
   for (let i = 0; i < 6 / LOOP.step; i++) {
     g.health = 100;
-    e.shield = e.def.shieldHp;
+    e.shield = e.def.hex!.hp;
     g.step(LOOP.step, idle);
     launched += g.events.filter((v) => v.type === "launch").length;
     g.events.length = 0;
   }
   assert.ok(launched >= 6);
-  assert.equal(e.shield, e.def.shieldHp);
+  assert.equal(e.shield, e.def.hex!.hp);
 });
 
 test("breaking the shield stuns its owner, and a stun stops it from going up", () => {

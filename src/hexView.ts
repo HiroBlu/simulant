@@ -2,7 +2,7 @@
 import * as THREE from "three";
 import type { Enemy } from "./enemy.ts";
 import type { Shell } from "./hexShield.ts";
-import { SHELLS, TONES } from "./models.ts";
+import { SHELLS, tonesOf } from "./models.ts";
 
 const shapes = new Map<Shell, THREE.BufferGeometry>();
 
@@ -44,7 +44,7 @@ export class HexView {
         transparent: true, depthWrite: false, side: THREE.DoubleSide,
         uniforms: {
           grown: { value: 0 }, strength: { value: 1 }, time: { value: 0 }, struck: { value: new THREE.Vector3() }, since: { value: 9 }, reach: { value: 0.5 + enemy.height * 0.22 },
-          tone: { value: new THREE.Color(TONES.shield) }, edge: { value: new THREE.Color(TONES.shieldEdge) }, hot: { value: new THREE.Color("#FFFFFF") },
+          tone: { value: new THREE.Color(tonesOf(enemy.kind).shield) }, edge: { value: new THREE.Color(tonesOf(enemy.kind).shieldEdge) }, hot: { value: new THREE.Color("#FFFFFF") },
         },
         vertexShader: `
           attribute vec3 center; attribute float rim, order; uniform float grown; varying float vRim, vNew, vOrder; varying vec3 vCenter;
@@ -87,7 +87,7 @@ export class HexView {
         mesh.matrixWorldNeedsUpdate = true;
       } else mesh.rotation.y = shell.spin * e.age;
       u.grown.value = raising ? e.raising / e.def.hex!.raise : 1;
-      u.strength.value = raising ? 1 : e.shield / e.def.shieldHp;
+      u.strength.value = raising ? 1 : e.shield / e.def.hex!.hp;
       u.time.value = e.age;
       u.since.value = e.struck?.age ?? 9;
       if (!e.struck) continue;

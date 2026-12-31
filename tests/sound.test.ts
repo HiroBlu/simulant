@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Sound, surfaceAt } from "../src/audio.ts";
+import { Sound, surfaceAt, type Soundscape } from "../src/audio.ts";
 import { SPIRE } from "../src/map.ts";
 import { BANK, SOUND_IDS, type SoundId } from "../src/sound/bank.ts";
 import { readFileSync } from "node:fs";
@@ -62,7 +62,7 @@ test("game events reach the right sounds", () => {
   assert.equal(says({ type: "launch", at, heavy: false }), "heavyShot");
   assert.equal(says({ type: "launch", at, heavy: true }), "heavyShot");
   assert.equal(says({ type: "lob", at }), "heavyLob");
-  assert.equal(says({ type: "slash", at }), "swing");
+  assert.equal(says({ type: "slash", at }), "smash");
   assert.equal(says({ type: "molt", at }), "enrage tentacleBurst");
   assert.equal(says({ type: "launch", at, weapon: "needles" }), "needleShot");
   assert.equal(says({ type: "windup", kind: "torus", at, weapon: "rail", time: 1 }), "sniperAim");
@@ -74,7 +74,7 @@ test("game events reach the right sounds", () => {
   for (const [kind, weapon, ids] of [["sniper", "blade", "stalkerBladeAim stalkerBlade stalkerBladeHit"], ["brute", "smash", "smashAim smash smashHit"], ["giant", "smash", "smashAim smash smashHit"]])
     assert.equal([says({ type: "windup", kind, at, weapon, time: 0.5 }), says({ type: "slash", kind, at, weapon }), says({ type: "meleeHit", kind, at })].join(" "), ids);
   assert.equal(says({ type: "smash", kind: "giant", at }), "smashGround");
-  assert.equal(says({ type: "slash", kind: "trooper", at, weapon: "blade" }), "bladeStrike");
+  assert.equal(says({ type: "slash", kind: "trooper", at, weapon: "blade" }), "slash");
   assert.equal(says({ type: "cycle", weapon: "hauteclere" }), "hauteclere_cool");
   assert.equal(says({ type: "cycle", weapon: "durendal" }), "durendal_rack");
   assert.equal(says({ type: "charge", weapon: "hauteclere", time: 0.3 }), "hauteclere_charge");
@@ -89,7 +89,7 @@ test("game events reach the right sounds", () => {
   for (let i = 0; i < 12; i++) pieces += says({ type: "debris", at, kind: "trooper", size: "small", speed: 5 }) ? "x" : "";
   assert.equal(pieces, "xxxx", "a heap of small pieces is thinned out");
   assert.equal(says({ type: "grenadeLand", at, time: 2 }), "grenadeCharge");
-  assert.equal(says({ type: "slash", at, weapon: "blade" }), "bladeStrike");
+  assert.equal(says({ type: "slash", at, weapon: "blade" }), "smash");
   says({ type: "shot", weapon: "tizona", hand: "left" });
   assert.ok(heard[0][1].side! < 0);
   heard.length = 0;
@@ -118,7 +118,7 @@ test("the place, the machines and the score follow the player", () => {
   const sound = new Sound(mixer);
   sound.music.follow = (mood, heat) => { asked.push(heat ? `${mood} ${heat.toFixed(2)}` : mood); };
   const machine = { id: "wheel", x: 0, y: 0, z: 0, reach: 5, speed: 20, hum: "large" };
-  const map = { checkpoints: [{ x: 0, y: 0, z: 0 }, { x: 0, y: -12, z: 0 }, { x: 0, y: 0, z: 0 }], machines: [machine, { ...machine, id: "silent", hum: "none" }] };
+  const map = { sound: { start: "field", below: { y: -6, scene: "under" }, after: "spire" } as Soundscape, checkpoints: [{ x: 0, y: 0, z: 0 }, { x: 0, y: -12, z: 0 }, { x: 0, y: 0, z: 0 }], machines: [machine, { ...machine, id: "silent", hum: "none" }] };
   const go = (y: number, z: number, more = {}) => {
     kept.clear();
     sound.update({ player: { pos: { x: 0, y, z }, vel: { x: 0, y: 0, z: 0 }, grounded: true }, health: 100, enemies: [], map, ...more }, 0, 0);
@@ -128,7 +128,7 @@ test("the place, the machines and the score follow the player", () => {
   assert.equal(go(-12, 200, { checkpoint: 1 }), "under: underLoop");
   assert.equal(go(-12, 200, { checkpoint: 1, fight: { wave: 0 } }), "fightUnder 0.35: underLoop");
   assert.equal(go(20, 200, { checkpoint: 2 }), "climb: spireLoop");
-  assert.equal(go(50, 200, { checkpoint: 2, area: { boss: { base: "torusBoss" } }, boss: { phase: 1 } }), "boss 0.70: summitLoop");
+  assert.equal(go(50, 200, { checkpoint: 2, area: { scene: "summit", music: "boss", boss: {} }, boss: { phase: 1 } }), "boss 0.70: summitLoop");
   assert.equal(go(0, 30), "field: fieldLoop machine wheel");
   const far = kept.get("machine wheel")!.near!;
   go(0, 10);

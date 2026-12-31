@@ -1,6 +1,10 @@
 // The map as plain data, with no rendering code, so the rules can be tested without a browser.
 // Metres, Three.js coordinates: x right, y up, -z away from the start.
 
+import type { SoundId } from "./sound/bank.ts";
+import type { Mood } from "./sound/music.ts";
+import type { Scene, Soundscape } from "./audio.ts";
+import type { EnemyKind } from "./config.ts";
 import { MAP_FILES } from "../content/index.ts";
 import { FORMATIONS } from "./formations.ts";
 
@@ -50,8 +54,7 @@ export interface Tree { x: number; y: number; z: number; height: number; trunk?:
 /** Grass on a rectangle around x, z. Wind is how far it sways, clear is a bare circle, and height is the shortest and tallest tuft in metres. */
 export interface Bed { x: number; y: number; z: number; w: number; d: number; wind?: number; height?: [number, number]; clear?: { x: number; z: number; r: number } }
 /** The names enemies have in the design files. */
-export type DesignName = "vector" | "rusher" | "locus" | "secant" | "axiom" | "tangent";
-export type Squad = Partial<Record<DesignName, number>>;
+export type Squad = Record<EnemyKind, number>;
 
 /** Machinery that never stops turning about its own upright axis. Nothing in the game collides with it. */
 export interface Machine {
@@ -91,8 +94,12 @@ export interface Area {
   opens: string[];
   bounds: Deck;
   waves?: Squad[];
-  boss?: { base: "axiom" | "torusBoss"; at: Spot };
+  boss?: { base: EnemyKind; at: Spot };
   pressure?: Pressure;
+  /** What it sounds like in here, if not like the map around it, what is heard under that, and its own music for the fight. */
+  scene?: Scene;
+  under?: SoundId;
+  music?: Mood;
   /** Where enemies appear: x and z on the floor, or x, y, z. */
   ground: [number, number][];
   air: Spot[];
@@ -116,6 +123,13 @@ export interface GameMap {
   sign?: { x: number; y: number; z: number; scale: number; turn: number };
   id?: string;
   name?: string;
+  /** What the player reads at the start and at the end, and what this map is about, for the menu. */
+  goal?: string;
+  won?: string;
+  about?: string;
+  sound?: Soundscape;
+  /** Who is sent when the player runs out of ammo, because they always leave some. A drone unless it says so. */
+  helper?: EnemyKind;
   spawn: { x: number; y: number; z: number; yaw: number };
   fall: { below: number; damagePct: number };
   /** In the order you reach them. A checkpoint named after an area belongs to its fight. */
@@ -132,7 +146,8 @@ export interface GameMap {
   /** The way out of a deck: x, z, then the direction. */
   exits?: Record<string, [number, number, number, number]>;
   areas: Area[];
-  climbDrones: { on: string; at: Spot[] }[];
+  /** Enemies that wait at a platform. Drones unless it says so. */
+  climbDrones: { on: string; at: Spot[]; kind?: EnemyKind }[];
 }
 
 const TRUNK = 0.4;

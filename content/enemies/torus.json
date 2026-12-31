@@ -1,92 +1,124 @@
 {
-  "id": "torusBoss",
-  "order": 6,
-  "kind": "torus",
+  "id": "torus",
+  "order": 7,
   "name": "Sentry",
-  "score": 5000,
+  "faction": "robots",
   "hp": 4500,
   "headHp": 350,
   "mult": { "body": 0.5, "head": 2, "headless": 2 },
-  "bob": { "height": 0.15, "period": 4 },
-  "turnDegPerSec": 50,
-  "hexShield": {
-    "hp": 1000,
-    "hurt": 0.12,
-    "energyShots": 5,
-    "raise": 0.8,
-    "recharge": 14,
-    "stagger": 4,
-    "rings": [
-      { "r": 3.3, "y": [1.25, 8.05], "gapDeg": 90, "secondsPerTurn": 12 },
-      { "r": 3.9, "y": [1.25, 8.05], "gapDeg": 90, "secondsPerTurn": -16.4, "fromPhase": 2 }
-    ]
-  },
-  "needles": {
-    "count": 8,
-    "spacing": 0.1,
-    "speed": 18,
-    "damagePct": 7,
-    "homing": 60,
-    "windup": 0.7,
-    "cooldown": 7,
-    "range": [0, 60],
-    "bones": ["podLow.R", "podLow.L"],
-    "muzzles": [[1.408, 3.424, 2.31], [-1.408, 3.424, 2.31]]
-  },
-  "rail": {
-    "track": 1,
-    "lock": 0.35,
-    "follow": 8.5,
-    "damagePct": 36,
-    "cooldown": 9,
-    "range": [0, 60],
-    "fromPhase": 2,
-    "bones": ["rail.R", "rail.L"],
-    "muzzles": [[0.924, 2.588, 2.772], [-0.924, 2.588, 2.772]]
-  },
-  "phases": [
-    { "fromHpPct": 100 },
-    { "fromHpPct": 66, "adds": { "secant": 1, "locus": 2, "vector": 2 }, "shieldRefills": true, "invulnerableFor": 2, "sweeps": true },
-    { "fromHpPct": 33, "adds": { "axiom": 1, "tangent": 1, "rusher": 2 }, "shieldRefills": true, "invulnerableFor": 2, "headBreakable": true, "cooldownScale": 0.75, "sweeps": true }
-  ],
-  "attack": {
-    "count": 2,
-    "spacing": 0.35,
-    "speed": 20,
-    "damagePct": 20,
-    "splash": 2,
-    "homing": 20,
-    "windup": 0.8,
-    "cooldown": 3.9,
-    "recover": 0.3,
-    "range": [0, 60]
-  },
-  "muzzleBones": ["podUp.R", "podUp.L"],
-  "mortarBones": ["fan.R", "fan.L"],
-  "mortar": { "count": 4, "spacing": 0.35, "flight": 1.6, "radius": 3, "damagePct": 24, "windup": 0.8, "cooldown": 9, "range": [0, 60] },
-  "sweep": {
-    "arms": 2,
-    "thickness": 0.25,
-    "reach": 30,
-    "warning": 1.2,
-    "turnDeg": 360,
-    "duration": 5,
-    "damagePct": 28,
-    "hitsOncePer": 0.8,
-    "cooldown": 14,
-    "reversesFrom": 3
-  },
-  "broken": { "spacing": 0.12, "duration": 5, "rest": 3, "speed": 16, "damagePct": 5 },
-  "onDeath": { "fuse": 3, "radius": 0, "damagePct": 0 },
+  "score": 5000,
+  "ultimate": 0,
+  "drops": { "secondary": 0.7, "heavy": 0.8, "regen": 0.8 },
+  "walk": 0,
+  "brokenSpeed": 0,
+  "turn": 0.87266,
   "height": 8.1,
   "halfWidth": 1.9,
-  "solidRadius": 4.2,
   "room": 5,
+  "solid": 4.2,
+  "bob": { "height": 0.15, "period": 4 },
+  "blast": { "fuse": 3, "radius": 0, "damage": 0 },
   "muzzles": [[1.628, 5.338, 2.926], [-1.628, 5.338, 2.926]],
-  "mortarMuzzles": [[1.21, 8, -1.1], [-1.21, 8, -1.1]],
-  "sweepFrom": [0, 0.6, 0],
+  "muzzleBones": ["podUp.R", "podUp.L"],
+  "appears": { "where": "ground", "time": 3.2 },
+  "voice": {
+    "aim": { "sound": "bossAim", "gain": 2, "fill": true },
+    "shot": { "sound": "bossShot", "gain": 1.8 },
+    "lobAim": { "sound": "bossAim", "gain": 1.6, "fill": true },
+    "lob": { "sound": "bossMortar", "gain": 1.6 },
+    "hexUp": { "sound": "hexUpSentry", "gain": 1.6 },
+    "stunned": { "sound": "bossStunned", "gain": 1.7 },
+    "fuse": { "sound": "bossStunned", "gain": 1.6 },
+    "writhe": { "sound": "tentacles", "gain": 1.6, "rate": 0.7 },
+    "death": { "sound": "bossDeath", "gain": 2 },
+    "breaks": { "sound": "breakApart", "gain": 1.4, "rate": 0.8 }
+  },
+  "behaviours": {
+    "stand": { "spray": { "spacing": 0.12, "duration": 5, "rest": 3, "speed": 16, "damage": 5 } },
+    "attack": {
+      "kind": "burst",
+      "weapon": "cannon",
+      "count": 2,
+      "spacing": 0.35,
+      "damage": 20,
+      "speed": 20,
+      "splash": 2,
+      "homing": 20,
+      "windup": 0.8,
+      "recover": 0.3,
+      "cooldown": 3.9,
+      "range": [0, 60]
+    },
+    "extras": {
+      "needles": {
+        "muzzles": [[1.408, 3.424, 2.31], [-1.408, 3.424, 2.31]],
+        "bones": ["podLow.R", "podLow.L"],
+        "count": 8,
+        "spacing": 0.1,
+        "speed": 18,
+        "damage": 7,
+        "homing": 60,
+        "windup": 0.7,
+        "cooldown": 7,
+        "range": [0, 60]
+      },
+      "rail": {
+        "muzzles": [[0.924, 2.588, 2.772], [-0.924, 2.588, 2.772]],
+        "bones": ["rail.R", "rail.L"],
+        "damage": 36,
+        "windup": 1,
+        "lock": 0.35,
+        "follow": 8.5,
+        "cooldown": 9,
+        "range": [0, 60],
+        "fromPhase": 2
+      }
+    },
+    "mortar": {
+      "muzzles": [[1.21, 8, -1.1], [-1.21, 8, -1.1]],
+      "bones": ["fan.R", "fan.L"],
+      "count": 4,
+      "spacing": 0.35,
+      "flight": 1.6,
+      "radius": 3,
+      "damage": 24,
+      "windup": 0.8,
+      "cooldown": 9,
+      "range": [0, 60]
+    },
+    "sweep": {
+      "from": [0, 0.6, 0],
+      "arms": 2,
+      "thickness": 0.25,
+      "reach": 30,
+      "warning": 1.2,
+      "turnDeg": 360,
+      "duration": 5,
+      "damage": 28,
+      "hitsOncePer": 0.8,
+      "cooldown": 14,
+      "reversesFrom": 3
+    },
+    "hex": {
+      "hp": 1000,
+      "hurt": 0.12,
+      "energyShots": 5,
+      "raise": 0.8,
+      "recharge": 14,
+      "stagger": 4,
+      "rings": [
+        { "r": 3.3, "y": [1.25, 8.05], "gapDeg": 90, "secondsPerTurn": 12 },
+        { "r": 3.9, "y": [1.25, 8.05], "gapDeg": 90, "secondsPerTurn": -16.4, "fromPhase": 2 }
+      ]
+    },
+    "phases": [
+      { "at": 0.66, "adds": { "trooper": 2, "drone": 2, "lurker": 1 }, "shieldRefills": true, "invulnerableFor": 2, "sweeps": true },
+      { "at": 0.33, "adds": { "sniper": 1, "brute": 1, "rusher": 2 }, "shieldRefills": true, "invulnerableFor": 2, "headBreakable": true, "cooldownScale": 0.75, "sweeps": true }
+    ]
+  },
   "rig": {
     "kind": "boss",
+    "glance": 1.7,
     "joints": {
       "hull": [null, 0, 4.37, 0],
       "head": ["hull", 0, 6.57, -0.044],
@@ -107,16 +139,6 @@
       "cannonLow.L": { "parent": "podUp.L", "at": [-1.628, 5.14, 0], "axis": [1, 0, 0], "deg": 10, "drive": "attack" }
     }
   },
-  "tentacles": [
-    { "from": [0.66, 3.38, 0.44], "dir": [1, -0.1, 0.7], "hang": [0.25, -1, 0.2], "len": 3.96, "r": [0.165, 0.048], "mirror": true, "bone": "hull" },
-    { "from": [0.748, 3.38, -0.264], "dir": [1, -0.1, -0.5], "hang": [0.35, -1, -0.25], "len": 4.29, "r": [0.176, 0.051], "mirror": true, "bone": "hull" },
-    { "from": [0.286, 3.336, 0.748], "dir": [0.35, -0.1, 1], "hang": [0.15, -1, 0.35], "len": 3.52, "r": [0.154, 0.044], "mirror": true, "bone": "hull" },
-    { "from": [0.286, 3.38, -0.792], "dir": [0.3, 0, -1], "hang": [0.15, -1, -0.45], "len": 4.29, "r": [0.176, 0.051], "mirror": true, "bone": "hull" },
-    { "from": [0.484, 5.844, -0.748], "dir": [1, 0.3, -0.7], "hang": [1, 0.1, -0.3], "len": 4.18, "r": [0.158, 0.046], "mirror": true, "bone": "hull" },
-    { "from": [0.44, 5.36, -0.792], "dir": [1, 0, -0.8], "hang": [0.9, -0.6, -0.4], "len": 4.18, "r": [0.158, 0.046], "mirror": true, "bone": "hull" },
-    { "from": [0.044, 6.152, -0.286], "dir": [0.5, 1, 0.2], "hang": [1, 0.35, 0.3], "len": 1.76, "r": [0.143, 0.057], "when": "broken", "mirror": true, "wave": 0.7, "bone": "hull" },
-    { "from": [0, 6.152, -0.286], "dir": [0, 1, -0.4], "hang": [0, 0.5, -1], "len": 1.936, "r": [0.143, 0.057], "when": "broken", "wave": 0.7, "bone": "hull" }
-  ],
   "parts": [
     { "id": "tail", "shape": "slab", "size": [1.584, 2.42, 1.628], "pos": [0, 2.214, -0.022], "bottom": [[0.077, 0.178], [0.174, 0.073], [0.174, -0.073], [0.068, -0.178], [-0.068, -0.178], [-0.174, -0.073], [-0.174, 0.073], [-0.077, 0.178]], "top": [[0.352, 0.814], [0.792, 0.33], [0.792, -0.33], [0.308, -0.814], [-0.308, -0.814], [-0.792, -0.33], [-0.792, 0.33], [-0.352, 0.814]], "color": "shell", "bone": "tail" },
     { "id": "tailCap", "shape": "slab", "size": [1.76, 0.264, 1.804], "pos": [0, 3.556, -0.022], "bottom": [[0.396, 0.902], [0.88, 0.374], [0.88, -0.374], [0.352, -0.902], [-0.352, -0.902], [-0.88, -0.374], [-0.88, 0.374], [-0.396, 0.902]], "top": [[0.396, 0.902], [0.88, 0.374], [0.88, -0.374], [0.352, -0.902], [-0.352, -0.902], [-0.88, -0.374], [-0.88, 0.374], [-0.396, 0.902]], "color": "frame", "bone": "tail" },
@@ -202,5 +224,15 @@
     { "id": "railTail", "shape": "slab", "size": [0.396, 0.037, 0.664], "pos": [0.924, 2.513, -0.557], "rot": [0, 0, -90], "bottom": [[-0.147, 0.332], [-0.198, -0.101], [0.198, -0.332], [0.185, -0.178]], "top": [[-0.147, 0.332], [-0.198, -0.101], [0.198, -0.332], [0.185, -0.178]], "color": "shell", "mirror": true, "bone": "rail.R" },
     { "id": "emitterRing", "shape": "cyl", "size": [0.264, 0.264, 0.132, 8], "pos": [0, 0.982, 0], "rot": [0, 0, 180], "color": "frame", "bone": "tail" },
     { "id": "emitter", "shape": "cyl", "size": [0.088, 0.176, 0.132, 8], "pos": [0, 0.872, 0], "rot": [0, 0, 180], "color": "glow", "warn": "sweep", "bone": "tail" }
+  ],
+  "tentacles": [
+    { "from": [0.66, 3.38, 0.44], "dir": [1, -0.1, 0.7], "hang": [0.25, -1, 0.2], "len": 3.96, "r": [0.165, 0.048], "mirror": true, "bone": "hull" },
+    { "from": [0.748, 3.38, -0.264], "dir": [1, -0.1, -0.5], "hang": [0.35, -1, -0.25], "len": 4.29, "r": [0.176, 0.051], "mirror": true, "bone": "hull" },
+    { "from": [0.286, 3.336, 0.748], "dir": [0.35, -0.1, 1], "hang": [0.15, -1, 0.35], "len": 3.52, "r": [0.154, 0.044], "mirror": true, "bone": "hull" },
+    { "from": [0.286, 3.38, -0.792], "dir": [0.3, 0, -1], "hang": [0.15, -1, -0.45], "len": 4.29, "r": [0.176, 0.051], "mirror": true, "bone": "hull" },
+    { "from": [0.484, 5.844, -0.748], "dir": [1, 0.3, -0.7], "hang": [1, 0.1, -0.3], "len": 4.18, "r": [0.158, 0.046], "mirror": true, "bone": "hull" },
+    { "from": [0.44, 5.36, -0.792], "dir": [1, 0, -0.8], "hang": [0.9, -0.6, -0.4], "len": 4.18, "r": [0.158, 0.046], "mirror": true, "bone": "hull" },
+    { "from": [0.044, 6.152, -0.286], "dir": [0.5, 1, 0.2], "hang": [1, 0.35, 0.3], "len": 1.76, "r": [0.143, 0.057], "when": "broken", "mirror": true, "wave": 0.7, "bone": "hull" },
+    { "from": [0, 6.152, -0.286], "dir": [0, 1, -0.4], "hang": [0, 0.5, -1], "len": 1.936, "r": [0.143, 0.057], "when": "broken", "wave": 0.7, "bone": "hull" }
   ]
 }

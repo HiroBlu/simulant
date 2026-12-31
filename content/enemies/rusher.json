@@ -1,37 +1,39 @@
 {
   "id": "rusher",
   "order": 2,
-  "kind": "rusher",
   "name": "Spider",
-  "score": 95,
-  "turn": 9,
-  "height": 1.5,
-  "halfWidth": 0.36,
-  "muzzle": [0, 0.75, 0.95],
+  "faction": "robots",
   "hp": 80,
   "headHp": 25,
   "mult": { "body": 1, "head": 2, "headless": 2 },
+  "score": 95,
+  "ultimate": 0.015,
+  "drops": { "primary": 0.6 },
   "walk": 11.5,
   "brokenSpeed": 13,
-  "dash": { "range": [4.5, 13], "warn": 0.25, "speed": 26, "most": 9, "cooldown": [3.5, 5.5] },
-  "dodge": { "distance": 2.8, "time": 0.22, "cooldown": 2.6, "chance": 0.55, "hitChance": 0.3 },
-  "climb": {
-    "speed": 7.5,
-    "height": [3.5, 7],
-    "fall": 0.22,
-    "stand": 1,
-    "body": 0.95,
-    "margin": 0.4,
-    "away": [4, 15],
-    "chance": 0.85,
-    "every": [4, 7],
-    "patience": 2.4,
-    "leap": [2.5, 16],
-    "warn": 0.25,
-    "retreat": 0.45
+  "turn": 9,
+  "height": 1.5,
+  "halfWidth": 0.36,
+  "muzzles": [[0, 0.75, 0.95]],
+  "muzzleBones": ["hull"],
+  "appears": { "where": "ground", "time": 1.6 },
+  "voice": { "blow": { "sound": "spiderStrike", "gain": 1.4 }, "land": { "sound": "spiderLand", "gain": 1.7, "near": 3.5 }, "silent": true },
+  "behaviours": {
+    "leap": { "range": 7, "up": 6, "crouch": 0.35, "cooldown": 1.5 },
+    "dash": { "range": [4.5, 13], "warn": 0.25, "speed": 26, "most": 9, "cooldown": [3.5, 5.5] },
+    "dodge": { "distance": 2.8, "time": 0.22, "cooldown": 2.6, "chance": 0.55, "hitChance": 0.3 },
+    "slash": { "damage": 16, "range": 2.4, "windup": 0.3, "cooldown": 0.9, "stuns": true, "always": true },
+    "climb": {
+      "speed": 7.5,
+      "height": [3.5, 7],
+      "fall": 0.22,
+      "stand": 1,
+      "body": 0.95,
+      "margin": 0.4,
+      "away": [4, 15],
+      "pounce": { "chance": 0.85, "every": [4, 7], "patience": 2.4, "range": [2.5, 16], "warn": 0.25, "retreat": 0.45 }
+    }
   },
-  "leap": { "range": 7, "up": 6, "crouch": 0.35, "cooldown": 1.5 },
-  "broken": { "damagePct": 16, "range": 2.4, "windup": 0.3, "cooldown": 0.9, "stuns": true },
   "rig": {
     "kind": "spider",
     "hip": 1.152,
@@ -59,12 +61,6 @@
       "tipB.L": ["tibiaB.L", -1.066, 0, -0.98]
     }
   },
-  "tentacles": [
-    { "from": [0.138, 1.17, -0.688], "dir": [1, 0.7, -0.4], "hang": [0.8, -0.4, -0.7], "len": 1.247, "r": [0.038, 0.011], "mirror": true, "bone": "tail" },
-    { "from": [0.172, 1.015, -1.032], "dir": [1, 0.2, -0.7], "hang": [0.6, -0.7, -0.6], "len": 1.161, "r": [0.036, 0.011], "mirror": true, "bone": "tail" },
-    { "from": [0.017, 1.238, 0.224], "dir": [0.5, 1, 0.2], "hang": [1, 0.35, 0.3], "len": 0.43, "r": [0.028, 0.011], "when": "broken", "mirror": true, "wave": 0.7, "bone": "hull" },
-    { "from": [0, 1.238, 0.224], "dir": [0, 1, -0.4], "hang": [0, 0.5, -1], "len": 0.473, "r": [0.028, 0.011], "when": "broken", "wave": 0.7, "bone": "hull" }
-  ],
   "parts": [
     { "id": "headTop", "shape": "slab", "size": [0.697, 0.072, 0.613], "pos": [0, 1.43, 0.258], "rot": [20, 0, 0], "bottom": [[0, 0.306], [0.341, 0.224], [0.348, 0.117], [0.076, -0.306], [-0.076, -0.306], [-0.348, 0.117], [-0.341, 0.224], [0, 0.306]], "top": [[0, 0.278], [0.323, 0.2], [0.331, 0.101], [0.072, -0.292], [-0.072, -0.292], [-0.331, 0.101], [-0.323, 0.2], [0, 0.278]], "color": "shell", "zone": "head", "molt": "remove", "bone": "head" },
     { "id": "headJaw", "shape": "slab", "size": [0.661, 0.065, 0.582], "pos": [0, 1.367, 0.232], "rot": [20, 0, 0], "bottom": [[0, 0.181], [0.2, 0.129], [0.205, 0.062], [0.045, -0.204], [-0.045, -0.204], [-0.205, 0.062], [-0.2, 0.129], [0, 0.181]], "top": [[0, 0.292], [0.323, 0.212], [0.331, 0.112], [0.072, -0.292], [-0.072, -0.292], [-0.331, 0.112], [-0.323, 0.212], [0, 0.292]], "color": "frame", "zone": "head", "molt": "remove", "bone": "head" },
@@ -107,5 +103,11 @@
     { "id": "blade", "shape": "slab", "size": [0.086, 0.038, 0.431], "pos": [0.202, 0.686, 0.863], "rot": [9.09, -17.536, 92.76], "bottom": [[0.003, 0.216], [0.043, -0.049], [0.029, -0.216], [-0.029, -0.216], [-0.043, -0.049], [-0.003, 0.216]], "top": [[0.002, 0.206], [0.026, -0.047], [0.017, -0.206], [-0.017, -0.206], [-0.026, -0.047], [-0.002, 0.206]], "color": "shell", "mirror": true, "bone": "fore.R" },
     { "id": "bladeLightA", "shape": "cyl", "size": [0.011, 0.011, 0.258, 4], "pos": [0.178, 0.699, 0.941], "rot": [-21.499, 68.562, 126.994], "color": "glow", "mirror": true, "warn": "blade", "bone": "fore.R" },
     { "id": "bladeLightB", "shape": "cyl", "size": [0.011, 0.011, 0.258, 4], "pos": [0.18, 0.649, 0.934], "rot": [24.967, 70.653, 66.915], "color": "glow", "mirror": true, "warn": "blade", "bone": "fore.R" }
+  ],
+  "tentacles": [
+    { "from": [0.138, 1.17, -0.688], "dir": [1, 0.7, -0.4], "hang": [0.8, -0.4, -0.7], "len": 1.247, "r": [0.038, 0.011], "mirror": true, "bone": "tail" },
+    { "from": [0.172, 1.015, -1.032], "dir": [1, 0.2, -0.7], "hang": [0.6, -0.7, -0.6], "len": 1.161, "r": [0.036, 0.011], "mirror": true, "bone": "tail" },
+    { "from": [0.017, 1.238, 0.224], "dir": [0.5, 1, 0.2], "hang": [1, 0.35, 0.3], "len": 0.43, "r": [0.028, 0.011], "when": "broken", "mirror": true, "wave": 0.7, "bone": "hull" },
+    { "from": [0, 1.238, 0.224], "dir": [0, 1, -0.4], "hang": [0, 0.5, -1], "len": 0.473, "r": [0.028, 0.011], "when": "broken", "wave": 0.7, "bone": "hull" }
   ]
 }

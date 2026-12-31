@@ -10,6 +10,14 @@ type V3 = [number, number, number];
 type Drive = "attack" | "mortar" | "blade";
 export interface RigDef {
   kind: "biped" | "boss" | "drone" | "spider" | "climber";
+  /** How a walker carries itself. Lengths are shares of hip height. */
+  gait?: { step: number; crouch: number; bob: number; sway: number; lift: number; stomp: number; lean: number; stance: number; twist: number };
+  /** How it strikes: both right arms over its head, a blade from the right, or a cut from the left. */
+  blow?: "slam" | "swing" | "cut";
+  /** Braces fully for a shot and holds still while it fires. */
+  steady?: boolean;
+  /** How slowly it looks around, where 1 is usual. */
+  glance?: number;
   /** Height of the hips and of the ankles. */
   hip?: number;
   foot?: number;
@@ -26,7 +34,7 @@ export interface Actor {
   shield: number; raising: number; coiled: number; shocked: number; charge(weapon: "needles" | "rail"): number; sweeping: { time: number } | null;
   /** For climbers: how far over it lies onto a wall in front of it, 0 to 1, and which way it faces on that surface, in radians. */
   surface?: { lean: number; heading: number };
-  def: { attack: { windup: number }; slash: { windup: number; weapon?: string } | null; mortar: { windup: number } | null };
+  def: { attack?: { windup: number }; slash?: { windup: number; weapon?: string } };
 }
 
 interface Joint { pivot: Vector3; parent: Joint | null; m: Matrix4; inv: Matrix4; stale: boolean }
@@ -50,13 +58,8 @@ class Spring {
   }
 }
 
-/** How each walker carries itself. Lengths are shares of hip height. */
-const GAITS: Record<string, { step: number; crouch: number; bob: number; sway: number; lift: number; stomp: number; lean: number; stance: number; twist: number }> = {
-  trooper: { step: 1, crouch: 0.07, bob: 0.028, sway: 0.03, lift: 0.17, stomp: 0.35, lean: 0.1, stance: 0.14, twist: 0.2 },
-  brute: { step: 1.15, crouch: 0.05, bob: 0.03, sway: 0.065, lift: 0.15, stomp: 1.1, lean: 0.07, stance: 0.1, twist: 0.13 },
-  lurker: { step: 1.2, crouch: 0.16, bob: 0.02, sway: 0.03, lift: 0.2, stomp: 0.15, lean: 0.16, stance: 0.2, twist: 0.16 },
-  sniper: { step: 1.1, crouch: 0.05, bob: 0.02, sway: 0.03, lift: 0.26, stomp: 0.2, lean: 0.05, stance: 0.15, twist: 0.1 },
-};
+/** The walk of a file that gives none. */
+const GAIT: NonNullable<RigDef["gait"]> = { step: 1, crouch: 0.07, bob: 0.028, sway: 0.03, lift: 0.17, stomp: 0.35, lean: 0.1, stance: 0.14, twist: 0.2 };
 
 // Scratch values, so a pose makes no garbage.
 const A = new Vector3(), B = new Vector3(), C = new Vector3(), D = new Vector3(), H = new Vector3(), K = new Vector3(), F = new Vector3();
@@ -198,9 +201,9 @@ export class Rig {
     w.cloak = near(w.cloak, e.state === "cloak" ? 1 : 0, 6);
     w.molt = near(w.molt, e.molted ? 1 : 0, 8);
     w.air = near(w.air, e.grounded || (this.def.kind === "boss" || this.def.kind === "drone") ? 0 : 1, 10);
-    w.hush = near(w.hush, e.state === "fire" && e.kind === "sniper" ? 1 : 0, 25); // holds still before the beam
+    w.hush = near(w.hush, e.state === "fire" && this.def.steady ? 1 : 0, 25); // holds still before the beam
     w.slash = e.state === "slash" && e.def.slash && this.sinceStrike > 0.3 ? ease(e.time / e.def.slash.windup / 0.8) : near(w.slash, 0, 30);
-    const charge = e.state === "windup" ? ease(e.time / e.def.attack.windup) : e.state === "fire" ? 1 : 0;
+    const charge = e.state === "windup" ? ease(e.time / (e.def.attack?.windup ?? 1)) : e.state === "fire" ? 1 : 0;
     this.open.attack = near(this.open.attack, down ? 0 : charge, charge ? 20 : 9);
     this.open.mortar = near(this.open.mortar, e.lobbing > 0 ? 1 : 0, e.lobbing > 0 ? 9 : 5);
 
@@ -209,7 +212,7 @@ export class Rig {
 
     for (const spring of [this.s.pitch, this.s.yaw, this.s.roll, this.s.dip]) spring.step(dt);
     for (const spring of this.shots.values()) spring.step(dt);
-    this.look(dt, e, goal, down);
+    this.look(dt, goal, down);
 
     if (this.def.kind === "biped") this.walk(dt, e, goal, vx, vz);
     else if (this.def.kind === "boss") this.hover(dt, e, goal);
@@ -232,12 +235,11 @@ export class Rig {
   }
 
   /** Quick glances with the head cocked, like a bird. It locks on before it fires. */
-  private look(dt: number, e: Actor, goal: Vector3, down: boolean) {
+  private look(dt: number, goal: Vector3, down: boolean) {
     this.untilGlance -= dt;
     const steady = this.w.aim > 0.4;
     if (this.untilGlance <= 0) {
-      const calm = e.kind === "brute" || e.kind === "giant" || e.kind === "torus" ? 1.7 : 1;
-      this.untilGlance = (0.35 + Math.random() * 1.1) * calm;
+      this.untilGlance = (0.35 + Math.random() * 1.1) * (this.def.glance ?? 1);
       this.glance.yaw = Math.random() < 0.45 ? 0 : (Math.random() - 0.5) * (this.w.cloak > 0.5 ? 1.4 : 0.5);
       this.glance.roll = (Math.random() - 0.5) * 0.55;
     }
@@ -251,7 +253,7 @@ export class Rig {
   // ---------- Walkers ----------
 
   private walk(dt: number, e: Actor, goal: Vector3, vx: number, vz: number) {
-    const g = GAITS[e.kind === "giant" ? "brute" : e.kind] ?? GAITS.trooper, w = this.w, L = this.hip, sp = this.s, t = e.age;
+    const g = this.def.gait ?? GAIT, heavy = this.def.blow === "slam", w = this.w, L = this.hip, sp = this.s, t = e.age;
     const speed = Math.hypot(vx, vz), pace = speed / L;
     w.move += (clamp(speed / (0.4 * L)) - w.move) * (1 - Math.exp(-9 * dt));
     const run = ease((pace - 3) / 4), awake = 1 - w.shock;
@@ -271,10 +273,10 @@ export class Rig {
     const beat = 2 * Math.PI * (this.phase - duty / 2);
 
     // Hips.
-    const brace = e.kind === "sniper" ? w.aim : w.aim * 0.35, held = e.kind === "brute" || e.kind === "giant" ? 0.22 : 0, struck = this.sinceStrike < 0.5 + held ? ease(1 - (this.sinceStrike - held) / 0.5) : 0;
+    const brace = this.def.steady ? w.aim : w.aim * 0.35, held = heavy ? 0.22 : 0, struck = this.sinceStrike < 0.5 + held ? ease(1 - (this.sinceStrike - held) / 0.5) : 0;
     const curl = e.state === "leave" ? 1 - ease(e.presence) : 0;
     const crouch = clamp(
-      g.crouch + 0.035 * w.move + 0.05 * run + 0.13 * brace + 0.1 * w.slash + (e.kind === "brute" || e.kind === "giant" ? 0.2 : 0.1) * struck + 0.15 * w.cloak + 0.24 * w.shock + 0.07 * w.molt + 0.06 * w.lob + 0.3 * curl + 0.26 * ease(e.coiled)
+      g.crouch + 0.035 * w.move + 0.05 * run + 0.13 * brace + 0.1 * w.slash + (heavy ? 0.2 : 0.1) * struck + 0.15 * w.cloak + 0.24 * w.shock + 0.07 * w.molt + 0.06 * w.lob + 0.3 * curl + 0.26 * ease(e.coiled)
       - sp.dip.x * 0.12 + (1 - w.move) * 0.008 * Math.sin(t * 2.1), 0.02, 0.45) * L;
     const sway = Math.cos(beat) * g.sway * L * w.move, bob = Math.cos(2 * beat) * g.bob * L * w.move * (1 - 2.6 * run);
     const leanF = sp.leanX.step(dt, clamp(vz / L, -4, 7) * g.lean * 0.42 + g.lean * 0.5);
@@ -284,7 +286,7 @@ export class Rig {
     this.turnBy("hips", leanF * 0.35 + 0.12 * w.shock, twist + 0.25 * brace, leanS * 0.5 - Math.cos(beat) * 0.05 * w.move, H);
 
     // Upper body: turns against the hips, leans into the way it goes, and winds up for a blow.
-    const heavy = e.kind === "brute" || e.kind === "giant", wild = w.molt * awake;
+    const wild = w.molt * awake;
     const aimYaw = clamp(Math.atan2(goal.x, Math.max(0.3, goal.z)), -0.6, 0.6) * awake;
     const breath = Math.sin(t * 1.7) * 0.025;
     let pitch = leanF * 0.65 + breath + 0.1 * brace + 0.16 * w.cloak + 0.32 * wild + 0.8 * curl - 0.13 * w.lob + sp.pitch.x * 0.16;
@@ -293,7 +295,7 @@ export class Rig {
     if (heavy) { // both right arms go up over its head and come down in front
       pitch += -0.34 * w.slash + 0.75 * struck;
       yaw += 0.4 * w.slash - 0.5 * struck;
-    } else if (e.kind === "sniper") { // the blade is on its right side
+    } else if (this.def.blow === "swing") { // the blade is on its right side
       yaw += 0.75 * w.slash - 0.95 * struck;
       pitch += -0.08 * w.slash + 0.35 * struck;
     } else {

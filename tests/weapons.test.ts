@@ -147,7 +147,7 @@ test("the sniper is exact when aimed and wild from the hip", () => {
 
 test("the railgun charges before it fires, goes through a line of enemies, and stops at a shield", () => {
   const s = setup("hauteclere", -5), host = (s.a as unknown as { host: { enemies: object[] } }).host;
-  const at = (z: number, zone: string) => ({ ...host.enemies[0], def: { solid: 0, shieldHp: 400, hex: { energyShots: 2 } }, hit: () => ({ distance: -z, zone }) });
+  const at = (z: number, zone: string) => ({ ...host.enemies[0], def: { solid: 0, hex: { hp: 400, energyShots: 2 } }, hit: () => ({ distance: -z, zone }) });
   host.enemies.push(at(-8, "body"), at(-11, "shield"), at(-14, "body"));
   s.run(0.5, { aim: true });
   s.run(DT, { aim: true, fire: true });
@@ -205,7 +205,7 @@ test("the two hand cannons fire in turn, share one magazine, and wait for a thro
 test("two full energy shots break a shield of any strength, and heavy weapons do more to bosses only", () => {
   const first = (id: WeaponId, shield: number, boss: boolean) => {
     const s = setup(id, -6), e = s.a["host"].enemies[0] as unknown as { shield: number; def: object; hit: unknown };
-    e.def = { solid: 0, phases: boss ? [{}] : [], shieldHp: 2 * shield, hex: { energyShots: 2 } };
+    e.def = { solid: 0, phases: boss ? [{}] : [], hex: { hp: 2 * shield, energyShots: 2 } };
     e.shield = shield;
     const hit = e.hit as (o: object, d: object) => { distance: number } | null;
     if (shield) e.hit = (o: object, d: object) => { const h = hit(o, d); return h && { ...h, zone: "shield" }; };

@@ -1,4 +1,6 @@
 import { ABILITIES, type AbilityId } from "./abilities/files.ts";
+import { FACTIONS, type Moment, type Voice } from "./factions.ts";
+import { ENEMIES } from "./models.ts";
 import { BANK, type SoundId } from "./sound/bank.ts";
 import { Mixer, type Channel, type Place, type PlayOptions } from "./sound/mixer.ts";
 import { Music, type Mood } from "./sound/music.ts";
@@ -48,11 +50,11 @@ export interface World {
   orb?: { pos: Place } | null;
   down?: number;
   checkpoint?: number;
-  area?: { id?: string; boss?: { base: string } } | null;
+  area?: { scene?: Scene; under?: SoundId; music?: Mood; boss?: object } | null;
   /** `pressure`, 0 to 1, is how far the enemies' patience has run out. */
   fight?: { wave: number; pressure?: number } | null;
   boss?: { phase?: number } | null;
-  map?: { checkpoints?: Place[]; machines?: Machine[]; blocks?: Block[]; grass?: Bed[] };
+  map?: { sound?: Soundscape; checkpoints?: Place[]; machines?: Machine[]; blocks?: Block[]; grass?: Bed[] };
   /** Enemy shots in the air. */
   shots?: { pos: Place; weapon?: string }[];
   /** Shells in the air. */
@@ -66,7 +68,7 @@ export interface World {
     charging?: boolean;
     kind: string; pos: Place; presence: number; shield: number; stride: number; cloaked: number;
     sweeping: { time: number } | null;
-    def: { attack: { windup: number; lock?: number }; sweep?: { warning: number } | null };
+    def: { attack?: { windup: number; lock?: number }; sweep?: { warning: number } };
   }[];
 }
 
@@ -89,6 +91,8 @@ export function surfaceAt({ x, y, z }: Place, map: World["map"]): Surface | null
 }
 
 export type Scene = "field" | "under" | "spire" | "summit";
+/** Where a map sounds like what: at its start, below a height, and above that again later on. An area can have a scene of its own. */
+export interface Soundscape { start: Scene; below?: { y: number; scene: Scene }; after?: Scene }
 const ROOM: Record<Scene, number> = { field: 0.3, under: 1.15, spire: 0.85, summit: 0.65 };
 const MUSIC: Record<Scene, Mood> = { field: "field", under: "under", spire: "climb", summit: "summit" };
 /** What is heard now and then around you, and the seconds between. */
@@ -101,17 +105,15 @@ const AROUND: Record<Scene, { sounds: SoundId[]; gap: number }> = {
 /** How far past its edge a machine is heard, in metres. */
 const CARRY = { small: 20, large: 42 };
 const OLD_NUMBERS = ["joyeuse", "durendal"];
-const BIG = ["brute", "giant"];
 const BOXES: Record<string, SoundId> = { regen: "dropRegen", secondary: "dropSecondary", heavy: "dropHeavy" };
 /** More health or shield than this in one frame is not healing over time. */
 const JUMP = 8;
-/** The call each class gives as it wakes. */
-/** Decided by Blu: these make no sound until they attack, so you notice them too late. */
-const SILENT = ["rusher", "lurker"];
-/** What they would otherwise give away, from teleporting in to the warning before an attack. */
+/** The sounds of an enemy, from its file and its faction. */
+const voiceOf = (kind?: string): Voice => ENEMIES[kind!]?.voice ?? Object.values(FACTIONS)[0].voice;
+/** What a silent enemy would otherwise give away, from teleporting in to the warning before an attack. */
+/** Which of them an enemy makes, for events that only say where. */
+const OWN = ["slash", "launch", "lob", "molt", "fuse", "stunned", "smash"];
 const APPROACH = ["teleport", "awake", "charge", "windup", "leap", "dash", "dodge", "climb"];
-const AWAKE: Record<string, SoundId> = { drone: "awakeDrone", trooper: "awakeSoldier", brute: "awakeKnight", giant: "awakeKnight", sniper: "awakeStalker" };
-const SHIELD_UP: Record<string, SoundId> = { sniper: "hexUpStalker", torus: "hexUpSentry" };
 const apart = (a: Place, b: Place) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 
 export class Sound {
@@ -180,20 +182,18 @@ export class Sound {
     mixer.listen({ x: pos.x, y: pos.y + 1.5, z: pos.z }, yaw);
     const alive = !world.down;
 
-    const torus = world.area?.boss?.base === "torusBoss";
-    // The column hall is at ground level but indoors, so it sounds like the halls below.
     // Falling into a pit is not a new place, so this only changes on solid ground.
     if (this.scene) this.now = this.scene;
-    else if (player.grounded) this.now = torus ? "summit" : pos.y < -6 || world.area?.id === "columnHall" ? "under" : this.pastTheUnder(world) ? "spire" : "field";
+    else if (player.grounded) this.now = world.area?.scene ?? this.sceneAt(world);
     mixer.setRoom(ROOM[this.now]);
     mixer.keep(`${this.now}Loop`);
-    // The court is below ground but open to the sky.
-    if (this.now === "under" && world.area?.id === "court") mixer.keep("fieldLoop", { gain: 0.5 });
+    // A place can be below ground but open to the sky.
+    if (world.area?.under) mixer.keep(world.area.under, { gain: 0.5 });
     this.surroundings(world, dt);
 
     this.heardAt = typeof performance === "undefined" ? 0 : performance.now();
     this.music.muffle(!alive);
-    if (torus && (world.fight || world.boss)) this.music.follow("boss", 0.35 + 0.35 * (world.boss?.phase ?? 0));
+    if (world.area?.music && (world.fight || world.boss)) this.music.follow(world.area.music, 0.35 + 0.35 * (world.boss?.phase ?? 0));
     else if (world.fight) this.music.follow(this.now === "under" ? "fightUnder" : "fight", world.area?.boss ? 1 : Math.max(world.fight.pressure ?? 0, 0.35 + 0.35 * Math.min(1, world.fight.wave)));
     else this.music.follow(MUSIC[this.now]);
 
@@ -247,8 +247,11 @@ export class Sound {
       const e = closest(test);
       if (e) mixer.keep(id, { at: e.pos, gain });
     };
-    follow("droneLoop", (e) => e.kind === "drone", 1.5);
-    follow("sniperLoop", (e) => !SILENT.includes(e.kind) && e.cloaked > 0.5 && apart(e.pos, pos) < 12, 1.5);
+    for (const kind of new Set(world.enemies.map((e) => e.kind))) {
+      const { loop } = voiceOf(kind);
+      if (loop) follow(loop.sound as SoundId, (e) => e.kind === kind, loop.gain);
+    }
+    follow("sniperLoop", (e) => !voiceOf(e.kind).silent && e.cloaked > 0.5 && apart(e.pos, pos) < 12, 1.5);
     // The closest homing shot rises as it closes in, so you know when to dash.
     let seeker: Place | null = null;
     for (const s of world.shots ?? []) if (s.weapon === "seeker" && (!seeker || apart(s.pos, pos) < apart(seeker, pos))) seeker = s.pos;
@@ -257,7 +260,8 @@ export class Sound {
     follow("bossBeamLoop", (e) => !!e.sweeping && e.sweeping.time >= (e.def.sweep?.warning ?? 0), 2);
 
     for (const e of world.enemies) {
-      if (SILENT.includes(e.kind)) continue;
+      const { silent, step, lobAim } = voiceOf(e.kind);
+      if (silent) continue;
       const hidden = e.cloaked > (this.hidden.has(e) ? 0.6 : 0.2);
       if (hidden !== this.hidden.has(e)) {
         mixer.play(hidden ? "cloak" : "reveal", { at: e.pos, gain: 1.6 });
@@ -265,18 +269,18 @@ export class Sound {
       }
       const raised = (e.lobbing ?? 0) > 0;
       if (raised && !this.raised.has(e)) {
-        mixer.play(e.kind === "torus" ? "bossAim" : "lobAim", { at: e.pos, gain: 1.6, last: e.lobbing });
+        if (lobAim) mixer.play(lobAim.sound as SoundId, { at: e.pos, gain: lobAim.gain, rate: lobAim.rate, last: lobAim.fill ? e.lobbing : undefined });
         this.raised.add(e);
       } else if (!raised) this.raised.delete(e);
-      if (e.charging && !BIG.includes(e.kind)) {
+      if (e.charging && !step) {
         const from = this.strides.get(e) ?? e.stride;
         const pace = 1.35;
         if (e.stride - from >= pace) mixer.play("chargeStep", { at: e.pos, gain: 1.6 });
         if (e.stride - from >= pace || !this.strides.has(e)) this.strides.set(e, e.stride);
       }
-      if (!BIG.includes(e.kind)) continue;
-      const was = this.strides.get(e) ?? e.stride, pace = e.kind === "giant" ? 2.6 : 1.7;
-      if (e.stride - was >= pace) mixer.play("heavyStep", { at: e.pos, gain: e.kind === "giant" ? 1.8 : 1.2, rate: e.kind === "giant" ? 0.75 : 1 });
+      if (!step) continue;
+      const was = this.strides.get(e) ?? e.stride, pace = step.every ?? 1.7;
+      if (e.stride - was >= pace) mixer.play(step.sound as SoundId, { at: e.pos, gain: step.gain, rate: step.rate });
       if (e.stride - was >= pace || !this.strides.has(e)) this.strides.set(e, e.stride);
     }
     // Heard from where the shell will land, so the player knows which way to run.
@@ -295,17 +299,19 @@ export class Sound {
     if (orb) mixer.keep("regenLoop", { at: orb, gain: 1.6 });
     this.untilWrithe -= dt;
     if (this.untilWrithe <= 0) {
-      const e = closest((e) => !SILENT.includes(e.kind) && apart(e.pos, pos) < 9);
-      if (e) mixer.play("tentacles", { at: e.pos, gain: 1.6, rate: BIG.includes(e.kind) || e.kind === "torus" ? 0.7 : e.kind === "drone" ? 1.35 : 1 });
+      const e = closest((e) => !voiceOf(e.kind).silent && !!voiceOf(e.kind).writhe && apart(e.pos, pos) < 9), cue = e && voiceOf(e.kind).writhe;
+      if (e && cue) mixer.play(cue.sound as SoundId, { at: e.pos, gain: cue.gain, rate: cue.rate });
       this.untilWrithe = 1.2 + Math.random() * 1.8;
     }
   }
 
-  /** Whether the player has come back up on the spire's side. */
-  private pastTheUnder({ checkpoint = 0, map }: World) {
-    const places = map?.checkpoints;
-    if (!places) return checkpoint > 0;
-    return places[checkpoint]?.y >= 0 && places.slice(0, checkpoint).some((c) => c.y < -6);
+  /** What the map says it sounds like here. */
+  private sceneAt({ player: { pos }, checkpoint = 0, map }: World): Scene {
+    const { start = "field", below, after } = map?.sound ?? {}, places = map?.checkpoints;
+    if (below && pos.y < below.y) return below.scene;
+    // Back up on the far side.
+    if (below && after && places && places[checkpoint]?.y >= 0 && places.slice(0, checkpoint).some((c) => c.y < below.y)) return after;
+    return start;
   }
 
   /** The map's turning machines, and life and weather around the player. */
@@ -356,8 +362,13 @@ export class Sound {
     const ability = ABILITIES[e.what as AbilityId]?.sounds;
     const cancelReload = () => mixer.cut((id) => id === "reload" || id.includes("_"));
 
-    const kind = e.kind ?? (at && (e.type === "slash" || APPROACH.includes(e.type)) ? this.whoIsAt(at)?.kind : undefined), spider = kind === "rusher";
-    if (kind && SILENT.includes(kind) && APPROACH.includes(e.type)) return;
+    const kind = e.kind ?? (at && (OWN.includes(e.type) || APPROACH.includes(e.type)) ? this.whoIsAt(at)?.kind : undefined), voice = voiceOf(kind);
+    if (kind && voice.silent && APPROACH.includes(e.type)) return;
+    /** The sound that this enemy has for a moment, if it has one. */
+    const cue = (moment: Moment, last = e.time, o: PlayOptions = {}) => {
+      const c = voice[moment];
+      if (c && !(c.near && at && this.world && apart(at, this.world.player.pos) >= c.near)) say(c.sound as SoundId, { gain: c.gain, rate: c.rate, last: c.fill ? last : undefined, ...o });
+    };
 
     switch (e.type) {
       // Movement
@@ -371,13 +382,11 @@ export class Sound {
       case "dash": say("dash"); break;
       case "slide": say("slideStart"); break;
       case "slideEnd": say("slideEnd"); break;
-      case "leap": say("stalkerLeap", { gain: 1.7 }); break;
+      case "leap": cue("leap"); break;
       case "land": {
         // Players land too, but without a kind.
         if (e.kind) {
-          // A spider is only heard when it comes down on you, not when it moves around.
-          if (!spider) say("stalkerLand", { gain: 1.7 });
-          else if (at && this.world && apart(at, this.world.player.pos) < 3.5) say("spiderLand", { gain: 1.7 });
+          cue("land");
           break;
         }
         const v = e.speed ?? 8;
@@ -455,8 +464,8 @@ export class Sound {
       case "wallHit": say("wallHit", { gain: 1.4 }); break;
       case "kill":
         tell(e.crit ? "killCore" : "kill");
-        say(e.kind === "torus" ? "bossDeath" : BIG.includes(e.kind ?? "") ? "deathHeavy" : e.kind === "drone" ? "deathSmall" : e.kind === "sniper" ? "deathStalker" : e.kind === "lurker" ? "deathLurker" : "death", { gain: e.kind === "torus" ? 2 : 1.4 });
-        say("breakApart", { gain: e.kind === "drone" || e.kind === "lurker" ? 0.8 : 1.4, rate: e.kind === "drone" ? 1.35 : e.kind === "lurker" ? 1.2 : BIG.includes(e.kind ?? "") || e.kind === "torus" ? 0.8 : 1 });
+        cue("death");
+        cue("breaks");
         break;
       case "debris": {
         // Twenty pieces can land within two seconds, so small ones give way when it gets crowded.
@@ -472,60 +481,50 @@ export class Sound {
       // Enemies
       case "windup": {
         const a = this.whoIsAt(at)?.def.attack, time = e.time ?? (a ? a.windup + (a.lock ?? 0) : undefined);
-        if (e.weapon === "blade" && e.kind === "sniper") say("stalkerBladeAim", { gain: 1.6, last: time });
-        else if (e.weapon === "smash") say("smashAim", { gain: 1.6, last: time, rate: e.kind === "giant" ? 0.85 : 1 });
-        else if (e.weapon === "blade") say("bladeAim", { gain: 1.6, last: time });
+        if (e.weapon === "blade" || e.weapon === "smash") cue("blowAim", time);
         else if (e.weapon === "needles") say("needleAim", { gain: 1.6, last: time });
-        else if (e.weapon === "rail" || (!e.weapon && e.kind === "sniper")) say("sniperAim", { gain: 1.8, last: time });
-        else if (e.kind === "torus") say("bossAim", { gain: 2, last: time });
-        else if (BIG.includes(e.kind ?? "")) say("heavyAim", { gain: 1.6, last: time });
-        else say(e.kind === "drone" ? "droneAim" : "trooperAim", { gain: 1.5 });
+        else if (e.weapon === "rail") say("sniperAim", { gain: 1.8, last: time });
+        else cue("aim", time);
         break;
       }
       case "launch": {
-        const kind = e.kind ?? this.whoIsAt(at)?.kind;
         if (e.weapon === "seeker") say("seekerShot", { gain: 1.6 });
         else if (e.weapon === "needles") say("needleShot", { gain: 1.4 });
-        else if (kind === "torus") say("bossShot", { gain: 1.8 });
-        else say(e.heavy || BIG.includes(kind ?? "") ? "heavyShot" : kind === "drone" ? "droneShot" : "trooperShot", { gain: 1.4, rate: kind === "giant" ? 0.8 : 1 });
+        else cue("shot");
         break;
       }
-      case "lob": say((e.kind ?? this.whoIsAt(at)?.kind) === "torus" ? "bossMortar" : "heavyLob", { gain: 1.6 }); break;
+      case "lob": cue("lob"); break;
       case "beam": say("sniperShot", { at: e.from, near: undefined, gain: 1.7 }); break;
       case "charge":
         if (gun) maybe(`${gun}_charge`, null, { last: e.time });
-        else say("charge", { gain: 1.6 });
+        else cue("charge");
         break;
       case "chargeEnd": mixer.cut((id) => id === `${gun}_charge`); break;
-      case "smash": say("smashGround", { gain: 1.5, rate: e.kind === "giant" ? 0.85 : 1 }); break;
-      case "meleeHit": {
-        const id = e.kind === "sniper" ? "stalkerBladeHit" : BIG.includes(e.kind ?? "") ? "smashHit" : null;
-        if (id) tell(id);
-        break;
-      }
-      case "slash": say(e.weapon === "smash" ? "smash" : e.weapon === "blade" && e.kind === "sniper" ? "stalkerBlade" : spider ? "spiderStrike" : e.weapon === "blade" ? "bladeStrike" : BIG.includes(e.kind ?? this.whoIsAt(at)?.kind ?? "") ? "swing" : "slash", { gain: 1.4 }); break;
+      case "smash": cue("smash"); break;
+      case "meleeHit": cue("blowHit", undefined, { at: undefined, near: undefined }); break;
+      case "slash": cue("blow"); break;
       case "burst": say("explosion", { gain: 1.2, rate: 1.12 }); break;
       case "blink": say("spawn", { gain: 1.3 }); break;
       case "teleport": say((e.time ?? 0) > 1.5 ? "teleportBig" : "teleport", { gain: 1.4, last: e.time }); break;
-      case "awake": if (e.kind && AWAKE[e.kind]) say(AWAKE[e.kind], { gain: 1.5, rate: e.kind === "giant" ? 0.8 : 1 }); break;
-      case "dodge": say("droneDart", { gain: 1.4 }); break;
+      case "awake": cue("awake"); break;
+      case "dodge": cue("dodge"); break;
       case "molt":
         say("enrage", { gain: 1.4 });
-        if ((e.kind ?? this.whoIsAt(at)?.kind) !== "drone") say("tentacleBurst", { gain: 1.5 });
+        cue("molt");
         break;
       case "shieldDown": say("hexBreak", { gain: 1.6 }); break;
-      case "hexUp": say(SHIELD_UP[e.kind ?? ""] ?? "hexUp", { gain: 1.6, rate: e.kind === "giant" ? 0.8 : 1 }); break;
+      case "hexUp": cue("hexUp"); break;
       case "hexHit": say("hexHit", { gain: 1.6 }); break;
       case "hexBreak": say("hexBreak", { gain: 1.6 }); break;
       case "hexReady": say("hexReady", { gain: 1.6 }); break;
       case "backup": tell("backup"); break;
-      case "fuse": say((e.kind ?? this.whoIsAt(at)?.kind) === "torus" ? "bossStunned" : "fuse", { gain: 1.6 }); break;
+      case "fuse": cue("fuse"); break;
       case "boss": say("bossIntro"); break;
       case "phase": say("bossPhase", { gain: 2 }); say("shieldUp", { gain: 1.5, delay: 0.7 }); break;
       case "stunned":
         // A robot that seizes up doesn't finish its warning.
-        if (e.kind === "sniper" || BIG.includes(e.kind ?? "")) mixer.cut((id) => id === (e.kind === "sniper" ? "stalkerBladeAim" : "smashAim"));
-        say(e.kind === "torus" ? "bossStunned" : "stunned", { gain: 1.7, rate: BIG.includes(e.kind ?? "") ? 0.75 : e.kind === "drone" ? 1.3 : 1 }); break;
+        if (kind && voice.blowAim) mixer.cut((id) => id === voice.blowAim!.sound);
+        cue("stunned"); break;
       case "sweep": say("bossAim", { gain: 2, rate: 0.6 }); break;
 
       // The mission

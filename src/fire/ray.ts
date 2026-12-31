@@ -5,7 +5,7 @@ import { along, castWalls } from "../ray.ts";
 import { damageOn, type Weapon } from "../weapons.ts";
 
 export const isBoss = (e: Enemy) => !!e.def.phases?.length;
-export const shieldOf = (e: Enemy) => ({ hp: e.def.shieldHp, shots: e.def.hex!.energyShots });
+export const shieldOf = (e: Enemy) => ({ hp: e.def.hex!.hp, shots: e.def.hex!.energyShots });
 
 /** What leaves the barrel. Every weapon file names one of `SHOTS` in index.ts. Returns whether it hit an enemy at once. */
 export type Shot = (host: Host, w: Weapon, eye: Vec, d: Vec, first: boolean, ends: Vec[]) => boolean;

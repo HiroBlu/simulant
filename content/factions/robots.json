@@ -1,0 +1,26 @@
+{
+  "id": "robots",
+  "order": 0,
+  "name": "Robots",
+  "colors": { "shell": "#F7FBFA", "frame": "#0E1514", "plate": "#74837F", "glow": "#12F08A", "moltCore": "#E9FFF4", "shield": "#9AD8FF", "shieldEdge": "#36AEFF" },
+  "voice": {
+    "aim": { "sound": "trooperAim", "gain": 1.5 },
+    "shot": { "sound": "trooperShot", "gain": 1.4 },
+    "lobAim": { "sound": "lobAim", "gain": 1.6, "fill": true },
+    "lob": { "sound": "heavyLob", "gain": 1.6 },
+    "blowAim": { "sound": "bladeAim", "gain": 1.6, "fill": true },
+    "blow": { "sound": "slash", "gain": 1.4 },
+    "smash": { "sound": "smashGround", "gain": 1.5 },
+    "leap": { "sound": "stalkerLeap", "gain": 1.7 },
+    "land": { "sound": "stalkerLand", "gain": 1.7 },
+    "charge": { "sound": "charge", "gain": 1.6 },
+    "dodge": { "sound": "droneDart", "gain": 1.4 },
+    "molt": { "sound": "tentacleBurst", "gain": 1.5 },
+    "writhe": { "sound": "tentacles", "gain": 1.6 },
+    "hexUp": { "sound": "hexUp", "gain": 1.6 },
+    "stunned": { "sound": "stunned", "gain": 1.7 },
+    "fuse": { "sound": "fuse", "gain": 1.6 },
+    "death": { "sound": "death", "gain": 1.4 },
+    "breaks": { "sound": "breakApart", "gain": 1.4 }
+  }
+}

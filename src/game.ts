@@ -1,11 +1,12 @@
 import type { Vec } from "./body.ts";
 import { Arsenal, type WeaponEvent } from "./arsenal.ts";
 import { DIFFICULTY, FIGHT, HEALTH, PLAYER, SHIELD, STUN, type Difficulty, type EnemyKind } from "./config.ts";
-import { Drops, DROPS, type DropEvent } from "./drops.ts";
+import { Drops, type DropEvent } from "./drops.ts";
 import { Wrecks, type WreckEvent } from "./wreck.ts";
 import { Enemy, type Zone } from "./enemy.ts";
-import { over, toBox, type Area, type Box, type Climb, type Deck, type DesignName, type GameMap, type Squad } from "./map.ts";
-import { ENEMIES, type Phase, type WeaponName } from "./models.ts";
+import { over, toBox, type Area, type Box, type Climb, type Deck, type GameMap, type Squad } from "./map.ts";
+import type { Phase } from "./behaviours/phases.ts";
+import { ENEMIES, type WeaponName } from "./models.ts";
 import { FlowField } from "./nav.ts";
 import { Player, type Move, type MoveInput } from "./player.ts";
 import { along, canSee, castWalls, length, rayBox, sub, unit } from "./ray.ts";
@@ -94,13 +95,9 @@ export type Mode = "mission" | "explore";
 const RADIUS = { small: 0.5, big: 0.95 };
 /** You are in an area once you are this far past its walls, so its doors can shut behind you. */
 const INSIDE = 1.8;
-const KIND: Record<DesignName, EnemyKind> = { tangent: "sniper", axiom: "brute", vector: "trooper", rusher: "rusher", locus: "drone", secant: "lurker" };
-const BOSS = { axiom: "giant", torusBoss: "torus" } as const;
 
 /** While both hands are on an edge. */
 const HANDS_OFF = { fire: false, aim: false, ...Object.fromEntries(Object.keys(HAND_ABILITIES).map((id) => [id, false])) };
-/** GUESS: shares of a full dome for each kind of enemy. */
-const KILL_CHARGE: Record<EnemyKind, number> = { drone: 0.01, trooper: 0.015, rusher: 0.015, lurker: 0.02, brute: 0.04, sniper: 0.04, giant: 0.1, torus: 0 };
 
 /** Up close a homing shot flies straight, so a late dash still dodges it. */
 const HOMING_ENDS = 3;
@@ -328,7 +325,7 @@ export class Game {
   }
 
   private routeAroundFixed(small: FlowField, big: FlowField) {
-    const fixed = this.enemies.filter((e) => e.def.fixed);
+    const fixed = this.enemies.filter((e) => e.def.stand);
     if (fixed.length === this.inTheWay) return;
     this.inTheWay = fixed.length;
     const walls = [...this.walls, ...fixed.map(({ pos, height, def }): Box => {
@@ -427,7 +424,7 @@ export class Game {
     const group = this.map.climbDrones.find((c) => c.on === deck.id);
     if (!group || this.mode !== "mission" || this.climbed.has(deck.id)) return;
     this.climbed.add(deck.id);
-    for (const [x, y, z] of group.at) this.place("drone", { x, y, z });
+    for (const [x, y, z] of group.at) this.place(group.kind ?? "drone", { x, y, z });
   }
 
   /** The orb floats where the player stood. */
@@ -558,7 +555,7 @@ export class Game {
       return;
     }
     this.kills++;
-    this.dome.fill(KILL_CHARGE[e.kind]);
+    this.dome.fill(e.def.ultimate);
     this.drops.roll(e.kind, this.dropSpot(e));
     // A kill through the head counts double, and so does one that has lost it.
     const headshot = zone === "head" && hadHead;
@@ -703,7 +700,7 @@ export class Game {
     if (fight.timer > 0) return;
     if (boss) {
       const [x, y, z] = boss.at;
-      this.boss = this.place(BOSS[boss.base], { x, y, z });
+      this.boss = this.place(boss.base, { x, y, z });
       this.emit({ type: "boss", name: this.boss.def.name });
       return;
     }
@@ -739,13 +736,13 @@ export class Game {
       const clear = spots.find((s) => over(bounds, s.x, s.z, 1.5) && canSee(eye, s, this.walls) && this.floorBelow(s.x, s.y, s.z) > bounds.top - 0.5);
       return this.drops.give("primary", clear ?? eye);
     }
-    const small = (kind: EnemyKind) => !!DROPS[kind]?.primary;
+    const small = (kind: EnemyKind) => !!ENEMIES[kind].drops.primary;
     const waiting = !this.enemiesLeft || !this.arms.low || this.drops.list.some((d) => d.slot === "primary")
       || this.enemies.some((e) => small(e.kind)) || this.queue.some((q) => small(q.kind));
     fight.dry = waiting ? 0 : fight.dry + dt;
     if (fight.dry < FIGHT.supply) return;
     fight.dry = 0;
-    this.send({ locus: 2 });
+    this.send({ [this.map.helper ?? "drone"]: 2 });
   }
 
   /** Puts whoever left the locked area back into it. */
@@ -781,14 +778,12 @@ export class Game {
   /** Enemies appear one after another. */
   private send(squad: Squad) {
     let n = 0;
-    for (const [name, kind] of Object.entries(KIND)) {
-      for (let i = 0; i < (squad[name as DesignName] ?? 0); i++) this.queue.push({ kind, in: n++ * 0.35 });
-    }
+    for (const [kind, count] of Object.entries(squad)) for (let i = 0; i < count; i++) this.queue.push({ kind, in: n++ * 0.35 });
   }
 
   nextPhase(e: Enemy, phase: Phase) {
-    this.send(phase.adds);
-    this.emit({ type: "phase", at: { ...e.pos }, kind: e.kind, invulnerableFor: phase.invulnerableFor });
+    if (phase.adds) this.send(phase.adds);
+    this.emit({ type: "phase", at: { ...e.pos }, kind: e.kind, invulnerableFor: phase.invulnerableFor ?? 0 });
   }
 
   /** Adds an enemy to the current area. */
@@ -798,9 +793,8 @@ export class Game {
   private spotFor(kind: EnemyKind): Vec {
     const { ground, air, perches, bounds, hides = [] } = this.area!;
     const at = ([x, y, z]: [number, number, number]) => ({ x, y, z });
-    const spots: Vec[] = kind === "sniper" && perches.length ? perches.map(at) : kind === "drone" && air.length ? air.map(at) : kind === "lurker" && hides.length ? this.hidden(hides.map(at))
-      : ground.map(([x, z]) => ({ x, y: this.floorBelow(x, bounds.top + 1, z), z }));
-    const { room } = ENEMIES[kind];
+    const { room, appears } = ENEMIES[kind], own = { perch: perches, air, hidden: hides, ground: [] }[appears.where].map(at);
+    const spots: Vec[] = !own.length ? ground.map(([x, z]) => ({ x, y: this.floorBelow(x, bounds.top + 1, z), z })) : appears.where === "hidden" ? this.hidden(own) : own;
     const far = (s: Vec) => length(sub(s, this.player.pos));
     const free = spots.filter((s) => this.enemies.every((e) => length(sub(e.pos, s)) > e.def.room + room));
     const pool = (free.length ? free : spots).sort((a, b) => far(b) - far(a));

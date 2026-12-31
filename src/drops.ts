@@ -2,29 +2,11 @@
 import type { Arsenal } from "./arsenal.ts";
 import type { Vec } from "./body.ts";
 import type { EnemyKind } from "./config.ts";
+import { ENEMIES } from "./models.ts";
 import { SLOTS, type Slot } from "./weapons.ts";
 
-/**
- * Decided by Blu: small enemies drop primary ammo, the knight and up drop secondary, and only the stalker and bosses drop heavy.
- * The kinds are drone, lurker, soldier, spider, knight, stalker, giant knight and sentry.
- * GUESS: how often. Each number is a chance from 0 to 1, and every box is rolled for on its own.
- */
-export const DROPS: Record<string, Partial<Record<Slot, number>>> = {
-  drone: { primary: 0.5 },
-  trooper: { primary: 0.6 },
-  rusher: { primary: 0.6 },
-  lurker: { primary: 0.6 },
-  brute: { secondary: 0.4 },
-  sniper: { secondary: 0.35, heavy: 0.2 },
-  giant: { secondary: 0.7, heavy: 0.8 },
-  torus: { secondary: 0.7, heavy: 0.8 },
-};
-
-/**
- * Decided by Blu: only the knight and up leave a regen orb, by chance. The Giant Knight counts as a knight.
- * GUESS: how often.
- */
-export const REGEN: Partial<Record<EnemyKind, number>> = { brute: 0.35, sniper: 0.3, giant: 0.8, torus: 0.8 };
+// Decided by Blu: small enemies drop primary ammo, the knight and up drop secondary, and only the stalker and bosses drop heavy. Only the knight
+// and up leave a regen orb. How often is a guess. The chances are in the enemy files under `drops`, and every box is rolled for on its own.
 
 /** GUESS: metres and seconds. */
 export const BOX = {
@@ -62,14 +44,14 @@ export class Drops {
   /** Rolls for each box of a dead enemy. `at` is a point on its body with floor somewhere below. */
   roll(kind: EnemyKind, at: Vec) {
     for (const slot of SLOTS) {
-      const usual = DROPS[kind]?.[slot];
+      const usual = ENEMIES[kind].drops[slot];
       // Running out would end the fight, so the small ones always help a player who is low.
       const chance = usual && slot === "primary" && this.host.arms.low ? 1 : usual;
       if (!chance || this.host.random() >= chance) continue;
       this.add(slot, at);
       this.host.emit({ type: "ammoDrop", slot, at: { ...at } });
     }
-    if (this.host.random() >= (REGEN[kind] ?? 0)) return;
+    if (this.host.random() >= (ENEMIES[kind].drops.regen ?? 0)) return;
     this.add("regen", at);
     this.host.emit({ type: "regenDrop", at: { ...at } });
   }

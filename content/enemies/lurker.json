@@ -1,32 +1,50 @@
 {
-  "id": "secant",
+  "id": "lurker",
   "order": 3,
-  "kind": "lurker",
   "name": "Lurker",
+  "faction": "robots",
+  "hp": 70,
+  "mult": { "body": 1, "head": 2, "headless": 1 },
   "score": 90,
+  "ultimate": 0.02,
+  "drops": { "primary": 0.6 },
+  "walk": 4,
+  "brokenSpeed": 0,
   "turn": 7,
   "height": 1.5,
   "halfWidth": 0.32,
-  "muzzle": [0, 1.44, 0.44],
+  "muzzles": [[0, 1.44, 0.44]],
   "muzzleBones": ["gun"],
-  "hp": 70,
-  "mult": { "body": 1, "head": 2 },
-  "walk": 4,
-  "attack": { "speed": 10, "damagePct": 10, "homing": 95, "windup": 0.7, "cooldown": 1.6, "shotsPerSpot": 2, "recover": 0.3, "range": [4, 34] },
-  "cloak": {
-    "after": "shots",
-    "fadeOut": 0.35,
-    "maxTime": 6,
-    "speed": 6.5,
-    "relocate": [4, 16],
-    "wait": [0.2, 0.7],
-    "fadeIn": 0.4,
-    "opacity": 0.1,
-    "eyeOpacity": 0.35,
-    "hum": { "radius": 8 },
-    "revealedFor": 2
+  "appears": { "where": "hidden", "time": 1.6 },
+  "voice": { "death": { "sound": "deathLurker", "gain": 1.4 }, "breaks": { "sound": "breakApart", "gain": 0.8, "rate": 1.2 }, "silent": true },
+  "behaviours": {
+    "attack": {
+      "kind": "bolt",
+      "weapon": "seeker",
+      "damage": 10,
+      "speed": 10,
+      "splash": 0,
+      "homing": 95,
+      "windup": 0.7,
+      "recover": 0.3,
+      "cooldown": 1.6,
+      "range": [4, 34]
+    },
+    "cloak": {
+      "fadeOut": 0.35,
+      "fadeIn": 0.4,
+      "maxTime": 6,
+      "speed": 6.5,
+      "relocate": [4, 16],
+      "opacity": 0.1,
+      "eyeOpacity": 0.35,
+      "hum": 8,
+      "revealedFor": 2,
+      "shots": 2,
+      "wait": [0.2, 0.7]
+    },
+    "climb": { "speed": 4.5, "height": [2.4, 6], "fall": 0.5, "stand": 0.75, "body": 0.5, "margin": 0, "away": [6, 28] }
   },
-  "climb": { "speed": 4.5, "height": [2.4, 6], "fall": 0.5, "stand": 0.75, "body": 0.5, "margin": 0, "away": [6, 28] },
   "rig": {
     "kind": "climber",
     "hip": 0.5,
@@ -50,10 +68,6 @@
       "tipB.L": ["tibiaB.L", -0.7, 0, -0.74]
     }
   },
-  "tentacles": [
-    { "from": [0.09, 0.5, -0.38], "dir": [0.8, 0.1, -1], "hang": [0.6, -0.5, -0.6], "len": 0.85, "r": [0.032, 0.01], "mirror": true, "bone": "hull" },
-    { "from": [0.14, 0.46, -0.22], "dir": [1, -0.1, -0.5], "hang": [0.6, -0.7, -0.3], "len": 0.75, "r": [0.03, 0.01], "mirror": true, "bone": "hull" }
-  ],
   "parts": [
     { "id": "headTop", "shape": "slab", "size": [0.662, 0.068, 0.583], "pos": [0, 0.712, 0.238], "rot": [20, 0, 0], "bottom": [[0, 0.292], [0.324, 0.212], [0.331, 0.112], [0.072, -0.292], [-0.072, -0.292], [-0.331, 0.112], [-0.324, 0.212], [0, 0.292]], "top": [[0, 0.264], [0.308, 0.19], [0.315, 0.097], [0.068, -0.278], [-0.068, -0.278], [-0.315, 0.097], [-0.308, 0.19], [0, 0.264]], "color": "shell", "zone": "head", "molt": "remove", "bone": "head" },
     { "id": "headJaw", "shape": "slab", "size": [0.629, 0.061, 0.554], "pos": [0, 0.652, 0.214], "rot": [20, 0, 0], "bottom": [[0, 0.172], [0.191, 0.122], [0.195, 0.059], [0.042, -0.194], [-0.042, -0.194], [-0.195, 0.059], [-0.191, 0.122], [0, 0.172]], "top": [[0, 0.277], [0.308, 0.202], [0.315, 0.106], [0.068, -0.277], [-0.068, -0.277], [-0.315, 0.106], [-0.308, 0.202], [0, 0.277]], "color": "frame", "zone": "head", "molt": "remove", "bone": "head" },
@@ -102,5 +116,9 @@
     { "id": "gunCell", "shape": "slab", "size": [0.21, 0.056, 0.22], "pos": [0, 1.315, -0.49], "rot": [0, 0, -90], "bottom": [[-0.105, -0.11], [-0.105, 0.11], [0.085, 0.04], [0.105, -0.01]], "top": [[-0.073, -0.077], [-0.073, 0.077], [0.06, 0.028], [0.073, -0.007]], "color": "plate", "bone": "gun" },
     { "id": "gunCellLight", "shape": "slab", "size": [0.09, 0.066, 0.1], "pos": [0, 1.325, -0.48], "rot": [0, 0, -90], "bottom": [[-0.045, -0.05], [-0.045, 0.05], [0.045, 0.015]], "top": [[-0.045, -0.05], [-0.045, 0.05], [0.045, 0.015]], "color": "glow", "bone": "gun" },
     { "id": "gunFin", "shape": "slab", "size": [0.17, 0.02, 0.34], "pos": [0, 1.585, -0.73], "rot": [0, 0, -90], "bottom": [[0.085, -0.07], [0.065, 0.17], [-0.085, -0.13], [-0.065, -0.17]], "top": [[0.085, -0.07], [0.065, 0.17], [-0.085, -0.13], [-0.065, -0.17]], "color": "shell", "bone": "gun" }
+  ],
+  "tentacles": [
+    { "from": [0.09, 0.5, -0.38], "dir": [0.8, 0.1, -1], "hang": [0.6, -0.5, -0.6], "len": 0.85, "r": [0.032, 0.01], "mirror": true, "bone": "hull" },
+    { "from": [0.14, 0.46, -0.22], "dir": [1, -0.1, -0.5], "hang": [0.6, -0.7, -0.3], "len": 0.75, "r": [0.03, 0.01], "mirror": true, "bone": "hull" }
   ]
 }

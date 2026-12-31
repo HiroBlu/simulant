@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { Enemy } from "./enemy.ts";
-import { TONES } from "./models.ts";
+import { tonesOf } from "./models.ts";
 
 // One line over each regular enemy, in the color a robot flashes when you hit it. The part you just
 // took off stays white for a moment.
@@ -15,9 +15,9 @@ const MIN_SIZE = 0.085;
 /** Half the height of the line, where half its width is 1. */
 const THIN = 0.05, PAD = 0.035;
 const shape = new THREE.PlaneGeometry(2 + PAD * 4, (THIN + PAD) * 4);
-const material = (red: THREE.Color) => new THREE.ShaderMaterial({
+const material = (red: THREE.Color, ink: string) => new THREE.ShaderMaterial({
   transparent: true, depthWrite: false,
-  uniforms: { share: { value: 1 }, trace: { value: 1 }, shown: { value: 0 }, lit: { value: red }, ink: { value: new THREE.Color(TONES.frame) } },
+  uniforms: { share: { value: 1 }, trace: { value: 1 }, shown: { value: 0 }, lit: { value: red }, ink: { value: new THREE.Color(ink) } },
   vertexShader: `varying vec2 at; void main() { at = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
   fragmentShader: `
     uniform float share, trace, shown; uniform vec3 lit, ink; varying vec2 at;
@@ -43,7 +43,7 @@ class Line {
   private shown = 0;
 
   constructor(e: Enemy, red: THREE.Color) {
-    this.mesh = new THREE.Mesh(shape, material(red));
+    this.mesh = new THREE.Mesh(shape, material(red, tonesOf(e.kind).frame));
     this.hp = e.hp;
     this.mesh.renderOrder = 5; // over energy shields, which are see-through
     this.mesh.visible = false;

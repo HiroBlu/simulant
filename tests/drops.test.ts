@@ -6,7 +6,7 @@ import { ENEMIES } from "../src/models.ts";
 import { Game } from "../src/game.ts";
 import { SPIRE } from "../src/map.ts";
 import { idle } from "./pilot.ts";
-import { BOX, DROPS, Drops, REGEN } from "../src/drops.ts";
+import { BOX, Drops } from "../src/drops.ts";
 import { DEFAULT_LOADOUT, SLOTS } from "../src/weapons.ts";
 
 const DT = 1 / 120;
@@ -23,16 +23,15 @@ function setup() {
 
 test("small enemies drop only primary ammo, heavy ammo comes from the stalker and bosses, and no box is certain", () => {
   for (const kind of Object.keys(ENEMIES) as EnemyKind[]) {
-    assert.ok(DROPS[kind], `${kind} has no row`);
     const s = setup(), n = 2000;
     for (let i = 0; i < n; i++) s.drops.roll(kind, { x: 0, y: 1, z: 0 });
     for (const slot of SLOTS) {
       const share = s.drops.list.filter((d) => d.slot === slot).length / n;
-      assert.ok(Math.abs(share - (DROPS[kind][slot] ?? 0)) < 0.04, `${kind} ${slot} ${share}`);
+      assert.ok(Math.abs(share - (ENEMIES[kind].drops[slot] ?? 0)) < 0.04, `${kind} ${slot} ${share}`);
       assert.ok(share < 1);
     }
   }
-  const has = (slot: "primary" | "secondary" | "heavy") => Object.entries(DROPS).filter(([, d]) => d[slot]).map(([k]) => k);
+  const has = (slot: "primary" | "secondary" | "heavy") => Object.entries(ENEMIES).filter(([, d]) => d.drops[slot]).map(([k]) => k);
   assert.ok(["drone", "trooper"].every((k) => has("primary").includes(k)));
   assert.ok(!has("primary").includes("brute"));
   assert.deepEqual(has("secondary"), ["brute", "sniper", "giant", "torus"]);
@@ -63,12 +62,12 @@ test("a box that nobody takes goes away", () => {
 });
 
 test("only the knight and up sometimes leave a regen orb, and it waits until you are hurt", () => {
-  assert.deepEqual(Object.keys(REGEN), ["brute", "sniper", "giant", "torus"]);
+  assert.deepEqual(Object.keys(ENEMIES).filter((k) => ENEMIES[k].drops.regen), ["brute", "sniper", "giant", "torus"]);
   for (const kind of Object.keys(ENEMIES) as EnemyKind[]) {
     const s = setup(), n = 2000;
     for (let i = 0; i < n; i++) s.drops.roll(kind, { x: 0, y: 1, z: 0 });
     const share = s.drops.list.filter((d) => d.slot === "regen").length / n;
-    assert.ok(Math.abs(share - (REGEN[kind] ?? 0)) < 0.04 && share < 1, `${kind} ${share}`);
+    assert.ok(Math.abs(share - (ENEMIES[kind].drops.regen ?? 0)) < 0.04 && share < 1, `${kind} ${share}`);
   }
   const s = setup();
   while (!s.drops.list.some((d) => d.slot === "regen")) s.drops.roll("brute", { x: 0, y: 1, z: 0 });

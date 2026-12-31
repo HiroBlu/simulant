@@ -1,68 +1,87 @@
 {
-  "id": "tangent",
-  "order": 4,
-  "kind": "sniper",
+  "id": "sniper",
+  "order": 5,
   "name": "Stalker",
+  "faction": "robots",
+  "hp": 180,
+  "headHp": 35,
+  "mult": { "body": 1, "head": 3, "headless": 2 },
   "score": 200,
+  "ultimate": 0.04,
+  "drops": { "secondary": 0.35, "heavy": 0.2, "regen": 0.3 },
+  "walk": 3,
+  "brokenSpeed": 10,
   "turn": 5,
   "height": 2.95,
   "halfWidth": 0.28,
-  "muzzle": [0.18, 2.05, 2.1],
+  "muzzles": [[0.18, 2.05, 2.1]],
   "muzzleBones": ["arms"],
-  "hp": 180,
-  "headHp": 35,
-  "hexShield": {
-    "hp": 300,
-    "hurt": 0.3,
-    "energyShots": 2,
-    "raise": 0.45,
-    "recharge": 14,
-    "stagger": 1.5,
-    "pane": { "at": [-0.15, 1.85, 0.9], "height": 2.4, "bend": 0.13, "turn": 1.5 }
+  "appears": { "where": "perch", "time": 1.6 },
+  "voice": {
+    "awake": { "sound": "awakeStalker", "gain": 1.5 },
+    "aim": { "sound": "sniperAim", "gain": 1.8, "fill": true },
+    "blowAim": { "sound": "stalkerBladeAim", "gain": 1.6, "fill": true },
+    "blow": { "sound": "stalkerBlade", "gain": 1.4 },
+    "blowHit": { "sound": "stalkerBladeHit", "gain": 1 },
+    "hexUp": { "sound": "hexUpStalker", "gain": 1.6 },
+    "death": { "sound": "deathStalker", "gain": 1.4 }
   },
-  "needles": {
-    "count": 3,
-    "spacing": 0.12,
-    "speed": 17,
-    "damagePct": 6,
-    "homing": 75,
-    "windup": 0.5,
-    "cooldown": 2.4,
-    "range": [0, 15],
-    "muzzles": [[0.35, 1.7, 0.69], [-0.35, 1.7, 0.69]],
-    "bones": ["backFore.R", "backFore.L"]
-  },
-  "mult": { "body": 1, "head": 3, "headless": 2 },
-  "walk": 3,
-  "brokenSpeed": 10,
-  "attack": { "track": 0.8, "lock": 0.3, "follow": 8.5, "damagePct": 50, "cooldown": 3.8, "recover": 0.5, "range": [4, 70] },
-  "cloak": {
-    "fadeOut": 0.4,
-    "maxTime": 5,
-    "speed": 5.5,
-    "relocate": [8, 20],
-    "leap": [4, 34],
-    "fadeIn": 0.6,
-    "opacity": 0.1,
-    "eyeOpacity": 0.35,
-    "hum": { "radius": 10 },
-    "revealedFor": 3
-  },
-  "melee": {
-    "weapon": "blade",
-    "damagePct": 24,
-    "range": 3.1,
-    "arcDeg": 75,
-    "windup": 0.6,
-    "lands": 0.1,
-    "step": 2.5,
-    "cooldown": 2.6,
-    "brokenCooldown": 1.4,
-    "stuns": true
+  "behaviours": {
+    "attack": { "kind": "beam", "weapon": "rail", "damage": 50, "windup": 0.8, "lock": 0.3, "follow": 8.5, "recover": 0.5, "cooldown": 3.8, "range": [4, 70] },
+    "extras": {
+      "needles": {
+        "muzzles": [[0.35, 1.7, 0.69], [-0.35, 1.7, 0.69]],
+        "bones": ["backFore.R", "backFore.L"],
+        "count": 3,
+        "spacing": 0.12,
+        "speed": 17,
+        "damage": 6,
+        "homing": 75,
+        "windup": 0.5,
+        "cooldown": 2.4,
+        "range": [0, 15]
+      }
+    },
+    "slash": {
+      "weapon": "blade",
+      "damage": 24,
+      "range": 3.1,
+      "arcDeg": 75,
+      "windup": 0.6,
+      "lands": 0.1,
+      "step": 2.5,
+      "cooldown": 2.6,
+      "moltCooldown": 1.4,
+      "stuns": true
+    },
+    "cloak": {
+      "fadeOut": 0.4,
+      "fadeIn": 0.6,
+      "maxTime": 5,
+      "speed": 5.5,
+      "relocate": [8, 20],
+      "opacity": 0.1,
+      "eyeOpacity": 0.35,
+      "hum": 10,
+      "revealedFor": 3,
+      "leap": [4, 34]
+    },
+    "hex": {
+      "hp": 300,
+      "hurt": 0.3,
+      "energyShots": 2,
+      "raise": 0.45,
+      "recharge": 14,
+      "stagger": 1.5,
+      "pane": { "at": [-0.15, 1.85, 0.9], "height": 2.4, "bend": 0.13, "turn": 1.5 }
+    }
   },
   "rig": {
-    "hinges": { "arcBlade": { "parent": "backFore.R", "at": [0.42, 1.73, 0.12], "axis": [0, 1, 0], "deg": 180, "drive": "blade" } },
     "kind": "biped",
+    "gait": { "step": 1.1, "crouch": 0.05, "bob": 0.02, "sway": 0.03, "lift": 0.26, "stomp": 0.2, "lean": 0.05, "stance": 0.15, "twist": 0.1 },
+    "blow": "swing",
+    "steady": true,
+    "hinges": { "arcBlade": { "parent": "backFore.R", "at": [0.42, 1.73, 0.12], "axis": [0, 1, 0], "deg": 180, "drive": "blade" } },
     "hip": 1.8,
     "foot": 0.108,
     "joints": {
@@ -83,14 +102,6 @@
       "shield": ["torso", -0.15, 1.85, 0.9]
     }
   },
-  "tentacles": [
-    { "from": [0.07, 2.46, -0.17], "dir": [1, 0.8, -0.7], "hang": [0.7, -0.8, -0.2], "len": 1.95, "r": [0.044, 0.013], "mirror": true },
-    { "from": [0.05, 2.22, -0.17], "dir": [0.8, 0, -0.8], "hang": [0.3, -1, -0.15], "len": 1.85, "r": [0.042, 0.012], "mirror": true },
-    { "from": [0.05, 2.34, -0.18], "dir": [0.5, 0.5, -1], "hang": [0.5, -0.7, -0.7], "len": 1.9, "r": [0.042, 0.012], "mirror": true },
-    { "from": [0, 2.1, -0.18], "dir": [0, 0.1, -1], "hang": [0, -1, -0.6], "len": 1.8, "r": [0.042, 0.012] },
-    { "from": [0.02, 2.64, -0.09], "dir": [0.5, 1, 0.2], "hang": [1, 0.35, 0.3], "len": 0.65, "r": [0.03, 0.012], "when": "broken", "mirror": true, "wave": 0.7 },
-    { "from": [0, 2.64, -0.09], "dir": [0, 1, -0.4], "hang": [0, 0.5, -1], "len": 0.715, "r": [0.03, 0.012], "when": "broken", "wave": 0.7 }
-  ],
   "parts": [
     { "id": "thigh", "shape": "slab", "size": [0.943, 0.086, 0.172], "pos": [0.107, 1.388, 0.026], "rot": [0, 0, -90], "bottom": [[-0.399, -0.086], [-0.472, -0.046], [-0.458, 0.026], [0.452, 0.086], [0.472, 0.007]], "top": [[-0.335, -0.072], [-0.396, -0.039], [-0.385, 0.022], [0.38, 0.072], [0.396, 0.006]], "color": "shell", "mirror": true, "bone": "thigh.R" },
     { "id": "shin", "shape": "slab", "size": [0.848, 0.059, 0.165], "pos": [0.105, 0.532, 0.02], "rot": [0, 0, -90], "bottom": [[-0.424, 0.083], [-0.411, 0.01], [0.424, -0.083], [0.424, -0.026]], "top": [[-0.424, 0.083], [-0.411, 0.01], [0.424, -0.083], [0.424, -0.026]], "color": "plate", "mirror": true, "bone": "shin.R" },
@@ -162,5 +173,13 @@
     { "id": "arcCoil1", "shape": "box", "size": [0.06, 0.115, 0.045], "pos": [0.42, 1.76, -0.24], "rot": [-180, 0, -180], "color": "frame", "bone": "arcBlade" },
     { "id": "arcCoil2", "shape": "box", "size": [0.06, 0.115, 0.045], "pos": [0.42, 1.76, -0.48], "rot": [-180, 0, -180], "color": "frame", "bone": "arcBlade" },
     { "id": "arcHinge", "shape": "cyl", "size": [0.05, 0.05, 0.07, 6], "pos": [0.42, 1.73, 0.12], "rot": [-180, 0, 90], "color": "plate", "bone": "arcBlade" }
+  ],
+  "tentacles": [
+    { "from": [0.07, 2.46, -0.17], "dir": [1, 0.8, -0.7], "hang": [0.7, -0.8, -0.2], "len": 1.95, "r": [0.044, 0.013], "mirror": true },
+    { "from": [0.05, 2.22, -0.17], "dir": [0.8, 0, -0.8], "hang": [0.3, -1, -0.15], "len": 1.85, "r": [0.042, 0.012], "mirror": true },
+    { "from": [0.05, 2.34, -0.18], "dir": [0.5, 0.5, -1], "hang": [0.5, -0.7, -0.7], "len": 1.9, "r": [0.042, 0.012], "mirror": true },
+    { "from": [0, 2.1, -0.18], "dir": [0, 0.1, -1], "hang": [0, -1, -0.6], "len": 1.8, "r": [0.042, 0.012] },
+    { "from": [0.02, 2.64, -0.09], "dir": [0.5, 1, 0.2], "hang": [1, 0.35, 0.3], "len": 0.65, "r": [0.03, 0.012], "when": "broken", "mirror": true, "wave": 0.7 },
+    { "from": [0, 2.64, -0.09], "dir": [0, 1, -0.4], "hang": [0, 0.5, -1], "len": 0.715, "r": [0.03, 0.012], "when": "broken", "wave": 0.7 }
   ]
 }

@@ -1,23 +1,44 @@
 {
-  "id": "vector",
+  "id": "trooper",
   "order": 1,
-  "kind": "trooper",
   "name": "Soldier",
-  "score": 100,
-  "turn": 6,
-  "height": 2.35,
-  "halfWidth": 0.36,
-  "muzzle": [0.33, 1.43, 0.84],
-  "muzzleBones": ["fore.R"],
+  "faction": "robots",
   "hp": 100,
   "headHp": 25,
   "mult": { "body": 1, "head": 2, "headless": 2 },
+  "score": 100,
+  "ultimate": 0.015,
+  "drops": { "primary": 0.6 },
   "walk": 4,
   "brokenSpeed": 11,
-  "attack": { "count": 3, "spacing": 0.12, "speed": 26, "damagePct": 8, "homing": 28, "windup": 0.45, "cooldown": 2, "recover": 0.2, "range": [2, 25] },
-  "broken": { "damagePct": 15, "range": 1.6, "windup": 0.35, "cooldown": 0.9 },
+  "turn": 6,
+  "height": 2.35,
+  "halfWidth": 0.36,
+  "muzzles": [[0.33, 1.43, 0.84]],
+  "muzzleBones": ["fore.R"],
+  "appears": { "where": "ground", "time": 1.6 },
+  "voice": { "awake": { "sound": "awakeSoldier", "gain": 1.5 } },
+  "behaviours": {
+    "attack": {
+      "kind": "burst",
+      "weapon": "bolts",
+      "count": 3,
+      "spacing": 0.12,
+      "damage": 8,
+      "speed": 26,
+      "splash": 0,
+      "homing": 28,
+      "windup": 0.45,
+      "recover": 0.2,
+      "cooldown": 2,
+      "range": [2, 25]
+    },
+    "slash": { "damage": 15, "range": 1.6, "windup": 0.35, "cooldown": 0.9, "stuns": false }
+  },
   "rig": {
     "kind": "biped",
+    "gait": { "step": 1, "crouch": 0.07, "bob": 0.028, "sway": 0.03, "lift": 0.17, "stomp": 0.35, "lean": 0.1, "stance": 0.14, "twist": 0.2 },
+    "blow": "cut",
     "hip": 1.2,
     "foot": 0.121,
     "joints": {
@@ -36,13 +57,6 @@
       "fore.L": ["arm.L", -0.33, 1.4, -0.06]
     }
   },
-  "tentacles": [
-    { "from": [0.1, 1.78, -0.24], "dir": [1, 0.9, -0.7], "hang": [1, -0.5, -0.2], "len": 1.45, "r": [0.052, 0.016], "mirror": true },
-    { "from": [0.08, 1.5, -0.24], "dir": [1, 0.1, -0.8], "hang": [0.5, -1, -0.2], "len": 1.35, "r": [0.048, 0.015], "mirror": true },
-    { "from": [0.05, 1.64, -0.26], "dir": [0.35, 0.5, -1], "hang": [0.3, -0.8, -0.8], "len": 1.4, "r": [0.046, 0.014], "mirror": true },
-    { "from": [0.02, 1.96, -0.1], "dir": [0.5, 1, 0.2], "hang": [1, 0.35, 0.3], "len": 0.6, "r": [0.036, 0.014], "when": "broken", "mirror": true, "wave": 0.7 },
-    { "from": [0, 1.96, -0.1], "dir": [0, 1, -0.4], "hang": [0, 0.5, -1], "len": 0.66, "r": [0.036, 0.014], "when": "broken", "wave": 0.7 }
-  ],
   "parts": [
     { "id": "thigh", "shape": "slab", "size": [0.686, 0.12, 0.239], "pos": [0.144, 0.94, 0.037], "rot": [0, 0, -90], "bottom": [[-0.242, -0.12], [-0.343, -0.064], [-0.325, 0.037], [0.316, 0.12], [0.343, 0.009]], "top": [[-0.203, -0.1], [-0.288, -0.054], [-0.273, 0.031], [0.265, 0.1], [0.288, 0.008]], "color": "shell", "mirror": true, "bone": "thigh.R" },
     { "id": "shin", "shape": "slab", "size": [0.531, 0.083, 0.23], "pos": [0.141, 0.386, 0.028], "rot": [0, 0, -90], "bottom": [[-0.265, 0.115], [-0.247, 0.014], [0.265, -0.115], [0.265, -0.037]], "top": [[-0.265, 0.115], [-0.247, 0.014], [0.265, -0.115], [0.265, -0.037]], "color": "plate", "mirror": true, "bone": "shin.R" },
@@ -94,5 +108,12 @@
     { "id": "bladeLight", "shape": "box", "size": [0.012, 0.012, 0.62], "pos": [-0.33, 1.054, 0.184], "rot": [48, 0, 0], "color": "glow", "bone": "fore.L" },
     { "id": "bladeHook0", "shape": "cyl", "size": [0.015, 0.022, 0.12, 4], "pos": [-0.33, 1.394, -0.156], "rot": [-173.634, 0, 0], "color": "frame", "bone": "fore.L" },
     { "id": "bladeHook1", "shape": "cyl", "size": [0.008, 0.015, 0.163, 4], "pos": [-0.33, 1.265, -0.12], "rot": [148.62, 0, 0], "color": "frame", "bone": "fore.L" }
+  ],
+  "tentacles": [
+    { "from": [0.1, 1.78, -0.24], "dir": [1, 0.9, -0.7], "hang": [1, -0.5, -0.2], "len": 1.45, "r": [0.052, 0.016], "mirror": true },
+    { "from": [0.08, 1.5, -0.24], "dir": [1, 0.1, -0.8], "hang": [0.5, -1, -0.2], "len": 1.35, "r": [0.048, 0.015], "mirror": true },
+    { "from": [0.05, 1.64, -0.26], "dir": [0.35, 0.5, -1], "hang": [0.3, -0.8, -0.8], "len": 1.4, "r": [0.046, 0.014], "mirror": true },
+    { "from": [0.02, 1.96, -0.1], "dir": [0.5, 1, 0.2], "hang": [1, 0.35, 0.3], "len": 0.6, "r": [0.036, 0.014], "when": "broken", "mirror": true, "wave": 0.7 },
+    { "from": [0, 1.96, -0.1], "dir": [0, 1, -0.4], "hang": [0, 0.5, -1], "len": 0.66, "r": [0.036, 0.014], "when": "broken", "wave": 0.7 }
   ]
 }

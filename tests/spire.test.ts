@@ -35,7 +35,7 @@ const torusFight = () => {
   run(g, 2.5);
   assert.equal(g.boss?.kind, "torus");
   while (g.boss!.state === "arrive") run(g, 0.1);
-  g.damageEnemy(g.boss!, (g.boss!.def.hp * g.boss!.def.hex!.hurt * 1.01) / g.boss!.def.bodyMult, "body", g.boss!.pos);
+  g.damageEnemy(g.boss!, (g.boss!.def.hp * g.boss!.def.hex!.hurt * 1.01) / g.boss!.def.mult.body, "body", g.boss!.pos);
   while (!g.boss!.shield) run(g, 0.1);
   g.shots = [];
   return { g, e: g.boss! };
@@ -78,7 +78,7 @@ test("each area can be crossed by walkers and has clear places to appear", () =>
     }
     for (const p of perches) clear("sniper", ...p);
     for (const p of air) clear("drone", ...p);
-    if (boss) clear(boss.base === "axiom" ? "giant" : "torus", ...boss.at);
+    if (boss) clear(boss.base, ...boss.at);
   }
 });
 
@@ -185,7 +185,7 @@ test("Torus: breaking the shield stuns it, and the shield returns once it has re
   assert.equal(e.state, "stunned");
   run(g, recharge - 4);
   assert.equal(e.shield, 0);
-  g.damageEnemy(e, (e.def.hp * e.def.hex!.hurt * 1.01) / e.def.bodyMult, "body", e.pos);
+  g.damageEnemy(e, (e.def.hp * e.def.hex!.hurt * 1.01) / e.def.mult.body, "body", e.pos);
   run(g, raise + 0.4);
   assert.equal(e.shield, hp);
 });

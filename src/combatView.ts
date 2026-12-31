@@ -11,8 +11,9 @@ import { GRENADE, type Thrown } from "./abilities/index.ts";
 import { ArriveView } from "./arriveView.ts";
 import { WreckView } from "./wreckView.ts";
 import { HexView } from "./hexView.ts";
-import { BUILT, ENEMIES, SHELLS, TONES, type BuiltPart } from "./models.ts";
+import { BUILT, ENEMIES, SHELLS, tonesOf, type BuiltPart } from "./models.ts";
 import type { EnemyKind } from "./config.ts";
+import { FACTIONS, type Tone } from "./factions.ts";
 import { EnemyHealth } from "./enemyHealth.ts";
 import type { Palette } from "./palettes.ts";
 import { partShape } from "./slab.ts";
@@ -61,7 +62,7 @@ const SHOULDER = 0.65;
 /** Tentacles are too thin to see beyond this many metres. */
 const TENTACLE_RANGE = 60;
 
-function cluster(parts: BuiltPart[], height: number): Cluster[] {
+function cluster(parts: BuiltPart[], height: number, tones: Record<Tone, string>): Cluster[] {
   const groups = new Map<string, BuiltPart[]>();
   for (const p of parts) {
     const key = JSON.stringify([p.swing, p.swing && p.side, p.molt || p.zone === "head", p.spin, isEye(p), p.warn, p.aim, p.bone]);
@@ -81,7 +82,7 @@ function cluster(parts: BuiltPart[], height: number): Cluster[] {
       flat.deleteAttribute("uv");
       const unlit = p.color === "glow";
       if (!unlit) {
-        const c = new THREE.Color(TONES[p.color]);
+        const c = new THREE.Color(tones[p.color]);
         const colors = new Float32Array(flat.attributes.position.count * 3);
         for (let i = 0; i < colors.length; i += 3) c.toArray(colors, i);
         flat.setAttribute("color", new THREE.BufferAttribute(colors, 3));
@@ -109,7 +110,7 @@ function cluster(parts: BuiltPart[], height: number): Cluster[] {
 
 /** Each design is prepared once, so every copy shares its shapes. */
 const CLUSTERS = Object.fromEntries(
-  Object.entries(BUILT).map(([kind, parts]) => [kind, cluster(parts, ENEMIES[kind as EnemyKind].height)]),
+  Object.entries(BUILT).map(([kind, parts]) => [kind, cluster(parts, ENEMIES[kind].height, tonesOf(kind))]),
 ) as Record<EnemyKind, Cluster[]>;
 
 class EnemyModel {
@@ -126,9 +127,9 @@ class EnemyModel {
   private tentacles: Tentacles | null = null;
   private slick: THREE.MeshStandardMaterial | null = null;
   private enemy: Enemy;
-  private look: Look;
+  private look: Look & Paint;
 
-  constructor(enemy: Enemy, look: Look, scene: THREE.Scene) {
+  constructor(enemy: Enemy, look: Look & Paint, scene: THREE.Scene) {
     this.enemy = enemy;
     this.look = look;
     if (enemy.def.hex) this.root.add((this.shield = new HexView(enemy)).group);
@@ -139,7 +140,7 @@ class EnemyModel {
     if (enemy.def.tentacles.length) {
       // A cloaked enemy fades, so it needs a material of its own.
       if (enemy.def.cloak) this.slick = Object.assign(tentacleMaterial(), { transparent: true });
-      this.tentacles = new Tentacles(enemy.def.tentacles, TONES.frame, TONES.glow, this.slick ?? look.slick);
+      this.tentacles = new Tentacles(enemy.def.tentacles, tonesOf(enemy.kind).frame, tonesOf(enemy.kind).glow, this.slick ?? look.slick);
       this.tentacles.mesh.castShadow = true;
       scene.add(this.tentacles.mesh);
     }
@@ -156,7 +157,7 @@ class EnemyModel {
       this.joint(c.bone).add(group);
     }
     const shadow = this.shadow = new THREE.Mesh(look.shadowShape, look.shadow);
-    shadow.scale.setScalar(enemy.halfWidth * (enemy.kind === "rusher" ? 2.4 : 1.7));
+    shadow.scale.setScalar(enemy.halfWidth * (enemy.def.rig.kind === "spider" ? 2.4 : 1.7));
     this.root.add(shadow);
   }
 
@@ -256,17 +257,31 @@ class EnemyModel {
   }
 }
 
-/** Materials shared by everything that moves. */
-class Look {
+/** How the members of a faction are drawn. */
+class Paint {
   slick = tentacleMaterial();
   body = new THREE.MeshStandardMaterial({ roughness: 1, vertexColors: true });
-  glow = new THREE.MeshBasicMaterial({ color: TONES.glow });
+  glow = new THREE.MeshBasicMaterial();
   /** Sparks of an enemy's shield. */
-  shield = new THREE.Color(TONES.shieldEdge);
-  moltCore = new THREE.MeshBasicMaterial({ color: TONES.moltCore });
+  shield = new THREE.Color();
+  moltCore = new THREE.MeshBasicMaterial();
   /** A light that has gone out. */
   off = new THREE.MeshBasicMaterial({ color: "#0C4A30" });
-  edge = new THREE.LineBasicMaterial({ color: TONES.frame });
+  edge = new THREE.LineBasicMaterial();
+  /** Colours for the shards an enemy breaks into. */
+  shards: THREE.Color[];
+
+  constructor(colors: Record<Tone, string>) {
+    this.glow.color.set(colors.glow);
+    this.shield.set(colors.shieldEdge);
+    this.moltCore.color.set(colors.moltCore);
+    this.edge.color.set(colors.frame);
+    this.shards = (["shell", "shell", "plate", "frame", "glow"] as const).map((t) => new THREE.Color(colors[t]));
+  }
+}
+
+/** Materials shared by everything that moves. */
+class Look {
   /** Crimson: enemy shots, warnings and the flash when you land a hit. */
   threat = new THREE.MeshBasicMaterial();
   hit = this.threat;
@@ -279,8 +294,6 @@ class Look {
   zone = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide });
   zoneRing = new THREE.RingGeometry(0.95, 1, 40).rotateX(-Math.PI / 2);
   zoneDisc = new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2);
-  /** Colours for the shards an enemy breaks into. */
-  shards = (["shell", "shell", "plate", "frame", "glow"] as const).map((t) => new THREE.Color(TONES[t]));
 }
 
 interface Bit { pos: THREE.Vector3; vel: THREE.Vector3; life: number; size: number; color: THREE.Color; gravity: number }
@@ -295,9 +308,13 @@ const RAIL = { fade: 0.5, tail: 45, ringEvery: 2.2, mostRings: 24, ring: [0.1, 0
 interface Streak { mesh: THREE.Mesh; life: number; total: number; own?: Own }
 
 const BITS = 420;
+/** What a rocket leaves behind. */
+const SMOKE = new THREE.Color("#F7FBFA");
 
 export class CombatView {
   private look = new Look();
+  private paints = Object.fromEntries(Object.entries(FACTIONS).map(([id, f]) => [id, new Paint(f.colors)]));
+  private paint(kind?: EnemyKind) { return this.paints[ENEMIES[kind!]?.faction] ?? Object.values(this.paints)[0]; }
   private scene: THREE.Scene;
   private models = new Map<Enemy, EnemyModel>();
   private wrecks: WreckView;
@@ -344,7 +361,7 @@ export class CombatView {
     this.scene = scene;
     this.healthLines = new EnemyHealth(scene);
     this.superDome = new SuperDome(scene);
-    this.wrecks = new WreckView(scene, this.look);
+    this.wrecks = new WreckView(scene, (kind) => this.paint(kind));
     this.bitMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial(), BITS);
     this.bitMesh.frustumCulled = false;
     this.bitMesh.setColorAt(0, new THREE.Color());
@@ -393,7 +410,7 @@ export class CombatView {
   }
 
   handle(e: GameEvent, muzzle: THREE.Vector3) {
-    const l = this.look;
+    const l = this.look, paint = this.paint("kind" in e ? e.kind : undefined);
     switch (e.type) {
       case "shot":
         if (weapon(e.weapon).look.trail === "rail") { this.railTrail(muzzle, vec(e.ends[0]), l.core, 0.045, 3, true); break; }
@@ -403,25 +420,25 @@ export class CombatView {
       case "wardHit": this.superDome.hit(e.at); break;
       case "wardEnd": this.superDome.close(); break;
       case "wallHit": this.spray(e.at, 4, this.wall, 2.5, 0.05); break;
-      case "hit": this.spray(e.at, e.zone === "head" ? 9 : 4, e.zone === "body" ? l.shards[2] : e.zone === "shield" ? l.shield : l.glow.color, 4, 0.06); break;
-      case "molt": this.spray(e.at, 14, l.shards[4], 5, 0.06); break;
+      case "hit": this.spray(e.at, e.zone === "head" ? 9 : 4, e.zone === "body" ? paint.shards[2] : e.zone === "shield" ? paint.shield : paint.glow.color, 4, 0.06); break;
+      case "molt": this.spray(e.at, 14, paint.shards[4], 5, 0.06); break;
       case "hexBreak":
         // Every hexagon falls off.
         for (const { cells } of SHELLS[e.kind]) for (const c of cells) {
           const s = Math.sin(e.yaw ?? 0), k = Math.cos(e.yaw ?? 0), { x, y, z } = c.center;
-          this.spray({ x: e.at.x + x * k + z * s, y: e.at.y + y, z: e.at.z - x * s + z * k }, 1, l.shield, 4, 0.1 + Math.random() * 0.1, 0.8);
+          this.spray({ x: e.at.x + x * k + z * s, y: e.at.y + y, z: e.at.z - x * s + z * k }, 1, paint.shield, 4, 0.1 + Math.random() * 0.1, 0.8);
         }
         break;
       case "kill":
         // The body itself falls apart as a wreck. Only sparks fly.
         for (let i = 0, wide = Math.max(0.5, e.height * 0.2); i < Math.min(60, 12 * e.height); i++) {
           const at = { x: e.at.x + (Math.random() - 0.5) * wide, y: e.at.y + (0.3 + Math.random() * 0.6) * e.height, z: e.at.z + (Math.random() - 0.5) * wide };
-          this.spray(at, 1, l.shards[i % 4 ? 4 : 3], 5, 0.05 + Math.random() * 0.05, 0.6);
+          this.spray(at, 1, paint.shards[i % 4 ? 4 : 3], 5, 0.05 + Math.random() * 0.05, 0.6);
         }
         break;
       case "blast":
         this.spray(e.at, 46, l.core.color, 11, 0.2, 0.55);
-        this.spray(e.at, 14, l.shards[0], 7, 0.12, 0.7);
+        this.spray(e.at, 14, paint.shards[0], 7, 0.12, 0.7);
         this.flares.push({ mesh: this.flare(e.at), age: 0, radius: e.radius });
         break;
       case "shock": {
@@ -448,7 +465,7 @@ export class CombatView {
           const a = Math.random() * 6.28, r = e.height * (0.15 + Math.random() * 0.15), out = 1.5 + Math.random() * 2;
           this.bits.push({
             pos: new THREE.Vector3(e.at.x + Math.cos(a) * r, e.at.y + (Math.random() - (ENEMIES[e.kind].fly ? 0.5 : 0)) * e.height, e.at.z + Math.sin(a) * r),
-            vel: new THREE.Vector3(Math.cos(a) * out, 0.5 + Math.random() * 1.5, Math.sin(a) * out), life: 0.45, size: 0.07, color: l.glow.color, gravity: 0,
+            vel: new THREE.Vector3(Math.cos(a) * out, 0.5 + Math.random() * 1.5, Math.sin(a) * out), life: 0.45, size: 0.07, color: paint.glow.color, gravity: 0,
           });
         }
         break;
@@ -457,7 +474,7 @@ export class CombatView {
           const a = Math.random() * 6.28, r = 0.5 + Math.random() * 0.5;
           this.bits.push({
             pos: new THREE.Vector3(e.at.x + Math.cos(a) * r, e.at.y + Math.random() * e.height, e.at.z + Math.sin(a) * r),
-            vel: new THREE.Vector3(0, 2 + Math.random() * 4, 0), life: 0.6, size: 0.1, color: l.glow.color, gravity: 0,
+            vel: new THREE.Vector3(0, 2 + Math.random() * 4, 0), life: 0.6, size: 0.1, color: paint.glow.color, gravity: 0,
           });
         }
         break;
@@ -487,7 +504,7 @@ export class CombatView {
       m.quaternion.setFromUnitVectors(UP, vec(r.vel).normalize());
       const rocket = weapon(r.id).look.round === "rocket";
       m.scale.set(rocket ? 0.11 : 0.12, rocket ? 0.42 : 0.16, rocket ? 0.11 : 0.12);
-      if (rocket && dt > 0) this.spray(r.pos, 2, this.look.shards[0], 1.5, 0.12, 0.35);
+      if (rocket && dt > 0) this.spray(r.pos, 2, SMOKE, 1.5, 0.12, 0.35);
     });
     this.flares = this.flares.filter((f) => {
       f.age += dt;
@@ -810,7 +827,7 @@ export class CombatView {
     for (const e of game.enemies) {
       let m = this.models.get(e);
       if (!m) {
-        m = new EnemyModel(e, this.look, this.scene);
+        m = new EnemyModel(e, { ...this.look, ...this.paint(e.kind) }, this.scene);
         this.models.set(e, m);
       }
       m.update(eye, e.def.fly ? game.floorBelow(e.pos.x, e.pos.y, e.pos.z) : e.pos.y, dt);

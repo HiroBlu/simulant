@@ -1,0 +1,35 @@
+{
+  "id": "giant",
+  "order": 6,
+  "name": "Giant Knight",
+  "faction": "robots",
+  "basedOn": "brute",
+  "scale": 1.5,
+  "hp": 3600,
+  "headHp": 500,
+  "score": 2000,
+  "ultimate": 0.1,
+  "drops": { "secondary": 0.7, "heavy": 0.8, "regen": 0.8 },
+  "solid": 0.9,
+  "appears": { "time": 2.4 },
+  "voice": {
+    "step": { "every": 2.6, "gain": 1.8, "rate": 0.75 },
+    "awake": { "rate": 0.8 },
+    "shot": { "rate": 0.8 },
+    "blowAim": { "rate": 0.85 },
+    "hexUp": { "sound": "hexUp", "gain": 1.6, "rate": 0.8 },
+    "smash": { "sound": "smashGround", "gain": 1.5, "rate": 0.85 }
+  },
+  "behaviours": {
+    "extras": { "needles": { "count": 10 } },
+    "slash": { "windup": 1, "lands": 0.16, "cooldown": 3.4 },
+    "hex": { "hp": 800, "hurt": 0.2, "energyShots": 4 },
+    "phases": [
+      { "at": 0.66, "adds": { "drone": 2, "lurker": 1 } },
+      { "at": 0.33, "adds": { "sniper": 1, "trooper": 1, "rusher": 2 } }
+    ]
+  },
+  "moreTentacles": [
+    { "from": [0.05, 2.3, -0.36], "dir": [0.3, 0.1, -1], "hang": [0.4, -1, -0.6], "len": 2.2, "r": [0.068, 0.02], "mirror": true, "bone": "torso" }
+  ]
+}

@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { ARENA } from "./arena.ts";
+import { Climb } from "../src/behaviours/climb.ts";
+import { Dash } from "../src/behaviours/dash.ts";
 import { LOOP, STUN, type EnemyKind } from "../src/config.ts";
 import { ENEMIES } from "../src/models.ts";
 import { Enemy } from "../src/enemy.ts";
@@ -268,7 +270,8 @@ test("a lurker climbs a wall, fires from it, and drops off when it is stunned", 
 
 test("a spider rushes at the player in a straight line after a flash, and a stun stops it", () => {
   const { g, e } = start("rusher", { x: 0, y: 0, z: -6 }, { x: 0, y: 0, z: 5 }, 3);
-  Object.assign(e, { state: "move", untilLunge: 0 });
+  e.state = "move";
+  e.find(Dash)!.until = 0;
   let warned = -1, went = -1, now = 0;
   run(g, 1, (events) => {
     now += LOOP.step;
@@ -280,7 +283,8 @@ test("a spider rushes at the player in a straight line after a flash, and a stun
   assert.ok(warned >= 0 && Math.abs(went - warned - e.def.dash!.warn) < 0.05, `${warned} ${went}`);
   assert.ok(flat(e.pos, g.player.pos) < 3 && flat(e.pos, g.player.pos) > 1.2, `${flat(e.pos, g.player.pos)} m away`);
   const o = start("rusher", { x: 0, y: 0, z: -6 }, { x: 0, y: 0, z: 5 }, 3);
-  Object.assign(o.e, { state: "move", untilLunge: 0 });
+  o.e.state = "move";
+  o.e.find(Dash)!.until = 0;
   while (!o.e.gathering) run(o.g, LOOP.step);
   assert.ok(o.e.shock(2) > 0);
   const from = { ...o.e.pos };
@@ -322,7 +326,7 @@ test("a spider climbs a wall, warns, and jumps at the player from it, and a stun
     run(g, 14, (events) => {
       now += LOOP.step;
       g.health = 100;
-      const lean = (e as unknown as { wall: object | null }).wall ? e.surface!.lean : 0;
+      const lean = e.find(Climb)!.wall ? e.surface!.lean : 0;
       if (lean === 1) { high = e.pos.y; assert.ok(Math.abs(e.pos.z) < 0.01 && Math.abs(e.pos.x) <= 2.61, "stays on its face"); }
       for (const v of events) {
         if (v.type === "windup" && v.weapon === "dash" && lean === 1) { warned = now; assert.ok(e.gathering); }
@@ -347,7 +351,7 @@ test("a spider climbs a wall, warns, and jumps at the player from it, and a stun
 test("a spider comes in from the side of whoever looks at it", () => {
   const off = (yaw: number) => {
     const { g, e } = start("rusher", { x: 0, y: 0, z: -14 }, { x: 0, y: 0, z: 12 }, 5);
-    Object.assign(e, { untilLunge: 9 });
+    e.find(Dash)!.until = 9;
     let most = 0;
     run(g, 2.6, () => { most = Math.max(most, Math.abs(e.pos.x)); }, { yaw });
     return most;
@@ -361,11 +365,11 @@ test("a spider that has just grabbed a wall doesn't start a dash and turn into i
   const map = { ...room, blocks: [...room.blocks, tall], areas: [{ ...room.areas[0], climbs }] };
   let grabbed = 0;
   for (let seed = 1; seed <= 6; seed++) {
-    const { g, e } = start("rusher", { x: 6, y: 0, z: 5 }, { x: 0, y: 0, z: 11 }, seed * 7, map), inner = e as unknown as { wall: object | null; next: object | null; untilLunge: number };
+    const { g, e } = start("rusher", { x: 6, y: 0, z: 5 }, { x: 0, y: 0, z: 11 }, seed * 7, map), climb = e.find(Climb)!, dash = e.find(Dash)!;
     run(g, 14, () => {
       g.health = 100;
-      inner.untilLunge = inner.next || inner.wall ? 0 : 9; // ready to dash the moment it arrives
-      if (!inner.wall) return;
+      dash.until = climb.next || climb.wall ? 0 : 9; // ready to dash the moment it arrives
+      if (!climb.wall) return;
       grabbed++;
       assert.ok(Math.abs(Math.sin(e.yaw)) < 0.01 && Math.cos(e.yaw) < 0, `faces the wall, not ${e.yaw}`);
     });

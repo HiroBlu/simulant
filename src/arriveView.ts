@@ -2,7 +2,7 @@
 // feet up, and then the curtain folds away. Going away plays the same thing backwards, faster.
 import * as THREE from "three";
 import type { Enemy } from "./enemy.ts";
-import { TONES } from "./models.ts";
+import { tonesOf } from "./models.ts";
 
 /** The body's noise, so its edge is made of small blocks. */
 const BLOCKS = `
@@ -34,7 +34,7 @@ export class ArriveView {
   readonly lines: THREE.LineBasicMaterial;
   /** Add it to the enemy's own group. */
   readonly curtain: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>;
-  private uniforms = { level: { value: 0 }, base: { value: 0 }, tall: { value: 1 }, light: { value: new THREE.Color(TONES.glow) } };
+  private uniforms = { level: { value: 0 }, base: { value: 0 }, tall: { value: 1 }, light: { value: new THREE.Color() } };
   private enemy: Enemy;
   /** Flyers are drawn larger than the box they collide with. */
   private get height() { return this.enemy.def.fly ? 1.5 : this.enemy.height; }
@@ -50,6 +50,7 @@ export class ArriveView {
 
   private constructor(enemy: Enemy, look: Looks) {
     this.enemy = enemy;
+    this.uniforms.light.value.set(tonesOf(enemy.kind).glow);
     this.body = built(look.body, this.uniforms);
     this.glow = built(look.off, this.uniforms); // its lights are out until it wakes up
     this.lines = built(look.edge, this.uniforms, true);
@@ -57,7 +58,7 @@ export class ArriveView {
     const shape = new THREE.PlaneGeometry(wide, tall, 40, 1).translate(0, fly ? 0 : tall / 2, 0);
     this.curtain = new THREE.Mesh(shape, new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, side: THREE.DoubleSide,
-      uniforms: { open: { value: 0 }, close: { value: 0 }, time: { value: 0 }, level: { value: 0 }, wide: { value: wide }, light: { value: new THREE.Color(TONES.glow) } },
+      uniforms: { open: { value: 0 }, close: { value: 0 }, time: { value: 0 }, level: { value: 0 }, wide: { value: wide }, light: this.uniforms.light },
       vertexShader: `
         uniform float open, time, wide; varying vec2 vUv;
         void main() {

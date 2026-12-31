@@ -29,7 +29,7 @@ const TRUNK = ["hips", "torso", "hull"];
 /** The piece a part breaks off with, such as "head", "torso", "arm.R" or "thigh.L". */
 export function pieceOf(kind: EnemyKind, p: BuiltPart): string {
   if (p.zone === "head" || p.molt) return "head";
-  if (kind === "drone") return /^(fin|thruster|jet)/.test(p.id) ? (p.side > 0 ? "fin.R" : "fin.L") : /^gun/.test(p.id) ? "gun" : "head";
+  if (p.piece) return p.side > 0 ? p.piece : p.piece.replace(/\.R$/, ".L");
   const { joints, hinges = {} } = ENEMIES[kind].rig;
   let name = p.bone ?? "torso";
   while (!TRUNK.includes(name)) {
@@ -61,7 +61,7 @@ function piecesOf(kind: EnemyKind) {
 /** Directions in which a piece is measured. Its farthest point in each is where it can touch the ground. */
 const REACH = [-1, 0, 1].flatMap((x) => [-1, 0, 1].flatMap((y) => [-1, 0, 1].map((z) => new Vector3(x, y, z)))).filter((v) => v.lengthSq() > 0);
 
-for (const kind of Object.keys(BUILT)) piecesOf(kind as EnemyKind);
+for (const kind of Object.keys(BUILT)) piecesOf(kind);
 
 export class Piece {
   readonly name: string;

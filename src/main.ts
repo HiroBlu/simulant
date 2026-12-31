@@ -365,8 +365,8 @@ function start(map: GameMap, tools?: Tools) {
     if (boss) {
       text("bossName", boss.def.name);
       $("bossHealth").style.transform = `scaleX(${Math.max(0, boss.hp / boss.def.hp)})`;
-      $("shieldTrack").hidden = !boss.def.shieldHp;
-      $("bossShield").style.transform = `scaleX(${boss.def.shieldHp ? boss.shield / boss.def.shieldHp : 0})`;
+      $("shieldTrack").hidden = !boss.def.hex;
+      $("bossShield").style.transform = `scaleX(${boss.def.hex ? boss.shield / boss.def.hex.hp : 0})`;
       $("boss").classList.toggle("safe", boss.invulnerable > 0);
     }
   };

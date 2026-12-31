@@ -161,6 +161,6 @@ export const ARENA: GameMap = {
   trees: [], grass: [], climbDrones: [],
   areas: [{
     id: "arena", name: "arena", bounds: floor, shuts: [], opens: [], ground: GROUND_SPAWNS, air: [], perches: PERCHES,
-    waves: [{ vector: 3 }, { vector: 2, locus: 2, tangent: 1 }, { axiom: 1, vector: 2 }],
+    waves: [{ trooper: 3 }, { sniper: 1, trooper: 2, drone: 2 }, { brute: 1, trooper: 2 }],
   }],
 };
