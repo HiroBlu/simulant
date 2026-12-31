@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { showEnemy } from "../../src/combatView.ts";
 import { Cloak } from "../../src/behaviours/cloak.ts";
 import { Shield } from "../../src/behaviours/shield.ts";
+import { edgeInk } from "../../src/edges.ts";
 import { Enemy } from "../../src/enemy.ts";
 import { build, ENEMIES, tonesOf, type BuiltPart, type Part } from "../../src/models.ts";
 import { lensMaterial } from "../../src/lens.ts";
@@ -18,7 +19,7 @@ import { Timeline, type MomentInfo } from "../timeline.ts";
 
 let lens: THREE.Material | undefined;
 const DEG = 180 / Math.PI, round = (v: number, k = 1e5) => Math.round(v * k) / k + 0;
-const materials = new Map<string, THREE.Material>(), ink = new THREE.LineBasicMaterial({ color: "#0E1514" });
+const materials = new Map<string, THREE.Material>(), ink = edgeInk(new THREE.LineBasicMaterial({ color: "#0E1514" }));
 const material = (color: string, glows: boolean) => {
   const key = `${color}${glows}`;
   if (!materials.has(key)) materials.set(key, glows ? new THREE.MeshBasicMaterial({ color }) : new THREE.MeshStandardMaterial({ color, roughness: 1 }));

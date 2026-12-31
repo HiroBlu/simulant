@@ -1,6 +1,7 @@
 // How enemies teleport in: a curtain of light opens in thin air, the body is built inside it from the
 // feet up, and then the curtain folds away. Going away plays the same thing backwards, faster.
 import * as THREE from "three";
+import { edgeInk } from "./edges.ts";
 import type { Enemy } from "./enemy.ts";
 import { tonesOf } from "./models.ts";
 
@@ -53,7 +54,7 @@ export class ArriveView {
     this.uniforms.light.value.set(tonesOf(enemy.kind).glow);
     this.body = built(look.body, this.uniforms);
     this.glow = built(look.off, this.uniforms); // its lights are out until it wakes up
-    this.lines = built(look.edge, this.uniforms, true);
+    this.lines = edgeInk(built(look.edge, this.uniforms, true));
     const { halfWidth, fly } = enemy.def, height = this.height, wide = Math.max(height * 0.8, halfWidth * (enemy.def.rig.kind === "spider" ? 6.5 : 4.5)), tall = height * 1.25;
     const shape = new THREE.PlaneGeometry(wide, tall, 40, 1).translate(0, fly ? 0 : tall / 2, 0);
     this.curtain = new THREE.Mesh(shape, new THREE.ShaderMaterial({

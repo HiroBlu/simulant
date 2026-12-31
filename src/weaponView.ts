@@ -3,6 +3,7 @@ import { PLAYER_FILE } from "../content/index.ts";
 import type { Arsenal } from "./arsenal.ts";
 import { WARM } from "./bulletView.ts";
 import { Casings } from "./casings.ts";
+import { edgeInk } from "./edges.ts";
 import { Offsets, type Clips, type HAND_MOMENTS } from "./clips.ts";
 import { GunDisplay } from "./gunDisplay.ts";
 import { COUNTER, GUN_PARTS, GUNS, Kit, buildBlaster, buildHand, type Blaster, type Gun, type Look, type P3, type Part, type Tone } from "./gunModels.ts";
@@ -46,7 +47,7 @@ export const makeTones = (): Tones => {
     made.set(key, { tone: tone as Tone | undefined, material });
     return material;
   };
-  return { tones, outline: new THREE.LineBasicMaterial(), special, made };
+  return { tones, outline: edgeInk(new THREE.LineBasicMaterial()), special, made };
 };
 
 export function paintTones({ tones, outline, made }: Tones, p: Palette) {

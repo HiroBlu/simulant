@@ -5,6 +5,7 @@ import { ArmDisplay, LOW_HEALTH } from "./armDisplay.ts";
 import { BulletView } from "./bulletView.ts";
 import { BombView } from "./bombView.ts";
 import { CombatView } from "./combatView.ts";
+import { edgesOn, setEdges } from "./edges.ts";
 import { Sound } from "./audio.ts";
 import { ABILITIES, ABILITY_IDS, WARD } from "./abilities/index.ts";
 import { Mixer } from "./sound/mixer.ts";
@@ -161,6 +162,10 @@ function start(map: GameMap, tools?: Tools) {
     view.fov = (2 * Math.atan(Math.tan((v * Math.PI) / 360) * (9 / 16)) * 180) / Math.PI;
     return `${v}°`;
   });
+
+  const edges = $<HTMLInputElement>("edges");
+  edges.checked = edgesOn();
+  edges.addEventListener("change", () => setEdges(edges.checked));
 
   // ---------- Key mapping ----------
   const settings = $<HTMLDialogElement>("settings");

@@ -18,6 +18,7 @@ import type { EnemyKind } from "./config.ts";
 import { FACTIONS, type Tone } from "./factions.ts";
 import { EnemyHealth } from "./enemyHealth.ts";
 import type { Palette } from "./palettes.ts";
+import { edgeInk } from "./edges.ts";
 import { lensMaterial } from "./lens.ts";
 import { partShape } from "./slab.ts";
 import { ShotView } from "./shotView.ts";
@@ -292,7 +293,7 @@ class Paint {
   moltCore = new THREE.MeshBasicMaterial();
   /** A light that has gone out. */
   off = new THREE.MeshBasicMaterial({ color: "#0C4A30" });
-  edge = new THREE.LineBasicMaterial();
+  edge = edgeInk(new THREE.LineBasicMaterial());
   /** Colours for the shards an enemy breaks into. */
   shards: THREE.Color[];
 
@@ -311,7 +312,7 @@ class Look {
   /** Crimson: enemy shots, warnings and the flash when you land a hit. */
   threat = new THREE.MeshBasicMaterial();
   hit = this.threat;
-  outline = new THREE.LineBasicMaterial();
+  outline = edgeInk(new THREE.LineBasicMaterial());
   shadow = new THREE.MeshBasicMaterial({ color: "#0a1110", transparent: true, opacity: 0.28, depthWrite: false });
   shadowShape = new THREE.CircleGeometry(1, 12).rotateX(-Math.PI / 2);
   core = new THREE.MeshBasicMaterial();

@@ -111,6 +111,7 @@ git push origin v0.1.0
 | `src/slab.ts`, `src/slabhit.mjs` | Builds the block shape most enemy parts use, and tests shots against it |
 | `src/armor.ts` | The armor plates of the robots, in shapes taken from their head and from your gun. A part with `"shape": "plate"` names one |
 | `src/lens.ts` | The dark blue sapphire over cameras and sensors |
+| `src/edges.ts` | The black lines along the edges of armor and guns, and whether the player wants them |
 | `src/shotView.ts` | Draws what enemies fire |
 | `src/tentacles.mjs` | The tentacles, copied from `/mnt/project-files/enemies/` |
 | `src/weapons.ts`, `src/arsenal.ts` | What a weapon is, and firing, reloading, aiming, grenades and rockets |
