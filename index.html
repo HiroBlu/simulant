@@ -29,6 +29,7 @@
 <main id="menu">
   <h1>SIMULANT</h1>
   <section id="result" hidden><h2 id="resultTitle"></h2><p id="resultStats"></p></section>
+  <section id="mapChoice" hidden><label for="map">Map</label><select id="map" aria-describedby="mapNote"></select><p id="mapNote"></p></section>
   <button id="play">Play</button>
   <p id="refused" hidden>The browser didn't capture the mouse. Wait a second and press Play again, or
     <button id="drag" class="link">play by dragging the mouse</button> and fire with <span id="dragFire">F</span>.</p>
@@ -79,7 +80,8 @@
       <select id="palette"></select>
   </section>
   <section role="tabpanel" id="panel-help" aria-labelledby="tab-help" hidden>
-      <p>Reach the spire and kill the server guardian. Shoot glowing cores. An enemy that loses its head rushes you, but takes more damage.</p>
+      <p id="mapAbout"></p>
+      <p>Shoot glowing cores. An enemy that loses its head rushes you, but takes more damage.</p>
       <dl id="keys"></dl>
   </section>
 </dialog>

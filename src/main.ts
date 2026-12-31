@@ -32,6 +32,9 @@ const store = {
 export interface Tools {
   loadout: Partial<Loadout>;
   watch(game: Game): void;
+  /** After each frame of play, and how fast time runs. */
+  update(game: Game): void;
+  readonly speed: number;
 }
 
 function start(map: GameMap, tools?: Tools) {
@@ -73,6 +76,18 @@ function start(map: GameMap, tools?: Tools) {
   };
 
   // ---------- Settings ----------
+  // With one map there is nothing to choose.
+  const mapSelect = $<HTMLSelectElement>("map");
+  mapSelect.append(...Object.entries(MAPS).map(([id, m]) => new Option(m.name, id)));
+  mapSelect.value = map.id ?? "";
+  $("mapChoice").hidden = Object.keys(MAPS).length < 2;
+  $("mapNote").textContent = $("mapAbout").textContent = map.about ?? "";
+  mapSelect.addEventListener("change", () => {
+    store.set("map", mapSelect.value);
+    // A test map in the address would win over this.
+    location.search = "";
+    location.reload();
+  });
   const paletteSelect = $<HTMLSelectElement>("palette");
   for (const [key, p] of Object.entries(PALETTES)) paletteSelect.add(new Option(p.label, key));
   const setPalette = (key: PaletteKey) => {
@@ -296,7 +311,7 @@ function start(map: GameMap, tools?: Tools) {
     started = true;
     endTimer = 1.6;
     message.left = 0;
-    if (mode === "mission") say("Reach the spire and kill the server guardian", 6);
+    if (map.goal && (mode === "mission" || map.test)) say(map.goal, 6);
   };
   const enter = () => {
     sound.start();
@@ -318,16 +333,18 @@ function start(map: GameMap, tools?: Tools) {
     input.playByDragging();
   });
   input.onLockRefused = () => { $("refused").hidden = false; };
+  /** Each map has its own best score. */
+  const bestKey = map.id === "spire" || !map.id ? "best" : `best.${map.id}`;
   const showMenu = () => {
     const over = game.over;
     play.textContent = over ? "Play again" : "Resume";
     $("restart").hidden = !!over;
     $("result").hidden = !over;
     if (!over) return;
-    $("resultTitle").textContent = "The Spire is yours";
+    $("resultTitle").textContent = map.won ?? "You made it";
     const accuracy = game.arms.fired ? Math.round((game.arms.landed / game.arms.fired) * 100) : 0;
-    const best = Math.max(Number(store.get("best")) || 0, game.score);
-    store.set("best", String(best));
+    const best = Math.max(Number(store.get(bestKey)) || 0, game.score);
+    store.set(bestKey, String(best));
     $("resultStats").textContent = `Score ${game.score.toLocaleString("en")} (best ${best.toLocaleString("en")}). `
       + `${game.kills} ${game.kills === 1 ? "kill" : "kills"}, ${accuracy}% accuracy, ${game.deaths} ${game.deaths === 1 ? "death" : "deaths"}, ${clock(game.time)}, on ${DIFFICULTY[game.difficulty].name.toLowerCase()}.`;
   };
@@ -462,7 +479,7 @@ function start(map: GameMap, tools?: Tools) {
       if (freeze > 0) freeze -= dt;
       else if (!game.over) {
         moving = dt;
-        pending += dt;
+        pending += dt * (tools?.speed ?? 1);
         while (pending >= LOOP.step) {
           previous = { ...game.player.pos };
           game.step(LOOP.step, input.read());
@@ -480,6 +497,7 @@ function start(map: GameMap, tools?: Tools) {
         endTimer -= dt;
         if (endTimer <= 0) input.release();
       }
+      tools?.update(game);
       if (!game.over) sound.update(game, input.yaw, moving);
       game.events.splice(0).forEach(react);
     }
@@ -542,11 +560,17 @@ function clock(seconds: number): string {
   return `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${(seconds % 60).toFixed(2).padStart(5, "0")}`;
 }
 
+/** The map picked in the menu, or the first one. */
+function savedMap(): GameMap {
+  const maps: Record<string, GameMap> = MAPS;
+  return maps[store.get("map") ?? ""] ?? Object.values(maps)[0];
+}
+
 try {
   if (import.meta.env.DEV) {
     const { tools, chosenMap } = await import("./dev.ts");
-    start(chosenMap(), tools);
-  } else start(MAPS.spire);
+    start(chosenMap() ?? savedMap(), tools);
+  } else start(savedMap());
 } catch (error) {
   console.error(error);
   $("menu").innerHTML = "<h1>SIMULANT</h1><p>The game could not start. It needs WebGL 2, so try a current browser with hardware acceleration turned on.</p>";

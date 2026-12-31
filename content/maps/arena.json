@@ -2,7 +2,9 @@
   "id": "arena",
   "order": 1,
   "test": true,
-  "name": "Enemy test arena",
+  "name": "Test arena",
+  "about": "A closed yard for trying things out: cover, high ground and walls to climb. Call enemies with the buttons at the bottom.",
+  "goal": "Call enemies with the buttons at the bottom",
   "spawn": { "x": 500, "y": 40, "z": 516, "yaw": 0 },
   "fall": { "below": 10, "damagePct": 20 },
   "checkpoints": [
@@ -16,7 +18,7 @@
   "grass": [],
   "climbDrones": [],
   "areas": [
-    { "id": "arena", "name": "test arena", "shuts": [], "opens": [], "bounds": { "id": "arena", "x0": 463, "x1": 537, "z0": 463, "z1": 537, "top": 40 }, "ground": [[490, 490], [500, 485], [510, 490]], "air": [[495, 45, 485], [505, 45, 485]], "perches": [], "hides": [[488, 40, 502], [512, 40, 502]], "climbs": [{ "x": 500, "z": 463, "nx": 0, "nz": 1, "w": 72, "y0": 40, "y1": 46 }, { "x": 500, "z": 537, "nx": 0, "nz": -1, "w": 72, "y0": 40, "y1": 46 }, { "x": 463, "z": 500, "nx": 1, "nz": 0, "w": 72, "y0": 40, "y1": 46 }, { "x": 537, "z": 500, "nx": -1, "nz": 0, "w": 72, "y0": 40, "y1": 46 }] }
+    { "id": "arena", "name": "test arena", "shuts": [], "opens": [], "bounds": { "id": "arena", "x0": 463, "x1": 537, "z0": 463, "z1": 537, "top": 40 }, "ground": [[490, 490], [500, 485], [510, 490]], "air": [[495, 45, 485], [505, 45, 485]], "perches": [[484, 43, 482], [516, 43.6, 482], [474, 44.4, 506], [526, 44, 506]], "hides": [[488, 40, 502], [512, 40, 502], [484, 40, 478.05], [516, 40, 478.05], [474, 40, 502.05], [526, 40, 502.05]], "climbs": [{ "x": 500, "z": 463, "nx": 0, "nz": 1, "w": 72, "y0": 40, "y1": 46 }, { "x": 500, "z": 537, "nx": 0, "nz": -1, "w": 72, "y0": 40, "y1": 46 }, { "x": 463, "z": 500, "nx": 1, "nz": 0, "w": 72, "y0": 40, "y1": 46 }, { "x": 537, "z": 500, "nx": -1, "nz": 0, "w": 72, "y0": 40, "y1": 46 }, { "x": 500, "z": 475, "nx": 0, "nz": 1, "w": 9, "y0": 40, "y1": 45.2 }, { "x": 500, "z": 473, "nx": 0, "nz": -1, "w": 9, "y0": 40, "y1": 45.2 }] }
   ],
   "blocks": [
     { "id": "floor", "x": 500, "y": 39, "z": 500, "w": 76, "h": 2, "d": 76, "role": "base", "solid": true },
@@ -26,6 +28,20 @@
     { "id": "wall", "x": 538, "y": 43, "z": 500, "w": 2, "h": 6, "d": 76, "role": "deep", "solid": true },
     { "id": "cover", "x": 488, "y": 41.2, "z": 504, "w": 4.5, "h": 2.4, "d": 1.2, "role": "mid", "solid": true },
     { "id": "cover", "x": 512, "y": 41.2, "z": 504, "w": 4.5, "h": 2.4, "d": 1.2, "role": "mid", "solid": true },
-    { "id": "trim", "x": 500, "y": 46.15, "z": 462, "w": 24, "h": 0.3, "d": 2.1, "role": "green", "solid": false }
+    { "id": "post", "x": 484, "y": 41.5, "z": 482, "w": 5, "h": 3, "d": 5, "role": "mid", "solid": true },
+    { "id": "trim", "x": 484, "y": 43.03, "z": 482, "w": 3.5, "h": 0.06, "d": 0.12, "role": "green", "solid": false },
+    { "id": "post", "x": 516, "y": 41.8, "z": 482, "w": 5, "h": 3.6, "d": 5, "role": "mid", "solid": true },
+    { "id": "trim", "x": 516, "y": 43.63, "z": 482, "w": 3.5, "h": 0.06, "d": 0.12, "role": "green", "solid": false },
+    { "id": "post", "x": 474, "y": 42.2, "z": 506, "w": 5, "h": 4.4, "d": 5, "role": "mid", "solid": true },
+    { "id": "trim", "x": 474, "y": 44.43, "z": 506, "w": 3.5, "h": 0.06, "d": 0.12, "role": "green", "solid": false },
+    { "id": "post", "x": 526, "y": 42, "z": 506, "w": 5, "h": 4, "d": 5, "role": "mid", "solid": true },
+    { "id": "trim", "x": 526, "y": 44.03, "z": 506, "w": 3.5, "h": 0.06, "d": 0.12, "role": "green", "solid": false },
+    { "id": "climbing wall", "x": 500, "y": 42.6, "z": 474, "w": 10, "h": 5.2, "d": 2, "role": "deep", "solid": true },
+    { "id": "cover", "x": 469, "y": 40.65, "z": 490, "w": 1.2, "h": 1.3, "d": 5, "role": "mid", "solid": true },
+    { "id": "cover", "x": 531, "y": 40.65, "z": 490, "w": 1.2, "h": 1.3, "d": 5, "role": "mid", "solid": true },
+    { "id": "10 m", "x": 500, "y": 40.02, "z": 506, "w": 6, "h": 0.04, "d": 0.1, "role": "green", "solid": false },
+    { "id": "20 m", "x": 500, "y": 40.02, "z": 496, "w": 9, "h": 0.04, "d": 0.1, "role": "green", "solid": false },
+    { "id": "30 m", "x": 500, "y": 40.02, "z": 486, "w": 9, "h": 0.04, "d": 0.1, "role": "green", "solid": false },
+    { "id": "40 m", "x": 500, "y": 40.02, "z": 476, "w": 9, "h": 0.04, "d": 0.1, "role": "green", "solid": false }
   ]
 }
