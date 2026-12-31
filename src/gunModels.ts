@@ -24,7 +24,7 @@ export interface Gun {
   /** Height of the line of sight, and how far from your eye the gun is held when aiming. */
   sight: number;
   near: number;
-  /** The ammo counter: the middle of its face and its width. `face` is false when nothing dark is behind the number. */
+  /** The ammo counter: the middle of its face and its width. `face` puts a dark face behind the number. Decided by Blu: guns have none. */
   counter: { at: P3; width: number; face?: boolean };
   /**
    * Where the reserve lies on the left side: the middle of the picture on the surface, and its width in metres.

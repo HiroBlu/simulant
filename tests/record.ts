@@ -13,11 +13,11 @@ const SETUPS: Setup[] = [
   { name: "yard", area: "yard", difficulty: "hard", loadout: guns("joyeuse", "durendal", "almace"), seed: 11, seconds: 60 },
   { name: "grove", area: "grove", difficulty: "medium", loadout: guns("tilida", "hauteclere", "balmung"), seed: 12, seconds: 60 },
   { name: "columnHall", area: "columnHall", difficulty: "hard", loadout: guns("colada", "durendal", "hrunting"), seed: 13, seconds: 60 },
-  { name: "court", area: "court", difficulty: "easy", loadout: guns("curtana", "hauteclere", "almace"), seed: 14, seconds: 60 },
+  { name: "court", area: "court", difficulty: "easy", loadout: guns("joyeuse", "curtana", "almace"), seed: 14, seconds: 60 },
   { name: "vault", area: "vault", difficulty: "hard", loadout: guns("joyeuse", "hauteclere", "hrunting"), seed: 15, seconds: 60 },
   { name: "hanging", area: "hanging", difficulty: "medium", loadout: guns("tilida", "durendal", "balmung"), seed: 16, seconds: 60, immortal: true },
   { name: "shieldHall", area: "shieldHall", difficulty: "hard", loadout: guns("colada", "hauteclere", "almace"), seed: 17, seconds: 90, immortal: true },
-  { name: "crown", area: "crown", difficulty: "easy", loadout: guns("curtana", "durendal", "balmung"), seed: 18, seconds: 240, immortal: true },
+  { name: "crown", area: "crown", difficulty: "easy", loadout: guns("tilida", "durendal", "balmung"), seed: 18, seconds: 240, immortal: true },
   // Nobody shoots back, so the player dies and gets up again.
   { name: "beaten", area: "court", difficulty: "hard", loadout: guns("joyeuse", "durendal", "almace"), seed: 21, seconds: 60 },
   { name: "ballistic", area: "yard", difficulty: "medium", loadout: guns("ascalon", "gaebolg", "tonbokiri"), seed: 22, seconds: 60, immortal: true },

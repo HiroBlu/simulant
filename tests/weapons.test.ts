@@ -201,7 +201,7 @@ test("two full energy shots break a shield of any strength, and heavy weapons do
   for (const id of WEAPON_IDS) {
     const { slot } = weapon(id), plain = first(id, 0, false), near = (a: number, b: number) => assert.ok(Math.abs(a / b - 1) < 0.01, `${id} ${a} ${b}`);
     // Seven of nine pellets are a full blast.
-    for (const hp of [200, 500]) near(first(id, hp, false), slot === "secondary" ? hp / (weapon(id).pellets > 1 ? 7 : 1) : plain);
+    for (const hp of [200, 500]) near(first(id, hp, false), slot === "secondary" ? hp / ((weapon(id).shieldShots ?? 1) * (weapon(id).pellets > 1 ? 7 : 1)) : plain);
     near(first(id, 0, true), plain * (slot === "heavy" ? BONUS.heavyOnBoss : 1));
   }
 });

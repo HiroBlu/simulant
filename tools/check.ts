@@ -124,6 +124,7 @@ function weapon(r: Report, w: any) {
   r.one("fire.mode", w.fire?.mode, FIRE_MODES, "a way of firing");
   r.one("fire.shot", w.fire?.shot, SHOTS, "something a gun can fire");
   if (w.fire?.mode === "charge") r.number("stats.charge", s.charge, 0.02, 5, "seconds");
+  if (s.shieldShots !== undefined) r.number("stats.shieldShots", s.shieldShots, 1, 100, "bullets");
   if (w.fire?.mode === "spin") { r.number("stats.spin.time", s.spin?.time, 0.05, 5, "seconds"); r.number("stats.spin.slow", s.spin?.slow, 1, 20, "times"); }
   if (w.fire?.shot === "bullet") { r.number("stats.bullet.speed", s.bullet?.speed, 20, 2000, "metres a second"); r.number("stats.bullet.gravity", s.bullet?.gravity, 0, 100); }
   if (w.fire?.shot === "shell") for (const k of ["speed", "radius", "fuse"]) r.number(`stats.shell.${k}`, s.shell?.[k], 0.05);

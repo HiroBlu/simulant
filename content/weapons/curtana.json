@@ -3,7 +3,7 @@
   "order": 3,
   "name": "CURTANA",
   "type": "SMG",
-  "slot": "primary",
+  "slot": "secondary",
   "blurb": "Fastest gun here. Get close.",
   "fire": { "mode": "repeat", "shot": "ray" },
   "stats": {
@@ -13,7 +13,7 @@
     "burstGap": 0,
     "interval": 0.067,
     "magazine": 36,
-    "reserve": 180,
+    "reserve": 108,
     "reload": 1.35,
     "steps": [["magOut", 0.24], ["magIn", 0.76], ["rack", 1.04]],
     "range": [13, 30],
@@ -25,7 +25,8 @@
     "shove": 0.35,
     "zoom": 1.2,
     "aimTime": 0.13,
-    "draw": 0.2
+    "draw": 0.2,
+    "shieldShots": 10
   },
   "sounds": { "fire": "curtana", "reload": "curtana" },
   "look": { "armForward": true },

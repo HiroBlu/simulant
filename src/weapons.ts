@@ -70,6 +70,8 @@ export interface Weapon {
   charge?: number;
   /** Goes through every enemy in line. Only walls and shields stop it. */
   pierce?: boolean;
+  /** How many bullets do as much to a shield as one full shot of an energy (secondary) weapon. Left out, each does. */
+  shieldShots?: number;
   /** Fires a bullet that needs time to arrive and falls on the way. */
   bullet?: { speed: number; gravity: number };
   /** Barrels that need `time` seconds to get up to speed. At first the gaps between shots are `slow` times as long. */
@@ -118,9 +120,9 @@ export const BONUS = { heavyOnBoss: 1.6 };
 const FULL_BLAST = 7 / 9;
 /**
  * The damage of one bullet or pellet. Decided by Blu: a shield breaks after a set number of shots from an energy
- * (secondary) weapon, whatever its strength. `shield` is the shield it hits, if any.
+ * (secondary) weapon, whatever its strength. A light, fast one needs `shieldShots` bullets for each of those. `shield` is the shield it hits, if any.
  */
 export function damageOn(w: Weapon, shield: { hp: number; shots: number } | null, boss: boolean) {
-  if (w.slot === "secondary" && shield) return ((shield.hp / shield.shots) * 1.001) / (w.pellets > 1 ? w.pellets * FULL_BLAST : 1);
+  if (w.slot === "secondary" && shield) return ((shield.hp / shield.shots) * 1.001) / ((w.shieldShots ?? 1) * (w.pellets > 1 ? w.pellets * FULL_BLAST : 1));
   return w.damage * (w.slot === "heavy" && boss ? BONUS.heavyOnBoss : 1);
 }

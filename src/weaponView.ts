@@ -78,7 +78,7 @@ export function buildGun(id: WeaponId, look: Tones): BuiltGun {
     joint.add(parts[p]);
   }
   root.add(parts.body, parts.rotor, ...Object.values(joints), old, side, ...lights);
-  if (def.counter.face !== false) root.add(buildFace(def.counter, look.tones.ink));
+  if (def.counter.face) root.add(buildFace(def.counter, look.tones.ink));
   return { root, joints, parts, old, side, lights };
 }
 
