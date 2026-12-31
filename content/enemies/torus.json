@@ -22,6 +22,7 @@
   "muzzleBones": ["podUp.R", "podUp.L"],
   "appears": { "where": "ground", "time": 3.2 },
   "voice": {
+    "loop": { "sound": "gravityLoop", "gain": 1.6 },
     "aim": { "sound": "bossAim", "gain": 2, "fill": true },
     "shot": { "sound": "bossShot", "gain": 1.8 },
     "lobAim": { "sound": "bossAim", "gain": 1.6, "fill": true },
@@ -31,7 +32,8 @@
     "fuse": { "sound": "bossStunned", "gain": 1.6 },
     "writhe": { "sound": "tentacles", "gain": 1.6, "rate": 0.7 },
     "death": { "sound": "bossDeath", "gain": 2 },
-    "breaks": { "sound": "breakApart", "gain": 1.4, "rate": 0.8 }
+    "breaks": { "sound": "breakApart", "gain": 1.4, "rate": 0.8 },
+    "spray": { "sound": "bossSpray", "gain": 1.6 }
   },
   "behaviours": {
     "stand": { "spray": { "spacing": 0.12, "duration": 5, "rest": 3, "speed": 16, "damage": 5 } },

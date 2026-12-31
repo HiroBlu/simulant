@@ -90,58 +90,56 @@
       ]
     },
     "bossAim": {
-      "about": "The Sentry charges: a choir of metal swells",
+      "about": "The Sentry charges: its gravity modules pull the air together",
       "takes": 3,
       "seed": 184,
       "level": -18,
       "squash": 0.25,
       "layers": [
-        { "modes": [[97.1562, 1, 0.07], [196.256, 0.58823, 0.06], [268.151, 0.41667, 0.05], [395.426, 0.32258, 0.04], [524.644, 0.26316, 0.03]], "gain": 1, "at": 0, "a": 0.6, "h": 0.015, "d": 0.05, "wide": true, "am": [6.3, 0.35], "drive": 1.6, "filter": ["low", 4200] },
-        { "modes": [[137.379, 1, 0.07], [277.505, 0.58823, 0.06], [379.166, 0.41667, 0.05], [559.132, 0.32258, 0.04], [741.846, 0.26316, 0.03]], "gain": 0.75, "at": 0, "a": 0.6, "h": 0.015, "d": 0.05, "wide": true, "am": [6.3, 0.35], "drive": 1.6, "filter": ["low", 4200] },
-        { "wave": "reese", "morph": ["wobble", 0.5, 0.4, 2.3, 0], "pitch": 48.6256, "unison": 4, "spread": 34, "gain": 0.7, "at": 0, "a": 0.6, "h": 0.1, "d": 0.04, "wide": true, "rough": [46, 0.6], "drive": 2, "filter": ["low", 1500, 0.9], "vary": { "pitch": 0.005 } },
-        { "noise": "pink", "gain": 0.4, "a": 0.68, "d": 0.04, "wide": true, "rough": [34, 0.7], "filter": ["band", ["glide", 500, 2200, 0.7], 0.8] }
+        { "name": "Charge", "wave": "sync", "morph": ["line", 0.1, 0.6, 0.7], "pitch": ["glide", 62, 186, 0.7], "unison": 4, "spread": 28, "gain": 1, "a": 0.5, "h": 0.19, "d": 0.03, "wide": true, "drive": 1.8, "am": [["line", 6, 28, 0.7], 0.5], "filter": ["low", ["glide", 500, 3000, 0.7], 0.9], "vary": { "pitch": 0.02 } },
+        { "name": "Gravity", "wave": "reese", "morph": ["wobble", 0.5, 0.4, 2.3, 0], "pitch": ["glide", 73, 49, 0.7], "unison": 4, "spread": 34, "gain": 0.8, "a": 0.45, "h": 0.24, "d": 0.04, "wide": true, "drive": 2, "filter": ["low", 1300, 0.9] },
+        { "name": "Air", "noise": "pink", "gain": 0.45, "a": 0.6, "h": 0.08, "d": 0.03, "wide": true, "rough": [34, 0.7], "filter": ["band", ["glide", 500, 2600, 0.7], 0.8] }
       ]
     },
     "bossShot": {
-      "about": "The Sentry fires: a great bell struck and torn",
+      "about": "The Sentry fires: a wide bolt under great pressure",
       "takes": 5,
       "seed": 185,
       "level": -14,
       "drive": 1.6,
       "squash": 0.35,
-      "slaps": [[0.13, 0.22, 1500]],
+      "slaps": [[0.13, 0.2, 1500]],
       "layers": [
-        { "modes": [[144.7, 1, 0.182], [292.293, 0.58823, 0.156], [399.371, 0.41667, 0.13], [588.927, 0.32258, 0.104], [781.378, 0.26316, 0.078]], "gain": 1, "at": 0, "a": 0.004, "h": 0.039, "d": 0.13, "wide": true, "am": [6.3, 0.35], "drive": 1.6, "filter": ["low", 4200], "vary": { "pitch": 0.02 } },
-        { "modes": [[204.605, 1, 0.182], [413.303, 0.58823, 0.156], [564.71, 0.41667, 0.13], [832.743, 0.32258, 0.104], [1104.87, 0.26316, 0.078]], "gain": 0.75, "at": 0, "a": 0.004, "h": 0.039, "d": 0.13, "wide": true, "am": [6.3, 0.35], "drive": 1.6, "filter": ["low", 4200], "vary": { "pitch": 0.02 } },
-        { "wave": "vox", "morph": ["line", 0.2, 0.8, 0.07], "pitch": ["glide", 144.05, 201.526, 0.07], "unison": 3, "spread": 34, "gain": 1, "at": 0, "a": 0.0245, "h": 0.028, "d": 0.08, "wide": true, "drive": 2.4, "rough": [76, 0.6], "filter": ["low", 6000], "comb": { "hz": 300.939, "feedback": 0.74, "damp": 0.3 }, "vary": { "pitch": 0.03 } },
-        { "wave": "fold", "morph": 0.25, "pitch": ["glide", 289.541, 405.066, 0.07], "fm": { "ratio": 1.73, "depth": ["line", 1, 4.5, 0.07] }, "gain": 0.6, "at": 0, "a": 0.035, "h": 0.021, "d": 0.056, "wide": true, "rough": [121.6, 0.8], "filter": ["band", 940.8, 0.6], "vary": { "pitch": 0.03 } },
-        { "noise": "white", "gain": 0.8, "at": 0, "a": 0.056, "h": 0.007, "d": 0.064, "wide": true, "drive": 2, "rough": [76, 0.8], "filter": ["band", ["glide", 646.8, 1764, 0.07], 0.9] }
+        { "name": "Snap", "noise": "white", "gain": 1, "at": 0, "a": 0.0004, "d": 0.009, "wide": true, "drive": 2, "filter": ["band", 2800, 0.6], "vary": { "pitch": 0.08 } },
+        { "name": "Discharge", "wave": "sync", "morph": ["drop", 0.6, 0.12, 0.045], "pitch": ["drop", 1250, 170, 0.045], "unison": 3, "spread": 18, "gain": 1, "a": 0.0008, "h": 0.0225, "d": 0.075, "wide": true, "drive": 1.6, "filter": ["low", 5000], "vary": { "pitch": 0.04 } },
+        { "name": "Weight", "noise": "pink", "gain": 1, "a": 0.001, "d": 0.07, "wide": true, "drive": 2.4, "rough": [90, 0.5], "filter": ["band", 290, 0.8], "vary": { "pitch": 0.08 } },
+        { "name": "Tear", "wave": "reese", "noise": "white", "morph": 0.5, "pitch": 110, "unison": 4, "spread": 44, "gain": 0.8, "a": 0.002, "h": 0.04, "d": 0.09, "wide": true, "drive": 2.4, "rough": [76, 0.6], "filter": ["low", ["drop", 4600, 600, 0.07], 0.8], "vary": { "pitch": 0.04 } },
+        { "name": "Sizzle", "noise": "white", "gain": 0.5, "a": 0.002, "h": 0.048, "d": 0.1, "wide": true, "drive": 2, "rough": [170, 0.95], "filter": ["band", ["drop", 4200, 1300, 0.12], 0.7], "vary": { "pitch": 0.08 } }
       ]
     },
     "bossMortar": {
-      "about": "The Sentry launches a shell from a blade",
+      "about": "The Sentry launches a shell from a blade: gravity throws it upward",
       "takes": 5,
       "seed": 186,
       "level": -16,
       "drive": 1.4,
       "squash": 0.3,
       "layers": [
-        { "modes": [[111.157, 1, 0.14], [224.537, 0.58823, 0.12], [306.793, 0.41667, 0.1], [452.409, 0.32258, 0.08], [600.248, 0.26316, 0.06]], "gain": 0.8, "at": 0, "a": 0.004, "h": 0.03, "d": 0.1, "wide": true, "am": [6.3, 0.35], "drive": 1.6, "filter": ["low", 4200], "vary": { "pitch": 0.01 } },
-        { "modes": [[157.176, 1, 0.14], [317.495, 0.58823, 0.12], [433.806, 0.41667, 0.1], [639.706, 0.32258, 0.08], [848.75, 0.26316, 0.06]], "gain": 0.6, "at": 0, "a": 0.004, "h": 0.03, "d": 0.1, "wide": true, "am": [6.3, 0.35], "drive": 1.6, "filter": ["low", 4200], "vary": { "pitch": 0.01 } },
-        { "wave": "vox", "morph": ["line", 0.2, 0.8, 0.12], "pitch": ["glide", 95.1698, 200.574, 0.12], "unison": 3, "spread": 34, "gain": 1, "at": 0, "a": 0.042, "h": 0.048, "d": 0.06, "wide": true, "drive": 2.4, "rough": [44, 0.6], "filter": ["low", 6000], "comb": { "hz": 166.346, "feedback": 0.74, "damp": 0.3 }, "vary": { "pitch": 0.04 } },
-        { "wave": "fold", "morph": 0.25, "pitch": ["glide", 191.291, 403.154, 0.12], "fm": { "ratio": 1.73, "depth": ["line", 1, 4.5, 0.12] }, "gain": 0.6, "at": 0, "a": 0.06, "h": 0.036, "d": 0.042, "wide": true, "rough": [70.4, 0.8], "filter": ["band", 528, 0.6], "vary": { "pitch": 0.04 } },
-        { "noise": "white", "gain": 0.5, "at": 0, "a": 0.096, "h": 0.012, "d": 0.048, "wide": true, "drive": 2, "rough": [44, 0.8], "filter": ["band", ["glide", 363, 990, 0.12], 0.9] },
-        { "noise": "pink", "gain": 0.6, "at": 0.06, "a": 0.09, "h": 0.024, "d": 0.066, "wide": true, "filter": ["band", ["glide", 500, 1100, 0.3], 0.7] }
+        { "name": "Snap", "noise": "white", "gain": 0.6, "at": 0, "a": 0.0004, "d": 0.008, "wide": true, "drive": 2, "filter": ["band", 1900, 0.6], "vary": { "pitch": 0.08 } },
+        { "name": "Weight", "noise": "pink", "gain": 1, "a": 0.001, "d": 0.06, "wide": true, "drive": 2.4, "rough": [90, 0.5], "filter": ["band", 320, 0.8], "vary": { "pitch": 0.08 } },
+        { "name": "Plate", "modes": [[260, 1, 0.08], [421.2, 0.7, 0.064], [626.6, 0.5, 0.0496], [876.2, 0.35, 0.0384], [1196, 0.25, 0.0288]], "gain": 0.4, "at": 0, "a": 0.0004, "h": 0.04, "d": 0.048, "wide": true, "drive": 1.3, "filter": ["high", 380], "vary": { "pitch": 0.05 } },
+        { "name": "Thrown", "wave": "sync", "morph": 0.3, "pitch": ["glide", 110, 440, 0.3], "unison": 4, "spread": 30, "gain": 0.8, "at": 0.01, "a": 0.02, "h": 0.17, "d": 0.07, "wide": true, "drive": 1.7, "am": [24, 0.6], "filter": ["low", 2800], "vary": { "pitch": 0.04 } },
+        { "name": "Air", "noise": "white", "gain": 0.5, "at": 0.02, "a": 0.06, "h": 0.05, "d": 0.08, "wide": true, "filter": ["band", ["glide", 700, 2100, 0.25], 0.7] }
       ]
     },
     "bossBeamLoop": {
-      "about": "Sweeping beam (repeats)",
+      "about": "The Sentry gathers its stun wave: everything is drawn inward (repeats)",
       "seed": 187,
       "level": -18,
       "loop": 2.4,
       "layers": [
-        { "wave": "reese", "noise": "white", "morph": ["wobble", 0.5, 0.45, 0.83333, 0], "pitch": 55, "unison": 4, "spread": 36, "gain": 1, "d": 1, "wide": true, "drive": 2.5, "rough": [50, 0.5], "filter": ["low", ["wobble", 1500, 400, 0.41667, 0], 0.8] },
-        { "noise": "pink", "gain": 0.6, "d": 1, "wide": true, "rough": [28, 0.6], "filter": ["low", 160] }
+        { "name": "Gravity", "wave": "reese", "morph": ["wobble", 0.5, 0.45, 0.83333, 0], "pitch": 55, "unison": 4, "spread": 36, "gain": 1, "d": 1, "wide": true, "drive": 2, "am": [10, 0.55], "filter": ["low", ["wobble", 1100, 300, 0.41667, 0], 0.8] },
+        { "name": "Pull", "noise": "pink", "gain": 0.7, "d": 1, "wide": true, "am": [10, 0.8], "filter": ["band", 900, 0.6] }
       ]
     },
     "bossStunned": {
@@ -184,6 +182,63 @@
         { "noise": "pink", "gain": 0.9, "at": 1.92, "a": 0.05, "h": 0.3, "d": 0.7, "wide": true, "drive": 3, "rough": [16, 0.75], "filter": ["low", ["drop", 900, 110, 0.7]] },
         { "noise": "dust", "gain": 0.35, "at": 2, "a": 0.2, "d": 0.9, "wide": true, "rough": [30, 0.8], "filter": ["band", 1700, 0.7] },
         { "modes": [[73.4, 1, 6], [73.6936, 0.8, 6], [147.02, 0.45, 6], [147.607, 0.3, 6], [219.466, 0.16, 6], [295.068, 0.1, 6]], "gain": 0.35, "at": 2, "a": 0.5, "h": 0.6, "d": 1.4, "wide": true, "am": [3.1, 0.18], "filter": ["low", 900] }
+      ]
+    },
+    "bossSpray": {
+      "about": "The Sentry fires blind: one of a long stream of bolts",
+      "takes": 8,
+      "seed": 411,
+      "level": -18,
+      "channel": "rest",
+      "drive": 1.4,
+      "squash": 0.2,
+      "layers": [
+        { "name": "Snap", "noise": "white", "gain": 0.7, "at": 0, "a": 0.0004, "d": 0.005, "wide": true, "drive": 2, "filter": ["band", 3200, 0.6], "vary": { "pitch": 0.08 } },
+        { "name": "Discharge", "wave": "sync", "morph": ["drop", 0.6, 0.12, 0.02], "pitch": ["drop", 1450, 300, 0.02], "unison": 3, "spread": 18, "gain": 1, "a": 0.0008, "h": 0.01, "d": 0.032, "wide": true, "drive": 1.6, "filter": ["low", 5500], "vary": { "pitch": 0.04 } },
+        { "name": "Weight", "noise": "pink", "gain": 0.8, "a": 0.001, "d": 0.026, "wide": true, "drive": 2.4, "rough": [90, 0.5], "filter": ["band", 420, 0.8], "vary": { "pitch": 0.08 } },
+        { "name": "Sizzle", "noise": "white", "gain": 0.35, "a": 0.002, "h": 0.012, "d": 0.025, "wide": true, "drive": 2, "rough": [170, 0.95], "filter": ["band", ["drop", 3800, 1400, 0.03], 0.7], "vary": { "pitch": 0.08 } }
+      ]
+    },
+    "pulseCharge": {
+      "about": "The Sentry draws power for a stun wave: get away before it peaks (1.1 s)",
+      "takes": 2,
+      "seed": 412,
+      "level": -15,
+      "channel": "rest",
+      "squash": 0.25,
+      "layers": [
+        { "name": "Climb", "wave": "sync", "morph": ["line", 0.1, 0.75, 1.1], "pitch": ["glide", 82, 494, 1.1], "unison": 4, "spread": 26, "gain": 1, "a": 0.7, "h": 0.38, "d": 0.015, "wide": true, "drive": 1.7, "am": [["line", 5, 36, 1.1], 0.65], "filter": ["low", ["glide", 500, 5200, 1.1], 0.9] },
+        { "name": "Broken signal", "wave": "bit", "morph": 0.8, "pitch": ["glide", 147, 587, 1.1], "gain": 0.35, "a": 0.8, "h": 0.28, "d": 0.015, "wide": true, "am": [["line", 7, 40, 1.1], 1], "filter": ["band", 1500, 0.6] },
+        { "name": "Air", "noise": "white", "gain": 0.5, "a": 1, "h": 0.08, "d": 0.015, "wide": true, "rough": [50, 0.6], "filter": ["band", ["glide", 400, 3400, 1.1], 0.8] }
+      ]
+    },
+    "stunPulse": {
+      "about": "The Sentry's stun wave rolls over everything around it",
+      "takes": 3,
+      "seed": 413,
+      "level": -11,
+      "channel": "rest",
+      "drive": 1.5,
+      "squash": 0.4,
+      "slaps": [[0.14, 0.24, 1200], [0.31, 0.15, 800]],
+      "layers": [
+        { "name": "Snap", "noise": "white", "gain": 1, "at": 0, "a": 0.0004, "d": 0.014, "wide": true, "drive": 2, "filter": ["band", 2400, 0.6], "vary": { "pitch": 0.08 } },
+        { "name": "Weight", "noise": "pink", "gain": 1, "a": 0.001, "d": 0.12, "wide": true, "drive": 2.4, "rough": [90, 0.5], "filter": ["band", 240, 0.8], "vary": { "pitch": 0.08 } },
+        { "name": "Wave", "wave": "sync", "morph": ["line", 0.8, 0.1, 0.5], "pitch": ["drop", 880, 82, 0.13], "unison": 5, "spread": 46, "gain": 1, "a": 0.002, "h": 0.24, "d": 0.16, "wide": true, "drive": 2, "am": [["glide", 34, 12, 0.6], 0.6], "filter": ["low", ["glide", 6500, 500, 0.6], 0.8] },
+        { "name": "Front", "noise": "white", "gain": 0.9, "a": 0.004, "h": 0.08, "d": 0.16, "wide": true, "drive": 2, "rough": [60, 0.6], "filter": ["low", ["drop", 6000, 500, 0.16], 0.7] },
+        { "name": "Broken signal", "wave": "bit", "morph": 0.85, "pitch": 294, "gain": 0.35, "at": 0.08, "a": 0.003, "h": 0.3, "d": 0.08, "wide": true, "am": [23, 1], "filter": ["band", 1100, 0.6] }
+      ]
+    },
+    "gravityLoop": {
+      "about": "The Sentry floats on its gravity modules: a deep, slow hum (repeats)",
+      "seed": 414,
+      "level": -29,
+      "channel": "rest",
+      "loop": 4,
+      "layers": [
+        { "name": "Modules", "wave": "reese", "morph": ["wobble", 0.5, 0.35, 0.5, 0], "pitch": 65.4, "unison": 4, "spread": 20, "gain": 1, "d": 1, "wide": true, "drive": 1.5, "am": [2.5, 0.35], "filter": ["low", ["wobble", 620, 180, 0.25, 0], 0.8] },
+        { "name": "Field", "wave": "bell", "morph": 0.15, "pitch": ["wobble", 392, 5, 0.5, 0], "unison": 3, "spread": 16, "gain": 0.22, "d": 1, "wide": true, "am": [2.5, 0.5], "filter": ["low", 1800] },
+        { "name": "Air", "noise": "pink", "gain": 0.35, "d": 1, "wide": true, "am": [2.5, 0.5], "filter": ["band", 700, 0.6] }
       ]
     }
   }

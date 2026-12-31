@@ -505,7 +505,8 @@ export class Sound {
       case "launch": {
         if (e.weapon === "seeker") say("seekerShot", { gain: 1.6 });
         else if (e.weapon === "needles") say("needleShot", { gain: 1.4 });
-        else cue("shot");
+        // Shots without a burst, one after another, are lighter.
+        else cue(voice.spray && !e.heavy ? "spray" : "shot");
         break;
       }
       case "lob": cue("lob"); break;
@@ -547,8 +548,8 @@ export class Sound {
         // A robot that seizes up doesn't finish its warning.
         if (kind && voice.blowAim) mixer.cut((id) => id === voice.blowAim!.sound);
         cue("stunned"); break;
-      case "pulseAim": say("bossAim", { gain: 2, rate: 0.8, last: e.time }); break;
-      case "pulse": say("explosion", { gain: 2, rate: 0.7 }); break;
+      case "pulseAim": say("pulseCharge", { gain: 2, last: e.time }); break;
+      case "pulse": say("stunPulse", { gain: 2 }); break;
       case "stunBurst": say("stunBurst", { gain: 1.5 }); break;
 
       // The mission

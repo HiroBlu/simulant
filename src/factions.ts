@@ -13,7 +13,7 @@ export interface Cue {
   /** Only heard from this close, in metres. */
   near?: number;
 }
-export type Moment = "loop" | "step" | "awake" | "aim" | "shot" | "lobAim" | "lob" | "blowAim" | "blow" | "blowHit" | "smash" | "leap" | "land" | "charge" | "dodge" | "molt" | "writhe" | "hexUp" | "stunned" | "fuse" | "death" | "breaks";
+export type Moment = "loop" | "step" | "awake" | "aim" | "shot" | "spray" | "lobAim" | "lob" | "blowAim" | "blow" | "blowHit" | "smash" | "leap" | "land" | "charge" | "dodge" | "molt" | "writhe" | "hexUp" | "stunned" | "fuse" | "death" | "breaks";
 /** What is heard at each moment. Null keeps a member quiet where its faction has a sound. */
 export type Voice = { [M in Moment]?: Cue | null } & {
   /** Makes no sound until it attacks, so you notice it too late. */
