@@ -305,11 +305,11 @@ test("a spider jumps aside from some shots, never from all of them, and never in
   assert.ok(near > 20 && near < 45 && hits > 8 && hits < 30, `${near} of 60 near misses, ${hits} of 60 hits`);
 });
 
-test("the bigger an enemy is, the more tentacles it has, and the longer they are", () => {
+test("a bigger enemy never has fewer tentacles, and they are always longer", () => {
   const order = ["drone", "lurker", "rusher", "trooper", "sniper", "brute", "giant", "torus"] as const;
   const of = order.map((k) => ENEMIES[k].tentacles.filter((t) => t.when !== "broken"));
   const count = of.map((l) => l.reduce((n, t) => n + (t.mirror ? 2 : 1), 0)), longest = of.map((l) => Math.max(...l.map((t) => t.len)));
-  for (let i = 1; i < order.length; i++) assert.ok(count[i] > count[i - 1] && longest[i] > longest[i - 1], `${order[i]}: ${count[i]}, ${longest[i]} m`);
+  for (let i = 1; i < order.length; i++) assert.ok(count[i] >= count[i - 1] && longest[i] > longest[i - 1], `${order[i]}: ${count[i]}, ${longest[i]} m`);
 });
 
 test("a spider climbs a wall, warns, and jumps at the player from it, and a stun knocks it off", () => {

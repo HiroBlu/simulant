@@ -41,7 +41,7 @@ git tag v0.1.0
 git push origin v0.1.0
 ```
 
-`.github/workflows/publish.yml` then runs the tests, puts the build on GitHub Pages and keeps the file as a release. Pages has to be available for the repository.
+`.github/workflows/publish.yml` then runs the tests, puts the build on GitHub Pages and keeps the file as a release. The game is then at https://hiroblu.github.io/simulant/.
 
 ## Files
 
