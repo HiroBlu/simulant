@@ -29,7 +29,7 @@
     "draw": 0.32,
     "bullet": { "speed": 330, "gravity": 9 }
   },
-  "sounds": { "fire": "triaina", "reload": "colada" },
+  "sounds": { "fire": "triaina", "reload": "colada", "handling": 1.08 },
   "muzzle": [0, -0.002, -0.6],
   "vent": [0.03, -0.012, -0.1],
   "sight": 0.128,

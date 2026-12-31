@@ -30,7 +30,7 @@
     "bullet": { "speed": 430, "gravity": 9 }
   },
   "scope": { "shape": "rect", "width": 46, "height": 44, "opacity": 0.6 },
-  "sounds": { "fire": "failnot", "reload": "joyeuse" },
+  "sounds": { "fire": "failnot", "reload": "joyeuse", "handling": 0.84 },
   "look": { "casing": "rifle" },
   "muzzle": [0, 0.008, -0.85],
   "vent": [0.03, 0.014, -0.14],

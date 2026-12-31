@@ -16,7 +16,7 @@
         { "wave": "glass", "morph": ["drop", 0.55, 0.1, 0.028], "pitch": ["drop", 2532.53, 654.141, 0.028], "unison": 3, "spread": 16, "gain": 0.7, "a": 0.0008, "h": 0.028, "d": 0.042, "wide": true, "drive": 1.3, "filter": ["low", 9500], "vary": { "pitch": 0.03 } },
         { "modes": [[974.505, 1, 0.0672], [2282.24, 0.625, 0.0574], [4143.95, 0.45455, 0.0476], [6451.54, 0.35714, 0.0378]], "gain": 0.28, "a": 0.0008, "h": 0.056, "d": 0.0504, "wide": true, "filter": ["high", 700], "vary": { "pitch": 0.03 } },
         { "pulse": 0.00167, "gain": 0.8, "a": 0.0015, "d": 0.0306, "drive": 2, "filter": ["low", 900] },
-        { "pulse": 0.00225, "wave": "fold", "morph": 0.03, "gain": 0.9, "at": 0, "a": 0.0006, "d": 0.0442, "pitch": ["drop", 166.288, 97.8164, 0.007], "drive": 1.6, "filter": ["low", 684.714], "vary": { "pitch": 0.045 } },
+        { "name": "Weight", "noise": "pink", "gain": 1.35, "a": 0.001, "d": 0.0265, "wide": true, "drive": 2.4, "rough": [70, 0.55], "filter": ["low", ["drop", 1496.6, 332.6, 0.0177], 0.8], "vary": { "pitch": 0.08 } },
         { "wave": "reese", "noise": "pink", "morph": 0.46596, "pitch": 153.62, "unison": 5, "spread": 55, "gain": 1, "a": 0.0015, "h": 0.0119, "d": 0.034, "wide": true, "drive": 2.4, "rough": [75, 0.5], "filter": ["low", ["drop", 6500, 778, 0.0238], 0.8], "vary": { "pitch": 0.015 } },
         { "wave": "fold", "morph": 0.3, "pitch": 476.598, "fm": { "ratio": 1.414, "depth": ["drop", 6, 1, 0.0204] }, "gain": 0.4, "a": 0.001, "h": 0.006, "d": 0.017, "wide": true, "rough": [140, 0.7], "filter": ["band", 2022.83, 0.5], "vary": { "pitch": 0.08 } },
         { "noise": "white", "gain": 0.4, "a": 0.002, "h": 0.0136, "d": 0.034, "wide": true, "drive": 2, "rough": [170, 0.95], "filter": ["band", ["drop", 4926.2, 1300, 0.034], 0.6], "vary": { "pitch": 0.07 } },
@@ -36,7 +36,7 @@
         { "wave": "glass", "morph": ["drop", 0.55, 0.1, 0.025], "pitch": ["drop", 3030.89, 836.944, 0.025], "unison": 3, "spread": 16, "gain": 0.8, "a": 0.0008, "h": 0.025, "d": 0.0375, "wide": true, "drive": 1.3, "filter": ["low", 9500], "vary": { "pitch": 0.055 } },
         { "modes": [[1259.41, 1, 0.06], [2906.82, 0.625, 0.05125], [5381.53, 0.45455, 0.0425], [8310.21, 0.35714, 0.03375]], "gain": 0.45, "a": 0.0008, "h": 0.05, "d": 0.045, "wide": true, "filter": ["high", 700], "vary": { "pitch": 0.03 } },
         { "pulse": 0.00133, "gain": 0.8, "a": 0.0015, "d": 0.0288, "drive": 2, "filter": ["low", 900] },
-        { "pulse": 0.00177, "wave": "fold", "morph": 0.03, "gain": 0.9, "at": 0, "a": 0.0006, "d": 0.0416, "pitch": ["drop", 211.073, 124.161, 0.007], "drive": 1.6, "filter": ["low", 869.124], "vary": { "pitch": 0.04 } },
+        { "name": "Weight", "noise": "pink", "gain": 1.35, "a": 0.001, "d": 0.025, "wide": true, "drive": 2.4, "rough": [70, 0.55], "filter": ["low", ["drop", 1899.7, 422.1, 0.0166], 0.8], "vary": { "pitch": 0.08 } },
         { "wave": "reese", "noise": "pink", "morph": 0.47743, "pitch": 195.806, "unison": 5, "spread": 55, "gain": 1, "a": 0.0015, "h": 0.0112, "d": 0.032, "wide": true, "drive": 2.4, "rough": [75, 0.5], "filter": ["low", ["drop", 9500, 980, 0.0224], 0.8], "vary": { "pitch": 0.015 } },
         { "wave": "fold", "morph": 0.3, "pitch": 594.887, "fm": { "ratio": 1.414, "depth": ["drop", 6, 1, 0.0192] }, "gain": 1, "a": 0.001, "h": 0.006, "d": 0.016, "wide": true, "rough": [140, 0.7], "filter": ["band", 1944.47, 0.5], "vary": { "pitch": 0.075 } },
         { "noise": "white", "gain": 0.75, "a": 0.002, "h": 0.0128, "d": 0.032, "wide": true, "drive": 2, "rough": [170, 0.95], "filter": ["band", ["drop", 4933.15, 1300, 0.032], 0.6], "vary": { "pitch": 0.085 } },
@@ -55,7 +55,7 @@
         { "wave": "glass", "morph": ["drop", 0.55, 0.1, 0.02], "pitch": ["drop", 3656.56, 996.72, 0.02], "unison": 3, "spread": 16, "gain": 0.85, "a": 0.0008, "h": 0.02, "d": 0.03, "wide": true, "drive": 1.3, "filter": ["low", 9500], "vary": { "pitch": 0.035 } },
         { "modes": [[1496.54, 1, 0.048], [3471.74, 0.625, 0.041], [6347.13, 0.45455, 0.034], [9945.85, 0.35714, 0.027]], "gain": 0.4, "a": 0.0008, "h": 0.04, "d": 0.036, "wide": true, "filter": ["high", 700], "vary": { "pitch": 0.035 } },
         { "pulse": 0.00118, "gain": 0.8, "a": 0.0015, "d": 0.0171, "drive": 2, "filter": ["low", 900] },
-        { "pulse": 0.00158, "wave": "fold", "morph": 0.03, "gain": 0.9, "at": 0, "a": 0.0006, "d": 0.0247, "pitch": ["drop", 236.595, 139.173, 0.007], "drive": 1.6, "filter": ["low", 974.213], "vary": { "pitch": 0.035 } },
+        { "name": "Weight", "noise": "pink", "gain": 1.35, "a": 0.001, "d": 0.0148, "wide": true, "drive": 2.4, "rough": [70, 0.55], "filter": ["low", ["drop", 2129.4, 473.2, 0.0099], 0.8], "vary": { "pitch": 0.08 } },
         { "wave": "reese", "noise": "pink", "morph": 0.36804, "pitch": 218.964, "unison": 5, "spread": 55, "gain": 1, "a": 0.0015, "h": 0.00665, "d": 0.019, "wide": true, "drive": 2.4, "rough": [75, 0.5], "filter": ["low", ["drop", 9000, 1100, 0.0133], 0.8], "vary": { "pitch": 0.015 } },
         { "wave": "fold", "morph": 0.3, "pitch": 665.863, "fm": { "ratio": 1.414, "depth": ["drop", 6, 1, 0.0114] }, "gain": 0.6, "a": 0.001, "h": 0.006, "d": 0.0095, "wide": true, "rough": [140, 0.7], "filter": ["band", 2047.16, 0.5], "vary": { "pitch": 0.08 } },
         { "noise": "white", "gain": 0.7, "a": 0.002, "h": 0.0076, "d": 0.019, "wide": true, "drive": 2, "rough": [170, 0.95], "filter": ["band", ["drop", 4676.55, 1300, 0.019], 0.6], "vary": { "pitch": 0.045 } },
@@ -64,17 +64,19 @@
       ]
     },
     "tilida": {
-      "about": "TILIDA, scout rifle: one hard crack with a deep push under it",
-      "takes": 5,
+      "about": "TILIDA, scout rifle: one hard crack, a bolt that tears away and a deep push under it",
+      "takes": 6,
       "seed": 31,
       "level": -11,
       "drive": 1.35,
       "squash": 0.35,
       "slaps": [[0.1, 0.2, 1500], [0.24, 0.12, 900]],
       "layers": [
-        { "wave": "saw", "morph": 1, "pitch": ["glide", 505.37, 64, 0.24], "gain": 0.72, "a": 0.002, "d": 0.03, "filter": ["low", 1650, 1.8], "vary": { "pitch": 0.035 } },
-        { "noise": "white", "gain": 0.52, "a": 0.001, "d": 0.011, "wide": true, "filter": ["band", 2481.04, 1.3], "vary": { "pitch": 0.055 } },
-        { "wave": "fold", "morph": 0, "pitch": ["glide", 135, 38, 0.32], "gain": 0.55, "a": 0.003, "d": 0.04, "filter": ["low", 280, 1] }
+        { "name": "Fall", "wave": "saw", "morph": 1, "pitch": ["glide", 505.37, 64, 0.24], "gain": 0.45, "a": 0.002, "d": 0.03, "filter": ["low", 1650, 1.8], "vary": { "pitch": 0.035 } },
+        { "name": "Crack", "noise": "white", "gain": 1, "a": 0.0006, "d": 0.011, "wide": true, "drive": 2, "filter": ["band", 2900, 0.7], "vary": { "pitch": 0.055 } },
+        { "name": "Push", "noise": "pink", "gain": 0.9, "a": 0.001, "d": 0.06, "wide": true, "drive": 2.2, "rough": [90, 0.4], "filter": ["low", ["drop", 1500, 260, 0.03], 0.8], "vary": { "pitch": 0.05 } },
+        { "name": "Discharge", "wave": "sync", "morph": ["drop", 0.6, 0.12, 0.024], "pitch": ["drop", 2100, 360, 0.024], "unison": 3, "spread": 18, "gain": 0.75, "a": 0.0008, "h": 0.012, "d": 0.045, "wide": true, "drive": 1.6, "filter": ["low", 7500], "vary": { "pitch": 0.04 } },
+        { "name": "Sizzle", "noise": "white", "gain": 0.45, "a": 0.002, "h": 0.028, "d": 0.06, "wide": true, "drive": 2, "rough": [170, 0.95], "filter": ["band", ["drop", 4600, 1300, 0.07], 0.7], "vary": { "pitch": 0.08 } }
       ]
     },
     "durendal": {
@@ -89,7 +91,7 @@
         { "wave": "glass", "morph": ["drop", 0.55, 0.1, 0.05], "pitch": ["drop", 1615.61, 308.268, 0.05], "unison": 3, "spread": 16, "gain": 0.5, "a": 0.0008, "h": 0.05, "d": 0.075, "wide": true, "drive": 1.3, "filter": ["low", 9500], "vary": { "pitch": 0.04 } },
         { "modes": [[466.796, 1, 0.12], [1074.76, 0.625, 0.1025], [1966.76, 0.45455, 0.085], [3085.73, 0.35714, 0.0675]], "gain": 0.25, "a": 0.0008, "h": 0.1, "d": 0.09, "wide": true, "filter": ["high", 700], "vary": { "pitch": 0.03 } },
         { "pulse": 0.00298, "gain": 0.8, "a": 0.0015, "d": 0.108, "drive": 2, "filter": ["low", 900] },
-        { "pulse": 0.00409, "wave": "fold", "morph": 0.03, "gain": 0.9, "at": 0, "a": 0.0006, "d": 0.156, "pitch": ["drop", 91.4181, 53.7753, 0.007], "drive": 1.6, "filter": ["low", 376.427], "vary": { "pitch": 0.045 } },
+        { "name": "Weight", "noise": "pink", "gain": 1.35, "a": 0.001, "d": 0.0936, "wide": true, "drive": 2.4, "rough": [70, 0.55], "filter": ["low", ["drop", 822.8, 182.8, 0.0624], 0.8], "vary": { "pitch": 0.08 } },
         { "wave": "reese", "noise": "pink", "morph": 0.38177, "pitch": 87.8032, "unison": 5, "spread": 55, "gain": 1, "a": 0.0015, "h": 0.042, "d": 0.12, "wide": true, "drive": 2.4, "rough": [75, 0.5], "filter": ["low", ["drop", 7000, 436.5, 0.084], 0.8], "vary": { "pitch": 0.005 } },
         { "wave": "fold", "morph": 0.3, "pitch": 264.163, "fm": { "ratio": 1.414, "depth": ["drop", 6, 1, 0.072] }, "gain": 0.6, "a": 0.001, "h": 0.006, "d": 0.06, "wide": true, "rough": [140, 0.7], "filter": ["band", 1986.83, 0.5], "vary": { "pitch": 0.075 } },
         { "noise": "white", "gain": 0.8, "a": 0.002, "h": 0.048, "d": 0.12, "wide": true, "drive": 2, "rough": [170, 0.95], "filter": ["band", ["drop", 4575.23, 1300, 0.12], 0.6], "vary": { "pitch": 0.08 } },
@@ -114,7 +116,7 @@
         { "modes": [[794.517, 1, 0.0966], [1822.05, 0.625, 0.08251], [3357.48, 0.45455, 0.06843], [5212.78, 0.35714, 0.05434]], "gain": 0.45, "a": 0.0008, "h": 0.0805, "d": 0.07245, "wide": true, "filter": ["high", 700], "vary": { "pitch": 0.015 } },
         { "pulse": 0.00322, "noise": "white", "gain": 1, "a": 0.0001, "d": 0.03, "drive": 4, "filter": ["low", ["drop", 16000, 700, 0.03]] },
         { "noise": "white", "gain": 0.7, "a": 0.0001, "d": 0.005, "drive": 4, "filter": ["high", 3000] },
-        { "pulse": 0.00568, "wave": "fold", "morph": 0.03, "gain": 1, "at": 0, "a": 0.0006, "d": 0.207, "pitch": ["drop", 65.8424, 38.7308, 0.007], "drive": 1.6, "filter": ["low", 271.116], "vary": { "pitch": 0.045 } },
+        { "name": "Weight", "noise": "pink", "gain": 1.5, "a": 0.001, "d": 0.1242, "wide": true, "drive": 2.4, "rough": [70, 0.55], "filter": ["low", ["drop", 592.6, 131.7, 0.0828], 0.8], "vary": { "pitch": 0.08 } },
         { "wave": "reese", "noise": "pink", "morph": 0.4, "pitch": 72.1979, "unison": 5, "spread": 40, "gain": 0.8, "a": 0.001, "h": 0.05, "d": 0.1495, "wide": true, "drive": 2.6, "rough": [95, 0.7], "filter": ["low", ["drop", 6500, 420, 0.1], 0.8], "vary": { "pitch": 0.015 } },
         { "noise": "white", "gain": 0.45, "at": 0.015, "a": 0.01, "h": 0.1, "d": 0.253, "wide": true, "drive": 2, "rough": [135, 0.96], "filter": ["band", ["drop", 3800, 850, 0.28], 0.6] },
         { "noise": "pink", "gain": 0.4, "at": 0.015, "a": 0.02, "d": 0.805, "wide": true, "rough": [14, 0.55], "filter": ["low", ["drop", 1000, 200, 0.644]] }
@@ -134,20 +136,20 @@
       ]
     },
     "almace": {
-      "about": "ALMACE, grenade launcher: a heavy ball of plasma is pushed out",
-      "takes": 4,
+      "about": "ALMACE, grenade launcher: pressure and coils push out a heavy ball of plasma",
+      "takes": 5,
       "seed": 35,
       "level": -13,
       "drive": 1.4,
       "squash": 0.3,
-      "slaps": [[0.11, 0.18, 900]],
+      "slaps": [[0.11, 0.18, 1000]],
       "layers": [
-        { "wave": "glass", "morph": ["drop", 0.55, 0.1, 0.07], "pitch": ["drop", 966.364, 213.869, 0.07], "unison": 3, "spread": 16, "gain": 0.55, "a": 0.0008, "h": 0.07, "d": 0.105, "wide": true, "drive": 1.3, "filter": ["low", 9500], "vary": { "pitch": 0.015 } },
-        { "modes": [[322.579, 1, 0.168], [747.771, 0.625, 0.1435], [1371.84, 0.45455, 0.119], [2138.71, 0.35714, 0.0945]], "gain": 0.18, "a": 0.0008, "h": 0.14, "d": 0.126, "wide": true, "filter": ["high", 700], "vary": { "pitch": 0.015 } },
-        { "pulse": 0.00398, "wave": "fold", "morph": 0.03, "gain": 1, "at": 0, "a": 0.0006, "d": 0.15, "pitch": ["drop", 94.045, 55.3206, 0.007], "drive": 1.6, "filter": ["low", 387.244], "vary": { "pitch": 0.03 } },
-        { "wave": "reese", "morph": 0.5, "pitch": 78.7401, "unison": 5, "spread": 40, "gain": 0.9, "a": 0.012, "h": 0.05, "d": 0.09, "wide": true, "drive": 2.4, "rough": [38, 0.7], "filter": ["low", ["drop", 1900, 260, 0.11], 1], "vary": { "pitch": 0.005 } },
-        { "noise": "white", "gain": 0.35, "a": 0.01, "h": 0.03, "d": 0.07, "wide": true, "rough": [130, 0.95], "filter": ["band", 1700, 0.6] },
-        { "noise": "pink", "gain": 0.5, "at": 0.03, "a": 0.105, "h": 0.028, "d": 0.077, "wide": true, "filter": ["band", ["glide", 500, 260, 0.35], 0.7] }
+        { "name": "Snap", "noise": "white", "gain": 0.9, "at": 0, "a": 0.0004, "d": 0.007, "wide": true, "drive": 2, "filter": ["band", 2300, 0.6], "vary": { "pitch": 0.08 } },
+        { "name": "Weight", "noise": "pink", "gain": 1, "a": 0.001, "d": 0.075, "wide": true, "drive": 2.4, "rough": [90, 0.5], "filter": ["band", 300, 0.8], "vary": { "pitch": 0.08 } },
+        { "name": "Pressure", "noise": "white", "gain": 0.9, "a": 0.001, "h": 0.02, "d": 0.06, "wide": true, "drive": 2, "filter": ["low", ["drop", 3600, 480, 0.05], 0.8], "vary": { "pitch": 0.05 } },
+        { "name": "Discharge", "wave": "sync", "morph": ["drop", 0.6, 0.12, 0.045], "pitch": ["drop", 940, 190, 0.045], "unison": 3, "spread": 18, "gain": 0.8, "a": 0.0008, "h": 0.0225, "d": 0.08, "wide": true, "drive": 1.6, "filter": ["low", 3400], "vary": { "pitch": 0.04 } },
+        { "name": "Plate", "modes": [[340, 1, 0.09], [550.8, 0.7, 0.072], [819.4, 0.5, 0.0558], [1145.8, 0.35, 0.0432], [1564, 0.25, 0.0324]], "gain": 0.35, "at": 0, "a": 0.0004, "h": 0.045, "d": 0.054, "wide": true, "drive": 1.3, "filter": ["high", 380], "vary": { "pitch": 0.05 } },
+        { "name": "Sizzle", "noise": "white", "gain": 0.35, "a": 0.002, "h": 0.04, "d": 0.09, "wide": true, "drive": 2, "rough": [170, 0.95], "filter": ["band", ["drop", 3000, 1100, 0.1], 0.7], "vary": { "pitch": 0.08 } }
       ]
     },
     "balmung": {
@@ -162,7 +164,7 @@
         { "wave": "glass", "morph": ["drop", 0.55, 0.1, 0.11], "pitch": ["drop", 1085.68, 165.141, 0.11], "unison": 3, "spread": 16, "gain": 0.45, "a": 0.0008, "h": 0.11, "d": 0.165, "wide": true, "drive": 1.3, "filter": ["low", 9500], "vary": { "pitch": 0.03 } },
         { "modes": [[249.918, 1, 0.264], [578.97, 0.625, 0.2255], [1042.9, 0.45455, 0.187], [1656.37, 0.35714, 0.1485]], "gain": 0.12, "a": 0.0008, "h": 0.22, "d": 0.198, "wide": true, "filter": ["high", 700], "vary": { "pitch": 0.015 } },
         { "pulse": 0.00473, "gain": 0.8, "a": 0.0015, "d": 0.153, "drive": 2, "filter": ["low", 900] },
-        { "pulse": 0.00624, "wave": "fold", "morph": 0.03, "gain": 0.9, "at": 0, "a": 0.0006, "d": 0.221, "pitch": ["drop", 59.9505, 35.265, 0.007], "drive": 1.6, "filter": ["low", 246.855], "vary": { "pitch": 0.015 } },
+        { "name": "Weight", "noise": "pink", "gain": 1.35, "a": 0.001, "d": 0.1326, "wide": true, "drive": 2.4, "rough": [70, 0.55], "filter": ["low", ["drop", 539.6, 119.9, 0.0884], 0.8], "vary": { "pitch": 0.08 } },
         { "wave": "reese", "noise": "pink", "morph": 0.39462, "pitch": 54.6431, "unison": 5, "spread": 55, "gain": 1, "a": 0.0015, "h": 0.0595, "d": 0.17, "wide": true, "drive": 2.4, "rough": [75, 0.5], "filter": ["low", ["drop", 4200, 275, 0.119], 0.8], "vary": { "pitch": 0.015 } },
         { "wave": "fold", "morph": 0.3, "pitch": 166.901, "fm": { "ratio": 1.414, "depth": ["drop", 6, 1, 0.102] }, "gain": 0.4, "a": 0.001, "h": 0.006, "d": 0.085, "wide": true, "rough": [140, 0.7], "filter": ["band", 1875.08, 0.5], "vary": { "pitch": 0.05 } },
         { "noise": "white", "gain": 0.5, "a": 0.002, "h": 0.068, "d": 0.17, "wide": true, "drive": 2, "rough": [170, 0.95], "filter": ["band", ["drop", 5093.68, 1300, 0.17], 0.6], "vary": { "pitch": 0.055 } },
@@ -184,7 +186,7 @@
         { "wave": "glass", "morph": ["drop", 0.55, 0.1, 0.032], "pitch": ["drop", 1682.16, 419.83, 0.032], "unison": 3, "spread": 16, "gain": 0.6, "a": 0.0008, "h": 0.032, "d": 0.048, "wide": true, "drive": 1.3, "filter": ["low", 9500], "vary": { "pitch": 0.03 } },
         { "modes": [[633.576, 1, 0.0768], [1470.85, 0.625, 0.0656], [2698.32, 0.45455, 0.0544], [4202.45, 0.35714, 0.0432]], "gain": 0.18, "a": 0.0008, "h": 0.064, "d": 0.0576, "wide": true, "filter": ["high", 700], "vary": { "pitch": 0.025 } },
         { "pulse": 0.00265, "gain": 0.8, "a": 0.0015, "d": 0.045, "drive": 2, "filter": ["low", 900] },
-        { "pulse": 0.00353, "wave": "fold", "morph": 0.03, "gain": 0.9, "at": 0, "a": 0.0006, "d": 0.065, "pitch": ["drop", 105.99, 62.3473, 0.007], "drive": 1.6, "filter": ["low", 436.431], "vary": { "pitch": 0.045 } },
+        { "name": "Weight", "noise": "pink", "gain": 1.35, "a": 0.001, "d": 0.039, "wide": true, "drive": 2.4, "rough": [70, 0.55], "filter": ["low", ["drop", 953.9, 212, 0.026], 0.8], "vary": { "pitch": 0.08 } },
         { "wave": "reese", "noise": "pink", "morph": 0.46327, "pitch": 98.7457, "unison": 5, "spread": 55, "gain": 1, "a": 0.0015, "h": 0.0175, "d": 0.05, "wide": true, "drive": 2.4, "rough": [75, 0.5], "filter": ["low", ["drop", 6000, 490, 0.035], 0.8], "vary": { "pitch": 0.015 } },
         { "wave": "fold", "morph": 0.3, "pitch": 296.728, "fm": { "ratio": 1.414, "depth": ["drop", 6, 1, 0.03] }, "gain": 0.45, "a": 0.001, "h": 0.006, "d": 0.025, "wide": true, "rough": [140, 0.7], "filter": ["band", 1778.28, 0.5], "vary": { "pitch": 0.09 } },
         { "noise": "white", "gain": 0.55, "a": 0.002, "h": 0.02, "d": 0.05, "wide": true, "drive": 2, "rough": [170, 0.95], "filter": ["band", ["drop", 5178.88, 1300, 0.05], 0.6], "vary": { "pitch": 0.09 } },

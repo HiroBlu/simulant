@@ -30,7 +30,7 @@
     "spin": { "time": 1, "slow": 3.5 },
     "bullet": { "speed": 260, "gravity": 9 }
   },
-  "sounds": { "fire": "tonbokiri", "reload": "hrunting", "swap": "swapHeavy" },
+  "sounds": { "fire": "tonbokiri", "reload": "hrunting", "swap": "swapHeavy", "handling": 0.86 },
   "look": { "casing": "rifle" },
   "muzzle": [0, 0.02, -0.73],
   "vent": [0.055, -0.026, -0.12],

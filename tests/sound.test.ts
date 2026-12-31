@@ -81,6 +81,9 @@ test("game events reach the right sounds", () => {
   assert.equal(says({ type: "slash", kind: "trooper", at, weapon: "blade" }), "slash");
   assert.equal(says({ type: "cycle", weapon: "hauteclere" }), "hauteclere_cool");
   assert.equal(says({ type: "cycle", weapon: "durendal" }), "durendal_rack");
+  assert.equal(says({ type: "cycle", weapon: "gaebolg" }), "hauteclere_rack", "it borrows a reload, not the cooling coils");
+  assert.equal(says({ type: "reloadStep", weapon: "gungnir", step: "magIn" }), "colada_magIn");
+  assert.ok(heard[0][1].rate! < 1, "a heavier gun handles lower");
   assert.equal(says({ type: "charge", weapon: "hauteclere", time: 0.3 }), "hauteclere_charge");
   assert.equal(says({ type: "teleport", at, kind: "trooper", time: 1.2 }), "teleport");
   assert.equal(says({ type: "teleport", at, kind: "torus", time: 2.4 }), "teleportBig");

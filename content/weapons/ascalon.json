@@ -29,7 +29,7 @@
     "draw": 0.32,
     "bullet": { "speed": 240, "gravity": 9 }
   },
-  "sounds": { "fire": "ascalon", "reload": "joyeuse" },
+  "sounds": { "fire": "ascalon", "reload": "joyeuse", "handling": 0.9 },
   "look": { "casing": "rifle" },
   "muzzle": [0, 0.004, -0.73],
   "vent": [0.034, 0.014, -0.15],

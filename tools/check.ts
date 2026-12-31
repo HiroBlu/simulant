@@ -138,6 +138,7 @@ function weapon(r: Report, w: any) {
 
   const { sounds = {}, scope, look = {} } = w;
   r.sound("sounds.fire", sounds.fire);
+  if (sounds.handling !== undefined) r.number("sounds.handling", sounds.handling, 0.5, 2);
   for (const k of ["swap", "blast"]) if (sounds[k]) r.sound(`sounds.${k}`, sounds[k]);
   let last = 0;
   if (!Array.isArray(s.steps) || !s.steps.length) r.say("stats.steps", "needs at least one step of the reload");

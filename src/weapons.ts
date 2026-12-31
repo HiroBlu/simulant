@@ -54,8 +54,8 @@ export interface Weapon {
   draw: number;
   /** The view through a scope hides the gun. A circle fills the screen's height, and a rectangle is a share of the screen in percent. `opacity` is how dark it is around it. */
   scope?: { shape: "circle" | "rect"; width?: number; height?: number; opacity: number };
-  /** The sounds in sound/bank.ts it uses. `reload` is the weapon whose reload it borrows. */
-  sounds: { fire: string; reload: string; swap?: string; blast?: string };
+  /** The sounds in sound/bank.ts it uses. `reload` is the weapon whose reload it borrows, and `handling` how much higher or lower that sounds. */
+  sounds: { fire: string; reload: string; handling?: number; swap?: string; blast?: string };
   look: {
     /** A shot leaves a trail of light instead of a short streak. */
     trail?: "rail";

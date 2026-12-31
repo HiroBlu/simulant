@@ -30,7 +30,7 @@
     "shieldShots": 12,
     "bullet": { "speed": 190, "gravity": 9 }
   },
-  "sounds": { "fire": "framea", "reload": "curtana" },
+  "sounds": { "fire": "framea", "reload": "curtana", "handling": 1.1 },
   "look": { "casing": "pistol", "armForward": true },
   "muzzle": [0, 0.008, -0.4],
   "vent": [0.03, 0.018, -0.1],

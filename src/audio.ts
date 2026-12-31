@@ -372,7 +372,7 @@ export class Sound {
       if (found) say(found, o);
     };
     const gun = typeof e.weapon === "number" ? OLD_NUMBERS[e.weapon] : e.weapon, own = WEAPONS[gun as WeaponId] as Weapon | undefined;
-    const { fire, reload, swap, blast }: Partial<Weapon["sounds"]> = own?.sounds ?? { fire: gun, reload: gun };
+    const { fire, reload, handling: rate, swap, blast }: Partial<Weapon["sounds"]> = own?.sounds ?? { fire: gun, reload: gun };
     const ability = ABILITIES[e.what as AbilityId]?.sounds;
     const cancelReload = () => mixer.cut((id) => id === "reload" || id.includes("_"));
 
@@ -423,10 +423,11 @@ export class Sound {
         maybe(fire ?? "", "joyeuse");
         if (e.left !== undefined && e.left <= 0.25) say("lowAmmo", { rate: 1.25 - e.left, gain: 1.2 - e.left * 2 });
         break;
-      case "cycle": maybe(`${reload}_cool` in BANK ? `${reload}_cool` : `${reload}_rack`, null); break;
+      // Only a gun that fires energy has coils to cool.
+      case "cycle": maybe(`${fire}_cool` in BANK ? `${fire}_cool` : `${reload}_rack`, null, { rate }); break;
       case "reload": say("reload"); break;
       case "reloadStep":
-        maybe(`${reload}_${e.step}`, "reload"); break;
+        maybe(`${reload}_${e.step}`, "reload", { rate }); break;
       case "loaded": say("loaded"); break;
       case "empty": say("empty"); break;
       case "swap": cancelReload(); say((swap ?? "swap") as SoundId); break;

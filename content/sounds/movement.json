@@ -137,7 +137,7 @@
       "level": -26,
       "squash": 0.3,
       "layers": [
-        { "pulse": 0.00344, "wave": "fold", "morph": 0.03, "gain": 1, "at": 0, "a": 0.0006, "d": 0.09, "pitch": ["drop", 108.614, 63.8904, 0.007], "drive": 1.6, "filter": ["low", 447.233], "vary": { "pitch": 0.04 } },
+        { "name": "Weight", "noise": "pink", "gain": 0.8, "a": 0.001, "d": 0.054, "wide": true, "drive": 2.4, "rough": [70, 0.55], "filter": ["low", ["drop", 977.5, 217.2, 0.036], 0.8], "vary": { "pitch": 0.08 } },
         { "noise": "white", "gain": 0.7, "a": 0.004, "h": 0.02, "d": 0.075, "drive": 2, "wide": true, "rough": [60, 0.4], "filter": ["low", ["drop", 3200, 420, 0.07], 0.6] },
         { "noise": "pink", "gain": 0.5, "at": 0.03, "a": 0.12, "h": 0.032, "d": 0.088, "wide": true, "filter": ["band", ["glide", 900, 420, 0.4], 0.7] },
         { "modes": [[146.511, 1, 6], [147.097, 0.8, 6], [293.461, 0.45, 6], [294.633, 0.3, 6], [438.067, 0.16, 6], [588.973, 0.1, 6]], "gain": 0.22, "at": 0.02, "a": 0.04, "h": 0.06, "d": 0.14, "wide": true, "am": [3.1, 0.18], "filter": ["low", 1200], "vary": { "pitch": 0.005 } }
@@ -151,7 +151,7 @@
       "squash": 0.35,
       "drive": 1.2,
       "layers": [
-        { "pulse": 0.00395, "wave": "fold", "morph": 0.03, "gain": 1, "at": 0, "a": 0.0006, "d": 0.12, "pitch": ["drop", 94.6048, 55.6499, 0.007], "drive": 1.6, "filter": ["low", 389.549], "vary": { "pitch": 0.045 } },
+        { "name": "Weight", "noise": "pink", "gain": 0.8, "a": 0.001, "d": 0.072, "wide": true, "drive": 2.4, "rough": [70, 0.55], "filter": ["low", ["drop", 851.4, 189.2, 0.048], 0.8], "vary": { "pitch": 0.08 } },
         { "noise": "white", "gain": 0.9, "a": 0.008, "h": 0.035, "d": 0.085, "wide": true, "drive": 2, "rough": [80, 0.45], "filter": ["band", ["drop", 1921.57, 320, 0.09], 0.5], "vary": { "pitch": 0.105 } },
         { "noise": "pink", "gain": 0.6, "at": 0, "a": 0.0006, "d": 0.05, "drive": 2, "filter": ["band", 180, 1.3] },
         { "wave": "reese", "morph": ["wobble", 0.5, 0.4, 2.3, 0], "pitch": 49, "unison": 4, "spread": 34, "gain": 0.4, "at": 0, "a": 0.006, "h": 0.05, "d": 0.12, "wide": true, "rough": [46, 0.6], "drive": 2, "filter": ["low", 900, 0.9] },
