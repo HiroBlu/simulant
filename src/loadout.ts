@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { GUNS } from "./gunModels.ts";
 import type { Palette } from "./palettes.ts";
 import { addGunLights, buildGun, makeTones, paintTones, type BuiltGun } from "./weaponView.ts";
-import { SLOTS, inSlot, weapon, type Loadout, type Slot, type Weapon, type WeaponId } from "./weapons.ts";
+import { SETS, SLOTS, inSlot, weapon, type GunSet, type Loadout, type Slot, type Weapon, type WeaponId } from "./weapons.ts";
 
 const LABEL: Record<Slot, string> = { primary: "1 Primary", secondary: "2 Secondary", heavy: "3 Heavy" };
 
@@ -17,6 +17,8 @@ const BARS: [string, (w: Weapon) => number][] = [
   ["Magazine", (w) => Math.sqrt(w.magazine / 75)],
   ["Reload", (w) => 1.1 / (w.perShell ? w.reload + w.perShell.each * w.magazine + w.perShell.end : w.reload)],
 ];
+
+const COLUMNS = Object.keys(SETS) as GunSet[];
 
 /** Pick one weapon for each slot, before the map starts. */
 export class LoadoutScreen {
@@ -41,9 +43,11 @@ export class LoadoutScreen {
     this.shown = loadout.primary;
     this.root.id = "loadout";
     this.root.hidden = true;
-    const slots = SLOTS.map((slot) => `<fieldset><legend>${LABEL[slot]}</legend>${inSlot(slot).map((id) =>
-      `<label><input type="radio" name="${slot}" value="${id}"${loadout[slot] === id ? " checked" : ""}><b>${weapon(id).name}</b><span>${weapon(id).type}</span></label>`).join("")}</fieldset>`).join("");
-    this.root.innerHTML = `<header><h1>Loadout</h1></header><div class="slots">${slots}</div>
+    // A column for each set, so both can be seen at once and mixed. The button above a column takes all three weapons from it.
+    const card = (slot: Slot, id: WeaponId) => `<label><input type="radio" name="${slot}" value="${id}"${loadout[slot] === id ? " checked" : ""}><b>${weapon(id).name}</b><span>${weapon(id).type}</span></label>`;
+    const slots = SLOTS.map((slot) => `<fieldset><legend>${LABEL[slot]}</legend>${COLUMNS.map((set) => `<div>${inSlot(slot, set).map((id) => card(slot, id)).join("")}</div>`).join("")}</fieldset>`).join("");
+    const heads = COLUMNS.map((set) => `<button class="set" data-set="${set}" title="Take all three from this set">${SETS[set]}</button>`).join("");
+    this.root.innerHTML = `<header><h1>Loadout</h1></header><div class="slots"><div class="sets">${heads}</div>${slots}</div>
       <section class="show"><canvas aria-hidden="true"></canvas><div class="about" aria-live="polite"><div><h2></h2><p class="type"></p><p class="blurb"></p></div>
       <div class="bars">${BARS.map(([name]) => `${name}<span><i></i></span>`).join("")}</div></div></section>
       <footer><button class="go">Deploy</button><button class="link">Back</button></footer>`;
@@ -51,9 +55,12 @@ export class LoadoutScreen {
     this.root.addEventListener("change", (e) => {
       const { name, value } = e.target as HTMLInputElement;
       this.loadout = { ...this.loadout, [name]: value };
+      this.markSet();
       this.show(value as WeaponId);
       this.onSound("uiEquip");
     });
+    for (const b of this.root.querySelectorAll<HTMLButtonElement>(".set")) b.addEventListener("click", () => this.take(b.dataset.set as GunSet));
+    this.markSet();
     // Look at a weapon without choosing it by pointing at it.
     this.root.querySelectorAll<HTMLLabelElement>(".slots label").forEach((l) =>
       l.addEventListener("pointerenter", () => {
@@ -71,6 +78,20 @@ export class LoadoutScreen {
     });
     addGunLights(this.scene);
     this.scene.add(this.stand);
+  }
+
+  /** Takes a weapon of this set for every slot that doesn't have one yet. */
+  private take(set: GunSet) {
+    for (const slot of SLOTS) if (weapon(this.loadout[slot]).set !== set) this.loadout = { ...this.loadout, [slot]: inSlot(slot, set)[0] };
+    for (const input of this.root.querySelectorAll<HTMLInputElement>(".slots input")) input.checked = this.loadout[input.name as Slot] === input.value;
+    this.markSet();
+    this.show(this.loadout.primary);
+    this.onSound("uiEquip");
+  }
+
+  /** The button of a set is lit while all three weapons are from it. */
+  private markSet() {
+    for (const b of this.root.querySelectorAll<HTMLButtonElement>(".set")) b.setAttribute("aria-pressed", String(SLOTS.every((s) => weapon(this.loadout[s]).set === b.dataset.set)));
   }
 
   applyPalette(p: Palette) {

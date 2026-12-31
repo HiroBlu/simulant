@@ -1,7 +1,6 @@
 // Written by tools/content.ts from the files in this folder. Run `npm run content` after adding or removing one by hand.
 
 import weapons_joyeuse from "./weapons/joyeuse.json" with { type: "json" };
-import weapons_tizona from "./weapons/tizona.json" with { type: "json" };
 import weapons_colada from "./weapons/colada.json" with { type: "json" };
 import weapons_curtana from "./weapons/curtana.json" with { type: "json" };
 import weapons_tilida from "./weapons/tilida.json" with { type: "json" };
@@ -10,6 +9,14 @@ import weapons_hauteclere from "./weapons/hauteclere.json" with { type: "json" }
 import weapons_almace from "./weapons/almace.json" with { type: "json" };
 import weapons_balmung from "./weapons/balmung.json" with { type: "json" };
 import weapons_hrunting from "./weapons/hrunting.json" with { type: "json" };
+import weapons_ascalon from "./weapons/ascalon.json" with { type: "json" };
+import weapons_triaina from "./weapons/triaina.json" with { type: "json" };
+import weapons_framea from "./weapons/framea.json" with { type: "json" };
+import weapons_failnot from "./weapons/failnot.json" with { type: "json" };
+import weapons_gaebolg from "./weapons/gaebolg.json" with { type: "json" };
+import weapons_gungnir from "./weapons/gungnir.json" with { type: "json" };
+import weapons_brionac from "./weapons/brionac.json" with { type: "json" };
+import weapons_tonbokiri from "./weapons/tonbokiri.json" with { type: "json" };
 import enemies_drone from "./enemies/drone.json" with { type: "json" };
 import enemies_trooper from "./enemies/trooper.json" with { type: "json" };
 import enemies_rusher from "./enemies/rusher.json" with { type: "json" };
@@ -43,6 +50,7 @@ import objects_crownRing from "./objects/crownRing.json" with { type: "json" };
 import objects_needle from "./objects/needle.json" with { type: "json" };
 import maps_spire from "./maps/spire.json" with { type: "json" };
 import sounds_weapons from "./sounds/weapons.json" with { type: "json" };
+import sounds_ballistics from "./sounds/ballistics.json" with { type: "json" };
 import sounds_reloads from "./sounds/reloads.json" with { type: "json" };
 import sounds_gear from "./sounds/gear.json" with { type: "json" };
 import sounds_movement from "./sounds/movement.json" with { type: "json" };
@@ -57,10 +65,10 @@ import sounds_drafts from "./sounds/drafts.json" with { type: "json" };
 import player from "./player.json" with { type: "json" };
 import abilities from "./abilities.json" with { type: "json" };
 
-export const WEAPON_FILES = { joyeuse: weapons_joyeuse, tizona: weapons_tizona, colada: weapons_colada, curtana: weapons_curtana, tilida: weapons_tilida, durendal: weapons_durendal, hauteclere: weapons_hauteclere, almace: weapons_almace, balmung: weapons_balmung, hrunting: weapons_hrunting };
+export const WEAPON_FILES = { joyeuse: weapons_joyeuse, colada: weapons_colada, curtana: weapons_curtana, tilida: weapons_tilida, durendal: weapons_durendal, hauteclere: weapons_hauteclere, almace: weapons_almace, balmung: weapons_balmung, hrunting: weapons_hrunting, ascalon: weapons_ascalon, triaina: weapons_triaina, framea: weapons_framea, failnot: weapons_failnot, gaebolg: weapons_gaebolg, gungnir: weapons_gungnir, brionac: weapons_brionac, tonbokiri: weapons_tonbokiri };
 export const ENEMY_FILES = { drone: enemies_drone, trooper: enemies_trooper, rusher: enemies_rusher, lurker: enemies_lurker, brute: enemies_brute, sniper: enemies_sniper, giant: enemies_giant, torus: enemies_torus };
 export const FACTION_FILES = { robots: factions_robots };
-export const SOUND_FILES = { weapons: sounds_weapons, reloads: sounds_reloads, gear: sounds_gear, movement: sounds_movement, hits: sounds_hits, enemies: sounds_enemies, boss: sounds_boss, world: sounds_world, places: sounds_places, music: sounds_music, menu: sounds_menu, drafts: sounds_drafts };
+export const SOUND_FILES = { weapons: sounds_weapons, ballistics: sounds_ballistics, reloads: sounds_reloads, gear: sounds_gear, movement: sounds_movement, hits: sounds_hits, enemies: sounds_enemies, boss: sounds_boss, world: sounds_world, places: sounds_places, music: sounds_music, menu: sounds_menu, drafts: sounds_drafts };
 export const OBJECT_FILES = { wall: objects_wall, glassWall: objects_glassWall, door: objects_door, energyShield: objects_energyShield, tree: objects_tree, windTurbine: objects_windTurbine, shortTurbine: objects_shortTurbine, cover: objects_cover, glassCover: objects_glassCover, floatingStone: objects_floatingStone, skyDial: objects_skyDial, halo: objects_halo, gear: objects_gear, shaftFan: objects_shaftFan, lightCrystal: objects_lightCrystal, largeGear: objects_largeGear, collar: objects_collar, thornHalo: objects_thornHalo, giantRing: objects_giantRing, darkRing: objects_darkRing, crownRing: objects_crownRing, needle: objects_needle };
 export const MAP_FILES = { spire: maps_spire };
 export { player as PLAYER_FILE, abilities as ABILITY_FILE };

@@ -8,13 +8,14 @@ import { PIECE_TYPES } from "../src/shapes.ts";
 export interface Content { weapons: Record<string, any>; enemies: Record<string, any>; factions: Record<string, any>; objects: Record<string, any>; maps: Record<string, any>; sounds: Record<string, any>; player: any; abilities: any }
 
 export const TONES = ["shell", "gray", "dark", "ink", "trim", "glow", "cell"];
-export const GROUPS = ["body", "slide", "lid", "mag"];
+export const GROUPS = ["body", "slide", "lid", "mag", "rotor"];
+export const SETS = ["energy", "ballistic"], ROUNDS = ["rocket", "slug"], CASINGS = ["pistol", "rifle", "shell", "large"];
 export const ROLES = ["base", "mid", "deep", "mullion", "glass", "green", "leafA", "leafB", "leafC", "door"];
 export const OBJECT_TONES = [...ROLES, "thickGlass", "energy"];
 export const CLASSES: readonly string[] = OBJECT_CLASSES;
 export const ENEMY_TONES = ["shell", "frame", "plate", "glow", "moltCore", "shield", "shieldEdge"];
 // The names in src/fire/index.ts and src/behaviours/index.ts. This file can't read those, because it also has to work while content/index.ts is out of date.
-export const FIRE_MODES = ["repeat", "charge"], SHOTS = ["ray", "shell"];
+export const FIRE_MODES = ["repeat", "charge", "spin"], SHOTS = ["ray", "bullet", "shell"];
 export const BEHAVIOURS = ["phases", "stand", "leap", "climb", "dash", "slash", "mortar", "attack", "extras", "dodge", "fly", "cloak", "hex", "sweep"];
 // From src/clips.ts.
 export const MOMENTS_OF = { gun: ["idle", "run", "shot", "reload", "draw"], hands: ["idle", "run", "grenade", "melee"], enemy: ["idle", "run", "aim", "shot", "blow", "stunned"], object: ["idle", "open"] };
@@ -117,10 +118,13 @@ function pieces(r: Report, parts: any[], groups: string[], tones = TONES, far = 
 
 function weapon(r: Report, w: any) {
   r.one("slot", w.slot, ["primary", "secondary", "heavy"], "a slot");
+  if (w.set !== undefined) r.one("set", w.set, SETS, "a set of guns");
   const s = w.stats ?? {};
   r.one("fire.mode", w.fire?.mode, FIRE_MODES, "a way of firing");
   r.one("fire.shot", w.fire?.shot, SHOTS, "something a gun can fire");
   if (w.fire?.mode === "charge") r.number("stats.charge", s.charge, 0.02, 5, "seconds");
+  if (w.fire?.mode === "spin") { r.number("stats.spin.time", s.spin?.time, 0.05, 5, "seconds"); r.number("stats.spin.slow", s.spin?.slow, 1, 20, "times"); }
+  if (w.fire?.shot === "bullet") { r.number("stats.bullet.speed", s.bullet?.speed, 20, 2000, "metres a second"); r.number("stats.bullet.gravity", s.bullet?.gravity, 0, 100); }
   if (w.fire?.shot === "shell") for (const k of ["speed", "radius", "fuse"]) r.number(`stats.shell.${k}`, s.shell?.[k], 0.05);
   r.number("stats.interval", s.interval, 0.02, 5, "seconds between shots");
   for (const k of ["damage", "far", "spread", "bloom", "aimSpread", "kick", "shove"]) r.number(`stats.${k}`, s[k], 0);
@@ -148,7 +152,8 @@ function weapon(r: Report, w: any) {
     if (scope.shape === "rect") for (const k of ["width", "height"]) r.number(`scope.${k}`, scope[k], 5, 100, "percent of the screen");
   }
   if (look.trail) r.one("look.trail", look.trail, ["rail"], "a trail");
-  if (look.round) r.one("look.round", look.round, ["rocket"], "a round");
+  if (look.round) r.one("look.round", look.round, ROUNDS, "a round");
+  if (look.casing) r.one("look.casing", look.casing, CASINGS, "an empty case");
   for (const k of ["muzzle", "vent", "right", "left"]) r.point(k, w[k], 3, 5);
   for (const k of ["counter", "reserve"]) { r.point(`${k}.at`, w[k]?.at, 3, 5); r.number(`${k}.width`, w[k]?.width, 0.005, 1, "metres"); }
   r.number("sight", w.sight, -1, 1, "metres");

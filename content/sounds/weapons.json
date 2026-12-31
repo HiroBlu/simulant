@@ -4,26 +4,6 @@
   "name": "Weapons",
   "channel": "weapons",
   "sounds": {
-    "tizona": {
-      "about": "TIZONA, paired hand cannons: a heavy, burning bolt from each hand",
-      "takes": 5,
-      "seed": 27,
-      "level": -10.5,
-      "drive": 1.4,
-      "squash": 0.4,
-      "slaps": [[0.09, 0.26, 1700], [0.2, 0.17, 1100], [0.35, 0.1, 750]],
-      "layers": [
-        { "wave": "glass", "morph": ["drop", 0.55, 0.1, 0.042], "pitch": ["drop", 1954.49, 370.466, 0.042], "unison": 3, "spread": 16, "gain": 0.65, "a": 0.0008, "h": 0.042, "d": 0.063, "wide": true, "drive": 1.3, "filter": ["low", 9500], "vary": { "pitch": 0.02 } },
-        { "modes": [[555.048, 1, 0.1008], [1286.08, 0.625, 0.0861], [2349.39, 0.45455, 0.0714], [3657.43, 0.35714, 0.0567]], "gain": 0.3, "a": 0.0008, "h": 0.084, "d": 0.0756, "wide": true, "filter": ["high", 700], "vary": { "pitch": 0.03 } },
-        { "pulse": 0.00236, "gain": 0.8, "a": 0.0015, "d": 0.0765, "drive": 2, "filter": ["low", 900] },
-        { "pulse": 0.00325, "wave": "fold", "morph": 0.03, "gain": 0.9, "at": 0, "a": 0.0006, "d": 0.1105, "pitch": ["drop", 115.043, 67.6725, 0.007], "drive": 1.6, "filter": ["low", 473.708], "vary": { "pitch": 0.02 } },
-        { "wave": "reese", "noise": "pink", "morph": 0.47923, "pitch": 109.577, "unison": 5, "spread": 55, "gain": 1, "a": 0.0015, "h": 0.02975, "d": 0.085, "wide": true, "drive": 2.4, "rough": [75, 0.5], "filter": ["low", ["drop", 5200, 550, 0.0595], 0.8], "vary": { "pitch": 0.01 } },
-        { "wave": "fold", "morph": 0.3, "pitch": 327.733, "fm": { "ratio": 1.414, "depth": ["drop", 6, 1, 0.051] }, "gain": 0.55, "a": 0.001, "h": 0.006, "d": 0.0425, "wide": true, "rough": [140, 0.7], "filter": ["band", 1955, 0.5], "vary": { "pitch": 0.075 } },
-        { "noise": "white", "gain": 0.55, "a": 0.002, "h": 0.034, "d": 0.085, "wide": true, "drive": 2, "rough": [170, 0.95], "filter": ["band", ["drop", 4979.77, 1300, 0.085], 0.6], "vary": { "pitch": 0.09 } },
-        { "noise": "pink", "gain": 0.36, "at": 0.015, "a": 0.02, "d": 0.255, "wide": true, "rough": [60, 0.9], "filter": ["band", ["drop", 2000, 520, 0.2125], 0.7] },
-        { "wave": "reese", "morph": ["wobble", 0.5, 0.4, 2.3, 0], "pitch": 53.2832, "unison": 4, "spread": 34, "gain": 0.3, "at": 0.005, "a": 0.01, "h": 0.085, "d": 0.17, "wide": true, "rough": [46, 0.6], "drive": 2, "filter": ["low", 900, 0.9], "vary": { "pitch": 0.04 } }
-      ]
-    },
     "joyeuse": {
       "about": "JOYEUSE, auto rifle: a steady stream of bright bolts",
       "takes": 8,

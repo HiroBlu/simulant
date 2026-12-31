@@ -1,8 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Arsenal, type Host, type Trigger, type WeaponEvent } from "../src/arsenal.ts";
-import { MELEE } from "../src/abilities/index.ts";
-import { BONUS, DEFAULT_LOADOUT, SLOTS, WEAPON_IDS, inSlot, readLoadout, weapon, type WeaponId } from "../src/weapons.ts";
+import { BONUS, DEFAULT_LOADOUT, SETS, SLOTS, WEAPON_IDS, inSlot, readLoadout, weapon, type GunSet, type WeaponId } from "../src/weapons.ts";
 
 const DT = 1 / 120, eye = { x: 0, y: 1.65, z: 0 };
 const idle: Trigger = { yaw: 0, pitch: 0, fire: false, aim: false, reload: false, select: null };
@@ -45,7 +44,8 @@ test("each weapon fires at its own rate, empties, reloads by itself and keeps co
     const seconds = Math.min(1.5, (w.magazine / w.burst) * w.interval - 0.01);
     s.run(seconds, { fire: true });
     const expected = Math.min(w.magazine, Math.ceil(seconds / w.interval) * w.burst);
-    assert.ok(Math.abs(s.count("shot") - expected) <= Math.max(w.burst - 1, 1, expected * 0.05), `${id} fired ${s.count("shot")}, expected ${expected}`);
+    // One that has to get up to speed has its own test below.
+    if (!w.spin) assert.ok(Math.abs(s.count("shot") - expected) <= Math.max(w.burst - 1, 1, expected * 0.05), `${id} fired ${s.count("shot")}, expected ${expected}`);
     assert.equal(s.ammo.magazine, w.magazine - s.count("shot"), id);
 
     s.ammo.magazine = 0;
@@ -186,22 +186,6 @@ test("a grenade bounces, stays in the room and goes off on time", () => {
   assert.equal(s.count("blast"), 1);
 });
 
-test("the two hand cannons fire in turn, share one magazine, and wait for a throw", () => {
-  const s = setup("tizona");
-  assert.deepEqual(s.a.split, [6, 6]);
-  s.run(1.2, { fire: true });
-  const hands = s.events.flatMap((e) => (e.type === "shot" ? [e.hand] : []));
-  assert.deepEqual(hands, ["right", "left", "right", "left"]);
-  assert.deepEqual(s.a.split, [4, 4]);
-  s.run(0.5);
-  s.run(DT, { melee: true });
-  s.run(MELEE.time - 0.05, { fire: true });
-  assert.equal(s.count("shot"), 4);
-  s.run(0.1, { fire: true });
-  assert.equal(s.count("shot"), 5);
-  assert.deepEqual(s.a.split, [3, 4]);
-});
-
 test("two full energy shots break a shield of any strength, and heavy weapons do more to bosses only", () => {
   const first = (id: WeaponId, shield: number, boss: boolean) => {
     const s = setup(id, -6), e = s.a["host"].enemies[0] as unknown as { shield: number; def: object; hit: unknown };
@@ -227,4 +211,73 @@ test("a damaged saved loadout falls back to the default", () => {
   assert.deepEqual(readLoadout("{oops"), DEFAULT_LOADOUT);
   assert.deepEqual(readLoadout("null"), DEFAULT_LOADOUT);
   assert.deepEqual(readLoadout('{"primary":"balmung","heavy":"hrunting"}'), { ...DEFAULT_LOADOUT, heavy: "hrunting" });
+});
+
+test("bullets take time to arrive, fall on the way, and each trigger pull lands once", () => {
+  const { bullet, interval } = weapon("failnot"), away = 21;
+  const s = setup("failnot", -away, [FLOOR]);
+  s.run(DT, { fire: true, aim: true });
+  assert.equal(s.count("shot"), 1);
+  s.run(away / bullet!.speed - 3 * DT, { aim: true });
+  assert.equal(s.hits.length, 0, "still in the air");
+  s.run(5 * DT, { aim: true });
+  assert.equal(s.hits.length, 1);
+  assert.ok(interval > away / bullet!.speed);
+  // Nothing in the way but the floor and a far wall.
+  const far = setup("framea", undefined, [{ ...WALL, minZ: -101, maxZ: -100, minY: -50 }]);
+  far.run(1, { aim: true });
+  far.run(DT, { fire: true, aim: true });
+  far.run(100 / weapon("framea").bullet!.speed + 0.03, { aim: true });
+  const at = far.events.flatMap((e) => (e.type === "wallHit" ? [e.at] : []));
+  assert.equal(at.length, 1);
+  assert.ok(at[0].y < eye.y - 0.8, `fell to ${at[0].y}`);
+  const pellets = setup("gaebolg", -4);
+  pellets.run(DT, { fire: true });
+  pellets.run(0.1);
+  assert.ok(pellets.hits.length >= 7);
+});
+
+test("the anti-materiel round goes through everyone in line, and a rifle round stops at the first", () => {
+  for (const [id, many] of [["gungnir", 2], ["failnot", 1]] as const) {
+    const s = setup(id, -8), first = s.a["host"].enemies[0], behind = setup(id, -12).a["host"].enemies[0];
+    s.a["host"].enemies.push(behind);
+    assert.notEqual(first, behind);
+    s.run(1, { aim: true });
+    s.run(DT, { aim: true, fire: true });
+    s.run(0.2, { aim: true });
+    assert.equal(s.hits.length, many, id);
+  }
+});
+
+test("the rotary gun starts slowly, speeds up, and slows down again when let go", () => {
+  const s = setup("tonbokiri"), { spin, interval } = weapon("tonbokiri");
+  s.run(DT, { fire: true });
+  assert.equal(s.count("shot"), 1, "the first round comes at once");
+  s.run(0.5, { fire: true });
+  const early = s.count("shot");
+  s.run(spin!.time, { fire: true });
+  const before = s.count("shot");
+  s.run(0.5, { fire: true });
+  assert.ok(Math.abs(s.count("shot") - before - 0.5 / interval) <= 1);
+  assert.ok(early < 0.75 * (s.count("shot") - before));
+  assert.equal(s.a.turning, 1);
+  s.run(spin!.time + 0.1);
+  assert.equal(s.a.turning, 0);
+});
+
+test("an airburst shell goes off beside a target that it misses", () => {
+  const s = setup("brionac", -10);
+  // Aimed a metre to the side of it, with nothing else near.
+  s.run(DT, { fire: true, yaw: 0.1, pitch: 0.03 });
+  s.run(0.5, { yaw: 0.1 });
+  const blast = s.events.find((e) => e.type === "blast");
+  assert.ok(blast && "at" in blast && Math.abs((blast.at as { z: number }).z + 10) < 1.6, JSON.stringify(blast));
+  assert.ok(s.hits[0] > 20);
+});
+
+test("both sets fill every slot, and a saved gun that is gone gives its replacement", () => {
+  for (const s of SLOTS) for (const set of Object.keys(SETS) as GunSet[]) assert.ok(inSlot(s, set).length >= 2, `${set} ${s}`);
+  assert.ok(inSlot("primary").every((id) => weapon(id).slot === "primary"));
+  for (const id of WEAPON_IDS) assert.equal(!!weapon(id).bullet || !!weapon(id).shell?.proximity, weapon(id).set === "ballistic", id);
+  assert.deepEqual(readLoadout('{"primary":"tizona","heavy":"tonbokiri"}'), { ...DEFAULT_LOADOUT, primary: "tilida", heavy: "tonbokiri" });
 });

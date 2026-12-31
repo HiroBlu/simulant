@@ -68,7 +68,6 @@ export class Hands implements View {
       for (let i = 0; i < w.burst; i++) {
         const at = i * w.burstGap;
         if (passed(at)) {
-          arms.hand = arms.hand === "left" ? "right" : "left";
           view.fired(id);
           say(w.sounds.fire);
         }

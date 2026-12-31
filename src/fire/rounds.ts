@@ -29,6 +29,7 @@ export class Rounds {
       const speed = length(r.vel), d = unit(r.vel), reach = speed * dt;
       const wall = castWalls(r.pos, d, reach + 0.2, walls);
       const struck = host.enemies.some((e) => {
+        if (s.proximity && e.presence === 1 && e.hp > 0 && toBody(e, r.pos).distance < s.proximity && canSee(r.pos, toBody(e, r.pos).point, walls)) return true;
         const hit = e.hit(r.pos, d);
         return hit && hit.distance <= Math.min(wall, reach + 0.1);
       });

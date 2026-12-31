@@ -89,8 +89,7 @@ test("game events reach the right sounds", () => {
   assert.equal(pieces, "xxxx", "a heap of small pieces is thinned out");
   assert.equal(says({ type: "grenadeLand", at, time: 2 }), "grenadeCharge");
   assert.equal(says({ type: "slash", at, weapon: "blade" }), "smash");
-  says({ type: "shot", weapon: "tizona", hand: "left" });
-  assert.ok(heard[0][1].side! < 0);
+  assert.equal(says({ type: "shot", weapon: "failnot" }), "failnot");
   heard.length = 0;
   const box = { slot: "heavy", pos: at, landed: false };
   sound.update({ ...world, drops: { list: [box] } }, 0, 0);
@@ -98,7 +97,7 @@ test("game events reach the right sounds", () => {
   box.landed = true;
   for (let i = 0; i < 2; i++) sound.update({ ...world, drops: { list: [box] } }, 0, 0);
   assert.equal(heard.filter(([id]) => id === "dropHeavy").length, 1);
-  assert.equal(says({ type: "reloadStep", weapon: "tizona", step: "magIn" }), "tizona_magIn tizona_magIn");
+  assert.equal(says({ type: "reloadStep", weapon: "brionac", step: "magIn" }), "brionac_magIn");
   heard.length = 0;
   const runner = { ...world.enemies[0], kind: "trooper", charging: true };
   for (runner.stride of [0, 0.7, 1.4, 2.8]) sound.update({ ...world, enemies: [runner] }, 0, 0);

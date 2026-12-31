@@ -106,6 +106,7 @@ git push origin v0.1.0
 | `src/slab.ts`, `src/slabhit.mjs` | Builds the block shape most enemy parts use, and tests shots against it |
 | `src/tentacles.mjs` | The tentacles, copied from `/mnt/project-files/enemies/` |
 | `src/weapons.ts`, `src/arsenal.ts` | What a weapon is, and firing, reloading, aiming, grenades and rockets |
+| `src/fire/bullets.ts`, `src/fire/spin.ts`, `src/bulletView.ts`, `src/casings.ts` | Bullets that take time to arrive and fall, barrels that spin up, tracers and empty cases |
 | `src/loadout.ts`, `src/gunModels.ts` | The setup screen and the gun models |
 | `src/sky.ts`, `src/foliage.ts` | The sky with its moons and mountains, and grass |
 | `src/sound/` | The synthesizer, and what plays its sounds |
@@ -127,6 +128,7 @@ git push origin v0.1.0
 - **HUD (decided):** built into the world, as in Dead Space 2. Holograms carry it: sharp light just above the surface of things, without frames, glow or tint. On the left forearm: one green health bar, a blue shield bar, and an icon each for dash, grenade and melee. On each gun: the magazine count over the hood, facing you, and the reserve exactly parallel to its side. Everything but health and shield is a light purple gradient. The screen keeps only the `[ + ]` crosshair, the boss bar, and one line for messages: the objective for the first seconds of a run, area names and what just happened.
 - **Text (decided):** all text is white and in one simple font, Inter (`src/fonts`, SIL Open Font License), on the screen and in the menus. Numbers on the holograms use the same font in light purple. No colored text and no outlines. The menu only has Play, Start over and Settings; everything else is in the settings, by topic.
 - **Ammo (decided):** JOYEUSE has 30 / 120 with R to reload.
+- **Two sets of guns:** energy guns are named after legendary swords, ballistic ones (`"set": "ballistic"`) after spears and bows. A loadout can mix them. TIZONA, the twin hand cannons, is gone (decided): a saved loadout with it gets the scout rifle TILIDA.
 - **Guesses to tune:** health that returns after 5 s without damage, and all enemy and weapon numbers.
 
 ## The enemies

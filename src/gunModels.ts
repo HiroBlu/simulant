@@ -11,8 +11,8 @@ export type P3 = [x: number, y: number, f: number];
 export type Tone = "shell" | "gray" | "dark" | "ink" | "trim" | "glow" | "cell";
 export const GUN_TONES: Tone[] = ["shell", "gray", "dark", "ink", "trim", "glow", "cell"];
 /** Pieces that move on their own. */
-export type Part = "body" | "slide" | "lid" | "mag";
-export const GUN_PARTS: Part[] = ["body", "slide", "lid", "mag"];
+export type Part = "body" | "slide" | "lid" | "mag" | "rotor";
+export const GUN_PARTS: Part[] = ["body", "slide", "lid", "mag", "rotor"];
 
 export interface Gun {
   pieces: Piece[];

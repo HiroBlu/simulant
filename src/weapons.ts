@@ -10,7 +10,13 @@ export const SLOTS: Slot[] = ["primary", "secondary", "heavy"];
 /** Moments in a reload that can be seen and heard. */
 export type ReloadStep = "open" | "magOut" | "magIn" | "shell" | "close" | "rack";
 
+/** Guns that belong together: those that fire energy, and those that fire bullets. The menu shows a column of each. */
+export const SETS = { energy: "Energy", ballistic: "Ballistic" } as const;
+export type GunSet = keyof typeof SETS;
+
 export interface Weapon {
+  /** Left out of a file, it is energy. */
+  set: GunSet;
   name: string;
   type: string;
   slot: Slot;
@@ -53,43 +59,53 @@ export interface Weapon {
   look: {
     /** A shot leaves a trail of light instead of a short streak. */
     trail?: "rail";
-    /** What flies is a long rocket with smoke, not a grenade. */
-    round?: "rocket";
+    /** What flies is a long rocket with smoke or a small warm slug, not a grenade. */
+    round?: "rocket" | "slug";
     /** Aimed with the lower arm out of view, so the display on it moves up to the wrist. */
     armForward?: boolean;
+    /** The empty case that each shot throws out at the vent. */
+    casing?: "pistol" | "rifle" | "shell" | "large";
   };
   /** Seconds from the trigger to the shot, while it charges. */
   charge?: number;
   /** Goes through every enemy in line. Only walls and shields stop it. */
   pierce?: boolean;
-  /** One gun in each hand. They fire in turn and share the magazine. */
-  pair?: boolean;
-  /** Fires something that flies and explodes. */
-  shell?: { speed: number; gravity: number; radius: number; fuse: number; bounces: boolean };
+  /** Fires a bullet that needs time to arrive and falls on the way. */
+  bullet?: { speed: number; gravity: number };
+  /** Barrels that need `time` seconds to get up to speed. At first the gaps between shots are `slow` times as long. */
+  spin?: { time: number; slow: number };
+  /** Fires something that flies and explodes. With `proximity` it goes off this close to an enemy, without having to touch one. */
+  shell?: { speed: number; gravity: number; radius: number; fuse: number; bounces: boolean; proximity?: number };
 }
 
 type File = (typeof WEAPON_FILES)[keyof typeof WEAPON_FILES];
 /** A weapon from its file. */
 export const readWeapon = ({ name, type, slot, blurb, fire, stats, ...file }: File) => {
-  const { scope, sounds, look } = file as Pick<Weapon, "scope" | "sounds" | "look">;
-  return { name, type, slot, blurb, fire, ...stats, scope, sounds, look: look ?? {} } as Weapon;
+  const { set = "energy", scope, sounds, look } = file as Pick<Weapon, "scope" | "sounds" | "look"> & { set?: GunSet };
+  return { set, name, type, slot, blurb, fire, ...stats, scope, sounds, look: look ?? {} } as Weapon;
 };
 export const WEAPONS = Object.fromEntries(Object.entries(WEAPON_FILES).map(([id, file]) => [id, readWeapon(file)])) as Record<keyof typeof WEAPON_FILES, Weapon>;
 
 export type WeaponId = keyof typeof WEAPONS;
 export const WEAPON_IDS = Object.keys(WEAPONS) as WeaponId[];
 export const weapon = (id: WeaponId): Weapon => WEAPONS[id];
-export const inSlot = (slot: Slot) => WEAPON_IDS.filter((id) => WEAPONS[id].slot === slot);
+export const inSlot = (slot: Slot, set?: GunSet) => WEAPON_IDS.filter((id) => weapon(id).slot === slot && (!set || weapon(id).set === set));
 
 export type Loadout = Record<Slot, WeaponId>;
 export const DEFAULT_LOADOUT: Loadout = { primary: "joyeuse", secondary: "durendal", heavy: "almace" };
+
+/** What took the place of a weapon that is gone. Decided by Blu: a scout rifle instead of the twin hand cannons. */
+const REPLACED: Record<string, WeaponId> = { tizona: "tilida" };
 
 /** A saved loadout may be damaged or name a weapon that no longer exists. */
 export function readLoadout(saved: string | null): Loadout {
   const out = { ...DEFAULT_LOADOUT };
   try {
     const from = JSON.parse(saved ?? "{}") ?? {};
-    for (const slot of SLOTS) if (inSlot(slot).includes(from[slot])) out[slot] = from[slot];
+    for (const slot of SLOTS) {
+      const id = REPLACED[from[slot]] ?? from[slot];
+      if (inSlot(slot).includes(id)) out[slot] = id;
+    }
   } catch { /* keep the default */ }
   return out;
 }

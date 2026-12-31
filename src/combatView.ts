@@ -8,6 +8,7 @@ import { shellAt, type Game, type GameEvent } from "./game.ts";
 import { SuperDome } from "./superDome.ts";
 import { WARD, wardBetween } from "./abilities/dome.ts";
 import { GRENADE, type Thrown } from "./abilities/index.ts";
+import { WARM } from "./bulletView.ts";
 import { ArriveView } from "./arriveView.ts";
 import { WreckView } from "./wreckView.ts";
 import { HexView } from "./hexView.ts";
@@ -298,6 +299,8 @@ class Look {
   shadow = new THREE.MeshBasicMaterial({ color: "#0a1110", transparent: true, opacity: 0.28, depthWrite: false });
   shadowShape = new THREE.CircleGeometry(1, 12).rotateX(-Math.PI / 2);
   core = new THREE.MeshBasicMaterial();
+  /** Of guns that fire bullets. */
+  warm = new THREE.MeshBasicMaterial({ color: WARM.flash });
   tracer = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.75, depthWrite: false });
   /** Crimson circles on the floor, where something is about to land or explode. */
   zone = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide });
@@ -422,6 +425,7 @@ export class CombatView {
     const l = this.look, paint = this.paint("kind" in e ? e.kind : undefined);
     switch (e.type) {
       case "shot":
+        if (weapon(e.weapon).fire.shot === "bullet") break; // drawn in flight, in bulletView.ts
         if (weapon(e.weapon).look.trail === "rail") { this.railTrail(muzzle, vec(e.ends[0]), l.core, 0.045, 3, true); break; }
         for (const end of e.ends) this.streak(muzzle, vec(end), e.ends.length > 1 ? 0.012 : 0.025, 0.07, l.tracer, true);
         break;
@@ -445,11 +449,13 @@ export class CombatView {
           this.spray(at, 1, paint.shards[i % 4 ? 4 : 3], 5, 0.05 + Math.random() * 0.05, 0.6);
         }
         break;
-      case "blast":
-        this.spray(e.at, 46, l.core.color, 11, 0.2, 0.55);
+      case "blast": {
+        const color = weapon(e.weapon).set === "ballistic" ? l.warm.color : l.core.color;
+        this.spray(e.at, 46, color, 11, 0.2, 0.55);
         this.spray(e.at, 14, paint.shards[0], 7, 0.12, 0.7);
-        this.flares.push({ mesh: this.flare(e.at), age: 0, radius: e.radius });
+        this.flares.push({ mesh: this.flare(e.at, color), age: 0, radius: e.radius });
         break;
+      }
       case "shock": {
         const big = e.what === "grenade", at = vec(e.at);
         if (big) this.discharge(at, e.radius);
@@ -490,8 +496,8 @@ export class CombatView {
     }
   }
 
-  private flare(at: Vec) {
-    const mesh = new THREE.Mesh(this.flareShape, new THREE.MeshBasicMaterial({ color: this.look.core.color, transparent: true, depthWrite: false }));
+  private flare(at: Vec, color = this.look.core.color) {
+    const mesh = new THREE.Mesh(this.flareShape, new THREE.MeshBasicMaterial({ color, transparent: true, depthWrite: false }));
     mesh.position.set(at.x, at.y, at.z);
     this.scene.add(mesh);
     return mesh;
@@ -511,8 +517,10 @@ export class CombatView {
       if (!r) return;
       m.position.set(r.pos.x, r.pos.y, r.pos.z);
       m.quaternion.setFromUnitVectors(UP, vec(r.vel).normalize());
-      const rocket = weapon(r.id).look.round === "rocket";
-      m.scale.set(rocket ? 0.11 : 0.12, rocket ? 0.42 : 0.16, rocket ? 0.11 : 0.12);
+      const { round } = weapon(r.id).look, rocket = round === "rocket", slug = round === "slug";
+      m.material = slug ? this.look.warm : this.look.core;
+      if (slug) m.scale.set(0.045, 0.16, 0.045);
+      else m.scale.set(rocket ? 0.11 : 0.12, rocket ? 0.42 : 0.16, rocket ? 0.11 : 0.12);
       if (rocket && dt > 0) this.spray(r.pos, 2, SMOKE, 1.5, 0.12, 0.35);
     });
     this.flares = this.flares.filter((f) => {

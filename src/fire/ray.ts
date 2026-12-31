@@ -7,6 +7,9 @@ import { damageOn, type Weapon } from "../weapons.ts";
 export const isBoss = (e: Enemy) => !!e.def.phases?.length;
 export const shieldOf = (e: Enemy) => ({ hp: e.def.hex!.hp, shots: e.def.hex!.energyShots });
 
+/** The share of full damage that is left at this distance. */
+export const fade = ({ range: [full, end], far }: Weapon, distance: number) => 1 - (1 - far) * Math.min(1, Math.max(0, (distance - full) / (end - full)));
+
 /** What leaves the barrel. Every weapon file names one of `SHOTS` in index.ts. Returns whether it hit an enemy at once. */
 export type Shot = (host: Host, w: Weapon, eye: Vec, d: Vec, first: boolean, ends: Vec[]) => boolean;
 
@@ -31,8 +34,7 @@ export const ray: Shot = (host, w, eye, d, first, ends) => {
   if (!through && wall < 200) host.emit({ type: "wallHit", at });
   let landed = false;
   for (const s of struck) {
-    const [full, end] = w.range;
-    const share = 1 - (1 - w.far) * Math.min(1, Math.max(0, (s.distance - full) / (end - full)));
+    const share = fade(w, s.distance);
     if (share <= 0 || s.e.hp <= 0) continue;
     host.damageEnemy(s.e, share * damageOn(w, s.zone === "shield" ? shieldOf(s.e) : null, isBoss(s.e)), s.zone, along(eye, d, s.distance));
     landed = true;

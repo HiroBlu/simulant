@@ -1,6 +1,8 @@
 import * as THREE from "three";
 import { PLAYER_FILE } from "../content/index.ts";
 import type { Arsenal } from "./arsenal.ts";
+import { WARM } from "./bulletView.ts";
+import { Casings } from "./casings.ts";
 import { Offsets, type Clips, type HAND_MOMENTS } from "./clips.ts";
 import { GunDisplay } from "./gunDisplay.ts";
 import { COUNTER, GUN_PARTS, GUNS, Kit, buildBlaster, buildHand, type Blaster, type Gun, type Look, type P3, type Part, type Tone } from "./gunModels.ts";
@@ -65,7 +67,7 @@ export interface BuiltGun { root: THREE.Group; joints: Partial<Record<Part, THRE
 export function buildGun(id: WeaponId, look: Tones): BuiltGun {
   const def = GUNS[id], kit = new Kit(def.pivots), root = new THREE.Group();
   for (const p of def.pieces) kit.piece(p);
-  const parts = kit.finish(look, GUN_PARTS), lights = kit.lights(look.tones.glow), side = buildSide(def, look.tones.ink);
+  const parts = kit.finish(look, GUN_PARTS), lights = kit.lights(weapon(id).set === "ballistic" ? look.special({ color: WARM.light } as Piece) : look.tones.glow), side = buildSide(def, look.tones.ink);
   const old = parts.mag.clone();
   old.visible = false;
   const joints: BuiltGun["joints"] = {};
@@ -75,7 +77,7 @@ export function buildGun(id: WeaponId, look: Tones): BuiltGun {
     joint.userData.pivot = parts[p].position.clone();
     joint.add(parts[p]);
   }
-  root.add(parts.body, ...Object.values(joints), old, side, ...lights);
+  root.add(parts.body, parts.rotor, ...Object.values(joints), old, side, ...lights);
   if (def.counter.face !== false) root.add(buildFace(def.counter, look.tones.ink));
   return { root, joints, parts, old, side, lights };
 }
@@ -106,18 +108,8 @@ function buildGrenade(look: Look): THREE.Group {
   return k.finish(look).body;
 }
 
-/**
- * How a pair is held: arms stretched forward, and both forearms coming up from the bottom corners. Given for the right side,
- * and mirrored for the left. `elbow` is where the forearm leads, as right, up and forward from your eye.
- */
-const PAIR = {
-  hip: { at: [0.17, -0.075, 0.85] as P3, roll: 0.1, yaw: 0.04, elbow: [0.45, -0.37, 0.28] as P3 },
-  aimed: { at: [0.11, -0.08, 0.86] as P3, roll: 0.06, yaw: 0, elbow: [0.38, -0.4, 0.33] as P3 },
-};
-const mirror = ([x, y, f]: P3): P3 => [-x, y, f];
-
 const handClips = () => (PLAYER_FILE as { clips?: Clips<keyof typeof HAND_MOMENTS> }).clips ?? {};
-const IDENTITY = new THREE.Matrix4(), tmp = new THREE.Vector3();
+const IDENTITY = new THREE.Matrix4();
 const STILL = { move: new THREE.Vector3(), turn: new THREE.Vector3() };
 
 /** A gun's kick: pushed back by a shot, and brought to rest by a spring. */
@@ -151,15 +143,13 @@ export class WeaponView {
   readonly scene = new THREE.Scene();
   readonly camera = new THREE.PerspectiveCamera(50, 1, 0.01, 10);
   private rig = new THREE.Group();
-  /** Carries the left gun of a pair, and the left hand with it. */
-  private off = new THREE.Group();
-  private twins: Partial<Record<WeaponId, BuiltGun>> = {};
-  private arms: Arsenal | null = null;
   private guns = {} as Record<WeaponId, BuiltGun>;
   private look = makeTones();
   private dim = new THREE.Color();
   private lit = new THREE.Color();
   private white = new THREE.Color("#ffffff");
+  private warmDim = new THREE.Color(WARM.idle);
+  private warmLit = new THREE.Color(WARM.light);
   private right: THREE.Group;
   private left: THREE.Group;
   private shell: THREE.Group;
@@ -169,14 +159,16 @@ export class WeaponView {
   private blaster: Blaster;
   /** On top of the left forearm, for the player's status display: x across the arm, y out of it, z toward the elbow. */
   readonly armMount: THREE.Group;
-  /** The ammo displays. They move to the gun in your hands. The left one is for the second gun of a pair. */
-  private ammo = { right: new GunDisplay(), left: new GunDisplay() };
+  /** The ammo display. It moves to the gun in your hands. */
+  private ammo = new GunDisplay();
   private flash = new THREE.Group();
+  private flashOuter = new THREE.MeshBasicMaterial();
+  private casings: Casings;
   private flashInner = new THREE.MeshBasicMaterial({ color: "#ffffff" });
   private sparks: Spark[] = [];
   private nextSpark = 0;
   private flashTime = 0;
-  private recoil = { right: new Kick(), left: new Kick() };
+  private recoil = new Kick();
   private twist = 0;
   private stride = 0;
   private clock = 0;
@@ -198,16 +190,11 @@ export class WeaponView {
     for (const id of ids) {
       this.guns[id] = buildGun(id, this.look);
       this.rig.add(this.guns[id].root);
-      if (!weapon(id).pair) continue;
-      const twin = this.twins[id] = buildGun(id, this.look);
-      // The left gun is a mirror image.
-      twin.root.scale.x = -1;
-      this.off.add(twin.root);
     }
     this.right = buildHand(1, look);
     this.left = buildHand(-1, look);
-    // Each band has its own light. The two guns of a pair are lit on their own.
-    for (const g of this.all) for (const band of g.lights) band.material = new THREE.MeshBasicMaterial();
+    // Each band has its own light.
+    for (const g of Object.values(this.guns)) for (const band of g.lights) band.material = new THREE.MeshBasicMaterial();
     this.armMount = this.left.getObjectByName("armMount") as THREE.Group;
     this.glove = this.left.children.filter((c) => c.name !== "arm");
     this.grenade = buildGrenade(this.look);
@@ -218,11 +205,11 @@ export class WeaponView {
     this.shell = kit.finish(look).body;
     for (let i = 0; i < 3; i++) {
       const a = (i / 3) * Math.PI * 2;
-      const petal = new THREE.Mesh(new THREE.ConeGeometry(0.014, 0.2, 3).translate(0, 0.09, 0), look.tones.glow);
+      const petal = new THREE.Mesh(new THREE.ConeGeometry(0.014, 0.2, 3).translate(0, 0.09, 0), this.flashOuter);
       petal.rotation.z = a;
       this.flash.add(petal);
     }
-    this.flash.add(new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.2, 5).rotateX(-Math.PI / 2).translate(0, 0, -0.08), look.tones.glow));
+    this.flash.add(new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.2, 5).rotateX(-Math.PI / 2).translate(0, 0, -0.08), this.flashOuter));
     this.flash.add(new THREE.Mesh(new THREE.OctahedronGeometry(0.03), this.flashInner));
     this.rig.add(this.right, this.left, this.shell, this.flash);
     for (let i = 0; i < 14; i++) {
@@ -231,7 +218,8 @@ export class WeaponView {
       this.sparks.push({ mesh, vel: new THREE.Vector3(), life: 0 });
     }
     addGunLights(this.scene);
-    this.scene.add(this.rig, this.off);
+    this.casings = new Casings(this.scene, (look.tones.shell as THREE.MeshToonMaterial).gradientMap);
+    this.scene.add(this.rig);
   }
 
   applyPalette(p: Palette) {
@@ -242,47 +230,50 @@ export class WeaponView {
 
   fired(id: WeaponId) {
     const w = weapon(id);
-    const side = this.side;
-    this.recoil[side].speed += w.shove * 13;
-    (side === "left" ? this.off : this.rig).add(this.flash);
+    this.recoil.speed += w.shove * 13;
+    if (w.set === "ballistic") this.flashOuter.color.set(WARM.flash); else this.flashOuter.color.copy(this.look.tones.glow.color);
     this.twist += (Math.random() - 0.5) * 0.05 * w.shove;
     this.flashTime = w.scope || w.pellets > 1 ? 0.07 : 0.045;
     this.flash.rotation.z = Math.random() * 3;
     this.flash.scale.setScalar(0.6 + w.shove * 0.35);
-    // Guns that are worked after a shot let the heat out then.
-    if (!w.cycle) this.cool(id);
+    // Guns that are worked after a shot let the heat, or the empty case, out then.
+    if (!w.cycle) this.vent(id);
   }
 
-  private get all() { return [...Object.values(this.guns), ...Object.values(this.twins)]; }
+  /** Bullets leave an empty case behind, and energy a few sparks. */
+  private vent(id: WeaponId, sparks = 1) {
+    const { set, look: { casing } } = weapon(id), [x, y, f] = GUNS[id].vent;
+    if (casing) this.casings.eject(casing, new THREE.Vector3(x, y, -f).applyMatrix4(this.rig.matrixWorld), this.rig.quaternion);
+    else if (set === "energy") for (let i = 0; i < sparks; i++) this.cool(id);
+  }
 
   /** Lights the bands on the rails: a pulse that runs to the muzzle with each shot, or one by one while a railgun charges. */
-  private light(g: BuiltGun, since: number, charge: number, empty: boolean) {
+  private light(g: BuiltGun, since: number, charge: number, empty: boolean, warm: boolean) {
+    const dim = warm ? this.warmDim : this.dim, lit = warm ? this.warmLit : this.lit;
     g.lights.forEach((band, i) => {
       const n = g.lights.length, pulse = since < 0.012 * i ? 0 : Math.exp(-(since - 0.012 * i) * 7);
       const level = charge > 0 ? Math.min(1, Math.max(0, charge * n - i)) * 1.6 : empty ? 0 : 0.45 + pulse * 1.3;
       const { color } = band.material as THREE.MeshBasicMaterial;
-      color.copy(this.dim).lerp(this.lit, Math.min(1, level));
+      color.copy(dim).lerp(lit, Math.min(1, level));
       if (level > 1) color.lerp(this.white, Math.min(1, level - 1));
     });
   }
 
-  /** The hand that fired last. */
-  private get side() { return weapon(this.shown).pair && this.arms ? this.arms.hand : "right"; }
-
-  /** The pump was worked, or the rails opened. */
-  cycled(id: WeaponId) { for (let i = 0; i < 7; i++) this.cool(id); }
+  /** The pump or bolt was worked, or the rails opened. */
+  cycled(id: WeaponId) { this.vent(id, 7); }
 
   swapped() {
     this.drawn = this.flashTime = 0;
     for (const c of this.sparks) c.life = 0;
-    for (const d of Object.values(this.ammo)) d.restart();
+    this.casings.clear();
+    this.ammo.restart();
   }
 
   private cool(id: WeaponId) {
     const [x, y, f] = GUNS[id].vent, c = this.sparks[this.nextSpark++ % this.sparks.length], some = () => Math.random() - 0.5;
     c.mesh.position.set(x + some() * 0.03, y, -f + some() * 0.1);
     // Sparks ride on the gun, so they never hang in front of you.
-    (this.side === "left" ? this.off : this.rig).add(c.mesh);
+    this.rig.add(c.mesh);
     c.vel.set(0.25 + some() * 0.5, 0.5 + Math.random() * 0.4, some() * 0.3);
     c.life = 0.12 + Math.random() * 0.1;
   }
@@ -291,30 +282,24 @@ export class WeaponView {
   muzzle(world: THREE.PerspectiveCamera): THREE.Vector3 {
     // Match the point on screen, because this view uses a different lens from the world.
     const [x, y, f] = GUNS[this.shown].muzzle;
-    const p = new THREE.Vector3(x, y, -f).applyMatrix4((this.side === "left" ? this.off : this.rig).matrixWorld).project(this.camera);
+    const p = new THREE.Vector3(x, y, -f).applyMatrix4(this.rig.matrixWorld).project(this.camera);
     p.z = 0.5;
     const d = p.unproject(world).sub(world.position).normalize();
     return world.position.clone().addScaledVector(d, 1);
   }
 
   update(arms: Arsenal, dt: number, yaw: number, pitch: number, { speed, grounded, climb, daze }: Motion) {
-    const id = this.shown = arms.id, w = weapon(id), def = GUNS[id], gun = this.guns[id], twin = this.twins[id];
-    this.arms = arms;
-    for (const other of this.ids) {
-      this.guns[other].root.visible = other === id;
-      if (this.twins[other]) this.twins[other].root.visible = other === id;
-    }
+    const id = this.shown = arms.id, w = weapon(id), def = GUNS[id], gun = this.guns[id];
+    for (const other of this.ids) this.guns[other].root.visible = other === id;
     const ammo = arms.ammo[arms.slot];
-    if (twin) [this.ammo.right, this.ammo.left].forEach((d, i) => d.show(arms.split[i], w.magazine / 2, ammo.reserve, w.reserve, arms.progress));
-    else this.ammo.right.show(ammo.magazine, w.magazine, ammo.reserve, w.reserve, arms.progress);
-    this.mount(this.ammo.right, gun, id, 1);
-    if (twin) this.mount(this.ammo.left, twin, id, -1);
-    for (const d of Object.values(this.ammo)) d.tick(dt, daze);
+    this.ammo.show(ammo.magazine, w.magazine, ammo.reserve, w.reserve, arms.progress);
+    this.mount(this.ammo, gun, id);
+    this.ammo.tick(dt, daze);
 
-    const other = arms.hand === "left" ? gun : twin, late = arms.sinceShot + w.interval;
-    for (const g of twin ? [gun, twin] : [gun]) this.light(g, g === other ? late : arms.sinceShot, arms.charge, !ammo.magazine);
-    this.recoil.right.step(dt);
-    this.recoil.left.step(dt);
+    this.light(gun, arms.sinceShot, arms.charge, !ammo.magazine, w.set === "ballistic");
+    gun.parts.rotor.rotation.z += arms.turning * dt * 38;
+    this.recoil.step(dt);
+    this.casings.update(dt);
     this.twist *= Math.exp(-12 * dt);
     this.flashTime -= dt;
     this.flash.visible = this.flashTime > 0;
@@ -328,53 +313,36 @@ export class WeaponView {
     this.lean.y += (limit(pitch - this.last.pitch) - this.lean.y) * k;
     this.last = { yaw, pitch };
 
-    this.keyframes(arms, def, twin ? [gun, twin] : [gun], dt, sway);
+    this.keyframes(arms, def, gun, dt, sway);
     const { move, turn } = this.offsets.all.get("all") ?? STILL;
-    const pose = twin ? this.pairPose(arms, def, w, [gun, twin]) : { ...this.pose(arms, def, w, gun), lift: 0, dip: 0 };
+    const pose = this.pose(arms, def, w, gun);
     this.drawn += dt;
     // Climbing takes the gun down for a moment.
     const pull = Math.sin(Math.PI * climb), down = Math.max(1 - ease(this.drawn / w.draw), pull * 0.55), { tilt } = def, t = pose.tilt;
     // From the hip the gun sits low on the right. Aimed, its sight is on the centre line.
     const hip: P3 = [0.17, -0.155, 0.5], up: P3 = [0, -def.sight, def.near];
     const [x, y, f] = mix3(plus(hip, tilt.move, t), up, aim);
-    const place = (rig: THREE.Group, [x, y, f]: P3, kick: number, low: number, yaw: number, roll: number, side: 1 | -1) => {
-      rig.position.set(
-        x + this.lean.x * loose + Math.sin(this.stride * 0.9 + (side < 0 ? 0.7 : 0)) * 0.009 * sway,
-        y - this.lean.y * loose - Math.abs(Math.cos(this.stride * 0.9 + (side < 0 ? 0.7 : 0))) * 0.013 * sway - low * 0.3 - pose.dip * 0.44 + pose.lift * 0.03 + Math.sin(performance.now() / 900 + side) * 0.002 * loose,
-        -f + kick * (0.12 - aim * 0.05),
-      );
-      rig.rotation.set(
-        kick * (0.4 - aim * 0.33) + t * tilt.pitch + pose.lift * 0.75 - pose.dip * 0.5 - low * 0.7 + pose.jolt * 0.06,
-        yaw + side * (t * tilt.yaw + low * 0.3),
-        roll + side * (t * -tilt.roll + low * 0.5 + pose.jolt * -0.05) + this.twist * loose - this.lean.x * 0.8 * loose,
-        "YXZ",
-      );
-      rig.position.add(tmp.copy(move).setX(move.x * side));
-      rig.rotation.x += turn.x;
-      rig.rotation.y += turn.y * side;
-      rig.rotation.z += turn.z * side;
-      rig.updateMatrixWorld();
-    };
-    const holder = twin ? this.off : this.rig;
-    if (this.left.parent !== holder) holder.add(this.left);
-    if (twin) {
-      const { hip, aimed } = PAIR, h = arms.gear.hand, mix = (a: number, b: number) => a + (b - a) * aim;
-      // The left gun goes down out of the way while that hand throws.
-      const end = h ? h.numbers.time : 0, away = h ? ease(h.time / 0.09) * (1 - ease((h.time - end + 0.2) / 0.2)) : 0;
-      const at = mix3(hip.at, aimed.at, aim), yaw = mix(hip.yaw, aimed.yaw), roll = mix(hip.roll, aimed.roll), elbow = mix3(hip.elbow, aimed.elbow, aim);
-      place(this.rig, at, this.recoil.right.at, down, yaw, roll, 1);
-      place(this.off, mirror(at), this.recoil.left.at, Math.max(down, away * 1.3), -yaw, -roll, -1);
-      twin.root.visible = away < 0.95;
-      const lead = ([ex, ey, ef]: P3) => new THREE.Vector3(ex, ey, -ef);
-      this.hand(this.right, pose.right, 1, this.rig, lead(elbow));
-      this.hand(this.left, this.throwing(arms, pose.left), -1, this.off, lead(mirror(elbow)));
-    } else {
-      place(this.rig, [x, y, f], this.recoil.right.at, down, 0.06 * (1 - aim), 0, 1);
-      this.hand(this.right, pose.right, 1, this.rig);
-      // When aiming, the left elbow moves out so the display on the arm shows beside the gun.
-      const out = Math.max(def.elbow, aim * 0.28);
-      this.hand(this.left, this.throwing(arms, pose.left), -1, this.rig, new THREE.Vector3(-0.24 - out, -0.5 + out * 0.75, 0.05));
-    }
+    const { rig, lean } = this, kick = this.recoil.at, step = this.stride * 0.9;
+    rig.position.set(
+      x + lean.x * loose + Math.sin(step) * 0.009 * sway,
+      y - lean.y * loose - Math.abs(Math.cos(step)) * 0.013 * sway - down * 0.3 + Math.sin(performance.now() / 900 + 1) * 0.002 * loose,
+      -f + kick * (0.12 - aim * 0.05),
+    );
+    rig.rotation.set(
+      kick * (0.4 - aim * 0.33) + t * tilt.pitch - down * 0.7 + pose.jolt * 0.06,
+      0.06 * (1 - aim) + t * tilt.yaw + down * 0.3,
+      t * -tilt.roll + down * 0.5 + pose.jolt * -0.05 + this.twist * loose - lean.x * 0.8 * loose,
+      "YXZ",
+    );
+    rig.position.add(move);
+    rig.rotation.x += turn.x;
+    rig.rotation.y += turn.y;
+    rig.rotation.z += turn.z;
+    rig.updateMatrixWorld();
+    this.hand(this.right, pose.right, 1);
+    // When aiming, the left elbow moves out so the display on the arm shows beside the gun.
+    const out = Math.max(def.elbow, aim * 0.28);
+    this.hand(this.left, this.throwing(arms, pose.left), -1, new THREE.Vector3(-0.24 - out, -0.5 + out * 0.75, 0.05));
 
     for (const c of this.sparks) {
       c.life -= dt;
@@ -386,7 +354,7 @@ export class WeaponView {
   }
 
   /** Works out what the keyframes add at this moment, and moves the gun and its parts by it. Hands and `all` are read where they are placed. */
-  private keyframes(arms: Arsenal, { clips }: Gun, guns: BuiltGun[], dt: number, running: number) {
+  private keyframes(arms: Arsenal, { clips }: Gun, gun: BuiltGun, dt: number, running: number) {
     const o = this.offsets, { hand } = arms.gear, hands = handClips();
     this.clock += dt;
     o.clear();
@@ -399,31 +367,27 @@ export class WeaponView {
     o.add(clips.draw, this.drawn, false);
     if (hand) o.add(hands[hand.what as "grenade" | "melee"], hand.time, false);
     const { move, turn } = o.all.get("gun") ?? STILL;
-    guns.forEach((g, i) => {
-      const side = i ? -1 : 1; // the second one of a pair is a mirror image
-      g.root.position.set(move.x * side, move.y, move.z);
-      g.root.rotation.set(turn.x, turn.y * side, turn.z * side, "YXZ");
-      for (const [part, joint] of Object.entries(g.joints)) {
-        joint.matrix.copy(o.matrix(part, joint.userData.pivot) ?? IDENTITY);
-        joint.matrixWorldNeedsUpdate = true;
-      }
-    });
+    gun.root.position.copy(move);
+    gun.root.rotation.set(turn.x, turn.y, turn.z, "YXZ");
+    for (const [part, joint] of Object.entries(gun.joints)) {
+      joint.matrix.copy(o.matrix(part, joint.userData.pivot) ?? IDENTITY);
+      joint.matrixWorldNeedsUpdate = true;
+    }
   }
 
   /** Lays the ammo displays over a gun: one behind its hood, one flat on the side that faces the middle of the view. */
-  private mount(display: GunDisplay, gun: BuiltGun, id: WeaponId, side: 1 | -1) {
+  private mount(display: GunDisplay, gun: BuiltGun, id: WeaponId) {
     const { magazine, reserve } = display;
     if (magazine.root.parent === gun.root) return;
     display.stretch = GUNS[id].reserve.stretch ?? 1.7;
     const { at: [x, y, f], width } = GUNS[id].counter;
     gun.root.add(magazine.root);
     gun.side.add(reserve.root);
-    // The left gun is a mirror image, so its pictures are turned back.
     magazine.root.position.set(x, y + 0.003, -f + 0.014);
     magazine.root.rotation.x = -COUNTER.lean;
-    magazine.root.scale.set(width * 1.02 * side, width * 1.02, 1);
+    magazine.root.scale.set(width * 1.02, width * 1.02, 1);
     reserve.root.position.z = 0.006;
-    reserve.root.scale.set(GUNS[id].reserve.width * side, GUNS[id].reserve.width, 1);
+    reserve.root.scale.set(GUNS[id].reserve.width, GUNS[id].reserve.width, 1);
   }
 
   /** Swings the left hand from the gun to a throw or a blast, and back. */
@@ -483,34 +447,6 @@ export class WeaponView {
       m.position.set(Math.cos(turn) * r, 0.02 + Math.sin(turn) * r, -0.2 + 0.05 * (1 - run));
       m.scale.setScalar(0.4 + run * (0.6 + full));
     });
-  }
-
-  /** A pair is reloaded without looking: muzzles up to drop the empty cases, both guns down to the belt, and up again. */
-  private pairPose(arms: Arsenal, def: Gun, w: Weapon, guns: BuiltGun[]) {
-    const t = arms.reload, at = Object.fromEntries(w.steps) as Record<string, number>;
-    this.shell.visible = false;
-    let lift = 0, dip = 0, jolt = 0, open = 0;
-    if (t !== null) {
-      lift = ease(t / 0.24) * (1 - ease((t - at.magOut - 0.16) / 0.22));
-      dip = ease((t - at.magIn + 0.45) / 0.27) * (1 - ease((t - at.magIn - 0.06) / 0.26));
-      open = ease((t - at.open + 0.06) / 0.14) * (1 - ease((t - at.close + 0.1) / 0.1));
-      jolt = bump(t, at.open, 0.05, 0.12) - 1.5 * bump(t, at.close, 0.06, 0.14);
-    }
-    for (const g of guns) {
-      const { mag, lid } = g.parts, a = open * def.lid!.open, [px, py] = def.lid!.pivot;
-      lid.rotation.z = a;
-      // The rounds swing out with the cylinder.
-      const swing = new THREE.Vector3(-px * Math.cos(a) + py * Math.sin(a) + px, -px * Math.sin(a) - py * Math.cos(a) + py, 0);
-      const home = this.homes(g), fell = t === null ? -1 : t - at.magOut;
-      mag.visible = open > 0.02 && (fell < 0 || t! > at.magIn);
-      mag.position.copy(home).add(swing);
-      g.old.visible = fell > 0 && fell < 0.4;
-      // The muzzle points up, so down is back along the gun.
-      g.old.position.copy(home).add(swing).add(new THREE.Vector3(0, -1.6 * fell * fell, 0.35 * fell + 3.6 * fell * fell));
-      g.old.rotation.set(-fell * 2, 0, fell);
-    }
-    const grip = def.right;
-    return { tilt: 0, jolt, lift, dip, right: grip, left: [-grip[0], grip[1], grip[2]] as P3 };
   }
 
   /** Moves the magazine, slide, lid and hands to where the reload has got to. */
@@ -613,7 +549,7 @@ export class WeaponView {
   }
 
   /** Puts a hand on a gun. The forearm always leads back to the shoulder, however the gun is turned. */
-  private hand(hand: THREE.Group, [x, y, f]: P3, side: 1 | -1, rig: THREE.Group, to = new THREE.Vector3(side * 0.26, -0.5, 0.05)) {
+  private hand(hand: THREE.Group, [x, y, f]: P3, side: 1 | -1, to = new THREE.Vector3(side * 0.26, -0.5, 0.05)) {
     const extra = this.offsets.all.get(side > 0 ? "right" : "left");
     hand.position.set(x, y, -f);
     hand.rotation.set(0, 0, 0);
@@ -621,7 +557,7 @@ export class WeaponView {
       hand.position.add(extra.move);
       hand.rotation.set(extra.turn.x, extra.turn.y, extra.turn.z, "YXZ");
     }
-    const arm = hand.getObjectByName("arm")!, shoulder = rig.worldToLocal(to);
+    const arm = hand.getObjectByName("arm")!, { rig } = this, shoulder = rig.worldToLocal(to);
     const from = hand.position.clone().add(arm.position);
     // The top of the forearm is turned toward your eyes.
     const along = shoulder.sub(from).normalize(), out = rig.worldToLocal(new THREE.Vector3()).sub(from);

@@ -4,6 +4,7 @@ import type { Vec } from "./body.ts";
 import type { EnemyKind } from "./config.ts";
 import type { Enemy, Zone } from "./enemy.ts";
 import { FIRE_MODES, SHOTS } from "./fire/index.ts";
+import { Bullets } from "./fire/bullets.ts";
 import type { FireMode } from "./fire/mode.ts";
 import { Rounds } from "./fire/rounds.ts";
 import { Gear, type GearEvent } from "./gear.ts";
@@ -14,7 +15,7 @@ export type WeaponEvent =
   | GearEvent
   /** A shot passed close to a drone, which darts aside. */
   | { type: "dodge"; at: Vec; kind: EnemyKind }
-  | { type: "shot"; weapon: WeaponId; ends: Vec[]; left: number; hand?: "left" | "right" } // left: share of the magazine still loaded, 0 to 1. hand: for a pair of guns
+  | { type: "shot"; weapon: WeaponId; ends: Vec[]; left: number } // left: share of the magazine still loaded, 0 to 1
   | { type: "wallHit"; at: Vec }
   /** A railgun starts to charge, and fires after `time`. `chargeEnd` comes only if the charge is lost. */
   | { type: "charge"; weapon: WeaponId; time: number }
@@ -65,6 +66,7 @@ export class Arsenal {
   private wanted = false;
   /** What they fired and is still in the air. */
   readonly flying: Rounds;
+  readonly bullets: Bullets;
   /** Grenade and ranged melee. */
   readonly gear: Gear;
   /** 0 from the hip, 1 fully aimed. */
@@ -75,8 +77,6 @@ export class Arsenal {
   sinceSwap = 9;
   /** Recoil on the view, in radians. Shots go where the view points. */
   kick = { pitch: 0, yaw: 0 };
-  /** With a pair, the hand that fired last. */
-  hand: "left" | "right" = "right";
   /** Counts for the end screen. */
   fired = 0;
   landed = 0;
@@ -94,6 +94,7 @@ export class Arsenal {
     this.host = host;
     this.gear = new Gear(host);
     this.flying = new Rounds(host);
+    this.bullets = new Bullets(host);
     this.ids = SLOTS.map((s) => loadout[s]);
     this.modes = this.ids.map((id) => new FIRE_MODES[weapon(id).fire.mode](this));
     this.ammo = this.ids.map((id) => ({ magazine: weapon(id).magazine, reserve: weapon(id).reserve }));
@@ -105,13 +106,6 @@ export class Arsenal {
   /** Rounds in flight. */
   get rounds() { return this.flying.list; }
 
-
-  /** With a pair, the rounds in the right and in the left gun. They take turns, and a full pair starts on the right. */
-  get split(): [right: number, left: number] {
-    const { magazine } = this.ammo[this.slot];
-    return [Math.floor(magazine / 2), Math.ceil(magazine / 2)];
-  }
-
   /** How far through the reload the gun is, from 0 to 1, or null. */
   get progress(): number | null {
     if (this.reload === null) return null;
@@ -122,6 +116,9 @@ export class Arsenal {
   /** How far a railgun has charged, from 0 to 1. */
   get charge(): number { return this.mode.charge; }
 
+  /** How fast the barrels of a rotary gun turn, from 0 to 1. */
+  get turning(): number { return this.mode.turning; }
+
   /** Loses the charge, because the hands are needed. */
   dropCharge() { this.mode.drop(); }
 
@@ -130,7 +127,7 @@ export class Arsenal {
   /** Whether the time since the last shot is up, or will be within `early` seconds. */
   cooled(early: number) { return this.untilShot <= early; }
   /** Starts the wait for the next shot. `heat` keeps what was left of the step, so fast guns fire at their exact rate, and `rest` doesn't. */
-  heat() { this.untilShot += this.now.interval; }
+  heat(wait = this.now.interval) { this.untilShot += wait; }
   rest() { this.untilShot = this.now.interval; }
   /** Whether there is something to fire. If not, it reloads, or clicks on the press. */
   loaded(pressed: boolean): boolean {
@@ -190,8 +187,8 @@ export class Arsenal {
       this.continueReload(dt);
     } else if (this.wanted) this.startReload();
 
-    this.mode.step(dt, t, eye, ready && this.reload === null && !this.wanted && !(this.now.pair && this.gear.hand), pressed);
-    this.landed += this.flying.step(dt);
+    this.mode.step(dt, t, eye, ready && this.reload === null && !this.wanted, pressed);
+    this.landed += this.flying.step(dt) + this.bullets.step(dt);
   }
 
   private select(choice: number | "last" | "next") {
@@ -260,7 +257,6 @@ export class Arsenal {
   /** One shot. Fire modes call this. */
   shoot(t: Trigger, eye: Vec) {
     const w = this.now, id = this.id, a = this.ammo[this.slot], { host } = this;
-    this.hand = a.magazine % 2 ? "left" : "right";
     a.magazine--;
     this.fired++;
     this.mode.shot(a.magazine);
@@ -282,7 +278,7 @@ export class Arsenal {
     this.kick.pitch += w.kick * RAD * steady;
     this.kick.yaw += w.kick * RAD * steady * 0.35 * Math.sin(this.fired * 2.1);
     host.noise = host.playerChest();
-    host.emit({ type: "shot", weapon: id, ends, left: this.ammo[this.slot].magazine / w.magazine, ...(w.pair && { hand: this.hand }) });
+    host.emit({ type: "shot", weapon: id, ends, left: this.ammo[this.slot].magazine / w.magazine });
   }
 
   // ---------- Ammo ----------
@@ -291,7 +287,7 @@ export class Arsenal {
   get low() { return this.ammo[0].magazine + this.ammo[0].reserve < weapon(this.ids[0]).magazine; }
 
   /** Not a single round left in any gun. Grenades and the blast only stun, so nothing can be destroyed any more. */
-  get empty() { return this.ammo.every((a) => a.magazine + a.reserve === 0) && !this.flying.list.length; }
+  get empty() { return this.ammo.every((a) => a.magazine + a.reserve === 0) && !this.flying.list.length && !this.bullets.flying; }
 
   /** Back at a checkpoint: everything full, and nothing left in the air. */
   refill() {
@@ -299,6 +295,7 @@ export class Arsenal {
     this.gear.refill();
     this.ammo = this.ids.map((id) => ({ magazine: weapon(id).magazine, reserve: weapon(id).reserve }));
     this.flying.list = [];
+    this.bullets.list = [];
     this.dropReload();
     this.untilShot = this.aim = this.bloom = 0;
     this.kick = { pitch: 0, yaw: 0 };

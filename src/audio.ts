@@ -27,8 +27,6 @@ export interface Heard {
   step?: string;
   /** Which kind of ammo: "primary", "secondary" or "heavy". */
   slot?: string;
-  /** For a pair of guns. */
-  hand?: "left" | "right";
   crit?: boolean;
   heavy?: boolean;
   closed?: boolean;
@@ -357,7 +355,6 @@ export class Sound {
       const found = id in BANK ? (id as SoundId) : otherwise;
       if (found) say(found, o);
     };
-    const side = e.hand === "left" ? -0.3 : e.hand === "right" ? 0.3 : 0;
     const gun = typeof e.weapon === "number" ? OLD_NUMBERS[e.weapon] : e.weapon, own = WEAPONS[gun as WeaponId] as Weapon | undefined;
     const { fire, reload, swap, blast }: Partial<Weapon["sounds"]> = own?.sounds ?? { fire: gun, reload: gun };
     const ability = ABILITIES[e.what as AbilityId]?.sounds;
@@ -406,15 +403,13 @@ export class Sound {
 
       // Weapons
       case "shot":
-        maybe(fire ?? "", "joyeuse", { side });
+        maybe(fire ?? "", "joyeuse");
         if (e.left !== undefined && e.left <= 0.25) say("lowAmmo", { rate: 1.25 - e.left, gain: 1.2 - e.left * 2 });
         break;
       case "cycle": maybe(`${reload}_cool` in BANK ? `${reload}_cool` : `${reload}_rack`, null); break;
       case "reload": say("reload"); break;
       case "reloadStep":
-        // Both hand cannons are reloaded together, a moment apart.
-        if (own?.pair && !e.hand) for (const [side, delay] of [[0.3, 0], [-0.3, 0.035]]) maybe(`${reload}_${e.step}`, "reload", { side, delay, gain: 0.8 });
-        else maybe(`${reload}_${e.step}`, "reload", { side }); break;
+        maybe(`${reload}_${e.step}`, "reload"); break;
       case "loaded": say("loaded"); break;
       case "empty": say("empty"); break;
       case "swap": cancelReload(); say((swap ?? "swap") as SoundId); break;

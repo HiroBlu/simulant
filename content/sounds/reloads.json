@@ -31,8 +31,8 @@
         { "noise": "pink", "gain": 0.32, "at": 0, "a": 0.0005, "d": 0.0138, "filter": ["band", 1403.62, 1.1] }
       ]
     },
-    "tizona_open": {
-      "about": "TIZONA: opens",
+    "brionac_open": {
+      "about": "BRIONAC: the side cover opens",
       "takes": 2,
       "seed": 49,
       "level": -22,
@@ -49,8 +49,8 @@
         { "noise": "pink", "gain": 0.24, "at": 0.055, "a": 0.0005, "d": 0.0195, "filter": ["band", 991.201, 1.1] }
       ]
     },
-    "tizona_magOut": {
-      "about": "TIZONA: spent cell out",
+    "brionac_magOut": {
+      "about": "BRIONAC: empty drum out",
       "takes": 2,
       "seed": 50,
       "level": -22,
@@ -79,8 +79,8 @@
         { "noise": "pink", "gain": 0.088, "at": 0.23373, "a": 0.0005, "d": 0.021, "filter": ["band", 2059, 1.1], "vary": { "pitch": 0.015, "time": 0.09 } }
       ]
     },
-    "tizona_magIn": {
-      "about": "TIZONA: full cell in",
+    "brionac_magIn": {
+      "about": "BRIONAC: full drum in",
       "takes": 2,
       "seed": 51,
       "level": -22,
@@ -104,8 +104,8 @@
         { "noise": "pink", "gain": 0.32, "at": 0.19, "a": 0.0005, "d": 0.018, "filter": ["band", 888.491, 1.1] }
       ]
     },
-    "tizona_close": {
-      "about": "TIZONA: closes",
+    "brionac_close": {
+      "about": "BRIONAC: the side cover closes",
       "takes": 2,
       "seed": 52,
       "level": -20,

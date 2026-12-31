@@ -1,5 +1,5 @@
 // Makes the recordings that tests/replay.test.ts plays back: npm run record
-// Only run it when the rules are meant to change. A refactor has to pass with the recordings as they are.
+// Names after it record only those: npm run record -- grove hanging. Only run it when the rules are meant to change. A refactor has to pass with the recordings as they are.
 import { mkdirSync, writeFileSync } from "node:fs";
 import type { Enemy } from "../src/enemy.ts";
 import type { Game, Input } from "../src/game.ts";
@@ -11,15 +11,16 @@ import { play, replay, difference, seeded, type Change, type Recording, type Set
 const guns = (primary: Loadout["primary"], secondary: Loadout["secondary"], heavy: Loadout["heavy"]): Loadout => ({ primary, secondary, heavy });
 const SETUPS: Setup[] = [
   { name: "yard", area: "yard", difficulty: "hard", loadout: guns("joyeuse", "durendal", "almace"), seed: 11, seconds: 60 },
-  { name: "grove", area: "grove", difficulty: "medium", loadout: guns("tizona", "hauteclere", "balmung"), seed: 12, seconds: 60 },
+  { name: "grove", area: "grove", difficulty: "medium", loadout: guns("tilida", "hauteclere", "balmung"), seed: 12, seconds: 60 },
   { name: "columnHall", area: "columnHall", difficulty: "hard", loadout: guns("colada", "durendal", "hrunting"), seed: 13, seconds: 60 },
   { name: "court", area: "court", difficulty: "easy", loadout: guns("curtana", "hauteclere", "almace"), seed: 14, seconds: 60 },
   { name: "vault", area: "vault", difficulty: "hard", loadout: guns("joyeuse", "hauteclere", "hrunting"), seed: 15, seconds: 60 },
-  { name: "hanging", area: "hanging", difficulty: "medium", loadout: guns("tizona", "durendal", "balmung"), seed: 16, seconds: 60, immortal: true },
+  { name: "hanging", area: "hanging", difficulty: "medium", loadout: guns("tilida", "durendal", "balmung"), seed: 16, seconds: 60, immortal: true },
   { name: "shieldHall", area: "shieldHall", difficulty: "hard", loadout: guns("colada", "hauteclere", "almace"), seed: 17, seconds: 90, immortal: true },
   { name: "crown", area: "crown", difficulty: "easy", loadout: guns("curtana", "durendal", "balmung"), seed: 18, seconds: 240, immortal: true },
   // Nobody shoots back, so the player dies and gets up again.
   { name: "beaten", area: "court", difficulty: "hard", loadout: guns("joyeuse", "durendal", "almace"), seed: 21, seconds: 60 },
+  { name: "ballistic", area: "yard", difficulty: "medium", loadout: guns("ascalon", "gaebolg", "tonbokiri"), seed: 22, seconds: 60, immortal: true },
   { name: "explore", mode: "explore", difficulty: "medium", loadout: guns("joyeuse", "durendal", "almace"), seed: 19, seconds: 90 },
 ];
 
@@ -70,7 +71,8 @@ class Player {
 const dir = new URL("./replays/", import.meta.url), round = (v: unknown) => (typeof v === "number" ? Math.round(v * 1000) / 1000 + 0 : v);
 const every = new Set<string>();
 mkdirSync(dir, { recursive: true });
-for (const setup of SETUPS) {
+const only = process.argv.slice(2);
+for (const setup of SETUPS.filter((s) => !only.length || only.includes(s.name))) {
   const bot = new Player(setup.seed, setup.name === "beaten"), input: Change[] = [];
   let last: Record<string, unknown> = { ...idle };
   const { game, steps, seconds } = play(setup, setup.seconds * 120, (g, step) => {

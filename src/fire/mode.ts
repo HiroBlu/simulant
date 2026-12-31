@@ -13,6 +13,8 @@ export abstract class FireMode {
   get busy(): boolean { return false; }
   /** How far it has charged, from 0 to 1. */
   get charge(): number { return 0; }
+  /** How fast its barrels turn, from 0 to 1. */
+  get turning(): number { return 0; }
   /** Every step while its gun is held. `ready` is whether it may start to fire, and `pressed` is true only on the step of the press. */
   abstract step(dt: number, t: Trigger, eye: Vec, ready: boolean, pressed: boolean): void;
   /** The hands are needed for something else for a moment. */

@@ -11,7 +11,7 @@ import { get, idOf, store } from "../store.ts";
 import { Timeline } from "../timeline.ts";
 
 /** Places on a gun that something in the game happens at. */
-const POINTS = [["muzzle"], ["vent"], ["right"], ["left"], ["counter", "at"], ["reserve", "at"], ["mag", "hold"], ["slide", "hold"], ["lid", "pivot"], ["pivots", "slide"], ["pivots", "lid"], ["pivots", "mag"]];
+const POINTS = [["muzzle"], ["vent"], ["right"], ["left"], ["counter", "at"], ["reserve", "at"], ["mag", "hold"], ["slide", "hold"], ["lid", "pivot"], ["pivots", "slide"], ["pivots", "lid"], ["pivots", "mag"], ["pivots", "rotor"]];
 const pointName = (at: string[]) => (at.length === 1 ? fieldOf("weapons", at).label : `${fieldOf("weapons", at.slice(0, 1)).label}: ${fieldOf("weapons", at).label.toLowerCase()}`);
 
 /** The view through the eyes of the player, with the crosshair and the scope over it. */
@@ -66,7 +66,7 @@ export class Weapons extends Tab {
   }
   groups(): Group[] {
     const file = store.files[app.path];
-    return [...pieceGroups({ body: "Body", slide: "Slide or pump", lid: "Lid", mag: "Magazine" }), { name: "Points", rows: POINTS.filter((at) => get(file, at)).map((at) => ({ key: keyOf(at), label: pointName(at), color: "#d9480f" })) }];
+    return [...pieceGroups({ body: "Body", slide: "Slide or pump", lid: "Lid", mag: "Magazine", rotor: "Barrels" }), { name: "Points", rows: POINTS.filter((at) => get(file, at)).map((at) => ({ key: keyOf(at), label: pointName(at), color: "#d9480f" })) }];
   }
   override tools() {
     if (this.mode === "parts") return [button("Points", () => { this.points = !this.points; this.open(true); app.redraw(); }, { "aria-pressed": this.points, title: "Where hands, the muzzle and the numbers are" })];

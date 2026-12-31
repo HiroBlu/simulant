@@ -2,6 +2,7 @@ import { Feed } from "./feed.ts";
 import "./style.css";
 import { PLAYER_FILE } from "../content/index.ts";
 import { ArmDisplay, LOW_HEALTH } from "./armDisplay.ts";
+import { BulletView } from "./bulletView.ts";
 import { CombatView } from "./combatView.ts";
 import { Sound } from "./audio.ts";
 import { ABILITIES, ABILITY_IDS, WARD } from "./abilities/index.ts";
@@ -41,6 +42,7 @@ function start(map: GameMap, tools?: Tools) {
   const canvas = $<HTMLCanvasElement>("view");
   const view = new MapView(canvas, map);
   const combat = new CombatView(view.scene);
+  const bullets = new BulletView(view.scene);
   const gun = new WeaponView();
   const arm = new ArmDisplay();
   gun.armMount.add(arm.root);
@@ -304,6 +306,7 @@ function start(map: GameMap, tools?: Tools) {
     game.difficulty = difficulty.value as Difficulty;
     tools?.watch(game);
     combat.reset();
+    bullets.reset();
     previous = { ...game.player.pos };
     input.yaw = map.spawn.yaw;
     input.pitch = 0;
@@ -535,6 +538,7 @@ function start(map: GameMap, tools?: Tools) {
       gun.update(arms, moving || 0.001, input.yaw, input.pitch, { speed: Math.hypot(vel.x, vel.z), grounded, climb: climbing ? climbing.time / PLAYER.climbTime : 0, daze: game.player.daze });
     }
     combat.update(game, moving, now / 1000, view.camera, gun.muzzle(view.camera));
+    bullets.update(arms.bullets.list, moving, gun.muzzle(view.camera), view.camera.position);
     view.update(game, moving);
     view.render(now / 1000);
     const calls = view.renderer.info.render.calls;
