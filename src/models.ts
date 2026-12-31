@@ -10,6 +10,7 @@ import { FACTIONS, type Tone, type Voice } from "./factions.ts";
 import { scaledHex, shells, type Shell } from "./hexShield.ts";
 import type { Box } from "./map.ts";
 import type { EnemyKind } from "./config.ts";
+import type { Clips, ENEMY_MOMENTS } from "./clips.ts";
 import type { RigDef } from "./rig.ts";
 import type { Slot } from "./weapons.ts";
 import { ENEMY_FILES } from "../content/index.ts";
@@ -106,6 +107,8 @@ interface Body {
   appears: { where: "ground" | "air" | "perch" | "hidden"; time: number };
   voice: Voice;
   rig: RigDef;
+  /** Keyframes on top of how the rig moves, for each moment that has some. */
+  clips?: Clips<keyof typeof ENEMY_MOMENTS>;
   parts: Part[];
   tentacles: Tentacle[];
 }
@@ -149,6 +152,7 @@ function scaled(def: EnemyDef, k: number): EnemyDef {
   return {
     ...def, height: def.height * k, halfWidth: def.halfWidth * k, muzzles: def.muzzles.map(v), room: def.room * k,
     rig: scaledRig(def.rig, k),
+    clips: def.clips && Object.fromEntries(Object.entries(def.clips).map(([m, c]) => [m, { ...c, tracks: Object.fromEntries(Object.entries(c.tracks).map(([t, keys]) => [t, keys.map((key) => ({ ...key, ...(key.move && { move: v(key.move) }) }))])) }])),
     mortar: def.mortar && { ...def.mortar, muzzles: def.mortar.muzzles.map(v) },
     hex: def.hex && scaledHex(def.hex, k), extras: def.extras?.map((x) => ({ ...x, muzzles: x.muzzles.map(v) })),
     slash: def.slash && { ...def.slash, range: def.slash.range * k },

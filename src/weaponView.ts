@@ -1,5 +1,7 @@
 import * as THREE from "three";
+import { PLAYER_FILE } from "../content/index.ts";
 import type { Arsenal } from "./arsenal.ts";
+import { Offsets, type Clips, type HAND_MOMENTS } from "./clips.ts";
 import { GunDisplay } from "./gunDisplay.ts";
 import { COUNTER, GUN_PARTS, GUNS, Kit, buildBlaster, buildHand, type Blaster, type Gun, type Look, type P3, type Part, type Tone } from "./gunModels.ts";
 import { GRENADE, MELEE } from "./abilities/index.ts";
@@ -57,7 +59,8 @@ export function addGunLights(scene: THREE.Scene) {
   scene.add(new THREE.HemisphereLight("#f4ffff", "#9fb8b3", 1.5), sun);
 }
 
-export interface BuiltGun { root: THREE.Group; parts: Record<Part, THREE.Group>; old: THREE.Group; side: THREE.Group; /** They light up in this order with a shot. */ lights: THREE.Mesh[] }
+/** `joints` carry the moving parts, for the keyframes that move them on top of the reload. */
+export interface BuiltGun { root: THREE.Group; joints: Partial<Record<Part, THREE.Group>>; parts: Record<Part, THREE.Group>; old: THREE.Group; side: THREE.Group; /** They light up in this order with a shot. */ lights: THREE.Mesh[] }
 
 export function buildGun(id: WeaponId, look: Tones): BuiltGun {
   const def = GUNS[id], kit = new Kit(def.pivots), root = new THREE.Group();
@@ -65,9 +68,16 @@ export function buildGun(id: WeaponId, look: Tones): BuiltGun {
   const parts = kit.finish(look, GUN_PARTS), lights = kit.lights(look.tones.glow), side = buildSide(def, look.tones.ink);
   const old = parts.mag.clone();
   old.visible = false;
-  root.add(...Object.values(parts), old, side, ...lights);
+  const joints: BuiltGun["joints"] = {};
+  for (const p of ["slide", "lid", "mag"] as const) {
+    const joint = joints[p] = new THREE.Group();
+    joint.matrixAutoUpdate = false;
+    joint.userData.pivot = parts[p].position.clone();
+    joint.add(parts[p]);
+  }
+  root.add(parts.body, ...Object.values(joints), old, side, ...lights);
   if (def.counter.face !== false) root.add(buildFace(def.counter, look.tones.ink));
-  return { root, parts, old, side, lights };
+  return { root, joints, parts, old, side, lights };
 }
 
 /** The dark face at the back of a gun, behind the glass with the magazine count. */
@@ -105,6 +115,10 @@ const PAIR = {
   aimed: { at: [0.11, -0.08, 0.86] as P3, roll: 0.06, yaw: 0, elbow: [0.38, -0.4, 0.33] as P3 },
 };
 const mirror = ([x, y, f]: P3): P3 => [-x, y, f];
+
+const HAND_CLIPS = (PLAYER_FILE as { clips?: Clips<keyof typeof HAND_MOMENTS> }).clips ?? {};
+const IDENTITY = new THREE.Matrix4(), tmp = new THREE.Vector3();
+const STILL = { move: new THREE.Vector3(), turn: new THREE.Vector3() };
 
 /** A gun's kick: pushed back by a shot, and brought to rest by a spring. */
 class Kick {
@@ -165,6 +179,9 @@ export class WeaponView {
   private recoil = { right: new Kick(), left: new Kick() };
   private twist = 0;
   private stride = 0;
+  private clock = 0;
+  /** What the keyframes add this frame. */
+  private offsets = new Offsets();
   private lean = { x: 0, y: 0 };
   private last = { yaw: 0, pitch: 0 };
   private drawn = 9;
@@ -305,6 +322,8 @@ export class WeaponView {
     this.lean.y += (limit(pitch - this.last.pitch) - this.lean.y) * k;
     this.last = { yaw, pitch };
 
+    this.keyframes(arms, def, twin ? [gun, twin] : [gun], dt, sway);
+    const { move, turn } = this.offsets.all.get("all") ?? STILL;
     const pose = twin ? this.pairPose(arms, def, w, [gun, twin]) : { ...this.pose(arms, def, w, gun), lift: 0, dip: 0 };
     this.drawn += dt;
     // Climbing takes the gun down for a moment.
@@ -324,6 +343,10 @@ export class WeaponView {
         roll + side * (t * -tilt.roll + low * 0.5 + pose.jolt * -0.05) + this.twist * loose - this.lean.x * 0.8 * loose,
         "YXZ",
       );
+      rig.position.add(tmp.copy(move).setX(move.x * side));
+      rig.rotation.x += turn.x;
+      rig.rotation.y += turn.y * side;
+      rig.rotation.z += turn.z * side;
       rig.updateMatrixWorld();
     };
     const holder = twin ? this.off : this.rig;
@@ -354,6 +377,31 @@ export class WeaponView {
       c.mesh.position.addScaledVector(c.vel, dt);
       c.mesh.scale.set(1, 1 + c.life * 6, 1).multiplyScalar(c.life * 4.5);
     }
+  }
+
+  /** Works out what the keyframes add at this moment, and moves the gun and its parts by it. Hands and `all` are read where they are placed. */
+  private keyframes(arms: Arsenal, { clips }: Gun, guns: BuiltGun[], dt: number, running: number) {
+    const o = this.offsets, { hand } = arms.gear;
+    this.clock += dt;
+    o.clear();
+    for (const c of [clips, HAND_CLIPS]) {
+      o.add(c.idle, this.clock, true);
+      o.add(c.run, this.clock, true, running);
+    }
+    o.add(clips.shot, arms.sinceShot, false);
+    o.add(clips.reload, arms.reload ?? -1, false);
+    o.add(clips.draw, this.drawn, false);
+    if (hand) o.add(HAND_CLIPS[hand.what as "grenade" | "melee"], hand.time, false);
+    const { move, turn } = o.all.get("gun") ?? STILL;
+    guns.forEach((g, i) => {
+      const side = i ? -1 : 1; // the second one of a pair is a mirror image
+      g.root.position.set(move.x * side, move.y, move.z);
+      g.root.rotation.set(turn.x, turn.y * side, turn.z * side, "YXZ");
+      for (const [part, joint] of Object.entries(g.joints)) {
+        joint.matrix.copy(o.matrix(part, joint.userData.pivot) ?? IDENTITY);
+        joint.matrixWorldNeedsUpdate = true;
+      }
+    });
   }
 
   /** Lays the ammo displays over a gun: one behind its hood, one flat on the side that faces the middle of the view. */
@@ -560,13 +608,20 @@ export class WeaponView {
 
   /** Puts a hand on a gun. The forearm always leads back to the shoulder, however the gun is turned. */
   private hand(hand: THREE.Group, [x, y, f]: P3, side: 1 | -1, rig: THREE.Group, to = new THREE.Vector3(side * 0.26, -0.5, 0.05)) {
+    const extra = this.offsets.all.get(side > 0 ? "right" : "left");
     hand.position.set(x, y, -f);
+    hand.rotation.set(0, 0, 0);
+    if (extra) {
+      hand.position.add(extra.move);
+      hand.rotation.set(extra.turn.x, extra.turn.y, extra.turn.z, "YXZ");
+    }
     const arm = hand.getObjectByName("arm")!, shoulder = rig.worldToLocal(to);
-    const from = new THREE.Vector3(x, y, -f).add(arm.position);
+    const from = hand.position.clone().add(arm.position);
     // The top of the forearm is turned toward your eyes.
     const along = shoulder.sub(from).normalize(), out = rig.worldToLocal(new THREE.Vector3()).sub(from);
     out.addScaledVector(along, -out.dot(along)).normalize();
     arm.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(out.clone().cross(along), out, along));
+    if (extra) arm.quaternion.premultiply(hand.quaternion.clone().invert());
   }
 
   render(renderer: THREE.WebGLRenderer) {

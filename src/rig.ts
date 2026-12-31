@@ -5,6 +5,7 @@
 // Turning about x: + leans forward and swings a hanging arm back. About y: + turns toward +x. About z: + tips toward -x.
 import { Euler, Matrix4, Quaternion, Vector3 } from "three";
 import type { Vec } from "./body.ts";
+import { Offsets, type Clips, type ENEMY_MOMENTS } from "./clips.ts";
 
 type V3 = [number, number, number];
 type Drive = "attack" | "mortar" | "blade";
@@ -94,8 +95,14 @@ export class Rig {
     headPitch: new Spring(4, 0.6), tailX: new Spring(0.55, 0.25), tailZ: new Spring(0.55, 0.25),
   };
 
-  constructor(def: RigDef) {
+  private clips: Clips<keyof typeof ENEMY_MOMENTS>;
+  private offsets = new Offsets();
+  private sinceShot = 9;
+  private changes = new Map<Joint, Matrix4>();
+
+  constructor(def: RigDef, clips: Rig["clips"] = {}) {
     this.def = def;
+    this.clips = clips;
     this.hip = def.hip ?? 1;
     const add = (name: string, parent: string | null, x: number, y: number, z: number) => {
       const j: Joint = { pivot: new Vector3(x, y, z), parent: parent ? this.joints.get(parent)! : null, m: new Matrix4(), inv: new Matrix4(), stale: false };
@@ -142,6 +149,7 @@ export class Rig {
     let s = this.shots.get(joint);
     if (!s) this.shots.set(joint, (s = new Spring(4.5, 0.45)));
     s.v += 5 * strength;
+    this.sinceShot = 0;
     this.s.pitch.v -= 1.1 * strength;
     this.s.yaw.v -= (joint.endsWith(".L") ? -1 : 1) * 1.6 * strength;
   }
@@ -227,6 +235,8 @@ export class Rig {
       Q.setFromAxisAngle(h.axis, h.angle * (wide * (1 + flutter)));
       this.turn(h.joint, Q, null);
     }
+    this.sinceShot += dt;
+    if (Object.keys(this.clips).length) this.keyframes(e);
     if (e.surface) { // from the flat floor it was posed on to the wall it clings to
       M.makeRotationFromQuaternion(this.surfaceTurn(e.surface));
       for (const j of this.joints.values()) j.m.premultiply(M);
@@ -623,6 +633,32 @@ export class Rig {
   // ---------- Matrices ----------
 
   /** z along `dir`, y as near `up` as it can be. */
+  /** Adds the keyframes of this moment to the pose. A joint takes everything that hangs from it along. */
+  private keyframes(e: Actor) {
+    const o = this.offsets, c = this.clips, w = this.w, moving = clamp(Math.hypot(e.vel.x, e.vel.z) / 1.5);
+    o.clear();
+    o.add(c.idle, e.age, true, (1 - w.shock) * (1 - moving));
+    o.add(c.run, e.age, true, moving * (1 - w.shock));
+    o.add(c.stunned, e.age, true, w.shock);
+    if (e.state === "windup") o.add(c.aim, e.time, false);
+    if (e.state === "slash") o.add(c.blow, e.time, false);
+    o.add(c.shot, this.sinceShot, false);
+    if (!o.all.size) return;
+    this.changes.clear();
+    const whole = o.matrix("all", A.set(0, 0, 0));
+    for (const [name, j] of this.joints) {
+      const from = j.parent ? this.changes.get(j.parent) ?? null : whole;
+      const own = o.matrix(name, j.pivot);
+      if (!from && !own) continue;
+      // The joint's own turn happens in the design, before it is posed.
+      const after = j.m.clone();
+      if (own) after.multiply(own);
+      if (from) after.premultiply(from);
+      this.changes.set(j, after.clone().multiply(j.m.clone().invert()));
+      j.m.copy(after);
+    }
+  }
+
   private basis(out: Matrix4, dir: Vector3, up: Vector3) {
     X.crossVectors(up, dir);
     if (X.lengthSq() < 1e-8) X.set(1, 0, 0);

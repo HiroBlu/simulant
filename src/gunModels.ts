@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { PLAYER_FILE, WEAPON_FILES } from "../content/index.ts";
 import { blockShape, crease, pieceShape, placement, type Piece } from "./shapes.ts";
+import type { Clips, GUN_MOMENTS } from "./clips.ts";
 import type { WeaponId } from "./weapons.ts";
 
 // Builds the guns in content/weapons, and the hands in content/player.json.
@@ -41,6 +42,8 @@ export interface Gun {
   lid?: { pivot: P3; axis: "x" | "y" | "z"; open: number };
   /** How the gun is held up to be reloaded. */
   tilt: { pitch: number; yaw: number; roll: number; move: P3 };
+  /** Keyframes on top of all that, for each moment that has some. */
+  clips: Clips<keyof typeof GUN_MOMENTS>;
 }
 
 type File = (typeof WEAPON_FILES)[WeaponId];
@@ -49,11 +52,11 @@ const turn = ([x, y, z]: number[]): P3 => [x, y, -z];
 const turned = <T>(o: object | undefined, ...keys: string[]) => o && ({ ...o, ...Object.fromEntries(keys.map((k) => [k, turn((o as Record<string, number[]>)[k])])) }) as T;
 
 function read(file: File): Gun {
-  const f = file as File & { mag?: object; slide?: object; lid?: object; pivots?: object };
+  const f = file as File & { mag?: object; slide?: object; lid?: object; pivots?: object; clips?: Gun["clips"] };
   return {
     pieces: f.parts as Piece[], pivots: turned(f.pivots, ...Object.keys(f.pivots ?? {})) ?? {}, muzzle: turn(f.muzzle), vent: turn(f.vent), sight: f.sight, near: f.near,
     counter: turned<Gun["counter"]>(f.counter, "at")!, reserve: turned<Gun["reserve"]>(f.reserve, "at")!, right: turn(f.right), left: turn(f.left), elbow: f.elbow,
-    mag: turned(f.mag, "hold", "from"), slide: turned(f.slide, "hold"), lid: turned(f.lid, "pivot"), tilt: turned<Gun["tilt"]>(f.tilt, "move")!,
+    mag: turned(f.mag, "hold", "from"), slide: turned(f.slide, "hold"), lid: turned(f.lid, "pivot"), tilt: turned<Gun["tilt"]>(f.tilt, "move")!, clips: f.clips ?? {},
   };
 }
 export const GUNS = Object.fromEntries(Object.entries(WEAPON_FILES).map(([id, file]) => [id, read(file)])) as Record<WeaponId, Gun>;

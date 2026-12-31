@@ -7,6 +7,7 @@ import { LOOP } from "../src/config.ts";
 import { FIRE_MODES, SHOTS } from "../src/fire/index.ts";
 import { Game, type GameEvent, type Input } from "../src/game.ts";
 import { BUILT, ENEMIES, SHELLS, build, readEnemies } from "../src/models.ts";
+import { ENEMY_MOMENTS, GUN_MOMENTS, GUN_TARGETS, HAND_MOMENTS, HAND_TARGETS } from "../src/clips.ts";
 import * as checked from "../tools/check.ts";
 
 const seeded = (n: number) => () => ((n = (n * 1103515245 + 12345) % 2147483648) / 2147483648);
@@ -30,6 +31,8 @@ test("the checker knows every behaviour and every way of firing", () => {
   assert.deepEqual([...checked.BEHAVIOURS].sort(), Object.keys(BEHAVIOURS).sort());
   assert.deepEqual(checked.FIRE_MODES, Object.keys(FIRE_MODES));
   assert.deepEqual(checked.SHOTS, Object.keys(SHOTS));
+  assert.deepEqual(checked.MOMENTS_OF, { gun: Object.keys(GUN_MOMENTS), hands: Object.keys(HAND_MOMENTS), enemy: Object.keys(ENEMY_MOMENTS) });
+  assert.deepEqual(checked.TARGETS_OF, { gun: [...GUN_TARGETS], hands: [...HAND_TARGETS] });
 });
 
 test("a new enemy needs only a file that mixes behaviours", () => {
@@ -55,5 +58,21 @@ test("an enemy based on another only changes what its file says", () => {
     assert.equal(small.slash!.range, big.slash!.range / 2);
     assert.equal(small.attack!.damage, big.attack!.damage);
     assert.equal(ENEMIES.brute.slash!.damage, 32);
+  });
+});
+
+test("keyframes move the body, what hangs from it, and where it can be hit", () => {
+  const up = { length: 1, tracks: { torso: [{ at: 0, move: [0, 1, 0] }] } };
+  withEnemy("tall", { basedOn: "trooper", name: "Tall", clips: { idle: up, run: up } }, () => {
+    const head = (kind: string) => {
+      const g = new Game(ARENA, "explore", seeded(4)), e = g.place(kind, { x: 0, y: 0, z: 8 });
+      g.peace = true;
+      run(g, 4);
+      const p = ENEMIES[kind].parts.find((p) => p.zone === "head")!, m = e.rig.matrix(p.bone)!, foot = e.rig.matrix("shoe.R")!;
+      return { head: m.elements[13] + p.pos[1], foot: foot.elements[13] };
+    };
+    const plain = head("trooper"), tall = head("tall");
+    assert.ok(Math.abs(tall.head - plain.head - 1) < 0.15, `${tall.head} ${plain.head}`);
+    assert.ok(Math.abs(tall.foot - plain.foot) < 0.1, "the feet stay");
   });
 });

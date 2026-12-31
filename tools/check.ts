@@ -13,6 +13,10 @@ const ENEMY_TONES = ["shell", "frame", "plate", "glow", "moltCore", "shield", "s
 // The names in src/fire/index.ts and src/behaviours/index.ts. This file can't read those, because it also has to work while content/index.ts is out of date.
 export const FIRE_MODES = ["repeat", "charge"], SHOTS = ["ray", "shell"];
 export const BEHAVIOURS = ["phases", "stand", "leap", "climb", "dash", "slash", "mortar", "attack", "extras", "dodge", "fly", "cloak", "hex", "sweep"];
+// From src/clips.ts.
+export const MOMENTS_OF = { gun: ["idle", "run", "shot", "reload", "draw"], hands: ["idle", "run", "grenade", "melee"], enemy: ["idle", "run", "aim", "shot", "blow", "stunned"] };
+export const TARGETS_OF = { gun: ["all", "gun", "slide", "lid", "mag", "right", "left"], hands: ["all", "right", "left"] };
+const EASES = ["smooth", "linear", "in", "out"];
 const PLACES = ["ground", "air", "perch", "hidden"];
 const MOMENTS = ["loop", "step", "awake", "aim", "shot", "lobAim", "lob", "blowAim", "blow", "blowHit", "smash", "leap", "land", "charge", "dodge", "molt", "writhe", "hexUp", "stunned", "fuse", "death", "breaks"];
 const SCENES = ["field", "under", "spire", "summit"];
@@ -60,6 +64,27 @@ class Report {
   gaps(where: string, v: unknown, allowed: RegExp) {
     if (v === null) { if (!allowed.test(where)) this.say(where, "is empty"); } else if (typeof v === "object") {
       for (const [k, x] of Object.entries(v!)) this.gaps(where ? `${where}.${k}` : k, x, allowed);
+    }
+  }
+}
+
+/** Keyframes: `targets` is what they can move here. */
+function clips(r: Report, all: any, moments: readonly string[], targets: readonly string[]) {
+  for (const [moment, c] of Object.entries<any>(all ?? {})) {
+    r.one("clips", moment, moments, "a moment that can have keyframes");
+    r.number(`clips.${moment}.length`, c.length, 0.02, 60, "seconds");
+    for (const [target, keys] of Object.entries<any>(c.tracks ?? {})) {
+      const at = `clips.${moment}.${target}`;
+      r.one(at, target, targets, "something it can move");
+      let last = -1;
+      keys.forEach((k: any, i: number) => {
+        r.number(`${at}[${i}] at`, k.at, 0, c.length, "seconds");
+        if (k.at <= last) r.say(`${at}[${i}] at`, "must come after the key before it");
+        last = k.at;
+        if (k.move) r.point(`${at}[${i}] move`, k.move, 3, 20);
+        if (k.turn) r.point(`${at}[${i}] turn`, k.turn);
+        if (k.ease) r.one(`${at}[${i}] ease`, k.ease, EASES, "a way to get there");
+      });
     }
   }
 }
@@ -124,6 +149,7 @@ function weapon(r: Report, w: any) {
   r.number("sight", w.sight, -1, 1, "metres");
   r.number("near", w.near, 0.05, 2, "metres");
   r.point("tilt.move", w.tilt?.move);
+  clips(r, w.clips, MOMENTS_OF.gun, TARGETS_OF.gun);
   pieces(r, w.parts ?? [], GROUPS);
   if (!w.parts?.some((p: any) => p.pulse !== undefined)) r.say("parts", "need at least one with a pulse, which lights up with a shot");
 }
@@ -218,7 +244,8 @@ function enemy(r: Report, e: any, all: Content) {
       else if (v && typeof v === "object") walk(v, at);
     }
   };
-  walk(e, "");
+  walk({ ...e, clips: undefined }, "");
+  clips(r, e.clips, MOMENTS_OF.enemy, ["all", ...bones]);
   if (base) return;
   if (e.muzzles?.length !== e.muzzleBones?.length) r.say("muzzles", "need a bone for each");
   for (const [name, [parent]] of Object.entries<any>(joints)) if (parent !== null) r.one(`rig.joints.${name}`, parent, bones, "a bone");
@@ -292,6 +319,7 @@ function player(r: Report, p: any) {
   r.point("arm.mount.pos", p.arm?.mount?.pos, 3, 1);
   r.point("arm.mount.rot", p.arm?.mount?.rot);
   r.number("arm.mount.scale", p.arm?.mount?.scale, 0.1, 5, "times");
+  clips(r, p.clips, MOMENTS_OF.hands, TARGETS_OF.hands);
   pieces(r, p.parts ?? [], ["body", "arm"]);
 }
 

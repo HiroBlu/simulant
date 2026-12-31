@@ -94,7 +94,7 @@ export class Enemy extends Body {
     super(walls, at, { halfWidth: def.halfWidth, height: def.height, stepHeight: 0.4, gravity: def.fly ? 0 : 22 });
     this.kind = kind;
     this.def = def;
-    this.rig = new Rig(def.rig);
+    this.rig = new Rig(def.rig, def.clips);
     this.dice = random;
     this.walls = walls;
     this.hp = def.hp;
