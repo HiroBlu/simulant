@@ -51,7 +51,8 @@ const turn = ([x, y, z]: number[]): P3 => [x, y, -z];
 /** Turns the named points of a group around, from the asset files' coordinates to the ones used here. */
 const turned = <T>(o: object | undefined, ...keys: string[]) => o && ({ ...o, ...Object.fromEntries(keys.map((k) => [k, turn((o as Record<string, number[]>)[k])])) }) as T;
 
-function read(file: File): Gun {
+/** The shape of a gun, and how it is held, from its file. */
+export function readGun(file: File): Gun {
   const f = file as File & { mag?: object; slide?: object; lid?: object; pivots?: object; clips?: Gun["clips"] };
   return {
     pieces: f.parts as Piece[], pivots: turned(f.pivots, ...Object.keys(f.pivots ?? {})) ?? {}, muzzle: turn(f.muzzle), vent: turn(f.vent), sight: f.sight, near: f.near,
@@ -59,7 +60,7 @@ function read(file: File): Gun {
     mag: turned(f.mag, "hold", "from"), slide: turned(f.slide, "hold"), lid: turned(f.lid, "pivot"), tilt: turned<Gun["tilt"]>(f.tilt, "move")!, clips: f.clips ?? {},
   };
 }
-export const GUNS = Object.fromEntries(Object.entries(WEAPON_FILES).map(([id, file]) => [id, read(file)])) as Record<WeaponId, Gun>;
+export const GUNS = Object.fromEntries(Object.entries(WEAPON_FILES).map(([id, file]) => [id, readGun(file)])) as Record<WeaponId, Gun>;
 
 /** The counter's face, as parts of its width: a flat top, wide shoulders and a narrower chin, like the heads of the robots. */
 export const COUNTER = {

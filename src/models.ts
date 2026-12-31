@@ -187,6 +187,14 @@ export function readEnemies(files: Record<string, EnemyFile>): Record<EnemyKind,
 }
 
 export const ENEMIES = readEnemies(ENEMY_FILES as unknown as Record<string, EnemyFile>);
+/** Reads every enemy again, after the editor has changed a file. */
+export function rereadEnemies(files: object) {
+  for (const [kind, def] of Object.entries(readEnemies(files as Record<string, EnemyFile>))) {
+    ENEMIES[kind] = def;
+    BUILT[kind] = build(def);
+    SHELLS[kind] = def.hex ? shells(def.hex) : [];
+  }
+}
 /** The colours of an enemy, which are those of its faction. They stay the same in every theme. */
 export const tonesOf = (kind: EnemyKind) => FACTIONS[ENEMIES[kind].faction].colors;
 

@@ -187,9 +187,14 @@ export class WeaponView {
   private drawn = 9;
   private shown: WeaponId = "joyeuse";
 
-  constructor() {
+  private readonly ids: WeaponId[];
+
+  /** `ids` are the guns to have ready. The editor needs only one. */
+  constructor(ids: WeaponId[] = WEAPON_IDS) {
     const { look } = this;
-    for (const id of WEAPON_IDS) {
+    this.ids = ids;
+    this.shown = ids[0];
+    for (const id of ids) {
       this.guns[id] = buildGun(id, this.look);
       this.rig.add(this.guns[id].root);
       if (!weapon(id).pair) continue;
@@ -294,7 +299,7 @@ export class WeaponView {
   update(arms: Arsenal, dt: number, yaw: number, pitch: number, { speed, grounded, climb, daze }: Motion) {
     const id = this.shown = arms.id, w = weapon(id), def = GUNS[id], gun = this.guns[id], twin = this.twins[id];
     this.arms = arms;
-    for (const other of WEAPON_IDS) {
+    for (const other of this.ids) {
       this.guns[other].root.visible = other === id;
       if (this.twins[other]) this.twins[other].root.visible = other === id;
     }

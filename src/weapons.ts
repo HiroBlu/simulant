@@ -69,11 +69,12 @@ export interface Weapon {
 }
 
 type File = (typeof WEAPON_FILES)[keyof typeof WEAPON_FILES];
-const read = ({ name, type, slot, blurb, fire, stats, ...file }: File) => {
+/** A weapon from its file. */
+export const readWeapon = ({ name, type, slot, blurb, fire, stats, ...file }: File) => {
   const { scope, sounds, look } = file as Pick<Weapon, "scope" | "sounds" | "look">;
   return { name, type, slot, blurb, fire, ...stats, scope, sounds, look: look ?? {} } as Weapon;
 };
-export const WEAPONS = Object.fromEntries(Object.entries(WEAPON_FILES).map(([id, file]) => [id, read(file)])) as Record<keyof typeof WEAPON_FILES, Weapon>;
+export const WEAPONS = Object.fromEntries(Object.entries(WEAPON_FILES).map(([id, file]) => [id, readWeapon(file)])) as Record<keyof typeof WEAPON_FILES, Weapon>;
 
 export type WeaponId = keyof typeof WEAPONS;
 export const WEAPON_IDS = Object.keys(WEAPONS) as WeaponId[];

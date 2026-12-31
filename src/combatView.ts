@@ -109,9 +109,10 @@ function cluster(parts: BuiltPart[], height: number, tones: Record<Tone, string>
 }
 
 /** Each design is prepared once, so every copy shares its shapes. */
-const CLUSTERS = Object.fromEntries(
-  Object.entries(BUILT).map(([kind, parts]) => [kind, cluster(parts, ENEMIES[kind].height, tonesOf(kind))]),
-) as Record<EnemyKind, Cluster[]>;
+const CLUSTERS: Record<EnemyKind, Cluster[]> = {};
+/** Prepares a design, also again after the editor has changed it. */
+export function prepare(kind: EnemyKind) { CLUSTERS[kind] = cluster(BUILT[kind], ENEMIES[kind].height, tonesOf(kind)); }
+Object.keys(BUILT).forEach(prepare);
 
 class EnemyModel {
   readonly root = new THREE.Group();

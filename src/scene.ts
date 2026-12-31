@@ -100,12 +100,9 @@ const FLAT = { polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: 
 
 interface GateView { mesh: THREE.Mesh; gate: Gate; shown: number }
 
-export class MapView {
-  readonly renderer: THREE.WebGLRenderer;
-  readonly camera = new THREE.PerspectiveCamera(VIEW.fov, 1, 0.1, 900);
-  readonly scene = new THREE.Scene();
-  /** Vertical angle in degrees, before any effect. */
-  fov = VIEW.fov;
+/** Everything that stands in a map, without the sky, the sun or a camera. */
+export class MapModel {
+  readonly root = new THREE.Group();
   private materials = {} as Record<Role, THREE.MeshStandardMaterial>;
   private seams = new THREE.LineBasicMaterial({ transparent: true, opacity: 0.2 });
   /** Dark edges that keep bright green pipes and rails readable on pale walls. */
@@ -118,30 +115,23 @@ export class MapView {
   private door = new THREE.MeshBasicMaterial();
   private gates: GateView[] = [];
   private machines: { wheel: THREE.Group; speed: number }[] = [];
-  private sun = new THREE.DirectionalLight("#ecfffb", 1.9);
-  private fog = new THREE.Fog("#fff", 80, 640);
-  private sky = new Sky();
   private grass: Grass;
 
-  constructor(canvas: HTMLCanvasElement, map: GameMap) {
+  constructor(map: GameMap) {
     this.grass = new Grass(map.grass);
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-    this.renderer.shadowMap.enabled = true;
-    this.scene.fog = this.fog;
-    this.camera.rotation.order = "YXZ";
-
     this.buildBlocks(map);
     this.buildMachines(map);
     this.buildGates(map);
     this.buildArrows(map);
     this.sign = this.buildSign(map);
-    this.buildLights();
+    this.root.add(this.grass.group);
+  }
 
-    this.scene.add(this.grass.group);
-
-    this.resize();
-    addEventListener("resize", () => this.resize());
+  dispose() {
+    this.root.removeFromParent();
+    this.root.traverse((o) => (o as THREE.Mesh).geometry?.dispose());
+    this.panel.dispose();
+    this.sign.dispose();
   }
 
   private panel = panelTexture();
@@ -161,7 +151,7 @@ export class MapView {
   private coverGlass = (role: Role) => (role === "glass" ? this.solidGlass : this.material(role));
 
   private buildBlocks(map: GameMap) {
-    for (const mesh of buildTrees(map.trees, this.material)) this.scene.add(mesh);
+    for (const mesh of buildTrees(map.trees, this.material)) this.root.add(mesh);
     // Blocks of one colour are drawn together. Tree trunks are drawn by the trees.
     const groups = new Map<string, Block[]>();
     for (const b of map.blocks) {
@@ -177,7 +167,7 @@ export class MapView {
       const mesh = new THREE.Mesh(mergeGeometries(shapes), id === "crown" || id === "roof" ? this.clearGlass : id === "cover" || id === "glassPillar" ? this.coverGlass(role) : this.material(role));
       mesh.castShadow = role !== "glass";
       mesh.receiveShadow = role !== "glass";
-      this.scene.add(mesh);
+      this.root.add(mesh);
       (role === "green" || (role === "glass" && (id === "cover" || id === "glassPillar")) ? outlines : seams).push(...shapes.map((g) => new THREE.EdgesGeometry(g)));
     }
     const shapes = new Map<Role, THREE.BufferGeometry[]>();
@@ -189,21 +179,21 @@ export class MapView {
     for (const [role, list] of shapes) {
       const mesh = new THREE.Mesh(mergeGeometries(list), this.shapeMaterial(role));
       mesh.castShadow = mesh.receiveShadow = true;
-      this.scene.add(mesh);
+      this.root.add(mesh);
     }
     if (map.terrain) for (const [role, g] of Object.entries(terrainGeometry(map.terrain, map.platforms))) {
       const mesh = new THREE.Mesh(g, this.shapeMaterial(role as Role));
       mesh.receiveShadow = true;
-      this.scene.add(mesh);
+      this.root.add(mesh);
     }
     // Soil under the grass, so the gaps between tufts are green too.
     const soil = map.grass.map((b) => new THREE.PlaneGeometry(b.w, b.d).rotateX(-Math.PI / 2).translate(b.x, b.y + 0.012, b.z));
     if (soil.length) {
       const ground = new THREE.Mesh(mergeGeometries(soil), this.soil);
       ground.receiveShadow = true;
-      this.scene.add(ground);
+      this.root.add(ground);
     }
-    for (const [lines, material] of [[seams, this.seams], [outlines, this.outlines]] as const) if (lines.length) this.scene.add(new THREE.LineSegments(mergeGeometries(lines), material));
+    for (const [lines, material] of [[seams, this.seams], [outlines, this.outlines]] as const) if (lines.length) this.root.add(new THREE.LineSegments(mergeGeometries(lines), material));
   }
 
   private buildMachines(map: GameMap) {
@@ -223,7 +213,7 @@ export class MapView {
       frame.position.set(m.x, m.y, m.z);
       frame.rotation.set(...(m.rot.map((d) => (d * Math.PI) / 180) as [number, number, number]));
       frame.add(wheel);
-      this.scene.add(frame);
+      this.root.add(frame);
       this.machines.push({ wheel, speed: (m.speed * Math.PI) / 180 });
     }
   }
@@ -235,7 +225,7 @@ export class MapView {
       const mesh = new THREE.Mesh(new THREE.BoxGeometry(gate.w, gate.h, gate.d), energy ? this.energy : this.door);
       mesh.position.set(gate.x, gate.y, gate.z);
       mesh.castShadow = !energy;
-      this.scene.add(mesh);
+      this.root.add(mesh);
       this.gates.push({ mesh, gate, shown: 1 });
     }
   }
@@ -264,7 +254,7 @@ export class MapView {
         arrow(x, d.top, z, nx - x, nz - z);
       }
     });
-    if (shapes.length) this.scene.add(new THREE.Mesh(mergeGeometries(shapes), this.chevrons));
+    if (shapes.length) this.root.add(new THREE.Mesh(mergeGeometries(shapes), this.chevrons));
   }
 
   private buildSign({ sign }: GameMap) {
@@ -282,8 +272,79 @@ export class MapView {
     m.position.set(sign.x, sign.y, sign.z);
     m.scale.setScalar(sign.scale);
     m.rotation.y = sign.turn;
-    this.scene.add(m);
+    this.root.add(m);
     return t;
+  }
+
+  applyPalette(p: Palette) {
+    for (const [role, m] of Object.entries(this.materials)) m.color.set(p.roles[role as Role]);
+    for (const [role, m] of Object.entries(this.smooth)) m.color.set(p.roles[role as Role]);
+    this.materials.glass?.emissive.set(p.roles.glass);
+    this.clearGlass.color.set(p.roles.glass);
+    this.solidGlass.color.set(p.roles.glass);
+    this.grass.applyPalette(p);
+    this.seams.color.set(p.ink);
+    this.outlines.color.set(p.ink);
+    this.chevrons.color.set(p.accent);
+    this.door.color.set(p.roles.door);
+    this.soil.color.set(p.roles.leafA);
+    this.energy.color.set(p.mint);
+
+    const s = (this.sign.image as HTMLCanvasElement).getContext("2d")!;
+    s.clearRect(0, 0, 1024, 256);
+    s.font = `300 190px "Inter", "Segoe UI", system-ui, sans-serif`;
+    s.letterSpacing = "18px";
+    s.textAlign = "center";
+    s.textBaseline = "middle";
+    s.fillStyle = p.signage;
+    s.fillText("elysium", 512, 120);
+    this.sign.needsUpdate = true;
+  }
+
+  /** Doors slide and shields fade over a moment after the rules open or close them. */
+  update(game: Game, dt: number) {
+    for (const g of this.gates) {
+      const to = game.isClosed(g.gate.id) ? 1 : 0;
+      g.shown += Math.max(-dt / 0.35, Math.min(dt / 0.35, to - g.shown));
+      g.mesh.visible = g.shown > 0.01;
+      g.mesh.scale.y = Math.max(0.01, g.shown);
+      g.mesh.position.y = g.gate.y - (g.gate.h / 2) * (1 - g.shown);
+    }
+  }
+
+  animate(time: number, eye: THREE.Vector3) {
+    for (const m of this.machines) m.wheel.rotation.y = time * m.speed;
+    this.grass.update(time, eye);
+    this.energy.opacity = 0.4 + 0.1 * Math.sin(time * 3);
+  }
+}
+
+/** The world as the player sees it. */
+export class MapView {
+  readonly renderer: THREE.WebGLRenderer;
+  readonly camera = new THREE.PerspectiveCamera(VIEW.fov, 1, 0.1, 900);
+  readonly scene = new THREE.Scene();
+  /** Vertical angle in degrees, before any effect. */
+  fov = VIEW.fov;
+  private model: MapModel;
+  private palette: Palette | null = null;
+  private sun = new THREE.DirectionalLight("#ecfffb", 1.9);
+  private fog = new THREE.Fog("#fff", 80, 640);
+  private sky = new Sky();
+
+  constructor(canvas: HTMLCanvasElement, map: GameMap) {
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    this.renderer.shadowMap.enabled = true;
+    this.scene.fog = this.fog;
+    this.camera.rotation.order = "YXZ";
+
+    this.model = new MapModel(map);
+    this.scene.add(this.model.root);
+    this.buildLights();
+
+    this.resize();
+    addEventListener("resize", () => this.resize());
   }
 
   private buildLights() {
@@ -307,30 +368,10 @@ export class MapView {
   }
 
   applyPalette(p: Palette) {
-    for (const [role, m] of Object.entries(this.materials)) m.color.set(p.roles[role as Role]);
-    for (const [role, m] of Object.entries(this.smooth)) m.color.set(p.roles[role as Role]);
-    this.materials.glass?.emissive.set(p.roles.glass);
-    this.clearGlass.color.set(p.roles.glass);
-    this.solidGlass.color.set(p.roles.glass);
     this.fog.color.set(p.fog);
     this.scene.background = this.sky.paint(this.renderer, p);
-    this.grass.applyPalette(p);
-    this.seams.color.set(p.ink);
-    this.outlines.color.set(p.ink);
-    this.chevrons.color.set(p.accent);
-    this.door.color.set(p.roles.door);
-    this.soil.color.set(p.roles.leafA);
-    this.energy.color.set(p.mint);
-
-    const s = (this.sign.image as HTMLCanvasElement).getContext("2d")!;
-    s.clearRect(0, 0, 1024, 256);
-    s.font = `300 190px "Inter", "Segoe UI", system-ui, sans-serif`;
-    s.letterSpacing = "18px";
-    s.textAlign = "center";
-    s.textBaseline = "middle";
-    s.fillStyle = p.signage;
-    s.fillText("elysium", 512, 120);
-    this.sign.needsUpdate = true;
+    this.model.applyPalette(p);
+    this.palette = p;
   }
 
   resize() {
@@ -347,21 +388,18 @@ export class MapView {
     this.camera.updateProjectionMatrix();
   }
 
-  /** Doors slide and shields fade over a moment after the rules open or close them. */
-  update(game: Game, dt: number) {
-    for (const g of this.gates) {
-      const to = game.isClosed(g.gate.id) ? 1 : 0;
-      g.shown += Math.max(-dt / 0.35, Math.min(dt / 0.35, to - g.shown));
-      g.mesh.visible = g.shown > 0.01;
-      g.mesh.scale.y = Math.max(0.01, g.shown);
-      g.mesh.position.y = g.gate.y - (g.gate.h / 2) * (1 - g.shown);
-    }
+  update(game: Game, dt: number) { this.model.update(game, dt); }
+
+  /** Shows another map, or this one after a change in the editor. */
+  show(map: GameMap) {
+    this.model.dispose();
+    this.model = new MapModel(map);
+    this.scene.add(this.model.root);
+    if (this.palette) this.model.applyPalette(this.palette);
   }
 
   render(time: number) {
-    for (const m of this.machines) m.wheel.rotation.y = time * m.speed;
-    this.grass.update(time, this.camera.position);
-    this.energy.opacity = 0.4 + 0.1 * Math.sin(time * 3);
+    this.model.animate(time, this.camera.position);
     this.moveSun();
     this.renderer.render(this.scene, this.camera);
   }
