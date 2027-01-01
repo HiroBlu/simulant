@@ -1,5 +1,5 @@
 import { BALANCE, gainOf, hall, type Mixer } from "./mixer.ts";
-import { SCORES, type Score, type ScoreMood } from "./scores.ts";
+import { SCORES, type Bowed, type Score, type ScoreMood } from "./scores.ts";
 
 // The score. It is played live, note by note, so it never repeats exactly and can follow the mission:
 // each mood has its own channel, and moods hand over on a beat. Everything is in D, so any two can overlap.
@@ -17,7 +17,8 @@ const hz = (note: number) => 440 * 2 ** ((note - 69) / 12);
 
 /** Chords as MIDI notes, low to high, two bars each. */
 const CHORDS: Record<Place, number[][]> = {
-  menu: [[38, 57, 60, 64, 65], [34, 57, 60, 62, 65], [41, 55, 60, 64, 69], [36, 55, 59, 62, 64]],
+  // The theme of the game, on the chords of its first mission, the Spire.
+  menu: [[38, 57, 60, 64, 65], [34, 57, 60, 62, 65], [41, 55, 60, 64, 69], [36, 55, 59, 62, 64], [38, 57, 60, 64, 65], [43, 57, 58, 62, 65], [34, 53, 57, 60, 62], [45, 55, 57, 62, 64]],
   // Wide and lonely: D minor 9, B flat major 7, F major 9, C.
   field: [[38, 57, 60, 64, 65], [34, 57, 60, 62, 65], [41, 55, 60, 64, 69], [36, 55, 59, 62, 64], [38, 57, 60, 64, 65], [43, 57, 58, 62, 65], [34, 53, 57, 60, 62], [45, 55, 57, 62, 64]],
   // Slower, distant and serene: wide chords on the scale of the desert's fight, so that one can turn into the other.
@@ -39,7 +40,12 @@ const CHORDS: Record<Place, number[][]> = {
   boss: [[26, 50, 53, 57], [27, 51, 54, 58], [26, 50, 56, 62], [25, 49, 55, 61], [22, 46, 53, 58], [24, 48, 55, 60], [26, 50, 53, 62], [33, 49, 55, 64]],
   won: [[38, 57, 62, 66, 69], [31, 55, 59, 62, 69], [38, 57, 62, 66, 76], [33, 57, 61, 64, 71]],
 };
-const LEVEL: Record<Place, number> = { menu: 0.7, field: 0.8, desert: 0.85, reactor: 0.76, jungle: 0.78, arctic: 0.84, servers: 0.78, under: 0.68, climb: 0.9, summit: 0.85, fight: 0.78, fightUnder: 0.78, boss: 0.85, won: 1 };
+const LEVEL: Record<Place, number> = { menu: 1, field: 0.8, desert: 0.85, reactor: 0.76, jungle: 0.78, arctic: 0.84, servers: 0.78, under: 0.68, climb: 0.9, summit: 0.85, fight: 0.78, fightUnder: 0.78, boss: 0.85, won: 1 };
+/** The melody of the title screen and the menu: bar, sixteenth, MIDI note, and its length in sixteenths. */
+const MENU_THEME: Bowed[] = [
+  [0, 0, 69, 8], [0, 8, 74, 8], [1, 0, 72, 14], [2, 8, 74, 8], [3, 0, 69, 14], [4, 0, 72, 8], [4, 8, 76, 8], [5, 0, 72, 14], [6, 0, 67, 8], [6, 8, 71, 8], [7, 0, 74, 14],
+  [8, 0, 76, 8], [8, 8, 74, 8], [9, 0, 69, 14], [10, 8, 70, 8], [11, 0, 69, 14], [12, 0, 72, 14], [13, 0, 65, 14], [14, 0, 67, 8], [14, 8, 64, 8], [15, 0, 62, 14],
+];
 /** Low strings, in steps above the root. Null rests. */
 const AREA_LINE = [0, null, null, null, 0, null, null, 3, null, null, 0, null, null, null, 1, null];
 /** Added when the enemies lose patience. */
@@ -215,7 +221,10 @@ export class Music {
     switch (mood) {
       case "menu":
         if (open) { this.pad(chord.slice(1), t, BAR * 2, 0.55, 1000); this.low(chord[0], t, BAR * 2, 0.35); }
-        if (s === 8 && bar % 4 === 1) this.bow(chord[3] + 12, t, BAR * 0.9, 0.12);
+        // One long melody over all eight chords. After its first line, soft short notes walk through the chords below it.
+        for (const [at, from, note, held] of MENU_THEME) if (at === bar % 16 && from === s) this.bow(note, t, STEP * held, 0.2);
+        if (bar >= 4 && s % 4 === 0) this.pulse(chord[1 + ((s / 4 + bar) % 4)], t, s ? 0.06 : 0.09, 420, s % 8 ? 0.4 : -0.4);
+        if (s === 12 && chance(0.2)) this.glass(chord[1 + Math.floor(random() * 4)] + 24, t, 0.04);
         break;
       case "field":
         if (open) { this.pad(chord.slice(1), t, BAR * 2, 0.6, 1300 + 700 * random()); this.low(chord[0], t, BAR * 2, 0.4); }

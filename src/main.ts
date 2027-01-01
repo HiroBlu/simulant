@@ -64,6 +64,10 @@ export interface Tools {
   readonly speed: number;
 }
 
+const mixer = new Mixer(true, () => new SoundWorker());
+void mixer.addRecordings(reloads);
+const sound = new Sound(mixer);
+
 function start(map: GameMap, tools?: Tools) {
   const canvas = $<HTMLCanvasElement>("view");
   const view = new MapView(canvas, map);
@@ -78,9 +82,6 @@ function start(map: GameMap, tools?: Tools) {
   const racks = new RackView(view.scene, map);
   const ports = new PortView(view.scene, map);
   let path: RevivePath | null = null;
-  const mixer = new Mixer(true, () => new SoundWorker());
-  void mixer.addRecordings(reloads);
-  const sound = new Sound(mixer);
   const input = new Input(canvas);
   const first: Mode = map.test ? "explore" : "mission";
   let game = new Game(map);
@@ -371,7 +372,6 @@ function start(map: GameMap, tools?: Tools) {
   document.addEventListener("click", (e) => {
     const button = (e.target as Element).closest("button");
     if (!button) return;
-    sound.start();
     // The setup screen makes its own sounds.
     if (!button.dataset.bind && !button.closest("#menu[hidden], .loadout, #loadout")) sound.ui(button.id === "closeSettings" || button.id === "backToMenu" ? "uiBack" : "uiClick");
   }, true);
@@ -796,6 +796,14 @@ async function title(): Promise<() => void> {
     return away;
   }
 }
+
+// The music begins on the title screen and plays on into the menu. Most browsers allow no sound on a fresh page until the first
+// click or key, so it is tried at once and then again with each of those. A page that loads in the background stays quiet until it is seen.
+sound.setVolume(Number(store.get("volume") ?? 0.6));
+sound.setMusicVolume(Number(store.get("music") ?? 0.6));
+const wake = () => { if (!document.hidden) sound.start(); };
+wake();
+for (const type of ["pointerdown", "pointerup", "touchend", "keydown", "click", "visibilitychange"]) document.addEventListener(type, wake, true);
 
 let leaveTitle = () => $("title").remove();
 try {
