@@ -5,115 +5,119 @@
   "channel": "movement",
   "sounds": {
     "step": {
-      "about": "Footstep on stone: hard and gritty",
+      "about": "Footstep on stone: a dry, hard tap and a little grit under the sole",
       "takes": 8,
       "seed": 0,
-      "level": -34,
+      "level": -33,
       "layers": [
-        { "noise": "pink", "gain": 1, "at": 0, "a": 0.007, "d": 0.016, "filter": ["band", 628.641, 0.7], "vary": { "pitch": 0.13 } },
-        { "noise": "dust", "gain": 0.5, "at": 0.012, "a": 0.01, "d": 0.035, "wide": true, "rough": [95, 0.8], "filter": ["band", 1887.52, 0.7], "vary": { "pitch": 0.21 } },
-        { "noise": "pink", "gain": 0.50483, "at": 0.09246, "a": 0.007, "d": 0.016, "filter": ["band", 657.654, 0.7], "vary": { "pitch": 0.15, "time": 0.21, "gain": 0.28 } },
-        { "noise": "dust", "gain": 0.25241, "at": 0.10446, "a": 0.01, "d": 0.035, "wide": true, "rough": [95, 0.8], "filter": ["band", 2075.23, 0.7], "vary": { "pitch": 0.125, "time": 0.18, "gain": 0.28 } },
-        { "noise": "pink", "gain": 0.4, "a": 0.008, "d": 0.03, "filter": ["low", 420] }
+        { "name": "Tap", "modes": [[720, 1, 0.011], [1317.6, 0.6452, 0.0085], [2088, 0.4762, 0.0069]], "gain": 0.75, "at": 0, "a": 0.0025, "h": 0.0077, "d": 0.0099, "wide": true, "filter": ["low", 4200], "vary": { "pitch": 0.12 } },
+        { "name": "Sole", "noise": "pink", "gain": 0.8, "at": 0, "a": 0.004, "d": 0.018, "filter": ["band", 480, 0.8], "vary": { "pitch": 0.12 } },
+        { "name": "Grit", "noise": "dust", "gain": 0.55, "at": 0.014, "a": 0.008, "d": 0.032, "filter": ["band", 2900, 0.7], "wide": true, "rough": [95, 0.85], "vary": { "pitch": 0.2 } },
+        { "name": "Tap", "modes": [[860, 1, 0.011], [1573.8, 0.6452, 0.0085], [2494, 0.4762, 0.0069]], "gain": 0.375, "at": 0.085, "a": 0.0025, "h": 0.0077, "d": 0.0099, "wide": true, "filter": ["low", 4200], "vary": { "pitch": 0.12, "time": 0.16, "gain": 0.25 } },
+        { "name": "Sole", "noise": "pink", "gain": 0.4, "at": 0.085, "a": 0.004, "d": 0.018, "filter": ["band", 480, 0.8], "vary": { "pitch": 0.12, "time": 0.16, "gain": 0.25 } },
+        { "name": "Grit", "noise": "dust", "gain": 0.275, "at": 0.099, "a": 0.008, "d": 0.032, "filter": ["band", 2900, 0.7], "wide": true, "rough": [95, 0.85], "vary": { "pitch": 0.2, "time": 0.16, "gain": 0.25 } }
       ]
     },
     "stepGrass": {
-      "about": "Footstep in grass: soft, with a rustle",
+      "about": "Footstep on grass: blades brush the boot and the soil gives way softly",
       "takes": 8,
       "seed": 1,
-      "level": -34.5,
+      "level": -34,
       "layers": [
-        { "noise": "dust", "gain": 0.8, "at": 0, "a": 0.02, "h": 0.01, "d": 0.045, "wide": true, "rough": [70, 0.8], "filter": ["band", 3263.23, 0.6], "vary": { "pitch": 0.15 } },
-        { "noise": "pink", "gain": 0.7, "at": 0, "a": 0.01, "d": 0.03, "filter": ["low", 462.544], "vary": { "pitch": 0.215 } },
-        { "noise": "white", "gain": 0.2, "at": 0.03, "a": 0.03, "d": 0.04, "wide": true, "filter": ["band", 5777.86, 0.8], "vary": { "pitch": 0.17 } },
-        { "noise": "dust", "gain": 0.33832, "at": 0.08164, "a": 0.02, "h": 0.01, "d": 0.045, "wide": true, "rough": [70, 0.8], "filter": ["band", 2482.5, 0.6], "vary": { "pitch": 0.225, "time": 0.22, "gain": 0.24 } },
-        { "noise": "pink", "gain": 0.29603, "at": 0.08164, "a": 0.01, "d": 0.03, "filter": ["low", 512.277], "vary": { "pitch": 0.22, "time": 0.22, "gain": 0.24 } },
-        { "noise": "white", "gain": 0.08458, "at": 0.11164, "a": 0.03, "d": 0.04, "wide": true, "filter": ["band", 4659.86, 0.8], "vary": { "pitch": 0.21, "time": 0.16, "gain": 0.24 } },
-        { "noise": "pink", "gain": 0.4, "a": 0.008, "d": 0.03, "filter": ["low", 420] }
+        { "name": "Blades", "noise": "dust", "gain": 0.85, "at": 0, "a": 0.022, "d": 0.05, "filter": ["band", 3800, 0.6], "h": 0.012, "wide": true, "rough": [60, 0.8], "vary": { "pitch": 0.2 } },
+        { "name": "Brush", "noise": "white", "gain": 0.3, "at": 0.02, "a": 0.03, "d": 0.045, "filter": ["band", 5600, 0.7], "wide": true, "rough": [34, 0.6], "vary": { "pitch": 0.18 } },
+        { "name": "Soil", "noise": "pink", "gain": 0.5, "at": 0, "a": 0.012, "d": 0.026, "filter": ["band", 300, 0.7], "vary": { "pitch": 0.16 } },
+        { "name": "Blades", "noise": "dust", "gain": 0.425, "at": 0.075, "a": 0.022, "d": 0.05, "filter": ["band", 3800, 0.6], "h": 0.012, "wide": true, "rough": [60, 0.8], "vary": { "pitch": 0.2, "time": 0.16, "gain": 0.25 } },
+        { "name": "Brush", "noise": "white", "gain": 0.15, "at": 0.095, "a": 0.03, "d": 0.045, "filter": ["band", 5600, 0.7], "wide": true, "rough": [34, 0.6], "vary": { "pitch": 0.18, "time": 0.16, "gain": 0.25 } },
+        { "name": "Soil", "noise": "pink", "gain": 0.25, "at": 0.075, "a": 0.012, "d": 0.026, "filter": ["band", 300, 0.7], "vary": { "pitch": 0.16, "time": 0.16, "gain": 0.25 } }
       ]
     },
     "stepMetal": {
-      "about": "Footstep on metal, such as the platforms of the spire: hollow, and it rings",
+      "about": "Footstep on metal: a hollow plate that rings on and rattles in its frame",
       "takes": 8,
       "seed": 2,
-      "level": -34,
+      "level": -33,
       "layers": [
-        { "modes": [[378.771, 1, 0.0845], [635.85, 0.78125, 0.0767], [821.231, 0.64103, 0.0689], [1130.19, 0.54348, 0.0611], [1399.96, 0.4717, 0.0533], [1877.7, 0.41667, 0.0455], [2443.56, 0.37313, 0.0377]], "gain": 0.5, "at": 0, "a": 0.009, "h": 0.07, "d": 0.07, "wide": true, "filter": ["low", 1500], "vary": { "pitch": 0.045 } },
-        { "noise": "pink", "gain": 0.35, "at": 0, "a": 0.007, "d": 0.02, "filter": ["band", 849.202, 0.8], "vary": { "pitch": 0.08 } },
-        { "modes": [[408.174, 1, 0.0845], [630.056, 0.78125, 0.0767], [901.707, 0.64103, 0.0689], [1134.66, 0.54348, 0.0611], [1466.99, 0.4717, 0.0533], [1969.67, 0.41667, 0.0455], [2529.58, 0.37313, 0.0377]], "gain": 0.28162, "at": 0.08095, "a": 0.009, "h": 0.07, "d": 0.07, "wide": true, "filter": ["low", 1500], "vary": { "pitch": 0.055, "time": 0.185, "gain": 0.285 } },
-        { "noise": "pink", "gain": 0.19714, "at": 0.08095, "a": 0.007, "d": 0.02, "filter": ["band", 857.431, 0.8], "vary": { "pitch": 0.085, "time": 0.185, "gain": 0.285 } },
-        { "noise": "pink", "gain": 0.4, "a": 0.008, "d": 0.03, "filter": ["low", 420] }
+        { "name": "Plate rings", "modes": [[296, 1, 0.1], [470.64, 0.6452, 0.0769], [683.76, 0.4762, 0.0625], [929.44, 0.3774, 0.0526], [1302.4, 0.3125, 0.0455]], "gain": 0.8, "at": 0, "a": 0.004, "h": 0.07, "d": 0.09, "wide": true, "filter": ["low", 3000], "vary": { "pitch": 0.05 } },
+        { "name": "Sole", "noise": "pink", "gain": 0.45, "at": 0, "a": 0.005, "d": 0.016, "filter": ["band", 760, 0.8], "vary": { "pitch": 0.08 } },
+        { "name": "Rattle", "modes": [[1480, 1, 0.024], [2175.6, 0.6452, 0.0185], [3152.4, 0.4762, 0.015]], "gain": 0.2, "at": 0.03, "a": 0.002, "h": 0.0168, "d": 0.0216, "wide": true, "filter": ["low", 5200], "vary": { "pitch": 0.1, "time": 0.25, "gain": 0.3 } },
+        { "name": "Plate rings", "modes": [[342, 1, 0.1], [543.78, 0.6452, 0.0769], [790.02, 0.4762, 0.0625], [1073.88, 0.3774, 0.0526], [1504.8, 0.3125, 0.0455]], "gain": 0.4, "at": 0.08, "a": 0.004, "h": 0.07, "d": 0.09, "wide": true, "filter": ["low", 3000], "vary": { "pitch": 0.05, "time": 0.16, "gain": 0.25 } },
+        { "name": "Sole", "noise": "pink", "gain": 0.225, "at": 0.08, "a": 0.005, "d": 0.016, "filter": ["band", 760, 0.8], "vary": { "pitch": 0.08, "time": 0.16, "gain": 0.25 } },
+        { "name": "Rattle", "modes": [[1480, 1, 0.024], [2175.6, 0.6452, 0.0185], [3152.4, 0.4762, 0.015]], "gain": 0.1, "at": 0.11, "a": 0.002, "h": 0.0168, "d": 0.0216, "wide": true, "filter": ["low", 5200], "vary": { "pitch": 0.1, "time": 0.25, "gain": 0.3 } }
       ]
     },
     "stepGlass": {
-      "about": "Footstep on glass, the floor of the final arena: a clear, hard tick",
+      "about": "Footstep on glass: a clear, high ting on a thick pane",
       "takes": 8,
       "seed": 3,
-      "level": -35,
+      "level": -34,
       "layers": [
-        { "modes": [[1662.3, 1, 0.03575], [3253.12, 0.66667, 0.03055], [4374.51, 0.5, 0.02535], [6532.72, 0.4, 0.02015]], "gain": 0.375, "at": 0, "a": 0.009, "h": 0.03, "d": 0.04, "wide": true, "filter": ["low", 3000], "vary": { "pitch": 0.07 } },
-        { "modes": [[324.827, 1, 0.0195], [716.685, 0.5, 0.01625]], "gain": 0.225, "at": 0, "d": 0.03, "a": 0.009, "filter": ["low", 3000], "vary": { "pitch": 0.06 } },
-        { "modes": [[1661.09, 1, 0.03575], [3208.9, 0.66667, 0.03055], [4913.27, 0.5, 0.02535], [6526.51, 0.4, 0.02015]], "gain": 0.1763, "at": 0.09429, "a": 0.009, "h": 0.03, "d": 0.04, "wide": true, "filter": ["low", 3000], "vary": { "pitch": 0.08, "time": 0.22, "gain": 0.29 } },
-        { "modes": [[306.748, 1, 0.0195], [743.864, 0.5, 0.01625]], "gain": 0.10578, "at": 0.09429, "d": 0.03, "a": 0.009, "filter": ["low", 3000], "vary": { "pitch": 0.045, "time": 0.22, "gain": 0.29 } },
-        { "noise": "pink", "gain": 0.4, "a": 0.008, "d": 0.03, "filter": ["low", 420] }
+        { "name": "Pane", "modes": [[2090, 1, 0.045], [3176.8, 0.6452, 0.0346], [4744.3, 0.4762, 0.0281], [6374.5, 0.3774, 0.0237]], "gain": 0.6, "at": 0, "a": 0.003, "h": 0.0315, "d": 0.0405, "wide": true, "filter": ["low", 7500], "vary": { "pitch": 0.06 } },
+        { "name": "Thick pane", "modes": [[520, 1, 0.014], [1092, 0.6452, 0.0108]], "gain": 0.4, "at": 0, "a": 0.003, "h": 0.0098, "d": 0.0126, "wide": true, "filter": ["low", 2400], "vary": { "pitch": 0.06 } },
+        { "name": "Sole", "noise": "pink", "gain": 0.16, "at": 0, "a": 0.005, "d": 0.014, "filter": ["band", 1100, 0.8], "vary": { "pitch": 0.1 } },
+        { "name": "Pane", "modes": [[2380, 1, 0.045], [3617.6, 0.6452, 0.0346], [5402.6, 0.4762, 0.0281], [7259, 0.3774, 0.0237]], "gain": 0.3, "at": 0.09, "a": 0.003, "h": 0.0315, "d": 0.0405, "wide": true, "filter": ["low", 7500], "vary": { "pitch": 0.06, "time": 0.16, "gain": 0.25 } },
+        { "name": "Thick pane", "modes": [[520, 1, 0.014], [1092, 0.6452, 0.0108]], "gain": 0.2, "at": 0.09, "a": 0.003, "h": 0.0098, "d": 0.0126, "wide": true, "filter": ["low", 2400], "vary": { "pitch": 0.06, "time": 0.16, "gain": 0.25 } },
+        { "name": "Sole", "noise": "pink", "gain": 0.08, "at": 0.09, "a": 0.005, "d": 0.014, "filter": ["band", 1100, 0.8], "vary": { "pitch": 0.1, "time": 0.16, "gain": 0.25 } }
       ]
     },
     "sprintStep": {
-      "about": "Sprint on stone, with the rattle of the armour",
+      "about": "Sprint on stone: harder and quicker, with a little of the armour",
       "takes": 8,
       "seed": 4,
-      "level": -31,
+      "level": -30,
       "layers": [
-        { "noise": "pink", "gain": 1, "at": 0, "a": 0.007, "d": 0.016, "filter": ["band", 683.528, 0.7], "vary": { "pitch": 0.15 } },
-        { "noise": "dust", "gain": 0.5, "at": 0.012, "a": 0.01, "d": 0.035, "wide": true, "rough": [95, 0.8], "filter": ["band", 2505.16, 0.7], "vary": { "pitch": 0.225 } },
-        { "noise": "pink", "gain": 0.50736, "at": 0.04374, "a": 0.007, "d": 0.016, "filter": ["band", 554.412, 0.7], "vary": { "pitch": 0.165, "time": 0.2, "gain": 0.275 } },
-        { "noise": "dust", "gain": 0.25368, "at": 0.05574, "a": 0.01, "d": 0.035, "wide": true, "rough": [95, 0.8], "filter": ["band", 1701.48, 0.7], "vary": { "pitch": 0.195, "time": 0.16, "gain": 0.275 } },
-        { "noise": "pink", "gain": 0.45, "a": 0.008, "d": 0.03, "filter": ["low", 420] },
-        { "noise": "dust", "gain": 0.25, "at": 0.02, "a": 0.015, "d": 0.03, "wide": true, "filter": ["band", 1270.83, 0.8], "vary": { "pitch": 0.165 } }
+        { "name": "Tap", "modes": [[720, 1, 0.011], [1317.6, 0.6452, 0.0085], [2088, 0.4762, 0.0069]], "gain": 0.75, "at": 0, "a": 0.0025, "h": 0.0077, "d": 0.0099, "wide": true, "filter": ["low", 4200], "vary": { "pitch": 0.12 } },
+        { "name": "Sole", "noise": "pink", "gain": 0.8, "at": 0, "a": 0.004, "d": 0.026, "filter": ["band", 480, 0.8], "vary": { "pitch": 0.12 } },
+        { "name": "Grit", "noise": "dust", "gain": 0.55, "at": 0.014, "a": 0.008, "d": 0.046, "filter": ["band", 2900, 0.7], "wide": true, "rough": [95, 0.85], "vary": { "pitch": 0.2 } },
+        { "name": "Tap", "modes": [[860, 1, 0.011], [1573.8, 0.6452, 0.0085], [2494, 0.4762, 0.0069]], "gain": 0.375, "at": 0.051, "a": 0.0025, "h": 0.0077, "d": 0.0099, "wide": true, "filter": ["low", 4200], "vary": { "pitch": 0.12, "time": 0.16, "gain": 0.25 } },
+        { "name": "Sole", "noise": "pink", "gain": 0.4, "at": 0.051, "a": 0.004, "d": 0.026, "filter": ["band", 480, 0.8], "vary": { "pitch": 0.12, "time": 0.16, "gain": 0.25 } },
+        { "name": "Grit", "noise": "dust", "gain": 0.275, "at": 0.065, "a": 0.008, "d": 0.046, "filter": ["band", 2900, 0.7], "wide": true, "rough": [95, 0.85], "vary": { "pitch": 0.2, "time": 0.16, "gain": 0.25 } },
+        { "name": "Armour", "noise": "dust", "gain": 0.2, "at": 0.02, "a": 0.015, "d": 0.03, "filter": ["band", 1300, 0.8], "wide": true, "vary": { "pitch": 0.17 } }
       ]
     },
     "sprintGrass": {
-      "about": "Sprint through grass",
+      "about": "Sprint on grass: harder and quicker, with a little of the armour",
       "takes": 8,
       "seed": 5,
-      "level": -31.5,
+      "level": -31,
       "layers": [
-        { "noise": "dust", "gain": 0.8, "at": 0, "a": 0.02, "h": 0.01, "d": 0.045, "wide": true, "rough": [70, 0.8], "filter": ["band", 3195.46, 0.6], "vary": { "pitch": 0.275 } },
-        { "noise": "pink", "gain": 0.7, "at": 0, "a": 0.01, "d": 0.03, "filter": ["low", 610.039], "vary": { "pitch": 0.21 } },
-        { "noise": "white", "gain": 0.2, "at": 0.03, "a": 0.03, "d": 0.04, "wide": true, "filter": ["band", 4563.22, 0.8], "vary": { "pitch": 0.2 } },
-        { "noise": "dust", "gain": 0.49924, "at": 0.05545, "a": 0.02, "h": 0.01, "d": 0.045, "wide": true, "rough": [70, 0.8], "filter": ["band", 3695.72, 0.6], "vary": { "pitch": 0.28, "time": 0.22, "gain": 0.3 } },
-        { "noise": "pink", "gain": 0.43684, "at": 0.05545, "a": 0.01, "d": 0.03, "filter": ["low", 565.157], "vary": { "pitch": 0.16, "time": 0.22, "gain": 0.3 } },
-        { "noise": "white", "gain": 0.12481, "at": 0.08545, "a": 0.03, "d": 0.04, "wide": true, "filter": ["band", 4825.67, 0.8], "vary": { "pitch": 0.2, "time": 0.14, "gain": 0.3 } },
-        { "noise": "pink", "gain": 0.45, "a": 0.008, "d": 0.03, "filter": ["low", 420] },
-        { "noise": "dust", "gain": 0.25, "at": 0.02, "a": 0.015, "d": 0.03, "wide": true, "filter": ["band", 1294.44, 0.8], "vary": { "pitch": 0.165 } }
+        { "name": "Blades", "noise": "dust", "gain": 0.85, "at": 0, "a": 0.022, "d": 0.07, "filter": ["band", 3800, 0.6], "h": 0.012, "wide": true, "rough": [60, 0.8], "vary": { "pitch": 0.2 } },
+        { "name": "Brush", "noise": "white", "gain": 0.3, "at": 0.02, "a": 0.03, "d": 0.065, "filter": ["band", 5600, 0.7], "wide": true, "rough": [34, 0.6], "vary": { "pitch": 0.18 } },
+        { "name": "Soil", "noise": "pink", "gain": 0.5, "at": 0, "a": 0.012, "d": 0.036, "filter": ["band", 300, 0.7], "vary": { "pitch": 0.16 } },
+        { "name": "Blades", "noise": "dust", "gain": 0.425, "at": 0.045, "a": 0.022, "d": 0.07, "filter": ["band", 3800, 0.6], "h": 0.012, "wide": true, "rough": [60, 0.8], "vary": { "pitch": 0.2, "time": 0.16, "gain": 0.25 } },
+        { "name": "Brush", "noise": "white", "gain": 0.15, "at": 0.065, "a": 0.03, "d": 0.065, "filter": ["band", 5600, 0.7], "wide": true, "rough": [34, 0.6], "vary": { "pitch": 0.18, "time": 0.16, "gain": 0.25 } },
+        { "name": "Soil", "noise": "pink", "gain": 0.25, "at": 0.045, "a": 0.012, "d": 0.036, "filter": ["band", 300, 0.7], "vary": { "pitch": 0.16, "time": 0.16, "gain": 0.25 } },
+        { "name": "Armour", "noise": "dust", "gain": 0.2, "at": 0.02, "a": 0.015, "d": 0.03, "filter": ["band", 1300, 0.8], "wide": true, "vary": { "pitch": 0.17 } }
       ]
     },
     "sprintMetal": {
-      "about": "Sprint on metal",
+      "about": "Sprint on metal: harder and quicker, with a little of the armour",
       "takes": 8,
       "seed": 6,
-      "level": -31,
+      "level": -30,
       "layers": [
-        { "modes": [[387.088, 1, 0.0845], [649.783, 0.78125, 0.0767], [827.202, 0.64103, 0.0689], [1184.23, 0.54348, 0.0611], [1461.18, 0.4717, 0.0533], [1879.86, 0.41667, 0.0455], [2355.1, 0.37313, 0.0377]], "gain": 0.5, "at": 0, "a": 0.009, "h": 0.07, "d": 0.07, "wide": true, "filter": ["low", 1500], "vary": { "pitch": 0.055 } },
-        { "noise": "pink", "gain": 0.35, "at": 0, "a": 0.007, "d": 0.02, "filter": ["band", 941.233, 0.8], "vary": { "pitch": 0.05 } },
-        { "modes": [[402.912, 1, 0.0845], [637.947, 0.78125, 0.0767], [894.664, 0.64103, 0.0689], [1128.51, 0.54348, 0.0611], [1505.27, 0.4717, 0.0533], [2016.79, 0.41667, 0.0455], [2556.64, 0.37313, 0.0377]], "gain": 0.24715, "at": 0.04739, "a": 0.009, "h": 0.07, "d": 0.07, "wide": true, "filter": ["low", 1500], "vary": { "pitch": 0.075, "time": 0.21, "gain": 0.135 } },
-        { "noise": "pink", "gain": 0.17301, "at": 0.04739, "a": 0.007, "d": 0.02, "filter": ["band", 894.376, 0.8], "vary": { "pitch": 0.11, "time": 0.21, "gain": 0.135 } },
-        { "noise": "pink", "gain": 0.45, "a": 0.008, "d": 0.03, "filter": ["low", 420] },
-        { "noise": "dust", "gain": 0.25, "at": 0.02, "a": 0.015, "d": 0.03, "wide": true, "filter": ["band", 1399.25, 0.8], "vary": { "pitch": 0.19 } }
+        { "name": "Plate rings", "modes": [[296, 1, 0.15], [470.64, 0.6452, 0.1154], [683.76, 0.4762, 0.0938], [929.44, 0.3774, 0.0789], [1302.4, 0.3125, 0.0682]], "gain": 0.8, "at": 0, "a": 0.004, "h": 0.105, "d": 0.135, "wide": true, "filter": ["low", 3000], "vary": { "pitch": 0.05 } },
+        { "name": "Sole", "noise": "pink", "gain": 0.45, "at": 0, "a": 0.005, "d": 0.016, "filter": ["band", 760, 0.8], "vary": { "pitch": 0.08 } },
+        { "name": "Rattle", "modes": [[1480, 1, 0.024], [2175.6, 0.6452, 0.0185], [3152.4, 0.4762, 0.015]], "gain": 0.2, "at": 0.03, "a": 0.002, "h": 0.0168, "d": 0.0216, "wide": true, "filter": ["low", 5200], "vary": { "pitch": 0.1, "time": 0.25, "gain": 0.3 } },
+        { "name": "Plate rings", "modes": [[342, 1, 0.15], [543.78, 0.6452, 0.1154], [790.02, 0.4762, 0.0938], [1073.88, 0.3774, 0.0789], [1504.8, 0.3125, 0.0682]], "gain": 0.4, "at": 0.048, "a": 0.004, "h": 0.105, "d": 0.135, "wide": true, "filter": ["low", 3000], "vary": { "pitch": 0.05, "time": 0.16, "gain": 0.25 } },
+        { "name": "Sole", "noise": "pink", "gain": 0.225, "at": 0.048, "a": 0.005, "d": 0.016, "filter": ["band", 760, 0.8], "vary": { "pitch": 0.08, "time": 0.16, "gain": 0.25 } },
+        { "name": "Rattle", "modes": [[1480, 1, 0.024], [2175.6, 0.6452, 0.0185], [3152.4, 0.4762, 0.015]], "gain": 0.1, "at": 0.078, "a": 0.002, "h": 0.0168, "d": 0.0216, "wide": true, "filter": ["low", 5200], "vary": { "pitch": 0.1, "time": 0.25, "gain": 0.3 } },
+        { "name": "Armour", "noise": "dust", "gain": 0.2, "at": 0.02, "a": 0.015, "d": 0.03, "filter": ["band", 1300, 0.8], "wide": true, "vary": { "pitch": 0.17 } }
       ]
     },
     "sprintGlass": {
-      "about": "Sprint on glass",
+      "about": "Sprint on glass: harder and quicker, with a little of the armour",
       "takes": 8,
       "seed": 7,
-      "level": -32,
+      "level": -31,
       "layers": [
-        { "modes": [[1774.99, 1, 0.03575], [3377.99, 0.66667, 0.03055], [4638.48, 0.5, 0.02535], [7137.95, 0.4, 0.02015]], "gain": 0.375, "at": 0, "a": 0.009, "h": 0.03, "d": 0.04, "wide": true, "filter": ["low", 3000], "vary": { "pitch": 0.045 } },
-        { "modes": [[311.932, 1, 0.0195], [757.202, 0.5, 0.01625]], "gain": 0.225, "at": 0, "d": 0.03, "a": 0.009, "filter": ["low", 3000], "vary": { "pitch": 0.05 } },
-        { "modes": [[1679.88, 1, 0.03575], [2981.58, 0.66667, 0.03055], [4853.51, 0.5, 0.02535], [6485.06, 0.4, 0.02015]], "gain": 0.15043, "at": 0.05825, "a": 0.009, "h": 0.03, "d": 0.04, "wide": true, "filter": ["low", 3000], "vary": { "pitch": 0.07, "time": 0.185, "gain": 0.255 } },
-        { "modes": [[299.391, 1, 0.0195], [725.614, 0.5, 0.01625]], "gain": 0.09026, "at": 0.05825, "d": 0.03, "a": 0.009, "filter": ["low", 3000], "vary": { "pitch": 0.065, "time": 0.185, "gain": 0.255 } },
-        { "noise": "pink", "gain": 0.45, "a": 0.008, "d": 0.03, "filter": ["low", 420] },
-        { "noise": "dust", "gain": 0.25, "at": 0.02, "a": 0.015, "d": 0.03, "wide": true, "filter": ["band", 1315.15, 0.8], "vary": { "pitch": 0.22 } }
+        { "name": "Pane", "modes": [[2090, 1, 0.065], [3176.8, 0.6452, 0.05], [4744.3, 0.4762, 0.0406], [6374.5, 0.3774, 0.0342]], "gain": 0.6, "at": 0, "a": 0.003, "h": 0.0455, "d": 0.0585, "wide": true, "filter": ["low", 7500], "vary": { "pitch": 0.06 } },
+        { "name": "Thick pane", "modes": [[520, 1, 0.014], [1092, 0.6452, 0.0108]], "gain": 0.4, "at": 0, "a": 0.003, "h": 0.0098, "d": 0.0126, "wide": true, "filter": ["low", 2400], "vary": { "pitch": 0.06 } },
+        { "name": "Sole", "noise": "pink", "gain": 0.16, "at": 0, "a": 0.005, "d": 0.014, "filter": ["band", 1100, 0.8], "vary": { "pitch": 0.1 } },
+        { "name": "Pane", "modes": [[2380, 1, 0.065], [3617.6, 0.6452, 0.05], [5402.6, 0.4762, 0.0406], [7259, 0.3774, 0.0342]], "gain": 0.3, "at": 0.054, "a": 0.003, "h": 0.0455, "d": 0.0585, "wide": true, "filter": ["low", 7500], "vary": { "pitch": 0.06, "time": 0.16, "gain": 0.25 } },
+        { "name": "Thick pane", "modes": [[520, 1, 0.014], [1092, 0.6452, 0.0108]], "gain": 0.2, "at": 0.054, "a": 0.003, "h": 0.0098, "d": 0.0126, "wide": true, "filter": ["low", 2400], "vary": { "pitch": 0.06, "time": 0.16, "gain": 0.25 } },
+        { "name": "Sole", "noise": "pink", "gain": 0.08, "at": 0.054, "a": 0.005, "d": 0.014, "filter": ["band", 1100, 0.8], "vary": { "pitch": 0.1, "time": 0.16, "gain": 0.25 } },
+        { "name": "Armour", "noise": "dust", "gain": 0.2, "at": 0.02, "a": 0.015, "d": 0.03, "filter": ["band", 1300, 0.8], "wide": true, "vary": { "pitch": 0.17 } }
       ]
     },
     "jump": {
@@ -181,44 +185,44 @@
       ]
     },
     "slideLoop": {
-      "about": "Sliding (repeats while you slide)",
+      "about": "Sliding on stone (repeats while you slide)",
       "seed": 13,
-      "level": -35,
+      "level": -34,
       "loop": 2.4,
       "layers": [
-        { "noise": "pink", "gain": 1, "d": 1, "wide": true, "rough": [70, 0.6], "filter": ["band", ["wobble", 820, 120, 1.25, 0], 0.5] },
-        { "noise": "dust", "gain": 0.4, "d": 1, "wide": true, "rough": [40, 0.8], "filter": ["band", 2300, 0.8] },
-        { "noise": "pink", "gain": 0.7, "d": 1, "rough": [22, 0.5], "filter": ["low", 170] }
+        { "noise": "pink", "gain": 0.9, "d": 1, "wide": true, "rough": [70, 0.6], "filter": ["band", ["wobble", 820, 120, 1.25, 0], 0.5] },
+        { "noise": "dust", "gain": 0.6, "d": 1, "wide": true, "rough": [60, 0.85], "filter": ["band", 2700, 0.8] }
       ]
     },
     "slideLoopMetal": {
-      "about": "Sliding on metal (repeats)",
+      "about": "Sliding on metal (repeats while you slide)",
       "seed": 14,
-      "level": -35,
+      "level": -34,
       "loop": 2,
       "layers": [
-        { "noise": "pink", "gain": 1, "d": 1, "wide": true, "rough": [110, 0.7], "filter": ["band", ["wobble", 1500, 260, 1.5, 0], 1.2] },
-        { "noise": "white", "gain": 0.3, "d": 1, "wide": true, "rough": [60, 0.8], "filter": ["band", ["wobble", 3700, 500, 1, 0], 3] }
+        { "noise": "pink", "gain": 1, "d": 1, "wide": true, "rough": [110, 0.7], "filter": ["band", ["wobble", 1300, 240, 1.5, 0], 1.6] },
+        { "noise": "white", "gain": 0.25, "d": 1, "wide": true, "rough": [60, 0.8], "filter": ["band", ["wobble", 3700, 500, 1, 0], 3] }
       ]
     },
     "slideLoopGrass": {
-      "about": "Sliding through grass (repeats)",
+      "about": "Sliding on grass (repeats while you slide)",
       "seed": 15,
       "level": -35,
       "loop": 2,
       "layers": [
-        { "noise": "dust", "gain": 1, "d": 1, "wide": true, "rough": [35, 0.7], "filter": ["band", ["wobble", 2700, 500, 1.5, 0], 0.6] },
-        { "noise": "pink", "gain": 0.6, "d": 1, "filter": ["low", 480] }
+        { "noise": "dust", "gain": 1, "d": 1, "wide": true, "rough": [35, 0.7], "filter": ["band", ["wobble", 3300, 600, 1.5, 0], 0.6] },
+        { "noise": "white", "gain": 0.25, "d": 1, "wide": true, "rough": [26, 0.6], "filter": ["band", 5600, 0.7] },
+        { "noise": "pink", "gain": 0.35, "d": 1, "filter": ["band", 320, 0.6] }
       ]
     },
     "slideLoopGlass": {
-      "about": "Sliding on glass (repeats)",
+      "about": "Sliding on glass (repeats while you slide)",
       "seed": 16,
-      "level": -36,
+      "level": -35,
       "loop": 2,
       "layers": [
-        { "noise": "white", "gain": 0.6, "d": 1, "wide": true, "filter": ["band", ["wobble", 3100, 400, 1, 0], 2] },
-        { "noise": "pink", "gain": 0.6, "d": 1, "wide": true, "rough": [28, 0.4], "filter": ["band", 1250, 1] }
+        { "noise": "white", "gain": 0.6, "d": 1, "wide": true, "filter": ["band", ["wobble", 3300, 400, 1, 0], 3] },
+        { "noise": "pink", "gain": 0.4, "d": 1, "wide": true, "rough": [28, 0.4], "filter": ["band", 1500, 1] }
       ]
     },
     "slideEnd": {
@@ -235,79 +239,63 @@
       ]
     },
     "land": {
-      "about": "Landing on stone",
+      "about": "Landing on stone: both feet come down, and the knees take the weight",
       "takes": 4,
       "seed": 18,
-      "level": -29,
+      "level": -28,
       "layers": [
-        { "noise": "pink", "gain": 1, "at": 0, "a": 0.0006, "d": 0.0256, "filter": ["band", 614.619, 0.7], "vary": { "pitch": 0.105 } },
-        { "noise": "white", "gain": 0.3, "at": 0, "a": 0.0003, "d": 0.004, "filter": ["band", 2632.71, 0.8], "vary": { "pitch": 0.13 } },
-        { "noise": "dust", "gain": 0.5, "at": 0.012, "a": 0.01, "d": 0.056, "wide": true, "rough": [95, 0.8], "filter": ["band", 2187.97, 0.7], "vary": { "pitch": 0.085 } },
-        { "noise": "pink", "gain": 0.8, "at": 0.02461, "a": 0.0006, "d": 0.024, "filter": ["band", 703.829, 0.7], "vary": { "pitch": 0.135, "time": 0.18 } },
-        { "noise": "white", "gain": 0.24, "at": 0.02461, "a": 0.0003, "d": 0.004, "filter": ["band", 3204.88, 0.8], "vary": { "pitch": 0.155, "time": 0.18 } },
-        { "noise": "dust", "gain": 0.4, "at": 0.03661, "a": 0.01, "d": 0.0525, "wide": true, "rough": [95, 0.8], "filter": ["band", 2138.33, 0.7], "vary": { "pitch": 0.125, "time": 0.125 } },
-        { "noise": "pink", "gain": 0.8, "a": 0.002, "d": 0.045, "filter": ["low", 240] },
-        { "modes": [[926.883, 0.74921, 0.0846], [1398.96, 1.03493, 0.07727], [1928.18, 0.76725, 0.06994], [2435.49, 0.77888, 0.0626], [2991, 0.56784, 0.05527], [3955.11, 0.55404, 0.04794], [4992.78, 0.37486, 0.04061], [6138.84, 0.47731, 0.03328]], "gain": 0.2, "at": 0.015, "a": 0.0003, "h": 0.04512, "d": 0.04512, "drive": 1.3, "wide": true, "filter": ["high", 480], "vary": { "pitch": 0.05 } },
-        { "modes": [[944.335, 1.26939, 0.0846], [1334.51, 0.80963, 0.07727], [1953.45, 0.83674, 0.06994], [2364.2, 0.4521, 0.0626], [2987.43, 0.58739, 0.05527], [3823.65, 0.40738, 0.04794], [5117.51, 0.46542, 0.04061], [6492.14, 0.50975, 0.03328]], "gain": 0.09, "at": 0.02821, "a": 0.0003, "h": 0.04512, "d": 0.04512, "drive": 1.3, "wide": true, "filter": ["high", 480], "vary": { "pitch": 0.045, "time": 0.05 } },
-        { "noise": "white", "gain": 0.11, "at": 0.015, "a": 0.0002, "d": 0.003, "filter": ["high", 3200] },
-        { "noise": "pink", "gain": 0.08, "at": 0.015, "a": 0.0005, "d": 0.0156, "filter": ["band", 833.249, 1.1], "vary": { "pitch": 0.035 } }
+        { "name": "Tap", "modes": [[720, 1, 0.011], [1317.6, 0.6452, 0.0085], [2088, 0.4762, 0.0069]], "gain": 0.75, "at": 0, "a": 0.0025, "h": 0.0077, "d": 0.0099, "wide": true, "filter": ["low", 4200], "vary": { "pitch": 0.12 } },
+        { "name": "Sole", "noise": "pink", "gain": 0.8, "at": 0, "a": 0.004, "d": 0.034, "filter": ["band", 480, 0.8], "vary": { "pitch": 0.12 } },
+        { "name": "Grit", "noise": "dust", "gain": 0.55, "at": 0.014, "a": 0.008, "d": 0.06, "filter": ["band", 2900, 0.7], "wide": true, "rough": [95, 0.85], "vary": { "pitch": 0.2 } },
+        { "name": "Tap", "modes": [[860, 1, 0.011], [1573.8, 0.6452, 0.0085], [2494, 0.4762, 0.0069]], "gain": 0.5625, "at": 0.03, "a": 0.0025, "h": 0.0077, "d": 0.0099, "wide": true, "filter": ["low", 4200], "vary": { "pitch": 0.12, "time": 0.3, "gain": 0.25 } },
+        { "name": "Sole", "noise": "pink", "gain": 0.6, "at": 0.03, "a": 0.004, "d": 0.034, "filter": ["band", 480, 0.8], "vary": { "pitch": 0.12, "time": 0.3, "gain": 0.25 } },
+        { "name": "Grit", "noise": "dust", "gain": 0.4125, "at": 0.044, "a": 0.008, "d": 0.06, "filter": ["band", 2900, 0.7], "wide": true, "rough": [95, 0.85], "vary": { "pitch": 0.2, "time": 0.3, "gain": 0.25 } },
+        { "name": "Body", "noise": "pink", "gain": 0.45, "at": 0, "a": 0.004, "d": 0.05, "filter": ["band", 210, 0.7], "vary": { "pitch": 0.1 } }
       ]
     },
     "landGrass": {
-      "about": "Landing in grass",
+      "about": "Landing on grass: both feet come down, and the knees take the weight",
       "takes": 4,
       "seed": 19,
-      "level": -30,
+      "level": -29,
       "layers": [
-        { "noise": "dust", "gain": 0.8, "at": 0, "a": 0.02, "h": 0.01, "d": 0.072, "wide": true, "rough": [70, 0.8], "filter": ["band", 2305.23, 0.6], "vary": { "pitch": 0.275 } },
-        { "noise": "pink", "gain": 0.7, "at": 0, "a": 0.01, "d": 0.048, "filter": ["low", 551.965], "vary": { "pitch": 0.12 } },
-        { "noise": "white", "gain": 0.2, "at": 0.03, "a": 0.03, "d": 0.064, "wide": true, "filter": ["band", 5748.57, 0.8], "vary": { "pitch": 0.18 } },
-        { "noise": "dust", "gain": 0.64, "at": 0.03237, "a": 0.02, "h": 0.01, "d": 0.0675, "wide": true, "rough": [70, 0.8], "filter": ["band", 3742.78, 0.6], "vary": { "pitch": 0.14, "time": 0.145 } },
-        { "noise": "pink", "gain": 0.56, "at": 0.03237, "a": 0.01, "d": 0.045, "filter": ["low", 458.83], "vary": { "pitch": 0.055, "time": 0.145 } },
-        { "noise": "white", "gain": 0.16, "at": 0.06237, "a": 0.03, "d": 0.06, "wide": true, "filter": ["band", 4161.23, 0.8], "vary": { "pitch": 0.115, "time": 0.08 } },
-        { "noise": "pink", "gain": 0.8, "a": 0.002, "d": 0.045, "filter": ["low", 240] },
-        { "modes": [[921.813, 0.73152, 0.0846], [1316.32, 0.79214, 0.07727], [1856.21, 0.89363, 0.06994], [2318.26, 0.51798, 0.0626], [2959.33, 0.53836, 0.05527], [3854.29, 0.51584, 0.04794], [5045.99, 0.53964, 0.04061], [6298.31, 0.4612, 0.03328]], "gain": 0.2, "at": 0.015, "a": 0.0003, "h": 0.04512, "d": 0.04512, "drive": 1.3, "wide": true, "filter": ["high", 480], "vary": { "pitch": 0.045 } },
-        { "modes": [[904.721, 0.94209, 0.0846], [1355.16, 0.85701, 0.07727], [1874.21, 0.48921, 0.06994], [2355.53, 0.42573, 0.0626], [3117.46, 0.37318, 0.05527], [3922.99, 0.34094, 0.04794], [4818.1, 0.49939, 0.04061], [6354.55, 0.32148, 0.03328]], "gain": 0.09, "at": 0.02748, "a": 0.0003, "h": 0.04512, "d": 0.04512, "drive": 1.3, "wide": true, "filter": ["high", 480], "vary": { "pitch": 0.065, "time": 0.11 } },
-        { "noise": "white", "gain": 0.11, "at": 0.015, "a": 0.0002, "d": 0.003, "filter": ["high", 3200] },
-        { "noise": "pink", "gain": 0.08, "at": 0.015, "a": 0.0005, "d": 0.0156, "filter": ["band", 822.523, 1.1], "vary": { "pitch": 0.06 } }
+        { "name": "Blades", "noise": "dust", "gain": 0.85, "at": 0, "a": 0.022, "d": 0.09, "filter": ["band", 3800, 0.6], "h": 0.012, "wide": true, "rough": [60, 0.8], "vary": { "pitch": 0.2 } },
+        { "name": "Brush", "noise": "white", "gain": 0.3, "at": 0.02, "a": 0.03, "d": 0.085, "filter": ["band", 5600, 0.7], "wide": true, "rough": [34, 0.6], "vary": { "pitch": 0.18 } },
+        { "name": "Soil", "noise": "pink", "gain": 0.5, "at": 0, "a": 0.012, "d": 0.046, "filter": ["band", 300, 0.7], "vary": { "pitch": 0.16 } },
+        { "name": "Blades", "noise": "dust", "gain": 0.6375, "at": 0.03, "a": 0.022, "d": 0.09, "filter": ["band", 3800, 0.6], "h": 0.012, "wide": true, "rough": [60, 0.8], "vary": { "pitch": 0.2, "time": 0.3, "gain": 0.25 } },
+        { "name": "Brush", "noise": "white", "gain": 0.225, "at": 0.05, "a": 0.03, "d": 0.085, "filter": ["band", 5600, 0.7], "wide": true, "rough": [34, 0.6], "vary": { "pitch": 0.18, "time": 0.3, "gain": 0.25 } },
+        { "name": "Soil", "noise": "pink", "gain": 0.375, "at": 0.03, "a": 0.012, "d": 0.046, "filter": ["band", 300, 0.7], "vary": { "pitch": 0.16, "time": 0.3, "gain": 0.25 } },
+        { "name": "Body", "noise": "pink", "gain": 0.45, "at": 0, "a": 0.004, "d": 0.05, "filter": ["band", 210, 0.7], "vary": { "pitch": 0.1 } }
       ]
     },
     "landMetal": {
-      "about": "Landing on metal",
+      "about": "Landing on metal: both feet come down, and the knees take the weight",
       "takes": 4,
       "seed": 20,
-      "level": -29,
+      "level": -28,
       "layers": [
-        { "modes": [[395.184, 1, 0.208], [627.653, 0.78125, 0.1888], [864.908, 0.64103, 0.1696], [1131.53, 0.54348, 0.1504], [1430.74, 0.4717, 0.1312], [2026.5, 0.41667, 0.112], [2423.57, 0.37313, 0.0928]], "gain": 1, "at": 0, "a": 0.0006, "h": 0.112, "d": 0.112, "wide": true, "filter": ["low", 4600], "vary": { "pitch": 0.03 } },
-        { "noise": "white", "gain": 0.3, "at": 0, "a": 0.0003, "d": 0.004, "filter": ["high", 2400] },
-        { "noise": "pink", "gain": 0.35, "at": 0, "a": 0.001, "d": 0.02, "filter": ["band", 882.019, 0.8], "vary": { "pitch": 0.07 } },
-        { "modes": [[403.996, 1, 0.195], [670.485, 0.78125, 0.177], [858.707, 0.64103, 0.159], [1048.61, 0.54348, 0.141], [1382.31, 0.4717, 0.123], [2007.06, 0.41667, 0.105], [2445.32, 0.37313, 0.087]], "gain": 0.8, "at": 0.03708, "a": 0.0006, "h": 0.105, "d": 0.105, "wide": true, "filter": ["low", 4600], "vary": { "pitch": 0.03, "time": 0.39 } },
-        { "noise": "white", "gain": 0.24, "at": 0.03708, "a": 0.0003, "d": 0.004, "filter": ["high", 2400], "vary": { "time": 0.39 } },
-        { "noise": "pink", "gain": 0.28, "at": 0.03708, "a": 0.001, "d": 0.02, "filter": ["band", 891.347, 0.8], "vary": { "pitch": 0.065, "time": 0.39 } },
-        { "noise": "pink", "gain": 0.8, "a": 0.002, "d": 0.045, "filter": ["low", 240] },
-        { "modes": [[908.155, 1.14749, 0.0846], [1358.2, 1.05042, 0.07727], [1937.88, 0.80962, 0.06994], [2366.02, 0.56398, 0.0626], [3020.04, 0.39279, 0.05527], [3894.05, 0.60673, 0.04794], [4818.31, 0.38867, 0.04061], [6133.86, 0.28589, 0.03328]], "gain": 0.2, "at": 0.015, "a": 0.0003, "h": 0.04512, "d": 0.04512, "drive": 1.3, "wide": true, "filter": ["high", 480], "vary": { "pitch": 0.1 } },
-        { "modes": [[943.807, 0.89394, 0.0846], [1311.83, 1.00049, 0.07727], [1948.92, 0.88262, 0.06994], [2319.59, 0.72499, 0.0626], [3068.1, 0.62202, 0.05527], [3744.77, 0.59618, 0.04794], [5041.67, 0.44283, 0.04061], [6165.93, 0.37339, 0.03328]], "gain": 0.09, "at": 0.02524, "a": 0.0003, "h": 0.04512, "d": 0.04512, "drive": 1.3, "wide": true, "filter": ["high", 480], "vary": { "pitch": 0.11, "time": 0.12 } },
-        { "noise": "white", "gain": 0.11, "at": 0.015, "a": 0.0002, "d": 0.003, "filter": ["high", 3200] },
-        { "noise": "pink", "gain": 0.08, "at": 0.015, "a": 0.0005, "d": 0.0156, "filter": ["band", 823.554, 1.1], "vary": { "pitch": 0.075 } }
+        { "name": "Plate rings", "modes": [[296, 1, 0.2], [470.64, 0.6452, 0.1538], [683.76, 0.4762, 0.125], [929.44, 0.3774, 0.1053], [1302.4, 0.3125, 0.0909]], "gain": 0.8, "at": 0, "a": 0.004, "h": 0.14, "d": 0.18, "wide": true, "filter": ["low", 3000], "vary": { "pitch": 0.05 } },
+        { "name": "Sole", "noise": "pink", "gain": 0.45, "at": 0, "a": 0.005, "d": 0.016, "filter": ["band", 760, 0.8], "vary": { "pitch": 0.08 } },
+        { "name": "Rattle", "modes": [[1480, 1, 0.024], [2175.6, 0.6452, 0.0185], [3152.4, 0.4762, 0.015]], "gain": 0.2, "at": 0.03, "a": 0.002, "h": 0.0168, "d": 0.0216, "wide": true, "filter": ["low", 5200], "vary": { "pitch": 0.1, "time": 0.25, "gain": 0.3 } },
+        { "name": "Plate rings", "modes": [[342, 1, 0.2], [543.78, 0.6452, 0.1538], [790.02, 0.4762, 0.125], [1073.88, 0.3774, 0.1053], [1504.8, 0.3125, 0.0909]], "gain": 0.6, "at": 0.03, "a": 0.004, "h": 0.14, "d": 0.18, "wide": true, "filter": ["low", 3000], "vary": { "pitch": 0.05, "time": 0.3, "gain": 0.25 } },
+        { "name": "Sole", "noise": "pink", "gain": 0.3375, "at": 0.03, "a": 0.005, "d": 0.016, "filter": ["band", 760, 0.8], "vary": { "pitch": 0.08, "time": 0.3, "gain": 0.25 } },
+        { "name": "Rattle", "modes": [[1480, 1, 0.024], [2175.6, 0.6452, 0.0185], [3152.4, 0.4762, 0.015]], "gain": 0.15, "at": 0.06, "a": 0.002, "h": 0.0168, "d": 0.0216, "wide": true, "filter": ["low", 5200], "vary": { "pitch": 0.1, "time": 0.25, "gain": 0.3 } },
+        { "name": "Body", "noise": "pink", "gain": 0.45, "at": 0, "a": 0.004, "d": 0.05, "filter": ["band", 210, 0.7], "vary": { "pitch": 0.1 } }
       ]
     },
     "landGlass": {
-      "about": "Landing on glass",
+      "about": "Landing on glass: both feet come down, and the knees take the weight",
       "takes": 4,
       "seed": 21,
-      "level": -29.5,
+      "level": -29,
       "layers": [
-        { "modes": [[1701.1, 1, 0.088], [3356.64, 0.66667, 0.0752], [5043.34, 0.5, 0.0624], [7118.39, 0.4, 0.0496]], "gain": 0.75, "at": 0, "a": 0.0004, "h": 0.048, "d": 0.064, "wide": true, "vary": { "pitch": 0.055 } },
-        { "noise": "white", "gain": 0.35, "at": 0, "a": 0.0002, "d": 0.0025, "filter": ["high", 4200] },
-        { "modes": [[296.544, 1, 0.03], [751.52, 0.5, 0.025]], "gain": 0.45, "at": 0, "d": 0.048, "vary": { "pitch": 0.06 } },
-        { "modes": [[1890.3, 1, 0.0825], [3245.03, 0.66667, 0.0705], [4505.07, 0.5, 0.0585], [7140.56, 0.4, 0.0465]], "gain": 0.6, "at": 0.02194, "a": 0.0004, "h": 0.045, "d": 0.06, "wide": true, "vary": { "pitch": 0.085, "time": 0.34 } },
-        { "noise": "white", "gain": 0.28, "at": 0.02194, "a": 0.0002, "d": 0.0025, "filter": ["high", 4200], "vary": { "time": 0.34 } },
-        { "modes": [[303.846, 1, 0.03], [714.504, 0.5, 0.025]], "gain": 0.36, "at": 0.02194, "d": 0.045, "vary": { "pitch": 0.005, "time": 0.34 } },
-        { "noise": "pink", "gain": 0.8, "a": 0.002, "d": 0.045, "filter": ["low", 240] },
-        { "modes": [[921.268, 0.72467, 0.0846], [1294.99, 0.7126, 0.07727], [1847.7, 0.75128, 0.06994], [2266.84, 0.70583, 0.0626], [2968.93, 0.68846, 0.05527], [3770.4, 0.42014, 0.04794], [5015.69, 0.44617, 0.04061], [6076.55, 0.38776, 0.03328]], "gain": 0.2, "at": 0.015, "a": 0.0003, "h": 0.04512, "d": 0.04512, "drive": 1.3, "wide": true, "filter": ["high", 480], "vary": { "pitch": 0.065 } },
-        { "modes": [[930.897, 0.80425, 0.0846], [1309.78, 0.65766, 0.07727], [1939.25, 0.7225, 0.06994], [2352.87, 0.67835, 0.0626], [3092.37, 0.67862, 0.05527], [3687.06, 0.51063, 0.04794], [5018.32, 0.41858, 0.04061], [6329.21, 0.47108, 0.03328]], "gain": 0.09, "at": 0.02554, "a": 0.0003, "h": 0.04512, "d": 0.04512, "drive": 1.3, "wide": true, "filter": ["high", 480], "vary": { "pitch": 0.07, "time": 0.06 } },
-        { "noise": "white", "gain": 0.11, "at": 0.015, "a": 0.0002, "d": 0.003, "filter": ["high", 3200] },
-        { "noise": "pink", "gain": 0.08, "at": 0.015, "a": 0.0005, "d": 0.0156, "filter": ["band", 814.309, 1.1], "vary": { "pitch": 0.08 } }
+        { "name": "Pane", "modes": [[2090, 1, 0.085], [3176.8, 0.6452, 0.0654], [4744.3, 0.4762, 0.0531], [6374.5, 0.3774, 0.0447]], "gain": 0.6, "at": 0, "a": 0.003, "h": 0.0595, "d": 0.0765, "wide": true, "filter": ["low", 7500], "vary": { "pitch": 0.06 } },
+        { "name": "Thick pane", "modes": [[520, 1, 0.014], [1092, 0.6452, 0.0108]], "gain": 0.4, "at": 0, "a": 0.003, "h": 0.0098, "d": 0.0126, "wide": true, "filter": ["low", 2400], "vary": { "pitch": 0.06 } },
+        { "name": "Sole", "noise": "pink", "gain": 0.16, "at": 0, "a": 0.005, "d": 0.014, "filter": ["band", 1100, 0.8], "vary": { "pitch": 0.1 } },
+        { "name": "Pane", "modes": [[2380, 1, 0.085], [3617.6, 0.6452, 0.0654], [5402.6, 0.4762, 0.0531], [7259, 0.3774, 0.0447]], "gain": 0.45, "at": 0.03, "a": 0.003, "h": 0.0595, "d": 0.0765, "wide": true, "filter": ["low", 7500], "vary": { "pitch": 0.06, "time": 0.3, "gain": 0.25 } },
+        { "name": "Thick pane", "modes": [[520, 1, 0.014], [1092, 0.6452, 0.0108]], "gain": 0.3, "at": 0.03, "a": 0.003, "h": 0.0098, "d": 0.0126, "wide": true, "filter": ["low", 2400], "vary": { "pitch": 0.06, "time": 0.3, "gain": 0.25 } },
+        { "name": "Sole", "noise": "pink", "gain": 0.12, "at": 0.03, "a": 0.005, "d": 0.014, "filter": ["band", 1100, 0.8], "vary": { "pitch": 0.1, "time": 0.3, "gain": 0.25 } },
+        { "name": "Body", "noise": "pink", "gain": 0.45, "at": 0, "a": 0.004, "d": 0.05, "filter": ["band", 210, 0.7], "vary": { "pitch": 0.1 } }
       ]
     },
     "landHard": {
