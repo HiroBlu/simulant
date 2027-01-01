@@ -344,15 +344,15 @@
       ]
     },
     "glideLoop": {
-      "about": "Floating after a jump (repeats)",
+      "about": "Floating after a jump: a soft, steady hum of the suit, with hardly any air (repeats)",
       "seed": 104,
-      "level": -27,
+      "level": -36,
       "channel": "movement",
       "loop": 3,
       "layers": [
-        { "noise": "pink", "gain": 1, "d": 1, "wide": true, "rough": [12, 0.4], "filter": ["band", ["wobble", 620, 120, 0.66667, 0], 0.6] },
-        { "wave": "reese", "morph": ["wobble", 0.5, 0.4, 0.33333, 0], "pitch": 73.4, "unison": 4, "spread": 16, "gain": 0.35, "d": 1, "wide": true, "filter": ["low", ["wobble", 480, 120, 0.66667, 0]] },
-        { "noise": "white", "gain": 0.1, "d": 1, "wide": true, "filter": ["band", 2600, 0.6] }
+        { "name": "Hum", "wave": "saw", "morph": 0, "pitch": 146.8, "unison": 3, "spread": 4, "gain": 1, "d": 1, "wide": true, "filter": ["low", ["wobble", 420, 50, 0.33333, 0], 0.6] },
+        { "name": "Fifth above", "wave": "saw", "morph": 0, "pitch": 220, "unison": 3, "spread": 3, "gain": 0.4, "d": 1, "wide": true, "filter": ["low", ["wobble", 460, 60, 0.33333, 2], 0.6] },
+        { "name": "A little air", "noise": "pink", "gain": 0.1, "d": 1, "wide": true, "filter": ["low", 500, 0.6] }
       ]
     }
   }
