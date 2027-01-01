@@ -33,31 +33,29 @@
       ]
     },
     "stepMetal": {
-      "about": "Footstep on metal: a hollow plate that rings on and rattles in its frame",
+      "about": "Footstep on metal: a firm, dull clank on a thick plate that dies away at once",
       "takes": 8,
       "seed": 2,
       "level": -33,
       "layers": [
-        { "name": "Plate rings", "modes": [[296, 1, 0.1], [470.64, 0.6452, 0.0769], [683.76, 0.4762, 0.0625], [929.44, 0.3774, 0.0526], [1302.4, 0.3125, 0.0455]], "gain": 0.8, "at": 0, "a": 0.004, "h": 0.07, "d": 0.09, "wide": true, "filter": ["low", 3000], "vary": { "pitch": 0.05 } },
-        { "name": "Sole", "noise": "pink", "gain": 0.45, "at": 0, "a": 0.005, "d": 0.016, "filter": ["band", 760, 0.8], "vary": { "pitch": 0.08 } },
-        { "name": "Rattle", "modes": [[1480, 1, 0.024], [2175.6, 0.6452, 0.0185], [3152.4, 0.4762, 0.015]], "gain": 0.2, "at": 0.03, "a": 0.002, "h": 0.0168, "d": 0.0216, "wide": true, "filter": ["low", 5200], "vary": { "pitch": 0.1, "time": 0.25, "gain": 0.3 } },
-        { "name": "Plate rings", "modes": [[342, 1, 0.1], [543.78, 0.6452, 0.0769], [790.02, 0.4762, 0.0625], [1073.88, 0.3774, 0.0526], [1504.8, 0.3125, 0.0455]], "gain": 0.4, "at": 0.08, "a": 0.004, "h": 0.07, "d": 0.09, "wide": true, "filter": ["low", 3000], "vary": { "pitch": 0.05, "time": 0.16, "gain": 0.25 } },
-        { "name": "Sole", "noise": "pink", "gain": 0.225, "at": 0.08, "a": 0.005, "d": 0.016, "filter": ["band", 760, 0.8], "vary": { "pitch": 0.08, "time": 0.16, "gain": 0.25 } },
-        { "name": "Rattle", "modes": [[1480, 1, 0.024], [2175.6, 0.6452, 0.0185], [3152.4, 0.4762, 0.015]], "gain": 0.1, "at": 0.11, "a": 0.002, "h": 0.0168, "d": 0.0216, "wide": true, "filter": ["low", 5200], "vary": { "pitch": 0.1, "time": 0.25, "gain": 0.3 } }
+        { "name": "Plate", "noise": "pink", "gain": 0.9, "at": 0, "a": 0.004, "d": 0.026, "filter": ["band", 350, 1.5], "vary": { "pitch": 0.08 } },
+        { "name": "Hard top", "noise": "pink", "gain": 0.5, "at": 0, "a": 0.003, "d": 0.014, "filter": ["band", 1250, 1.1], "wide": true, "vary": { "pitch": 0.1 } },
+        { "name": "Short clank", "modes": [[415, 1, 0.03], [543.65, 0.6452, 0.0231], [717.95, 0.4762, 0.0188], [908.85, 0.3774, 0.0158], [1178.6, 0.3125, 0.0136], [1460.8, 0.2667, 0.012]], "gain": 0.5, "at": 0, "a": 0.003, "h": 0.021, "d": 0.027, "wide": true, "filter": ["low", 2400], "vary": { "pitch": 0.08 } },
+        { "name": "Plate", "noise": "pink", "gain": 0.45, "at": 0.08, "a": 0.004, "d": 0.026, "filter": ["band", 400, 1.5], "vary": { "pitch": 0.08, "time": 0.16, "gain": 0.25 } },
+        { "name": "Hard top", "noise": "pink", "gain": 0.25, "at": 0.08, "a": 0.003, "d": 0.014, "filter": ["band", 1250, 1.1], "wide": true, "vary": { "pitch": 0.1, "time": 0.16, "gain": 0.25 } }
       ]
     },
     "stepGlass": {
-      "about": "Footstep on glass: a clear, high ting on a thick pane",
+      "about": "Footstep on glass: a smooth, solid tap on a thick pane, a little brighter than stone",
       "takes": 8,
       "seed": 3,
       "level": -34,
       "layers": [
-        { "name": "Pane", "modes": [[2090, 1, 0.045], [3176.8, 0.6452, 0.0346], [4744.3, 0.4762, 0.0281], [6374.5, 0.3774, 0.0237]], "gain": 0.6, "at": 0, "a": 0.003, "h": 0.0315, "d": 0.0405, "wide": true, "filter": ["low", 7500], "vary": { "pitch": 0.06 } },
-        { "name": "Thick pane", "modes": [[520, 1, 0.014], [1092, 0.6452, 0.0108]], "gain": 0.4, "at": 0, "a": 0.003, "h": 0.0098, "d": 0.0126, "wide": true, "filter": ["low", 2400], "vary": { "pitch": 0.06 } },
-        { "name": "Sole", "noise": "pink", "gain": 0.16, "at": 0, "a": 0.005, "d": 0.014, "filter": ["band", 1100, 0.8], "vary": { "pitch": 0.1 } },
-        { "name": "Pane", "modes": [[2380, 1, 0.045], [3617.6, 0.6452, 0.0346], [5402.6, 0.4762, 0.0281], [7259, 0.3774, 0.0237]], "gain": 0.3, "at": 0.09, "a": 0.003, "h": 0.0315, "d": 0.0405, "wide": true, "filter": ["low", 7500], "vary": { "pitch": 0.06, "time": 0.16, "gain": 0.25 } },
-        { "name": "Thick pane", "modes": [[520, 1, 0.014], [1092, 0.6452, 0.0108]], "gain": 0.2, "at": 0.09, "a": 0.003, "h": 0.0098, "d": 0.0126, "wide": true, "filter": ["low", 2400], "vary": { "pitch": 0.06, "time": 0.16, "gain": 0.25 } },
-        { "name": "Sole", "noise": "pink", "gain": 0.08, "at": 0.09, "a": 0.005, "d": 0.014, "filter": ["band", 1100, 0.8], "vary": { "pitch": 0.1, "time": 0.16, "gain": 0.25 } }
+        { "name": "Thick pane", "noise": "pink", "gain": 0.8, "at": 0, "a": 0.003, "d": 0.017, "filter": ["band", 690, 1.6], "vary": { "pitch": 0.09 } },
+        { "name": "Smooth top", "noise": "pink", "gain": 0.5, "at": 0, "a": 0.0025, "d": 0.01, "filter": ["band", 1900, 1.2], "wide": true, "vary": { "pitch": 0.1 } },
+        { "name": "Short clink", "modes": [[1020, 1, 0.016], [1397.4, 0.6452, 0.0123], [1897.2, 0.4762, 0.01], [2448, 0.3774, 0.0084]], "gain": 0.42, "at": 0, "a": 0.003, "h": 0.0112, "d": 0.0144, "wide": true, "filter": ["low", 2800], "vary": { "pitch": 0.09 } },
+        { "name": "Thick pane", "noise": "pink", "gain": 0.4, "at": 0.09, "a": 0.003, "d": 0.017, "filter": ["band", 780, 1.6], "vary": { "pitch": 0.09, "time": 0.16, "gain": 0.25 } },
+        { "name": "Smooth top", "noise": "pink", "gain": 0.25, "at": 0.09, "a": 0.0025, "d": 0.01, "filter": ["band", 1900, 1.2], "wide": true, "vary": { "pitch": 0.1, "time": 0.16, "gain": 0.25 } }
       ]
     },
     "sprintStep": {
@@ -96,12 +94,11 @@
       "seed": 6,
       "level": -30,
       "layers": [
-        { "name": "Plate rings", "modes": [[296, 1, 0.15], [470.64, 0.6452, 0.1154], [683.76, 0.4762, 0.0938], [929.44, 0.3774, 0.0789], [1302.4, 0.3125, 0.0682]], "gain": 0.8, "at": 0, "a": 0.004, "h": 0.105, "d": 0.135, "wide": true, "filter": ["low", 3000], "vary": { "pitch": 0.05 } },
-        { "name": "Sole", "noise": "pink", "gain": 0.45, "at": 0, "a": 0.005, "d": 0.016, "filter": ["band", 760, 0.8], "vary": { "pitch": 0.08 } },
-        { "name": "Rattle", "modes": [[1480, 1, 0.024], [2175.6, 0.6452, 0.0185], [3152.4, 0.4762, 0.015]], "gain": 0.2, "at": 0.03, "a": 0.002, "h": 0.0168, "d": 0.0216, "wide": true, "filter": ["low", 5200], "vary": { "pitch": 0.1, "time": 0.25, "gain": 0.3 } },
-        { "name": "Plate rings", "modes": [[342, 1, 0.15], [543.78, 0.6452, 0.1154], [790.02, 0.4762, 0.0938], [1073.88, 0.3774, 0.0789], [1504.8, 0.3125, 0.0682]], "gain": 0.4, "at": 0.048, "a": 0.004, "h": 0.105, "d": 0.135, "wide": true, "filter": ["low", 3000], "vary": { "pitch": 0.05, "time": 0.16, "gain": 0.25 } },
-        { "name": "Sole", "noise": "pink", "gain": 0.225, "at": 0.048, "a": 0.005, "d": 0.016, "filter": ["band", 760, 0.8], "vary": { "pitch": 0.08, "time": 0.16, "gain": 0.25 } },
-        { "name": "Rattle", "modes": [[1480, 1, 0.024], [2175.6, 0.6452, 0.0185], [3152.4, 0.4762, 0.015]], "gain": 0.1, "at": 0.078, "a": 0.002, "h": 0.0168, "d": 0.0216, "wide": true, "filter": ["low", 5200], "vary": { "pitch": 0.1, "time": 0.25, "gain": 0.3 } },
+        { "name": "Plate", "noise": "pink", "gain": 0.9, "at": 0, "a": 0.004, "d": 0.036, "filter": ["band", 350, 1.5], "vary": { "pitch": 0.08 } },
+        { "name": "Hard top", "noise": "pink", "gain": 0.5, "at": 0, "a": 0.003, "d": 0.018, "filter": ["band", 1250, 1.1], "wide": true, "vary": { "pitch": 0.1 } },
+        { "name": "Short clank", "modes": [[415, 1, 0.038], [543.65, 0.6452, 0.0292], [717.95, 0.4762, 0.0237], [908.85, 0.3774, 0.02], [1178.6, 0.3125, 0.0173], [1460.8, 0.2667, 0.0152]], "gain": 0.5, "at": 0, "a": 0.003, "h": 0.0266, "d": 0.0342, "wide": true, "filter": ["low", 2400], "vary": { "pitch": 0.08 } },
+        { "name": "Plate", "noise": "pink", "gain": 0.45, "at": 0.048, "a": 0.004, "d": 0.036, "filter": ["band", 400, 1.5], "vary": { "pitch": 0.08, "time": 0.16, "gain": 0.25 } },
+        { "name": "Hard top", "noise": "pink", "gain": 0.25, "at": 0.048, "a": 0.003, "d": 0.018, "filter": ["band", 1250, 1.1], "wide": true, "vary": { "pitch": 0.1, "time": 0.16, "gain": 0.25 } },
         { "name": "Armour", "noise": "dust", "gain": 0.2, "at": 0.02, "a": 0.015, "d": 0.03, "filter": ["band", 1300, 0.8], "wide": true, "vary": { "pitch": 0.17 } }
       ]
     },
@@ -111,12 +108,11 @@
       "seed": 7,
       "level": -31,
       "layers": [
-        { "name": "Pane", "modes": [[2090, 1, 0.065], [3176.8, 0.6452, 0.05], [4744.3, 0.4762, 0.0406], [6374.5, 0.3774, 0.0342]], "gain": 0.6, "at": 0, "a": 0.003, "h": 0.0455, "d": 0.0585, "wide": true, "filter": ["low", 7500], "vary": { "pitch": 0.06 } },
-        { "name": "Thick pane", "modes": [[520, 1, 0.014], [1092, 0.6452, 0.0108]], "gain": 0.4, "at": 0, "a": 0.003, "h": 0.0098, "d": 0.0126, "wide": true, "filter": ["low", 2400], "vary": { "pitch": 0.06 } },
-        { "name": "Sole", "noise": "pink", "gain": 0.16, "at": 0, "a": 0.005, "d": 0.014, "filter": ["band", 1100, 0.8], "vary": { "pitch": 0.1 } },
-        { "name": "Pane", "modes": [[2380, 1, 0.065], [3617.6, 0.6452, 0.05], [5402.6, 0.4762, 0.0406], [7259, 0.3774, 0.0342]], "gain": 0.3, "at": 0.054, "a": 0.003, "h": 0.0455, "d": 0.0585, "wide": true, "filter": ["low", 7500], "vary": { "pitch": 0.06, "time": 0.16, "gain": 0.25 } },
-        { "name": "Thick pane", "modes": [[520, 1, 0.014], [1092, 0.6452, 0.0108]], "gain": 0.2, "at": 0.054, "a": 0.003, "h": 0.0098, "d": 0.0126, "wide": true, "filter": ["low", 2400], "vary": { "pitch": 0.06, "time": 0.16, "gain": 0.25 } },
-        { "name": "Sole", "noise": "pink", "gain": 0.08, "at": 0.054, "a": 0.005, "d": 0.014, "filter": ["band", 1100, 0.8], "vary": { "pitch": 0.1, "time": 0.16, "gain": 0.25 } },
+        { "name": "Thick pane", "noise": "pink", "gain": 0.8, "at": 0, "a": 0.003, "d": 0.023, "filter": ["band", 690, 1.6], "vary": { "pitch": 0.09 } },
+        { "name": "Smooth top", "noise": "pink", "gain": 0.5, "at": 0, "a": 0.0025, "d": 0.013, "filter": ["band", 1900, 1.2], "wide": true, "vary": { "pitch": 0.1 } },
+        { "name": "Short clink", "modes": [[1020, 1, 0.02], [1397.4, 0.6452, 0.0154], [1897.2, 0.4762, 0.0125], [2448, 0.3774, 0.0105]], "gain": 0.42, "at": 0, "a": 0.003, "h": 0.014, "d": 0.018, "wide": true, "filter": ["low", 2800], "vary": { "pitch": 0.09 } },
+        { "name": "Thick pane", "noise": "pink", "gain": 0.4, "at": 0.054, "a": 0.003, "d": 0.023, "filter": ["band", 780, 1.6], "vary": { "pitch": 0.09, "time": 0.16, "gain": 0.25 } },
+        { "name": "Smooth top", "noise": "pink", "gain": 0.25, "at": 0.054, "a": 0.0025, "d": 0.013, "filter": ["band", 1900, 1.2], "wide": true, "vary": { "pitch": 0.1, "time": 0.16, "gain": 0.25 } },
         { "name": "Armour", "noise": "dust", "gain": 0.2, "at": 0.02, "a": 0.015, "d": 0.03, "filter": ["band", 1300, 0.8], "wide": true, "vary": { "pitch": 0.17 } }
       ]
     },
@@ -200,8 +196,8 @@
       "level": -34,
       "loop": 2,
       "layers": [
-        { "noise": "pink", "gain": 1, "d": 1, "wide": true, "rough": [110, 0.7], "filter": ["band", ["wobble", 1300, 240, 1.5, 0], 1.6] },
-        { "noise": "white", "gain": 0.25, "d": 1, "wide": true, "rough": [60, 0.8], "filter": ["band", ["wobble", 3700, 500, 1, 0], 3] }
+        { "noise": "pink", "gain": 1, "d": 1, "wide": true, "rough": [24, 0.35], "filter": ["band", ["wobble", 780, 110, 1.5, 0], 0.8] },
+        { "noise": "pink", "gain": 0.5, "d": 1, "wide": true, "filter": ["band", 1700, 0.7] }
       ]
     },
     "slideLoopGrass": {
@@ -221,8 +217,8 @@
       "level": -35,
       "loop": 2,
       "layers": [
-        { "noise": "white", "gain": 0.6, "d": 1, "wide": true, "filter": ["band", ["wobble", 3300, 400, 1, 0], 3] },
-        { "noise": "pink", "gain": 0.4, "d": 1, "wide": true, "rough": [28, 0.4], "filter": ["band", 1500, 1] }
+        { "noise": "pink", "gain": 0.9, "d": 1, "wide": true, "filter": ["band", ["wobble", 1150, 130, 1, 0], 0.9] },
+        { "noise": "pink", "gain": 0.35, "d": 1, "wide": true, "filter": ["band", 2100, 0.7] }
       ]
     },
     "slideEnd": {
@@ -274,12 +270,11 @@
       "seed": 20,
       "level": -28,
       "layers": [
-        { "name": "Plate rings", "modes": [[296, 1, 0.2], [470.64, 0.6452, 0.1538], [683.76, 0.4762, 0.125], [929.44, 0.3774, 0.1053], [1302.4, 0.3125, 0.0909]], "gain": 0.8, "at": 0, "a": 0.004, "h": 0.14, "d": 0.18, "wide": true, "filter": ["low", 3000], "vary": { "pitch": 0.05 } },
-        { "name": "Sole", "noise": "pink", "gain": 0.45, "at": 0, "a": 0.005, "d": 0.016, "filter": ["band", 760, 0.8], "vary": { "pitch": 0.08 } },
-        { "name": "Rattle", "modes": [[1480, 1, 0.024], [2175.6, 0.6452, 0.0185], [3152.4, 0.4762, 0.015]], "gain": 0.2, "at": 0.03, "a": 0.002, "h": 0.0168, "d": 0.0216, "wide": true, "filter": ["low", 5200], "vary": { "pitch": 0.1, "time": 0.25, "gain": 0.3 } },
-        { "name": "Plate rings", "modes": [[342, 1, 0.2], [543.78, 0.6452, 0.1538], [790.02, 0.4762, 0.125], [1073.88, 0.3774, 0.1053], [1504.8, 0.3125, 0.0909]], "gain": 0.6, "at": 0.03, "a": 0.004, "h": 0.14, "d": 0.18, "wide": true, "filter": ["low", 3000], "vary": { "pitch": 0.05, "time": 0.3, "gain": 0.25 } },
-        { "name": "Sole", "noise": "pink", "gain": 0.3375, "at": 0.03, "a": 0.005, "d": 0.016, "filter": ["band", 760, 0.8], "vary": { "pitch": 0.08, "time": 0.3, "gain": 0.25 } },
-        { "name": "Rattle", "modes": [[1480, 1, 0.024], [2175.6, 0.6452, 0.0185], [3152.4, 0.4762, 0.015]], "gain": 0.15, "at": 0.06, "a": 0.002, "h": 0.0168, "d": 0.0216, "wide": true, "filter": ["low", 5200], "vary": { "pitch": 0.1, "time": 0.25, "gain": 0.3 } },
+        { "name": "Plate", "noise": "pink", "gain": 0.9, "at": 0, "a": 0.004, "d": 0.046, "filter": ["band", 350, 1.5], "vary": { "pitch": 0.08 } },
+        { "name": "Hard top", "noise": "pink", "gain": 0.5, "at": 0, "a": 0.003, "d": 0.022, "filter": ["band", 1250, 1.1], "wide": true, "vary": { "pitch": 0.1 } },
+        { "name": "Short clank", "modes": [[415, 1, 0.046], [543.65, 0.6452, 0.0354], [717.95, 0.4762, 0.0288], [908.85, 0.3774, 0.0242], [1178.6, 0.3125, 0.0209], [1460.8, 0.2667, 0.0184]], "gain": 0.5, "at": 0, "a": 0.003, "h": 0.0322, "d": 0.0414, "wide": true, "filter": ["low", 2400], "vary": { "pitch": 0.08 } },
+        { "name": "Plate", "noise": "pink", "gain": 0.675, "at": 0.03, "a": 0.004, "d": 0.046, "filter": ["band", 400, 1.5], "vary": { "pitch": 0.08, "time": 0.3, "gain": 0.25 } },
+        { "name": "Hard top", "noise": "pink", "gain": 0.375, "at": 0.03, "a": 0.003, "d": 0.022, "filter": ["band", 1250, 1.1], "wide": true, "vary": { "pitch": 0.1, "time": 0.3, "gain": 0.25 } },
         { "name": "Body", "noise": "pink", "gain": 0.45, "at": 0, "a": 0.004, "d": 0.05, "filter": ["band", 210, 0.7], "vary": { "pitch": 0.1 } }
       ]
     },
@@ -289,12 +284,11 @@
       "seed": 21,
       "level": -29,
       "layers": [
-        { "name": "Pane", "modes": [[2090, 1, 0.085], [3176.8, 0.6452, 0.0654], [4744.3, 0.4762, 0.0531], [6374.5, 0.3774, 0.0447]], "gain": 0.6, "at": 0, "a": 0.003, "h": 0.0595, "d": 0.0765, "wide": true, "filter": ["low", 7500], "vary": { "pitch": 0.06 } },
-        { "name": "Thick pane", "modes": [[520, 1, 0.014], [1092, 0.6452, 0.0108]], "gain": 0.4, "at": 0, "a": 0.003, "h": 0.0098, "d": 0.0126, "wide": true, "filter": ["low", 2400], "vary": { "pitch": 0.06 } },
-        { "name": "Sole", "noise": "pink", "gain": 0.16, "at": 0, "a": 0.005, "d": 0.014, "filter": ["band", 1100, 0.8], "vary": { "pitch": 0.1 } },
-        { "name": "Pane", "modes": [[2380, 1, 0.085], [3617.6, 0.6452, 0.0654], [5402.6, 0.4762, 0.0531], [7259, 0.3774, 0.0447]], "gain": 0.45, "at": 0.03, "a": 0.003, "h": 0.0595, "d": 0.0765, "wide": true, "filter": ["low", 7500], "vary": { "pitch": 0.06, "time": 0.3, "gain": 0.25 } },
-        { "name": "Thick pane", "modes": [[520, 1, 0.014], [1092, 0.6452, 0.0108]], "gain": 0.3, "at": 0.03, "a": 0.003, "h": 0.0098, "d": 0.0126, "wide": true, "filter": ["low", 2400], "vary": { "pitch": 0.06, "time": 0.3, "gain": 0.25 } },
-        { "name": "Sole", "noise": "pink", "gain": 0.12, "at": 0.03, "a": 0.005, "d": 0.014, "filter": ["band", 1100, 0.8], "vary": { "pitch": 0.1, "time": 0.3, "gain": 0.25 } },
+        { "name": "Thick pane", "noise": "pink", "gain": 0.8, "at": 0, "a": 0.003, "d": 0.029, "filter": ["band", 690, 1.6], "vary": { "pitch": 0.09 } },
+        { "name": "Smooth top", "noise": "pink", "gain": 0.5, "at": 0, "a": 0.0025, "d": 0.016, "filter": ["band", 1900, 1.2], "wide": true, "vary": { "pitch": 0.1 } },
+        { "name": "Short clink", "modes": [[1020, 1, 0.024], [1397.4, 0.6452, 0.0185], [1897.2, 0.4762, 0.015], [2448, 0.3774, 0.0126]], "gain": 0.42, "at": 0, "a": 0.003, "h": 0.0168, "d": 0.0216, "wide": true, "filter": ["low", 2800], "vary": { "pitch": 0.09 } },
+        { "name": "Thick pane", "noise": "pink", "gain": 0.6, "at": 0.03, "a": 0.003, "d": 0.029, "filter": ["band", 780, 1.6], "vary": { "pitch": 0.09, "time": 0.3, "gain": 0.25 } },
+        { "name": "Smooth top", "noise": "pink", "gain": 0.375, "at": 0.03, "a": 0.0025, "d": 0.016, "filter": ["band", 1900, 1.2], "wide": true, "vary": { "pitch": 0.1, "time": 0.3, "gain": 0.25 } },
         { "name": "Body", "noise": "pink", "gain": 0.45, "at": 0, "a": 0.004, "d": 0.05, "filter": ["band", 210, 0.7], "vary": { "pitch": 0.1 } }
       ]
     },
