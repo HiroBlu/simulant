@@ -1,15 +1,18 @@
+import { label, type Action } from "./bindings.ts";
+import { Fly } from "./fly.ts";
 import type { Game } from "./game.ts";
+import type { Input } from "./input.ts";
 import type { Tools } from "./main.ts";
 import { MAPS, OBJECTS, readMap, readObjects, type GameMap } from "./map.ts";
 import { FACTIONS } from "./factions.ts";
 import { ENEMIES } from "./models.ts";
 import { PREVIEWS } from "./previews.ts";
 import { clear, jump, stops } from "./skip.ts";
-import { WEAPONS, type WeaponId } from "./weapons.ts";
+import { DEFAULT_LOADOUT, WEAPONS, type WeaponId } from "./weapons.ts";
 
-// Only for the test version, which the dev server has at /test/: the test maps, exploring without enemies, any map by its file name (?map=arena), any weapon (?weapon=tilida), and a panel to try
+// Only for the test version, which the dev server has at /test/: the test maps, exploring without enemies, any map by its file name (?map=arena), any weapon (?weapon=tilida), the intro of a new player with their weapons (?intro), and a panel to try
 // things out with. On a test map it is always there. ?enemy=brute calls that one at the start, ?faction=overseers picks a faction, and ?object=tree puts that in front of you. Add ?tools to get it on any other map.
-// On a mission without that panel, Alt+M shows a small menu to skip parts of it. A build leaves this file out.
+// Without that panel, Alt+M shows a small menu to skip parts of a mission. Alt+G flies, on every map. A build leaves this file out.
 
 const { files } = await (await fetch("/__editor/content")).json() as { files: Record<string, string> };
 const asked = new URLSearchParams(location.search);
@@ -142,13 +145,46 @@ export const tools: Tools = {
     b.addEventListener("click", explore);
     document.getElementById("play")!.after(b);
   },
-  loadout: weapon ? { [WEAPONS[weapon].slot]: weapon } : {},
-  watch(game) { play.watch(game); cheats(game); },
+  loadout: weapon ? { [WEAPONS[weapon].slot]: weapon } : asked.has("intro") ? DEFAULT_LOADOUT : {},
+  watch(game, input) { play.watch(game); flight(game, input); cheats(game); },
   update(game) { if (testing) play.update(game); },
   get speed() { return play.speed; },
 };
 
-/** The hidden menu of a mission: Alt+M shows it, and its keys also work while it is hidden. */
+/** Alt+G flies, with or without a menu or a panel. Not Alt+F, which opens the menu of some browsers. */
+const fly = new Fly();
+let flight = (_: Game, __: Input) => {}, toggleFly = () => {};
+{
+  let game: Game | null = null, input: Input | null = null;
+  const hud = document.getElementById("hud")!, hint = document.createElement("div");
+  hint.style.cssText = "position:fixed;left:50%;top:84px;transform:translateX(-50%);padding:6px 12px;background:rgb(12 20 19 / .82);color:#fff;font-size:14px;white-space:nowrap;pointer-events:none;display:none";
+  document.body.append(hint);
+  const key = (a: Action) => { const codes = input!.bindings[a].filter(Boolean); return codes.length ? codes.map(label).join(" or ") : label(""); };
+  const draw = () => {
+    const shown = fly.on && !hud.hidden;
+    hint.style.display = shown ? "block" : "none";
+    if (shown) hint.textContent = `Flying. ${key("jump")} up, ${key("slide")} down, ${key("sprint")} faster, Alt+G to land`;
+  };
+  flight = (g, i) => { fly.forget(); [game, input] = [g, i]; draw(); };
+  setInterval(draw, 200);
+  toggleFly = () => {
+    if (!game || !input) return;
+    const keys = input, held = input["held"];
+    if (fly.on) fly.stop();
+    else fly.start(game, () => keys.bindings.slide.some((code) => held.has(code)));
+    draw();
+  };
+  addEventListener("keydown", (e) => {
+    if (hud.hidden || !e.altKey || e.code !== "KeyG") return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (!e.repeat) toggleFly();
+  }, true);
+  // Alone, Alt would take you out of the game and into the menu of the browser.
+  for (const type of ["keydown", "keyup"] as const) addEventListener(type, (e) => { if (!hud.hidden && e.key === "Alt") e.preventDefault(); }, true);
+}
+
+/** The hidden menu: Alt+M shows it, and its keys also work while it is hidden. On a test map there is nothing to skip. */
 let cheats = (_: Game) => {};
 if (!testing) {
   let game: Game | null = null, drawn = "";
@@ -160,10 +196,11 @@ if (!testing) {
   document.body.append(box);
   const show = (on: boolean) => { box.hidden = !on; drawn = ""; draw(); };
   const draw = () => {
-    box.style.display = box.hidden || hud.hidden || !game || game.map.test ? "none" : "grid";
+    box.style.display = box.hidden || hud.hidden || !game ? "none" : "grid";
     if (box.style.display === "none" || !game) return;
     const { cleared, map, area } = game, now = game.fight?.area ?? area;
-    const rows = [["Alt+K", "Kill all and finish this area", ""], ...stops(map).slice(0, 10).map((s, i) => [`Alt+${i}`, s.name, s.area && cleared.has(s.area.id) ? "done" : s.area && s.area === now ? "here" : ""]), ["Alt+M", "Hide this menu", ""]];
+    const skips = map.test ? [] : [["Alt+K", "Kill all and finish this area", ""], ...stops(map).slice(0, 10).map((s, i) => [`Alt+${i}`, s.name, s.area && cleared.has(s.area.id) ? "done" : s.area && s.area === now ? "here" : ""])];
+    const rows = [...skips, ["Alt+G", "Fly, and through walls", fly.on ? "on" : ""], ["Alt+M", "Hide this menu", ""]];
     if (drawn === String(rows)) return;
     drawn = String(rows);
     box.replaceChildren(...rows.flat().map((words, i) => Object.assign(document.createElement(i % 3 ? "span" : "b"), { textContent: words })));
@@ -172,15 +209,16 @@ if (!testing) {
   setInterval(draw, 200);
   const ours = (e: KeyboardEvent) => { e.preventDefault(); e.stopImmediatePropagation(); };
   for (const type of ["keydown", "keyup"] as const) addEventListener(type, (e) => {
-    if (hud.hidden || !game || game.map.test) return;
-    // Alone, this key would take you out of the game and into the menu of the browser.
-    if (e.key === "Alt") return e.preventDefault();
+    if (hud.hidden || !game) return;
     const n = /^(?:Digit|Numpad)(\d)$/.exec(e.code);
-    if (type === "keyup" || !e.altKey || !(n || e.code === "KeyK" || e.code === "KeyM")) return;
+    if (type === "keyup" || !e.altKey || !(e.code === "KeyM" || (!game.map.test && (n || e.code === "KeyK")))) return;
     ours(e);
     if (e.repeat) return;
     if (e.code === "KeyM") show(!!box.hidden);
-    else if (n) jump(game, Number(n[1]));
+    else if (n) {
+      fly.stop();
+      jump(game, Number(n[1]));
+    }
     else clear(game);
     draw();
   }, true);
@@ -214,6 +252,7 @@ if (testing) {
   };
   const redraw = () => draw.forEach((d) => d());
   for (const c of controls) button(0, c, c.key!.slice(3));
+  button(0, { words: () => "Fly", on: () => fly.on, act: () => toggleFly() }, "Alt+G");
   const sides = Object.keys(FACTIONS), faction = document.createElement("span");
   faction.textContent = "Faction";
   faction.style.cssText = "align-self:center;margin-right:2px";
@@ -224,7 +263,7 @@ if (testing) {
   kinds.forEach((kind, i) => button(2, { words: () => ENEMIES[kind].name, act: () => play.call(kind) }, `Alt+${i + 1}`));
   redraw();
   document.body.append(box);
-  setInterval(() => { said.textContent = play.readout; }, 200);
+  setInterval(() => { said.textContent = play.readout; redraw(); }, 200);
   // It is shown with the rest of the display.
   const hud = document.getElementById("hud")!, follow = () => { box.hidden = hud.hidden; box.style.display = hud.hidden ? "none" : "grid"; };
   new MutationObserver(follow).observe(hud, { attributeFilter: ["hidden"] });

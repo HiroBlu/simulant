@@ -33,7 +33,7 @@
 
 <div id="title">
   <canvas></canvas>
-  <div class="words"><h1>SIMULANT</h1><button>Press any key</button></div>
+  <div class="words"><h1>SIMULANT</h1><button>Press any key</button><p class="version"></p></div>
 </div>
 
 <main id="menu">
@@ -44,10 +44,12 @@
     <button id="play">Play</button>
     <button id="restart" class="secondary" hidden>Start over</button>
     <button id="openSettings" class="secondary">Settings</button>
+    <button id="showIntro" class="secondary">Intro</button>
   </div>
   <p id="refused" hidden>The browser didn't capture the mouse. Wait a second and press Play again, or
     <button id="drag" class="link">play by dragging the mouse</button> and fire with <span id="dragFire">F</span>.</p>
   <p class="touch">This needs a mouse and keyboard, so open it on a computer.</p>
+  <aside id="paused" class="overview" hidden></aside>
 </main>
 
 <dialog id="missionComplete" aria-labelledby="completeTitle">

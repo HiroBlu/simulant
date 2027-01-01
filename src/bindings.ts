@@ -13,10 +13,11 @@ export type Action = keyof typeof ACTIONS;
 /** Two places for each action. A code is a KeyboardEvent code, or "Mouse" and the button number. */
 export type Bindings = Record<Action, [string, string]>;
 
+/** Blu's own keys. GUESS: X and Z for the dash and the slide, which Blu has only on the side buttons of the mouse. Not every mouse has those. */
 export const DEFAULTS: Bindings = {
   forward: ["KeyW", "ArrowUp"], back: ["KeyS", "ArrowDown"], left: ["KeyA", "ArrowLeft"], right: ["KeyD", "ArrowRight"],
-  jump: ["Space", ""], sprint: ["CapsLock", "ShiftRight"], dash: ["Mouse4", "ShiftLeft"], slide: ["Mouse3", "ControlLeft"],
-  fire: ["Mouse0", "KeyF"], aim: ["Mouse2", ""], reload: ["KeyR", ""], use: ["KeyV", ""], ...ability((id) => [...ABILITIES[id].keys] as [string, string]),
+  jump: ["Space", ""], sprint: ["ShiftLeft", ""], dash: ["KeyX", "Mouse4"], slide: ["KeyZ", "Mouse3"],
+  fire: ["Mouse0", ""], aim: ["Mouse2", ""], reload: ["KeyR", ""], use: ["KeyV", ""], ...ability((id) => [...ABILITIES[id].keys] as [string, string]),
   primary: ["Digit1", ""], secondary: ["Digit2", ""], heavy: ["Digit3", ""], last: ["KeyC", ""],
 };
 

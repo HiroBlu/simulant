@@ -20,6 +20,7 @@ export class Sky {
       uniform vec3 top, horizon, cloud, shade, sun, sunDir, mountain, moon;
       uniform float stars;
       varying vec3 dir;
+      // From "Hash without Sine" by David Hoskins, MIT License (licenses/hash-without-sine.txt).
       float hash(vec3 p){ p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
       float noise(vec2 p){
         vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);

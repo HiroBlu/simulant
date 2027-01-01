@@ -94,7 +94,8 @@ export const weapon = (id: WeaponId): Weapon => WEAPONS[id];
 export const inSlot = (slot: Slot, set?: GunSet) => WEAPON_IDS.filter((id) => weapon(id).slot === slot && (!set || weapon(id).set === set));
 
 export type Loadout = Record<Slot, WeaponId>;
-export const DEFAULT_LOADOUT: Loadout = { primary: "joyeuse", secondary: "durendal", heavy: "almace" };
+/** Decided by Blu: a new player starts with guns that fire bullets. */
+export const DEFAULT_LOADOUT: Loadout = { primary: "ascalon", secondary: "gungnir", heavy: "tonbokiri" };
 
 /** What took the place of a weapon that is gone. Decided by Blu: a scout rifle instead of the twin hand cannons. */
 const REPLACED: Record<string, WeaponId> = { tizona: "tilida" };

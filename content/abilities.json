@@ -34,7 +34,7 @@
   "ultimate": {
     "name": "Dome",
     "action": "Ultimate: protective dome",
-    "keys": ["KeyX", ""],
+    "keys": ["KeyF", ""],
     "icon": [[[0, 1], [0.866, 0.5], [0.866, -0.5], [0, -1], [-0.866, -0.5], [-0.866, 0.5]]],
     "sounds": { "use": "domeUp", "burst": "domeDown", "ready": "superReady", "wait": "superWait" },
     "numbers": { "time": 10, "radius": 5, "up": 1, "heal": 20, "warn": 2, "fullAfter": 240, "fullDamage": 16000 }

@@ -1,11 +1,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { currentObjectiveId, isUnlocked, markCompleted, nextMissionId, parseCompleted, parseOpened, pickMissionId } from "../src/campaign.ts";
+import { currentObjectiveId, isNew, isUnlocked, markCompleted, nextMissionId, parseCompleted, parseOpened, pickMissionId } from "../src/campaign.ts";
 import { MAPS } from "../src/map.ts";
 
 // The rules are tested on a list of their own, so that a new mission changes nothing here.
 const ids = ["spire", "dunes", "falls", "jungle"];
 const open = (completed: string[], unlockAll = false, opened: string[] = []) => ids.filter((id) => isUnlocked(id, ids, completed, unlockAll, opened));
+
+test("only someone who never played gets the intro", () => {
+  const saved = (...keys: string[]) => isNew((key) => (keys.includes(key) ? "" : null));
+  assert.ok(saved() && saved("volume", "opened"), "the menu alone writes the list of opened missions");
+  for (const key of ["intro", "completed", "map", "loadout"]) assert.ok(!saved(key), key);
+});
 
 test("the campaign starts with Spire, then Dunes, Falls and Canopy", () => {
   assert.deepEqual(Object.values(MAPS).slice(0, 4).map((m) => m.name), ["Spire", "Dunes", "Falls", "Canopy"]);

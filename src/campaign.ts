@@ -23,6 +23,9 @@ export function parseCompleted(raw: string | null, missionIds: readonly string[]
   }
 }
 
+/** Whether someone has never played, and has not seen the intro either. `read` gives what was saved under a name. */
+export const isNew = (read: (key: string) => string | null) => ["intro", "completed", "map", "loadout"].every((key) => read(key) === null);
+
 /** Whether a mission can be launched: Mission 1 is always open, each next mission opens when the one before it is completed, and what was open stays open. */
 export function isUnlocked(id: string, missionIds: readonly string[], completed: readonly string[], unlockAll = false, opened: readonly string[] = []): boolean {
   const index = missionIds.indexOf(id);

@@ -4,6 +4,7 @@ import { DIFFICULTY, FIGHT, HEALTH, SHIELD, LOOP, type EnemyKind } from "../src/
 import { Enemy } from "../src/enemy.ts";
 import { Game, type Input } from "../src/game.ts";
 import { SPIRE, toBox } from "../src/map.ts";
+import { weapon } from "../src/weapons.ts";
 import { ENEMIES } from "../src/models.ts";
 import { FlowField } from "../src/nav.ts";
 import { terrainFaces } from "../src/terrain.ts";
@@ -117,7 +118,8 @@ test("a fight locks its doors, and dying returns you to its checkpoint with full
   assert.ok(g.orb, "the revive orb is out");
   run(g, FIGHT.respawn - 0.95);
   assert.deepEqual([g.down, g.health, g.deaths, g.enemies.length], [0, HEALTH.max, 1, 0]);
-  assert.deepEqual(g.arms.ammo[0], { magazine: 30, reserve: 120 });
+  const { magazine, reserve } = weapon(g.loadout.primary);
+  assert.deepEqual(g.arms.ammo[0], { magazine, reserve });
   assert.ok(Math.hypot(g.player.pos.x + 155.8, g.player.pos.z - 172) < 0.1);
   g.hurtPlayer(50, g.player.pos);
   assert.ok(g.rising > 0 && g.shield === SHIELD.max, "nothing hurts you while you get up");

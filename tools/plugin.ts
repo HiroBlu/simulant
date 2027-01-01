@@ -2,7 +2,8 @@ import { existsSync, readFileSync } from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { join, relative } from "node:path";
 import type { Plugin } from "vite";
-import { versions } from "./versions.ts";
+import { licenses } from "./licenses.ts";
+import { versionLabel, versions } from "./versions.ts";
 import { CONTENT, indexFor, parseAll, problemsIn, readTexts, save, type Changes } from "./content.ts";
 
 // Connects content/ to Vite. A wrong asset file stops the build, and shows up on the page of the dev server with what is wrong.
@@ -52,10 +53,12 @@ export function content(): Plugin {
     },
     transformIndexHtml: {
       order: "pre",
-      handler(_, { server, path }) {
-        if (!server || !["/index.html", TEST].includes(path)) return;
+      handler(html, { server, path }) {
+        if (!["/index.html", TEST].includes(path)) return;
+        html = html.replace('<p class="version"></p>', () => `<p class="version">${versionLabel(path === TEST)}</p>`);
+        if (!server) return html.replace(/<\/html>\s*$/, () => `${licenses()}\n</html>\n`);
         // Reloads the game, but not the editor, when an asset changes.
-        return [{ tag: "script", attrs: { type: "module" }, injectTo: "head-prepend", children: 'import { createHotContext } from "/@vite/client"; createHotContext("/content").on("simulant:content", () => location.reload());' }];
+        return { html, tags: [{ tag: "script", attrs: { type: "module" }, injectTo: "head-prepend", children: 'import { createHotContext } from "/@vite/client"; createHotContext("/content").on("simulant:content", () => location.reload());' }] };
       },
     },
     hotUpdate({ file, server }) {

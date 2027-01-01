@@ -62,9 +62,51 @@ body { height: 100vh; overflow: hidden; background: var(--ink); color: var(--pap
 #title.ready .words { opacity: 1; }
 #title.leaving .words { opacity: 0; transition: opacity .2s; }
 #title h1 { margin-left: -.05em; font-size: clamp(44px, 9.6vw, 200px); line-height: 1; letter-spacing: .02em; }
+#title .version { position: absolute; right: 24px; bottom: 20px; font-size: 14px; text-shadow: 0 0 6px rgb(6 20 16 / .9), 0 1px 2px rgb(6 20 16 / .9); }
 #title button { margin-top: 1.6vh; padding: 0; border: 0; background: none; font-size: clamp(16px, 1.5vw, 24px); }
 
+/* The intro: the story on the left, one sentence after the other, and then the keys and the guns on the right. */
+/* On a very wide screen both sides stay near the middle, so the eye has no gap to cross. */
+#intro { --side: max(5vw, calc(50vw - 760px)); position: fixed; inset: 0; z-index: 11; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 24px 5vw; padding: 12px var(--side); background: #000; cursor: pointer; animation: rise .45s both; transition: opacity .6s; }
+#intro.covered { animation: none; }
+#intro.gone { opacity: 0; pointer-events: none; }
+#intro .story { display: grid; gap: 1.1em; font-size: clamp(20px, 2.1vw, 34px); line-height: 1.35; white-space: nowrap; }
+#intro .story p { animation: rise 1.1s .9s both; }
+#intro .story p:nth-child(2) { animation-delay: 3.3s; }
+#intro .story p:nth-child(3) { animation-delay: 5.7s; }
+#intro .overview { animation: rise 1.1s 8.1s both; }
+#intro > button { position: absolute; left: var(--side); bottom: 5vh; padding: 0; border: 0; background: none; opacity: .7; }
+#intro.all > button { opacity: 1; }
+#intro.all :is(.story p, .overview) { animation-duration: .3s; animation-delay: 0s; }
+@keyframes rise { from { opacity: 0; } }
+
+/* How to move and what you carry, in the intro and while the game is paused. */
+/* One column, so the eye goes straight down. In a low window everything moves closer together. */
+.overview { --cap: 26px; --row: 8px; --group: 24px; display: grid; grid-template-columns: max-content 1fr max-content; align-content: center; gap: var(--group) 14px; font-size: 14px; }
+.overview .column { display: contents; }
+.overview section { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; gap: var(--row) 14px; }
+@media (max-height: 820px) { .overview { --cap: 23px; --row: 4px; --group: 14px; } }
+@media (max-height: 680px) { .overview { --cap: 21px; --row: 3px; --group: 9px; --gun: 31px; } }
+.overview .guns { grid-template-columns: max-content 1fr max-content; }
+.overview h2 { grid-column: 1 / -1; margin-bottom: 4px; font-size: 14px; }
+.overview .row { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; min-height: var(--cap); line-height: 1.25; }
+.overview svg { width: 24px; height: 24px; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linejoin: round; }
+.overview b { font-weight: 500; white-space: nowrap; }
+.overview .caps { display: flex; align-items: center; gap: 5px; }
+.overview kbd { min-width: var(--cap); height: var(--cap); padding: 0 7px; display: grid; place-items: center; border: 1.5px solid rgb(255 255 255 / .7); border-radius: 5px; font: 500 12px/1 var(--sans); white-space: nowrap; }
+.overview .row span { opacity: .75; }
+.overview p span { display: block; font-size: 13px; white-space: nowrap; }
+.overview img { width: 92px; height: var(--gun, 38px); object-fit: cover; }
+@media (max-width: 959px) { #intro { grid-template-columns: 1fr; align-content: safe center; justify-items: start; padding: 4vh 5vw 0; overflow-y: auto; }
+  #intro .story { gap: .6em; white-space: normal; } #intro > button { position: sticky; inset: auto 0 0; width: 100%; padding: 12px 0 18px; background: #000; opacity: 1; text-align: left; } }
+@media (min-width: 1600px) and (min-height: 1080px) { #intro .overview { zoom: 1.25; } }
+
 /* Menu */
+/* While the game is paused, the overview stands beside the menu, or in it where there is no room. */
+#paused { padding: 8px 0; align-content: start; }
+@media (min-width: 1240px) { #paused { position: fixed; inset: 0 0 0 900px; grid-template-columns: max-content max-content max-content; justify-content: center; align-content: safe center; padding-block: 12px; overflow-y: auto; background: rgb(12 20 19 / .86); } }
+@media (max-width: 1239px) and (min-width: 700px) { #paused { grid-template-columns: auto auto; justify-content: start; gap: 48px; }
+  #paused .column { display: grid; grid-template-columns: max-content 1fr max-content; align-content: start; gap: var(--group) 14px; } }
 #menu { position: fixed; inset: 0 auto 0 0; width: min(900px, 100%); padding: 36px 40px; overflow-y: auto; display: flex; flex-direction: column; justify-content: safe center; gap: 20px; background: rgb(12 20 19 / .86); }
 #menu > * { flex: none; }
 h1 { font: 700 34px/1.1 var(--sans); }
@@ -84,7 +126,7 @@ h3 { margin: 22px 0 6px; font: 700 16px/1.3 var(--sans); }
 .mission .state { display: block; padding: 0 12px 10px; font-size: 14px; }
 #menu #missions { flex: 0 1 auto; min-height: 220px; overflow-y: auto; }
 #menu .actions { display: flex; flex-wrap: wrap; gap: 14px; }
-#menu .actions button { flex: 0 1 200px; }
+#menu .actions button { padding: 0 10px; flex: 0 1 150px; }
 /* Buttons are white on dark, and the main one stands out by a full border and a lighter fill. */
 button, select { font: 500 16px var(--sans); color: inherit; cursor: pointer; }
 .secondary, #play, .primary, #loadout .go { height: 48px; padding: 0 20px; border: 1px solid rgb(255 255 255 / .35); background: none; text-align: center; }

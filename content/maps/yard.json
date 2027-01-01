@@ -171,6 +171,8 @@
     { "object": "cliff", "x": -1.15, "y": 0, "z": -125, "plate": true },
     { "object": "cliffB", "x": -4, "y": 0, "z": -133.2, "plate": true },
     { "object": "caveRoof", "x": 16.15, "y": 4.9, "z": -128.1, "plate": true },
+    { "object": "reactorWall", "x": 24, "y": 0, "z": -125.5, "scale": [0.5, 0.5, 0.5], "plate": true },
+    { "object": "ceilingLight", "x": 30.5, "y": 4.9, "z": -127, "scale": [0.5, 0.5, 0.5], "plate": true },
     { "object": "serverPillar", "x": 69.05, "y": 0, "z": -126.05, "plate": true },
     { "object": "rockPillar", "x": 74.8, "y": 0, "z": -127.1, "plate": true },
     { "object": "icePillar", "x": 81.7, "y": 0, "z": -127.1, "plate": true },

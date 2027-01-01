@@ -1,7 +1,7 @@
 # Simulant Studio — Development Log (Sync & Editor Issues)
 
 **Timestamp:** `2026-12-31 04:39:20 +01:00`  
-**Workspace:** `c:\Users\WhiteHorse\CODE\simulant_editor`  
+**Workspace:** `simulant_editor`  
 **Base Game Ground Truth:** `Simulant alpha.html` (Vite single-file Three.js r188 FPS)
 
 ---

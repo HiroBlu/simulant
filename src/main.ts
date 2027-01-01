@@ -18,7 +18,7 @@ import { DEFAULT_DIFFICULTY, DIFFICULTY, FIGHT, HEALTH, LOOP, PLAYER, SHIELD, ty
 import type { BombEvent } from "./bomb.ts";
 import { Game, type GameEvent, type Mode } from "./game.ts";
 import { Input } from "./input.ts";
-import { isUnlocked, markCompleted, nextMissionId, parseCompleted, parseOpened, pickMissionId } from "./campaign.ts";
+import { isNew, isUnlocked, markCompleted, nextMissionId, parseCompleted, parseOpened, pickMissionId } from "./campaign.ts";
 import { MAPS, type GameMap } from "./map.ts";
 import { DEFAULT_PALETTE, PALETTES, type Palette, type PaletteKey } from "./palettes.ts";
 import { PREVIEWS } from "./previews.ts";
@@ -27,6 +27,8 @@ import { MapView } from "./scene.ts";
 import { showTitle, skipTitleOnce, titleWanted } from "./title.ts";
 import { WeaponView } from "./weaponView.ts";
 import { LoadoutScreen } from "./loadout.ts";
+import { showIntro, type Intro } from "./intro.ts";
+import { drawOverview } from "./overview.ts";
 import { readLoadout, type Loadout } from "./weapons.ts";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -35,7 +37,7 @@ const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getEleme
 const TESTING = import.meta.env.DEV && location.pathname.startsWith("/test/");
 
 // Settings are a convenience only, so carry on if storage is blocked. The test version shares them, but keeps its own progress and scores.
-const keyOf = (key: string) => `simulant.${TESTING && /^(completed|opened|map|unlockAll|best)/.test(key) ? "test." : ""}${key}`;
+const keyOf = (key: string) => `simulant.${TESTING && /^(completed|opened|map|unlockAll|best|intro)/.test(key) ? "test." : ""}${key}`;
 const store = {
   get(key: string) { try { return localStorage.getItem(keyOf(key)); } catch { return null; } },
   set(key: string, value: string) { try { localStorage.setItem(keyOf(key), value); } catch { /* blocked */ } },
@@ -58,7 +60,7 @@ export interface Tools {
   /** Adds its own buttons to the menu. */
   menu(map: GameMap, explore: () => void): void;
   loadout: Partial<Loadout>;
-  watch(game: Game): void;
+  watch(game: Game, input: Input): void;
   /** After each frame of play, and how fast time runs. */
   update(game: Game): void;
   readonly speed: number;
@@ -68,7 +70,8 @@ const mixer = new Mixer(true, () => new SoundWorker());
 void mixer.addRecordings(reloads);
 const sound = new Sound(mixer);
 
-function start(map: GameMap, tools?: Tools) {
+/** With an `intro` on the screen, the run begins as soon as the player goes on from there, without the menu. */
+function start(map: GameMap, tools?: Tools, intro?: Intro | null) {
   const canvas = $<HTMLCanvasElement>("view");
   const view = new MapView(canvas, map);
   const combat = new CombatView(view.scene);
@@ -105,7 +108,7 @@ function start(map: GameMap, tools?: Tools) {
     setup.close();
     $("menu").hidden = false; // hidden again as soon as the mouse is captured
     newRun(nextMode);
-    enter();
+    void enter();
   };
 
   // ---------- Campaign & Settings ----------
@@ -240,6 +243,7 @@ function start(map: GameMap, tools?: Tools) {
   let listening: { action: Action; place: 0 | 1 } | null = null;
   input.bindings = parse(store.get("keys"));
   const note = (words = "Pick a box, then press a key or a mouse button. Backspace clears it.") => { $("bindNote").textContent = words; };
+  const drawPaused = () => drawOverview($("paused"), input.bindings, game.loadout, (id) => setup.picture(id));
   const drawKeys = () => {
     const rows = (Object.keys(ACTIONS) as Action[]).map((action) => {
       const row = document.createElement("tr"), name = document.createElement("td");
@@ -275,6 +279,7 @@ function start(map: GameMap, tools?: Tools) {
       dd.textContent = what;
       return [dt, dd];
     }));
+    if (!$("paused").hidden) drawPaused();
     $("dragFire").textContent = b.fire.filter((c) => c && !c.startsWith("Mouse")).map(label)[0] ?? "a key you set in the settings";
   };
   const bind = (code: string) => {
@@ -373,7 +378,7 @@ function start(map: GameMap, tools?: Tools) {
     const button = (e.target as Element).closest("button");
     if (!button) return;
     // The setup screen makes its own sounds.
-    if (!button.dataset.bind && !button.closest("#menu[hidden], .loadout, #loadout")) sound.ui(button.id === "closeSettings" || button.id === "backToMenu" ? "uiBack" : "uiClick");
+    if (!button.dataset.bind && !button.closest("#intro, #menu[hidden], .loadout, #loadout")) sound.ui(button.id === "closeSettings" || button.id === "backToMenu" ? "uiBack" : "uiClick");
   }, true);
   document.addEventListener("pointerover", (e) => {
     const button = (e.target as Element).closest?.("button");
@@ -383,7 +388,7 @@ function start(map: GameMap, tools?: Tools) {
   const newRun = (mode: Mode) => {
     game = new Game(map, mode, Math.random, setup.loadout);
     game.difficulty = difficulty.value as Difficulty;
-    tools?.watch(game);
+    tools?.watch(game, input);
     combat.reset();
     bullets.reset();
     bomb.reset();
@@ -404,11 +409,11 @@ function start(map: GameMap, tools?: Tools) {
   };
   const enter = () => {
     sound.start();
-    void input.capture();
+    return input.capture();
   };
   play.addEventListener("click", () => {
     if (!started || game.over) choose(first);
-    else enter();
+    else void enter();
   });
   tools?.menu(map, () => choose("explore"));
   $("restart").addEventListener("click", () => {
@@ -439,6 +444,8 @@ function start(map: GameMap, tools?: Tools) {
     const over = game.over;
     play.textContent = over ? "Play again" : "Resume";
     $("restart").hidden = !!over;
+    $("paused").hidden = !!over;
+    if (!over) drawPaused();
     // A finished mission shows its result in its own window.
     $("result").hidden = !over || listed;
     if (!over) return;
@@ -504,6 +511,23 @@ function start(map: GameMap, tools?: Tools) {
     if (playing) (document.activeElement as HTMLElement | null)?.blur();
     else if (!setup.isOpen) showMenu();
   };
+
+  const overviewOf = (shown: Intro) => drawOverview(shown.side, input.bindings, setup.loadout, (id) => setup.picture(id));
+  if (intro) {
+    overviewOf(intro);
+    void intro.done.then(async () => {
+      store.set("intro", "1");
+      sound.ui("start");
+      newRun(first);
+      await enter(); // refused, this leads to the menu, which says what to do
+      intro.close();
+    });
+  }
+  $("showIntro").addEventListener("click", () => {
+    const shown = showIntro("Press any key to go back");
+    overviewOf(shown);
+    void shown.done.then(() => shown.close());
+  });
 
   let debug = new URLSearchParams(location.search).has("debug");
   $("debug").hidden = !debug;
@@ -787,7 +811,8 @@ function savedMap(): GameMap {
 /** The title comes first. The game is made behind it once the player goes on, and then it fades away. */
 async function title(): Promise<() => void> {
   const away = () => $("title").remove();
-  if (!titleWanted()) return away;
+  titleShown = titleWanted();
+  if (!titleShown) return away;
   const saved = store.get("palette");
   try {
     return await showTitle(PALETTES[saved && saved in PALETTES ? (saved as PaletteKey) : DEFAULT_PALETTE]);
@@ -805,13 +830,27 @@ const wake = () => { if (!document.hidden) sound.start(); };
 wake();
 for (const type of ["pointerdown", "pointerup", "touchend", "keydown", "click", "visibilitychange"]) document.addEventListener(type, wake, true);
 
+/** New players get the intro. In the test version, ?intro shows it to anyone. It is no use without a mouse, and the menu says so. */
+const introWanted = () => (TESTING && new URLSearchParams(location.search).has("intro")) || (isNew((key) => store.get(key)) && titleShown && matchMedia("(any-pointer: fine)").matches);
+
+let titleShown = false;
 let leaveTitle = () => $("title").remove();
 try {
   leaveTitle = await title();
+  let intro: Intro | null = null;
+  if (introWanted()) {
+    intro = showIntro();
+    // The map takes all the time there is, so the black comes first.
+    await intro.covered;
+    document.getElementById("intro")!.classList.add("covered"); // also if the page was too slow to fade it in
+    leaveTitle();
+    leaveTitle = () => {};
+  }
+  const firstMap = Object.values<GameMap>(MAPS)[0];
   if (TESTING) {
     const { tools, chosenMap } = await import("./dev.ts");
-    start(chosenMap() ?? savedMap(), tools);
-  } else start(savedMap());
+    start(chosenMap() ?? (intro ? firstMap : savedMap()), tools, intro);
+  } else start(intro ? firstMap : savedMap(), undefined, intro);
 } catch (error) {
   console.error(error);
   $("menu").innerHTML = "<h1>SIMULANT</h1><p>The game could not start. It needs WebGL 2, so try a current browser with hardware acceleration turned on.</p>";

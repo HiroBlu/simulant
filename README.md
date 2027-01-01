@@ -1,6 +1,8 @@
 # Simulant: first alpha
 
-A single-player first-person shooter. Five missions across distinct environments with no imported 3D assets or audio files.
+A single-player first-person shooter in the browser, with five missions. Play it at https://hiroblu.github.io/simulant/.
+
+This is a personal project, made for fun and used for demonstration purposes. It is not for profit. The whole game is vibe coded: see [How it was made](#how-it-was-made).
 
 1. **Spire** — Go down into the under areas, climb the Spire, defeat the mid boss to drop the energy shields, and kill the server guardian in the glass crown.
 2. **Dunes** — Cross a vast open expanse of rolling sand dunes and fallen ancient ruins to the circular solar power plant, capture the central laser defense tower, and destroy 90% of the heliostat mirrors.
@@ -19,18 +21,20 @@ Run `npm run build` and open `dist/index.html` in a desktop browser. It is one s
 | Mouse | Look, left button fires, right button aims |
 | W A S D or arrows | Move |
 | Space | Jump, and once more in the air. Hold it to float |
-| Caps Lock or Right Shift | Sprint |
-| Mouse 5 or Left Shift | Dash, two stored |
-| Mouse 4 or Left Ctrl | Slide |
+| Left Shift | Sprint |
+| X or Mouse 5 | Dash, two stored |
+| Z or Mouse 4 | Slide |
 | Q | Energy grenade |
 | Middle mouse or E | Energy blast (melee) |
-| X | Ultimate: protective dome |
+| F | Ultimate: protective dome |
 | R | Reload |
 | V | Hold to plant the bomb, on the Dunes and the Falls |
 | 1, 2, 3, C or wheel | Primary, secondary, heavy, last or next weapon |
 | Menu, Settings | Change any key or mouse button |
 | Esc | Pause |
 | \` (backquote) | Show position and frame rate |
+
+A new player sees a short intro after the title and goes straight into the first map. **Intro** in the menu shows it again, and `/test/?intro`, which the dev menu leads to, starts the test version with it as a new player.
 
 ## Work on it
 
@@ -74,6 +78,7 @@ Everything you can see, hear or tune is one file in `content/`: `weapons/joyeuse
 - **Checks:** a missing sound, an unknown bone or a number in the wrong unit stops the save, the tests and the build, and the message names the file and the part.
 - **Units:** seconds, metres and the game's own numbers, such as `interval` for the seconds between shots. Weapons and the arm use radians with forward at -z, and the editor shows them in degrees. Enemies use degrees and face +z.
 - **Skip parts of a mission:** in the test version, **Alt+M** shows a hidden menu while you play. **Alt+1** to **Alt+9** jump to an area, with everything before it done, and **Alt+0** to the start. **Alt+K** kills everyone in the area, with the waves still to come, and finishes what there is to do there. The keys also work while the menu is hidden.
+- **Fly:** in the test version, **Alt+G** lets you fly, also through walls and out of the map, on every map. You go where you look. Jump is up, slide is down and sprint is faster. Meanwhile nothing hurts you, robots stand still, and the mission waits. **Alt+G** again lets you down there, or on the nearest floor if there is none.
 - **Test maps:** a map with `"test": true` is only in the test version. Pick one in its menu, or open it with `/test/?map=arena`. `?map=yard` has every object, with a column for each map, a row for each class and bigger ones toward the back, and a field of each surface to walk on. Put new objects there too. `"plate": true` on a placed object stands its name in front of it, and `signs` in a map are boards with words. Add `&weapon=tilida` to hold a weapon, `&enemy=brute` to meet an enemy, `&faction=overseers` to put it in the colors of a faction, or `&object=slidingDoor` to stand in front of an object. The panel calls enemies, freezes them, slows time and shows your damage. `?tools` has it on any other map. `?map=parkour` is a course to try movement on. Its `course` sets the height below which a fall puts you back at the last checkpoint.
 - **Objects:** maps are built from the files in `objects/`: tiles, walls, doors, plants, machines, cover and decoration. An object has parts, solid boxes, joints that spin or sway, beds of grass, and keyframes. A map only says where each one stands: `{ "object": "tree", "x": 4, "y": 0, "z": -9, "rot": [0, 30, 0], "scale": [1, 1, 1], "speed": 1 }`, with `rot` in degrees, and `scale` and `speed` only where they differ from 1. A change to an object shows everywhere it stands. A door also needs an `id`, which fights use to shut and open it, and only stands at quarter turns. A solid box with a `group` moves with that joint and carries the player, such as in `ferrySlab.json`. `ahead` sets how many seconds ahead of the others such an object is. A solid box with `"run": true` is a wall the player can run along, such as in `runWall.json`. It stands still and only at quarter turns. The `wall…` numbers under `movement` in `content/player.json` set how a wall run feels (all GUESS).
 - **Variants:** an object with `basedOn` holds only what differs from its original, and follows it in everything else.
@@ -116,7 +121,50 @@ git tag v0.1.0
 git push origin v0.1.0
 ```
 
+The title screen shows the version, which comes from the tag. Until the tag is there, the base game says that it is newer than the last one, so run `npm run update-game` once more right after the tag.
+
 `.github/workflows/publish.yml` then runs the tests, puts the build on GitHub Pages and keeps the file as a release. The game is then at https://hiroblu.github.io/simulant/.
+
+## How it was made
+
+Simulant is vibe coded: Blu described, tested and decided, and AI wrote the code.
+
+- **Claude Opus 5.6** in Claude Code desktop, with the Projects feature (in beta) and a Claude Pro subscription.
+- **Google's Gemini model "Neon"** with High reasoning, in Antigravity. When the token limit was reached, it was used for most of the editor and some of the maps.
+- **Everything was finalized with Opus 5.6.**
+
+The 3D models, maps, textures, icons and music are code and data in this repository, made in this way. What comes from others is under [Credits and licenses](#credits-and-licenses).
+
+### Timeline
+
+Times are Central European Time.
+
+| When | What |
+| :--- | :--- |
+| 30 December 2026, 16:00 | The first file: a plan for a browser FPS |
+| 30 December 2026, 16:26 | The first files of the game's code |
+| 30 December 2026, 17:58 | The first mission, Spire, can be played from the landing to the final boss |
+| 31 December 2026, 04:39 | The first editor works, with a development log |
+| 31 December 2026, 12:42 | Game, editor and assets come together in this repository |
+| 31 December 2026, 12:51 | **v0.1.0**, the first public version |
+| 31 December 2026, 14:33 | **v0.1.1**, with new default keys |
+| 31 December 2026, 16:29 | The editor is rebuilt on the game's own code |
+| 31 December 2026, 17:48 | Falls, the second mission, and eight guns with real bullets |
+| 1 January 2027 | Dunes, Canopy and Arctic, the title screen, wall running and the test maps |
+| 1 January 2027, 19:29 | **v0.2.0**, with five missions |
+| 1 January 2027, evening | **v0.3.0**, with an intro, music in the menu, new default keys and a cleaner reactor room |
+
+## Credits and licenses
+
+| What | By | License |
+| :--- | :--- | :--- |
+| [three.js](https://threejs.org), the 3D engine | three.js authors | MIT |
+| [earcut](https://github.com/mapbox/earcut), a part of three.js | Mapbox | ISC |
+| [Inter](https://github.com/rsms/inter), the font | The Inter Project Authors | SIL Open Font License 1.1 |
+| [Hash without Sine](https://www.shadertoy.com/view/4djSRW), one function in the sky | David Hoskins | MIT |
+| Recordings in the reload and metal sounds, from OpenGameArt | SpringySpringo, zer0_sol, BMacZero, qubodup, bart and rubberduck | CC0 1.0 |
+
+The full texts are at the end of every built `index.html`. Here they are in `licenses/` and `src/fonts/`, and the one of three.js comes with its package. `src/sound/samples/SOURCES.md` lists each recording with its source. The repository also holds the font Chakra Petch (SIL Open Font License 1.1), which the game no longer uses.
 
 ## Files
 
@@ -124,7 +172,7 @@ git push origin v0.1.0
 | :--- | :--- |
 | `content/` | Every asset, and the player's movement, arm and display |
 | `src/config.ts` | Health, pauses in a fight and other rules |
-| `tools/` | Reads, checks and writes `content/`, and connects it to the dev server and the build |
+| `tools/` | Reads, checks and writes `content/`, connects it to the dev server and the build, and puts the licenses into the build |
 | `editor/` | The editor. `live.ts` puts edited files into the game's modules, `form.ts` shows any value of any file, and `tabs/` has a page for each kind |
 | `src/moves/`, `src/fire/`, `src/abilities/`, `src/behaviours/` | One class for each way to move, way to fire, ability, and thing an enemy can do |
 | `src/clips.ts` | Keyframes from the files, on top of the game's own movement |
@@ -135,14 +183,14 @@ git push origin v0.1.0
 | `src/objects.ts`, `src/variants.ts` | What an object is, how it moves and what is solid about it, and how variants follow their original |
 | `src/objectView.ts`, `src/mapLook.ts` | Drawing objects, and the surfaces of maps |
 | `src/shapes.ts`, `src/tones.ts` | The shapes and colours of guns, arms and objects, for the game and the editor |
-| `src/dev.ts` | What only the test version has: test maps, exploring without enemies, choosing a weapon, and calling enemies |
+| `src/dev.ts`, `src/skip.ts`, `src/fly.ts` | What only the test version has: test maps, exploring without enemies, choosing a weapon, calling enemies, skipping parts and flying |
 | `src/models.ts` | Turns the enemy file into the enemies, and scales the mid boss |
 | `src/slab.ts`, `src/slabhit.mjs` | Builds the block shape most enemy parts use, and tests shots against it |
 | `src/armor.ts` | The armor plates of the robots, in shapes taken from their head and from your gun. A part with `"shape": "plate"` names one |
 | `src/lens.ts` | The dark blue sapphire over cameras and sensors |
 | `src/edges.ts` | The black lines along the edges of armor and guns, and whether the player wants them |
 | `src/shotView.ts` | Draws what enemies fire |
-| `src/tentacles.mjs` | The tentacles, copied from `/mnt/project-files/enemies/` |
+| `src/tentacles.mjs` | The tentacles of the robots |
 | `src/weapons.ts`, `src/arsenal.ts` | What a weapon is, and firing, reloading, aiming, grenades and rockets |
 | `src/fire/bullets.ts`, `src/fire/spin.ts`, `src/bulletView.ts`, `src/casings.ts` | Bullets that take time to arrive and fall, barrels that spin up, tracers and empty cases |
 | `src/loadout.ts`, `src/gunModels.ts` | The setup screen and the gun models |

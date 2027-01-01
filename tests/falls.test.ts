@@ -5,6 +5,7 @@ import { Enemy } from "../src/enemy.ts";
 import { Game, type GameEvent, type Input } from "../src/game.ts";
 import { MAPS, toBox } from "../src/map.ts";
 import { FlowField } from "../src/nav.ts";
+import { terrainFaces } from "../src/terrain.ts";
 import { Hopper } from "./falls-way.ts";
 import { idle, runWalls } from "./pilot.ts";
 
@@ -125,6 +126,18 @@ test("nuclear plant waves spawn outside in the open courtyard and storm into the
   }
   assert.ok(fromZ.length >= 8 && fromZ.every((z) => z > -315 && z < -284), `spawns outside in courtyard: ${fromZ}`);
   assert.ok(enteredChamber >= 10, `${enteredChamber} of ${fromZ.length} stormed into the reactor chamber`);
+});
+
+test("the green ground ends at the walls, and no water runs through the reactor hall", () => {
+  // The middle of a small piece of ground: none may hang over a floor.
+  const over: string[] = [];
+  for (const [a, b, c] of terrainFaces(FALLS.terrain!, FALLS.platforms)) for (let u = 0.05; u < 1; u += 0.15) for (let v = 0.05; u + v < 1; v += 0.15) {
+    const [x, y, z] = [0, 1, 2].map((n) => a[n] + (b[n] - a[n]) * u + (c[n] - a[n]) * v), d = FALLS.platforms.find((d) => x > d.x0 + 0.01 && x < d.x1 - 0.01 && z > d.z0 + 0.01 && z < d.z1 - 0.01);
+    if (d && y > d.top) over.push(`${d.id} at ${x.toFixed(1)}, ${y.toFixed(1)}, ${z.toFixed(1)}`);
+  }
+  assert.deepEqual(over.slice(0, 5), []);
+  const hall = FALLS.platforms.find((d) => d.id === "generator")!;
+  assert.deepEqual(FALLS.objects.filter((o) => /water/.test(o.object.file.id) && o.at.z < hall.z1).map((o) => o.object.file.id), []);
 });
 
 test("each area can be crossed by walkers and has clear places to appear", () => {

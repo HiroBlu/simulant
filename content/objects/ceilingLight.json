@@ -1,0 +1,15 @@
+{
+  "id": "ceilingLight",
+  "order": 130,
+  "name": "Ceiling with a light",
+  "class": "wall",
+  "about": "A ceiling panel of 8 by 8 metres with a lamp in it. Its underside is at 0.",
+  "parts": [
+    { "id": "panel", "type": "box", "tone": "base", "color": "#B9C3C8", "pos": [0, 0.3, 0], "scale": [8, 0.6, 8] },
+    { "id": "frame", "type": "box", "tone": "base", "color": "#4A555D", "pos": [0, -0.03, 0], "scale": [1.7, 0.12, 5.4] },
+    { "id": "lamp", "type": "box", "tone": "base", "color": "#F2FCFF", "pos": [0, -0.07, 0], "scale": [1.3, 0.1, 5], "lit": true }
+  ],
+  "solids": [
+    { "id": "panel", "pos": [0, 0.3, 0], "size": [8, 0.6, 8], "surface": "mid" }
+  ]
+}

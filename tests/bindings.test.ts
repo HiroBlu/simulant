@@ -4,11 +4,12 @@ import { ACTIONS, actionFor, assign, DEFAULTS, fresh, label, parse, type Action 
 
 test("the default moves and abilities are where Blu wants them, and no code does two things", () => {
   const names = (a: Action) => DEFAULTS[a].filter(Boolean).map(label);
-  assert.deepEqual(names("dash"), ["Mouse 5", "Left Shift"]);
-  assert.deepEqual(names("slide"), ["Mouse 4", "Left Ctrl"]);
+  assert.deepEqual(names("sprint"), ["Left Shift"]);
+  assert.deepEqual(names("dash"), ["X", "Mouse 5"]);
+  assert.deepEqual(names("slide"), ["Z", "Mouse 4"]);
   assert.deepEqual(names("grenade"), ["Q"]);
   assert.deepEqual(names("melee"), ["Middle mouse", "E"]);
-  assert.deepEqual(names("ultimate"), ["X"]);
+  assert.deepEqual(names("ultimate"), ["F"]);
   const codes = Object.values(DEFAULTS).flat().filter(Boolean);
   assert.equal(new Set(codes).size, codes.length);
 });
@@ -16,7 +17,7 @@ test("the default moves and abilities are where Blu wants them, and no code does
 test("giving a key to an action takes it from the one that had it", () => {
   const b = fresh();
   assert.equal(assign(b, "slide", 1, "KeyR"), "reload");
-  assert.deepEqual([b.slide, b.reload], [["Mouse3", "KeyR"], ["", ""]]);
+  assert.deepEqual([b.slide, b.reload], [["KeyZ", "KeyR"], ["", ""]]);
   assert.equal(actionFor(b, "KeyR"), "slide");
   assert.equal(assign(b, "slide", 1, ""), null);
   assert.equal(actionFor(b, "KeyR"), null);

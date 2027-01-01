@@ -1,0 +1,18 @@
+{
+  "id": "reactorWall",
+  "order": 129,
+  "name": "Reactor hall wall",
+  "class": "wall",
+  "about": "A smooth wall panel, 8 metres long and 14 high, with lights along it. It faces forward.",
+  "parts": [
+    { "id": "panel", "type": "box", "tone": "base", "color": "#CBD4D8", "pos": [0, 7, 0], "scale": [8, 14, 0.3] },
+    { "id": "plinth", "type": "box", "tone": "base", "color": "#4A555D", "pos": [0, 0.35, 0.03], "scale": [8, 0.7, 0.36] },
+    { "id": "band", "type": "box", "tone": "base", "color": "#4A555D", "pos": [0, 4.4, 0.02], "scale": [8, 0.6, 0.34] },
+    { "id": "light", "type": "box", "tone": "base", "color": "#7FE3FF", "pos": [0, 4.4, 0.04], "scale": [8, 0.16, 0.36], "lit": true },
+    { "id": "rib", "type": "box", "tone": "base", "color": "#AEB9BE", "pos": [-4, 7, 0.06], "scale": [0.5, 14, 0.44] },
+    { "id": "lamp", "type": "box", "tone": "base", "color": "#F2FCFF", "pos": [0, 12.4, 0.02], "scale": [6, 0.3, 0.36], "lit": true }
+  ],
+  "solids": [
+    { "id": "panel", "pos": [0, 7, 0], "size": [8, 14, 0.3], "surface": "mid" }
+  ]
+}

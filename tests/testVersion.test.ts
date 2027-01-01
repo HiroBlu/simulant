@@ -8,7 +8,7 @@ import { LOOP } from "../src/config.ts";
 import { Game } from "../src/game.ts";
 import { MAPS } from "../src/map.ts";
 import { parseAll, readTexts } from "../tools/content.ts";
-import { inBase, repoOf, versions } from "../tools/versions.ts";
+import { labelOf, inBase, repoOf, versions } from "../tools/versions.ts";
 import { idle } from "./pilot.ts";
 
 test("the base game has the missions and none of the test maps", () => {
@@ -38,4 +38,12 @@ test("the dev menu knows which changes the base game is missing", () => {
   const v = versions(join(tmpdir(), "no such game.html"));
   assert.equal(v.base, null);
   assert.ok(v.testMaps.some((m) => m.id === "yard"));
+});
+
+test("the title screen names a version only when it is that release", () => {
+  assert.equal(labelOf("v0.2.0", false, false), "v0.2.0");
+  assert.equal(labelOf("v0.2.0", true, false), "Newer than v0.2.0");
+  assert.equal(labelOf("v0.2.0", false, true), "Test version, based on v0.2.0");
+  assert.equal(labelOf(null, true, false), "");
+  assert.match(readFileSync(new URL("../index.html", import.meta.url), "utf8"), /<p class="version"><\/p>/); // the place it is written to
 });

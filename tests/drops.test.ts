@@ -8,14 +8,14 @@ import { MAPS, SPIRE, type Box } from "../src/map.ts";
 import { FlowField } from "../src/nav.ts";
 import { idle } from "./pilot.ts";
 import { BOX, Drops } from "../src/drops.ts";
-import { DEFAULT_LOADOUT, SLOTS, weapon } from "../src/weapons.ts";
+import { SLOTS, weapon } from "../src/weapons.ts";
 
 const DT = 1 / 120;
 function setup() {
   const events: { type: string; slot: string }[] = [], you = { x: 0, y: 1, z: 0 };
   let seed = 11;
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const arms = new Arsenal({ random } as Host, DEFAULT_LOADOUT);
+  const arms = new Arsenal({ random } as Host, { primary: "joyeuse", secondary: "durendal", heavy: "almace" });
   const body = { hurt: false, restored: 0 };
   const drops = new Drops({ random, get hurt() { return body.hurt; }, restore: () => { body.restored++; body.hurt = false; }, arms, playerChest: () => you, floorBelow: () => 0, emit: (e) => events.push(e as (typeof events)[0]) });
   const run = (seconds: number) => { for (let i = 0; i < seconds / DT; i++) drops.step(DT); };

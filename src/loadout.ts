@@ -35,6 +35,7 @@ export class LoadoutScreen {
   private stand = new THREE.Group();
   private look = makeTones();
   private guns = new Map<WeaponId, BuiltGun>();
+  private outlines = new Map<WeaponId, string>();
   private turn = 0;
   private last = 0;
 
@@ -103,10 +104,32 @@ export class LoadoutScreen {
     this.root.hidden = false;
     this.show(this.shown);
     this.root.querySelector<HTMLButtonElement>(".go")!.focus();
-    // Made on first use, and kept, because browsers limit how many a page may create.
-    this.renderer ??= new THREE.WebGLRenderer({ canvas: this.root.querySelector("canvas")!, antialias: true, alpha: true });
+    this.renderer ??= this.makeRenderer();
     this.last = performance.now();
     requestAnimationFrame(this.frame);
+  }
+
+  /** Made on first use, and kept, because browsers limit how many a page may create. */
+  private makeRenderer() { return new THREE.WebGLRenderer({ canvas: this.root.querySelector("canvas")!, antialias: true, alpha: true }); }
+
+  /** The white outline of a gun from the side, as an image. */
+  picture(id: WeaponId): string {
+    const kept = this.outlines.get(id);
+    if (kept) return kept;
+    const r = (this.renderer ??= this.makeRenderer()), flat = new THREE.MeshBasicMaterial({ color: "#fff", side: THREE.DoubleSide });
+    this.stage(id);
+    this.stand.rotation.set(0, Math.PI / 2, 0);
+    const camera = new THREE.OrthographicCamera(-0.52, 0.52, 0.26, -0.26, 0.1, 10);
+    camera.position.z = 3;
+    r.setPixelRatio(1);
+    r.setSize(520, 260, false);
+    this.scene.overrideMaterial = flat;
+    r.render(this.scene, camera);
+    this.scene.overrideMaterial = null;
+    flat.dispose();
+    const url = r.domElement.toDataURL();
+    this.outlines.set(id, url);
+    return url;
   }
 
   close() {
@@ -121,6 +144,11 @@ export class LoadoutScreen {
     $(".type").textContent = `${w.type}, ${w.magazine} / ${w.reserve}`;
     $(".blurb").textContent = w.blurb;
     this.root.querySelectorAll<HTMLElement>(".bars i").forEach((el, i) => { el.style.transform = `scaleX(${Math.min(1, BARS[i][1](w))})`; });
+    this.stage(id);
+  }
+
+  /** Puts this gun on the stand, and no other. */
+  private stage(id: WeaponId) {
     if (!this.guns.has(id)) {
       const g = buildGun(id, this.look);
       // Centre each gun on the stand, whatever its length.
