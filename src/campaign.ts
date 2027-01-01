@@ -1,14 +1,21 @@
 // Mission-based story progression across the shipped campaign maps.
 // Kept free of DOM code so it can be unit-tested directly.
 
-/** The order before the Spire came first. Saves from that time have no list of opened missions. */
-const OLD_ORDER = ["dunes", "falls", "jungle", "spire"];
-
-/** The missions this player has had open. They stay open when the order changes or a mission comes in between. `played` tells an old save from a new player. */
-export function parseOpened(raw: string | null, missionIds: readonly string[], completed: readonly string[], played: boolean): string[] {
-  const before = raw !== null ? parseCompleted(raw, missionIds) : played ? OLD_ORDER.filter((id) => isUnlocked(id, OLD_ORDER, completed)) : [];
+/** The missions this player has had open. They stay open when the order changes or a mission comes in between. */
+export function parseOpened(raw: string | null, missionIds: readonly string[], completed: readonly string[]): string[] {
+  const before = parseCompleted(raw, missionIds);
   return missionIds.filter((id) => isUnlocked(id, missionIds, completed, false, before));
 }
+
+/** What the test version saves apart from the base game. Both share the rest. */
+const OWN = /^(completed|open|map|unlockAll|best|intro)/;
+/** The name that something is saved under in the browser. */
+export const saveName = (key: string, testing: boolean) => `simulant.${testing && OWN.test(key) ? "test." : ""}${key}`;
+/** Which of the names in the browser a full reset deletes: all that this version reads, but not the progress of the other one. */
+export const namesToReset = (names: readonly string[], testing: boolean): string[] => names.filter((name) => {
+  const key = /^simulant\.(.+)$/.exec(name)?.[1];
+  return key !== undefined && (key.startsWith("test.") ? testing : !testing || !OWN.test(key));
+});
 
 /** Reads the list of completed mission ids from storage, keeping only known missions in order. */
 export function parseCompleted(raw: string | null, missionIds: readonly string[]): string[] {

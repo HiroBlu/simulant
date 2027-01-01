@@ -10,7 +10,7 @@ This is a personal project, made for fun and used for demonstration purposes. It
 4. **Canopy** — Climb a long overgrown jungle trail up a mountain and blow up the summit satellite dish antenna.
 5. **Arctic** — Cross a snowstorm to a triangle-shaped cave, go through the ice into a buried datacenter, destroy its servers, the glass plates with its backups and the small robots that make new ones, and beat the Overseer in the gold room. Six covers with copper coils rise from its floor in turns and power the Overseer's shield until you break the glass and coil of each. The covers themselves stay and keep moving.
 
-Missions unlock in story order in the menu (with an option in Settings → Game to unlock all missions or reset progress), and finishing a mission prompts you to continue to the next one.
+Missions unlock in story order in the menu (Settings → Game can unlock all missions, reset the progress, or delete everything that is saved with a full reset, so that the game starts as new), and finishing a mission prompts you to continue to the next one.
 
 ## Play
 
@@ -153,7 +153,8 @@ Times are Central European Time.
 | 1 January 2027 | Dunes, Canopy and Arctic, the title screen, wall running and the test maps |
 | 1 January 2027, 19:29 | **v0.2.0**, with five missions |
 | 1 January 2027, 21:32 | **v0.3.0**, with an intro, music in the menu, new default keys and a cleaner reactor room |
-| 1 January 2027, later that evening | **v0.3.1**, with a new name: SIMULANT // ERGO. Until then it was called Simulant |
+| 1 January 2027, 21:48 | **v0.3.1**, with a new name: SIMULANT // ERGO. Until then it was called Simulant |
+| 1 January 2027, 22:10 | **v0.3.2**, with a full reset that starts the game as new |
 
 ## Credits and licenses
 

@@ -18,7 +18,7 @@ import { DEFAULT_DIFFICULTY, DIFFICULTY, FIGHT, HEALTH, LOOP, PLAYER, SHIELD, ty
 import type { BombEvent } from "./bomb.ts";
 import { Game, type GameEvent, type Mode } from "./game.ts";
 import { Input } from "./input.ts";
-import { isNew, isUnlocked, markCompleted, nextMissionId, parseCompleted, parseOpened, pickMissionId } from "./campaign.ts";
+import { isNew, isUnlocked, markCompleted, nextMissionId, namesToReset, parseCompleted, parseOpened, pickMissionId, saveName } from "./campaign.ts";
 import { MAPS, type GameMap } from "./map.ts";
 import { DEFAULT_PALETTE, PALETTES, type Palette, type PaletteKey } from "./palettes.ts";
 import { PREVIEWS } from "./previews.ts";
@@ -37,7 +37,7 @@ const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getEleme
 const TESTING = import.meta.env.DEV && location.pathname.startsWith("/test/");
 
 // Settings are a convenience only, so carry on if storage is blocked. The test version shares them, but keeps its own progress and scores.
-const keyOf = (key: string) => `simulant.${TESTING && /^(completed|opened|map|unlockAll|best|intro)/.test(key) ? "test." : ""}${key}`;
+const keyOf = (key: string) => saveName(key, TESTING);
 const store = {
   get(key: string) { try { return localStorage.getItem(keyOf(key)); } catch { return null; } },
   set(key: string, value: string) { try { localStorage.setItem(keyOf(key), value); } catch { /* blocked */ } },
@@ -47,9 +47,9 @@ const readUnlockAll = () => (store.get("unlockAll") ?? (TESTING ? "1" : "0")) ==
 
 /** The missions that are open to this player, also after the order changed. */
 function readOpened(ids: readonly string[]): string[] {
-  const played = ["completed", "map", "loadout"].some((k) => store.get(k) !== null);
-  const opened = parseOpened(store.get("opened"), ids, parseCompleted(store.get("completed"), ids), played);
-  store.set("opened", JSON.stringify(opened));
+  // Up to v0.3.1 the list was saved as "opened", and had the second mission in it for everyone with a save from v0.1. So that one is left alone.
+  const opened = parseOpened(store.get("open"), ids, parseCompleted(store.get("completed"), ids));
+  store.set("open", JSON.stringify(opened));
   return opened;
 }
 
@@ -159,12 +159,29 @@ function start(map: GameMap, tools?: Tools, intro?: Intro | null) {
   });
   $("resetProgress").addEventListener("click", () => {
     store.set("completed", "[]");
-    store.set("opened", "[]");
+    store.set("open", "[]");
     store.set("unlockAll", "0");
     unlockAllBox.checked = false;
-    $("progressNote").textContent = "Campaign progress cleared.";
+    $("progressNote").textContent = "Progress cleared. Scores, loadout and settings are still there.";
     drawCampaign();
   });
+  // Deletes everything, so it asks once more. Any other click or closing the settings takes the question back.
+  const fullReset = $<HTMLButtonElement>("fullReset");
+  let sure = false;
+  const ask = (on: boolean) => {
+    if (sure === on) return;
+    sure = on;
+    fullReset.textContent = on ? "Yes, delete everything" : "Full reset";
+    fullReset.classList.toggle("danger", on);
+    $("progressNote").textContent = on ? "This deletes your progress, scores, loadout, keys and settings. The game then starts as new, with the intro." : "";
+  };
+  fullReset.addEventListener("click", () => {
+    if (!sure) return ask(true);
+    try { for (const name of namesToReset(Object.keys(localStorage), TESTING)) localStorage.removeItem(name); } catch { /* blocked */ }
+    if (location.search || location.hash) location.replace(location.pathname); // such links skip the title and the intro
+    else location.reload();
+  });
+  fullReset.addEventListener("blur", () => ask(false));
   const paletteSelect = $<HTMLSelectElement>("palette");
   for (const [key, p] of Object.entries(PALETTES)) paletteSelect.add(new Option(p.label, key));
   const setPalette = (key: PaletteKey) => {
