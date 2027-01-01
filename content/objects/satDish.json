@@ -37,7 +37,7 @@
   ],
   "joints": {
     "yoke": { "at": [0, 5.8, 0] },
-    "dish": { "parent": "yoke", "at": [0, 12.6, 0.8], "hum": "large", "reach": 20 },
+    "dish": { "parent": "yoke", "at": [0, 12.6, 0.8] },
     "beam": { "parent": "dish", "at": [0, 22.58, 6.514], "spin": 32 }
   },
   "clips": {

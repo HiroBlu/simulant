@@ -242,6 +242,12 @@ export class Climb extends Behaviour<ClimbData> {
   override takes(dt: number, s: Sight) {
     if (this.wall && this.e.crippled && !this.held) this.letGo(); // it can't hold on any more
     if (!this.wall) return false;
+    if (this.e.state === "leave") {
+      // It teleports away from the wall, and is off it once it is gone.
+      this.e.vanish(s.game);
+      if (this.e.state !== "leave") this.wall = null;
+      return true;
+    }
     const { e, d: c } = this, { game, to } = s, w = this.wall, before = { ...e.pos };
     const turn = (goal: number, rate: number) => {
       const d = wrap(goal - this.heading);

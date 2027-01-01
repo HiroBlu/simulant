@@ -261,7 +261,8 @@ class EnemyModel {
     if (this.faint) for (const m of Object.values(this.faint)) m.dispose();
   }
 
-  update(eye: THREE.Vector3, floor: number, dt: number) {
+  /** `plain` leaves out the curtain of light it comes through: only its body is made. */
+  update(eye: THREE.Vector3, floor: number, dt: number, plain = false) {
     const e = this.enemy;
     this.root.position.set(e.pos.x, e.pos.y + e.lift, e.pos.z);
     this.shadow.position.y = floor - this.root.position.y + 0.03;
@@ -271,6 +272,7 @@ class EnemyModel {
     if (e.passage) {
       if (!this.arrival) this.root.add((this.arrival = ArriveView.take(e, this.look)).curtain);
       this.arrival.update(this.root.position.y);
+      this.arrival.curtain.visible = !plain;
     } else if (this.arrival) {
       this.arrival.release();
       this.arrival = null;
@@ -1003,7 +1005,7 @@ export class CombatView {
         m = new EnemyModel(e, { ...this.look, ...this.paint(e.kind, e.faction) }, this.scene);
         this.models.set(e, m);
       }
-      m.update(eye, e.def.fly ? game.floorBelow(e.pos.x, e.pos.y, e.pos.z) : e.pos.y, dt);
+      m.update(eye, e.def.fly ? game.floorBelow(e.pos.x, e.pos.y, e.pos.z) : e.pos.y, dt, game.bomb.area?.bomb?.kind === "meltdown"); // Blu wants no green light rising from the reactor's floor
       let line = this.aims.get(e);
       if (e.aim) {
         if (!line) {

@@ -84,6 +84,7 @@ body { height: 100vh; overflow: hidden; background: var(--ink); color: var(--pap
 /* One column, so the eye goes straight down. In a low window everything moves closer together. */
 .overview { --cap: 26px; --row: 8px; --group: 24px; display: grid; grid-template-columns: max-content 1fr max-content; align-content: center; gap: var(--group) 14px; font-size: 14px; }
 .overview .column { display: contents; }
+.overview .rule { grid-column: 1 / -1; font-size: 16px; font-weight: 600; }
 .overview section { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; gap: var(--row) 14px; }
 @media (max-height: 820px) { .overview { --cap: 23px; --row: 4px; --group: 14px; } }
 @media (max-height: 680px) { .overview { --cap: 21px; --row: 3px; --group: 9px; --gun: 31px; } }

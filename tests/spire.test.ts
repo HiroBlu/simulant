@@ -101,6 +101,26 @@ test("falling triggers the default death animation and revives you at the checkp
   assert.ok(Math.hypot(g.player.pos.x - g.home.x, g.player.pos.z - g.home.z) < 0.5, "respawned at checkpoint");
 });
 
+test("on the way between two fights you come back near the place where you fell", () => {
+  const stops = SPIRE.checkpoints;
+  for (const c of stops) assert.ok(SPIRE.platforms.some((d) => c.x > d.x0 && c.x < d.x1 && c.z > d.z0 && c.z < d.z1 && Math.abs(d.top - c.y) < 0.01), `${c.id} stands on a floor`);
+  // Every floor of a climb has a checkpoint on it, on the one before or on the one before that.
+  for (const d of SPIRE.platforms.filter((d) => /^([A-D]|bridge|undercroft)\.\d$/.test(d.id))) {
+    const x = (d.x0 + d.x1) / 2, z = (d.z0 + d.z1) / 2, near = Math.min(...stops.map((c) => Math.hypot(c.x - x, c.y - d.top, c.z - z)));
+    assert.ok(near < 17, `${d.id}: ${near.toFixed(1)} m`);
+  }
+  const g = at("hanging");
+  g.cleared.add("hanging");
+  g.player.teleport({ x: 56, y: 27, z: -41 });
+  run(g, 0.2);
+  assert.equal(g.home.id, "C.3");
+  g.player.teleport({ x: 48, y: 10, z: -36 });
+  run(g, 0.5, {}, false);
+  assert.ok(g.down > 0);
+  run(g, FIGHT.respawn + 0.1, {}, false);
+  assert.ok(Math.hypot(g.player.pos.x - 56, g.player.pos.z + 41) < 1 && g.player.pos.y > 26.9);
+});
+
 test("a fight locks its doors, and dying returns you to its checkpoint with full health and ammo", () => {
   const g = at("court");
   run(g, 0.2);

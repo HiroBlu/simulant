@@ -47,6 +47,9 @@ export const CONTROLS: Record<string, Item[]> = {
   ],
 };
 
+/** Word for word from Blu. */
+export const RULE = "Always kill all enemies in an area to progress";
+
 const el = (tag: string, className = "", text = "", ...inside: Node[]) => {
   const e = document.createElement(tag);
   if (className) e.className = className;
@@ -73,5 +76,5 @@ export function drawOverview(box: HTMLElement, b: Bindings, loadout: Loadout, pi
     const w = weapon(loadout[slot]), image = Object.assign(new Image(), { src: picture(loadout[slot]), alt: "" });
     return el("div", "row", "", image, el("p", "", "", el("b", "", w.name), el("span", "", w.type)), el("div", "caps", "", ...caps(b, slot, true)));
   }));
-  box.replaceChildren(el("div", "column", "", groups[0], groups[1]), el("div", "column", "", groups[2], guns));
+  box.replaceChildren(el("p", "rule", RULE), el("div", "column", "", groups[0], groups[1]), el("div", "column", "", groups[2], guns));
 }

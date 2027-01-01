@@ -2,10 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { Sound, surfaceAt } from "../src/audio.ts";
 import { HEALTH, LOOP, type EnemyKind } from "../src/config.ts";
+import { Climb } from "../src/behaviours/climb.ts";
 import { Enemy } from "../src/enemy.ts";
 import { Game, type GameEvent, type Input } from "../src/game.ts";
 import { MAPS, toBox } from "../src/map.ts";
 import { FlowField } from "../src/nav.ts";
+import { canSee } from "../src/ray.ts";
 import type { Mixer } from "../src/sound/mixer.ts";
 import { terrainHeight } from "../src/terrain.ts";
 import { idle } from "./pilot.ts";
@@ -38,16 +40,17 @@ const walkTo = (g: Game, x: number, z: number, maxSeconds = 40) => {
   }
 };
 
-test("The Canopy plays end-to-end with open progression: basalt glade, mountain ridge, and blowing up the summit satellite dish", () => {
+test("The Canopy plays end-to-end from fight to fight: basalt glade, mountain ridge, and blowing up the summit satellite dish", () => {
   const g = new Game(JUNGLE, "mission", seeded(7));
   assert.ok(g.isClosed("dish.core"), "satellite dish starts intact");
-  assert.ok(JUNGLE.areas.every((a) => a.shuts.length === 0), "no closed-off gates along the jungle trail");
+  assert.ok(!g.isClosed("glade.in") && g.isClosed("glade.out") && g.isClosed("ridge.out"), "the way on opens once everyone is beaten");
 
   // Climb from spawn valley (y=0) into Encounter 1: Basalt Glade (y=10)
   for (const [wx, wz] of [[10, 210], [22, 175], [24, 130], [24, 118]] as const) walkTo(g, wx, wz, 25);
   assert.ok(g.player.pos.y >= 9.5, `reached basalt glade (y=${g.player.pos.y.toFixed(2)})`);
   run(g, 45, {}, { until: () => g.cleared.has("jungleGlade") });
   assert.ok(g.cleared.has("jungleGlade"), "basalt glade cleared");
+  assert.ok(!g.isClosed("glade.in") && !g.isClosed("glade.out"), "both gates of the glade are open again");
 
   // Climb mid-mountain switchback from y=10 into Encounter 2: Mountain Ridge (y=28)
   for (const [wx, wz] of [[24, 72], [20, 30], [14, -10], [2, -38], [-4, -56], [-4, -64]] as const) walkTo(g, wx, wz, 25);
@@ -69,7 +72,7 @@ test("The Canopy plays end-to-end with open progression: basalt glade, mountain 
   assert.ok(seen.some((e) => e.type === "bombBlast"));
 });
 
-test("jungle trail plays grass footsteps, jungle ambience, and unique jungle music", () => {
+test("jungle trail plays grass footsteps and unique jungle music, without wind", () => {
   assert.equal(surfaceAt({ x: 0, y: 0, z: 260 }, JUNGLE), "Grass");
   assert.equal(surfaceAt({ x: 0, y: 48.02, z: -296 }, JUNGLE), "Stone");
 
@@ -78,13 +81,24 @@ test("jungle trail plays grass footsteps, jungle ambience, and unique jungle mus
   const sound = new Sound(mixer);
   sound.music.follow = (mood) => { moods.push(mood); };
   sound.update({ player: { pos: { x: 0, y: 0, z: 260 }, vel: { x: 0, y: 0, z: 0 }, grounded: true }, health: 100, enemies: [], map: JUNGLE }, 0, 0.016);
-  assert.ok(kept.includes("jungleLoop"), "uses bespoke jungle ambience");
+  // Blu wants no wind and no waves in the jungle, also not from running fast.
+  sound.update({ player: { pos: { x: 0, y: 0, z: 260 }, vel: { x: 0, y: 0, z: -30 }, grounded: true }, health: 100, enemies: [], map: JUNGLE }, 0, 0.016);
+  assert.deepEqual(kept, [], "nothing plays all the time");
+  assert.deepEqual(JUNGLE.machines, [], "no machine hums");
   assert.equal(moods.at(-1), "jungle", "uses bespoke jungle music");
 });
 
-test("Canopy uses hexagonal basalt cliffs and Stalker jump pillars with zero fences or energy shields", () => {
+test("Canopy uses hexagonal basalt cliffs and Stalker jump pillars, and gates with no way around them", () => {
   assert.equal(JUNGLE.objects.filter((o) => o.object.file.id === "solarFence").length, 0, "no fences on the jungle map");
-  assert.equal(JUNGLE.objects.filter((o) => o.object.file.id === "energyShield").length, 0, "no energy-shield gates closing off jungle trail");
+  const solid = [...JUNGLE.blocks.filter((b) => b.solid), ...JUNGLE.gates].map(toBox);
+  for (const id of ["glade.in", "glade.out", "ridge.in", "ridge.out", "dish.in"]) {
+    const gate = JUNGLE.gates.find((d) => d.id === id)!, blocked = (x: number, z: number) => solid.some((b) => Math.abs(x - (b.minX + b.maxX) / 2) < (b.maxX - b.minX) / 2 + 0.2 && Math.abs(z - (b.minZ + b.maxZ) / 2) < (b.maxZ - b.minZ) / 2 + 0.2 && b.minY < gate.y && b.maxY > gate.y + 3);
+    // From the gate the rock goes on to both sides, until the hills are too high to walk up.
+    for (const side of [-1, 1]) for (let d = 0; d < 28; d += 0.25) {
+      const x = gate.x + side * d;
+      if (![-4, -3, -2, -1, 0, 1, 2, 3, 4].some((dz) => blocked(x, gate.z + dz))) assert.fail(`a gap beside ${id} at ${x}`);
+    }
+  }
   assert.ok(JUNGLE.objects.filter((o) => o.object.file.id === "cliff" || o.object.file.id === "cliffB").length >= 100, "hexagonal basalt cliffs wall the play area");
   assert.ok(JUNGLE.objects.filter((o) => o.object.file.id === "basalt").length >= 25, "hexagonal basalt pillars serve as terrain & Stalker perches");
 
@@ -175,4 +189,37 @@ test("once a Canopy area is cleared, enemies never spawn on roads behind it, and
   // Wait 20 seconds without killing Wave 1: Wave 2 must NOT stack on top!
   run(g2, 20, {}, { kill: false });
   assert.equal(g2.enemiesLeft, wave1Count, "Wave 2 waits until Wave 1 is cleared instead of endlessly swarming");
+});
+
+test("a Lurker on a wall that loses sight of the player gets away from there, so a fight can always end", () => {
+  for (const map of [JUNGLE, MAPS.falls, MAPS.spire, MAPS.arctic]) for (const area of map.areas.filter((a) => a.climbs?.length && !a.boss)) for (const climb of area.climbs!) {
+    const g = new Game(map, "explore", seeded(3)), b = area.bounds;
+    g.player.teleport({ x: (b.x0 + b.x1) / 2, y: b.top, z: (b.z0 + b.z1) / 2 });
+    run(g, 0.1, {}, { kill: false });
+    const e = g.place("lurker", { x: climb.x + climb.nx, y: b.top, z: climb.z + climb.nz });
+    e.find(Climb)!.cling(climb);
+    e.find(Climb)!.held = false;
+    run(g, 2, {}, { kill: false });
+    e.leaveFor({ x: (b.x0 + b.x1) / 2 + 3, y: b.top, z: (b.z0 + b.z1) / 2 }, g);
+    run(g, 2.5, {}, { kill: false });
+    assert.ok(e.state !== "leave" && e.presence === 1, `${map.id} ${area.id}: ${e.state}`);
+  }
+});
+
+test("the fight before the dish ends for a player who shoots only what is in sight, and has one cloaked enemy at a time", () => {
+  const ridge = JUNGLE.areas.find((a) => a.id === "jungleRidge")!;
+  assert.ok(ridge.waves!.every((w) => (w.lurker ?? 0) <= 1));
+  for (let seed = 1; seed <= 12; seed++) {
+    const g = new Game(JUNGLE, "mission", seeded(seed * 77));
+    g.cleared.add("jungleGlade");
+    g.player.teleport({ x: -4, y: 28, z: -58 });
+    for (let i = 0; i < 150 / LOOP.step && !g.cleared.has("jungleRidge"); i++) {
+      g.health = HEALTH.max;
+      const p = g.player.pos, x = p.x + 4, z = p.z + 80, yaw = Math.hypot(x, z) > 14 ? Math.atan2(x, z) : seed * 1.3 + Math.floor(i / 60) * 0.78;
+      g.step(LOOP.step, { ...idle, forward: seed % 3 ? 1 : 0, yaw });
+      g.events.length = 0;
+      for (const e of [...g.enemies]) if (e.age > 14 && e.presence === 1 && e.state !== "dying" && canSee({ x: p.x, y: p.y + 1.6, z: p.z }, { ...e.pos, y: e.pos.y + e.height * 0.6 }, g.walls)) { e.shield = 0; g.damageEnemy(e, 1000, "body", e.pos); }
+    }
+    assert.ok(g.cleared.has("jungleRidge"), `seed ${seed}: ${g.enemies.map((e) => `${e.kind} ${e.state}`)}`);
+  }
 });

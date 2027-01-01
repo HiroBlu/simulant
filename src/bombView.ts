@@ -7,6 +7,8 @@ import type { Palette } from "./palettes.ts";
 // What you see of the bomb: where it goes, the bomb itself, its clock in the air, and the explosion.
 
 const PIECES = 170, PUFFS = 26, FLASH = 0.5, RING = 1.1;
+/** The light in the reactor. */
+const REACTOR = "#7FE3FF";
 interface Bit { pos: THREE.Vector3; vel: THREE.Vector3; turn: THREE.Euler; spin: THREE.Vector3; size: THREE.Vector3 }
 
 export class BombView {
@@ -30,6 +32,9 @@ export class BombView {
   private age = Infinity;
   private beat = 0;
   private colors: THREE.Color[] = [];
+  private reactor: THREE.Color[] = [];
+  private mint = new THREE.Color();
+  private meltdown = false;
 
   constructor(scene: THREE.Scene) {
     this.arrow = new THREE.Mesh(new THREE.OctahedronGeometry(0.32).scale(1, 1.6, 1), this.light);
@@ -69,7 +74,11 @@ export class BombView {
     this.flash.material.color.set("#ffffff");
     this.ring.material.color.set(p.mint);
     (this.smoke.material as THREE.MeshStandardMaterial).color.set(p.slate).lerp(new THREE.Color(p.roles.mid), 0.18);
-    this.colors = [p.roles.mid, p.roles.deep, p.roles.base, p.roles.mullion, p.roles.green].map((c) => new THREE.Color(c));
+    const metal = [p.roles.mid, p.roles.deep, p.roles.base, p.roles.mullion];
+    this.colors = [...metal, p.roles.green].map((c) => new THREE.Color(c));
+    // The reactor glows blue, and nothing green comes out of it.
+    this.reactor = [...metal, REACTOR].map((c) => new THREE.Color(c));
+    this.mint.set(p.mint);
   }
 
   reset() {
@@ -87,10 +96,12 @@ export class BombView {
     this.age = 0;
     const r = (a: number, b: number) => a + Math.random() * (b - a);
     // It tears the generator apart from its middle, behind the bomb.
-    const middle = this.middle;
+    const middle = this.middle, colors = this.meltdown ? this.reactor : this.colors;
+    this.ring.material.color.copy(this.mint);
+    if (this.meltdown) this.ring.material.color.set(REACTOR);
     this.bits = Array.from({ length: PIECES }, (_, i) => {
       const a = r(0, 6.28), out = r(4, 17), big = i < 24;
-      this.debris.setColorAt(i, this.colors[Math.floor(Math.random() * this.colors.length)] ?? new THREE.Color("#ccc"));
+      this.debris.setColorAt(i, colors[Math.floor(Math.random() * colors.length)] ?? new THREE.Color("#ccc"));
       return {
         pos: new THREE.Vector3(middle.x + r(-2, 2), middle.y + r(-3, 4), middle.z + r(-2, 2)), vel: new THREE.Vector3(Math.cos(a) * out, r(5, 19), Math.sin(a) * out),
         turn: new THREE.Euler(r(0, 6), r(0, 6), 0), spin: new THREE.Vector3(r(-7, 7), r(-7, 7), 0), size: new THREE.Vector3(r(0.1, 0.5), r(0.1, 0.4), r(0.2, 0.9)).multiplyScalar(big ? 2.6 : 1),
@@ -126,7 +137,7 @@ export class BombView {
     this.filled.scale.setScalar(Math.max(0.001, reach * bomb.progress));
     (this.filled.material as THREE.MeshBasicMaterial).opacity = 0.35;
 
-    const meltdown = area.bomb!.kind === "meltdown";
+    const meltdown = this.meltdown = area.bomb!.kind === "meltdown";
     this.bomb.visible = !meltdown && (state === "planted" || bomb.planting);
     this.bomb.position.set(at.x, at.y, at.z);
     this.bomb.scale.setScalar(waiting ? 0.4 + 0.6 * Math.min(1, bomb.progress * 1.6) : 1);

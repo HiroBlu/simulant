@@ -127,7 +127,7 @@ const AROUND: Record<Scene, { sounds: SoundId[]; gap: number }> = {
   desert: { sounds: ["desertGust", "sandDrift", "heatHum", "desertGust", "distantTower"], gap: 6.5 },
   reactor: { sounds: ["steamVent", "turbineGroan", "coolantPipe", "steamVent", "turbineGroan"], gap: 5.5 },
   chamber: { sounds: ["geigerTick", "coolantPipe", "turbineGroan", "geigerTick"], gap: 3.8 },
-  jungle: { sounds: ["jungleBird", "jungleInsect", "canopyRustle", "jungleBird", "dishPing"], gap: 4.2 },
+  jungle: { sounds: ["jungleBird", "jungleInsect"], gap: 3.4 },
   under: { sounds: ["drip", "farGroan", "drip", "farMachine", "drip"], gap: 4 },
   spire: { sounds: ["farMachine", "gust", "farGroan", "farMachine"], gap: 6 },
   summit: { sounds: ["gust", "gust", "farGroan"], gap: 6 },
@@ -229,7 +229,9 @@ export class Sound {
     if (this.scene) this.now = this.scene;
     else if (player.grounded) this.now = world.area?.scene ?? this.sceneAt(world);
     mixer.setRoom(ROOM[this.now]);
-    mixer.keep(`${this.now}Loop`);
+    // Blu wants no wind and no waves in the jungle, so nothing plays all the time there: only birds and insects, now and then.
+    const still = this.now === "jungle";
+    if (!still) mixer.keep(`${this.now as Exclude<Scene, "jungle">}Loop`);
     // A place can be below ground but open to the sky.
     if (world.area?.under) mixer.keep(world.area.under, { gain: 0.5 });
     this.surroundings(world, dt);
@@ -253,7 +255,7 @@ export class Sound {
     const speed = Math.hypot(vel.x, vel.y * 0.7, vel.z);
     const rush = Math.min(1, Math.max(0, (speed - 9) / 14));
     // The jet engine is what you hear while hovering, so the rush of air steps back.
-    if (rush > 0 && alive) mixer.keep("windLoop", { gain: rush ** 1.5 * (player.gliding ? 0.6 : 1.6), rate: 0.8 + rush * 0.6 });
+    if (rush > 0 && alive && !still) mixer.keep("windLoop", { gain: rush ** 1.5 * (player.gliding ? 0.6 : 1.6), rate: 0.8 + rush * 0.6 });
     // The jet engine spools up and down, so its pitch and its strength follow the thrust.
     this.thrust = Math.min(1, Math.max(0, this.thrust + (player.gliding && alive ? dt / 0.16 : -dt / 0.28)));
     if (this.thrust > 0) mixer.keep("glideLoop", { gain: this.thrust, rate: 0.68 + 0.32 * this.thrust });

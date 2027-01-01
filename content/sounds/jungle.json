@@ -4,55 +4,28 @@
   "name": "Jungle",
   "channel": "ambience",
   "sounds": {
-    "jungleLoop": {
-      "about": "Lush tropical rainforest: dense canopy leaf rustle and warm cicada chorus",
-      "seed": 701,
-      "level": -29,
-      "loop": 16,
-      "layers": [
-        { "noise": "pink", "gain": 0.65, "d": 1, "wide": true, "am": [0.25, 0.35], "filter": ["band", ["wobble", 540, 160, 0.1875, 0.2], 0.75] },
-        { "noise": "dust", "gain": 0.38, "d": 1, "wide": true, "rough": [28, 0.78], "am": [0.375, 0.48], "filter": ["band", ["wobble", 4600, 620, 0.25, 1.1], 1.6] },
-        { "modes": [[3950, 0.32, 6], [4220, 0.24, 6]], "gain": 0.18, "d": 1, "wide": true, "am": [18, 0.65], "filter": ["high", 2800] }
-      ]
-    },
     "jungleBird": {
-      "about": "Exotic tropical bird calling from high in the jungle canopy",
+      "about": "A small bird high in the canopy: four quick chirps, with no ring that could pass for a bell",
       "takes": 5,
       "seed": 702,
-      "level": -26,
-      "slaps": [[0.18, 0.3, 1800], [0.42, 0.16, 1200]],
+      "level": -29,
+      "slaps": [[0.16, 0.16, 1800]],
       "layers": [
-        { "wave": "bell", "pitch": ["glide", 1480, 2240, 0.22], "gain": 0.85, "a": 0.03, "h": 0.14, "d": 0.18, "am": [16, 0.2], "vary": { "pitch": 0.18 } },
-        { "wave": "bell", "pitch": ["glide", 2180, 1640, 0.28], "gain": 0.7, "at": 0.24, "a": 0.03, "h": 0.16, "d": 0.24, "vary": { "pitch": 0.18 } }
+        { "wave": "bell", "morph": 0, "pitch": ["glide", 2300, 3150, 0.06], "gain": 0.7, "at": 0, "a": 0.008, "h": 0.036, "d": 0.016, "vary": { "pitch": 0.14, "time": 0.2 } },
+        { "wave": "bell", "morph": 0, "pitch": ["glide", 3000, 2350, 0.05], "gain": 0.6, "at": 0.11, "a": 0.008, "h": 0.03, "d": 0.016, "vary": { "pitch": 0.14, "time": 0.2 } },
+        { "wave": "bell", "morph": 0, "pitch": ["glide", 2400, 3300, 0.06], "gain": 0.8, "at": 0.21, "a": 0.008, "h": 0.036, "d": 0.016, "vary": { "pitch": 0.14, "time": 0.2 } },
+        { "wave": "bell", "morph": 0, "pitch": ["glide", 3200, 2200, 0.09], "gain": 0.6, "at": 0.33, "a": 0.008, "h": 0.054, "d": 0.016, "vary": { "pitch": 0.14, "time": 0.2 } }
       ]
     },
     "jungleInsect": {
-      "about": "Pulsing chorus of tropical frogs and cicadas in the undergrowth",
+      "about": "A cricket in the undergrowth: three dry, short trills that stop at once, so nothing rings",
       "takes": 5,
       "seed": 703,
-      "level": -30,
+      "level": -37,
       "layers": [
-        { "modes": [[3120, 0.8, 1.2], [3580, 0.5, 1.2], [1840, 0.35, 1.1]], "gain": 0.65, "a": 0.15, "h": 0.6, "d": 0.35, "wide": true, "am": [14, 0.82], "vary": { "pitch": 0.14 } }
-      ]
-    },
-    "canopyRustle": {
-      "about": "Warm humid breeze brushing heavy tropical leaves overhead",
-      "takes": 4,
-      "seed": 704,
-      "level": -29,
-      "layers": [
-        { "noise": "dust", "gain": 0.85, "a": 0.75, "h": 0.55, "d": 0.75, "wide": true, "rough": [16, 0.72], "filter": ["band", ["wobble", 2100, 480, 0.45, 0.6], 0.85], "vary": { "pitch": 0.16 } },
-        { "noise": "pink", "gain": 0.45, "a": 0.85, "h": 0.4, "d": 0.65, "wide": true, "filter": ["band", 650, 0.9] }
-      ]
-    },
-    "dishPing": {
-      "about": "Distant orbital satellite uplink pulse echoing from the mountain dish",
-      "takes": 4,
-      "seed": 705,
-      "level": -31,
-      "slaps": [[0.24, 0.35, 1400], [0.58, 0.18, 900]],
-      "layers": [
-        { "modes": [[587.3, 0.9, 3], [880, 0.55, 2.6], [1174.7, 0.3, 2]], "gain": 0.65, "a": 0.04, "h": 0.18, "d": 0.75, "wide": true, "am": [6, 0.25], "vary": { "pitch": 0.05 } }
+        { "wave": "bell", "morph": 0, "pitch": 3700, "gain": 0.8, "at": 0, "a": 0.02, "h": 0.07, "d": 0.02, "wide": true, "am": [38, 0.95], "vary": { "pitch": 0.1, "time": 0.15 } },
+        { "wave": "bell", "morph": 0, "pitch": 3700, "gain": 1, "at": 0.17, "a": 0.02, "h": 0.07, "d": 0.02, "wide": true, "am": [38, 0.95], "vary": { "pitch": 0.1, "time": 0.15 } },
+        { "wave": "bell", "morph": 0, "pitch": 3700, "gain": 0.9, "at": 0.34, "a": 0.02, "h": 0.07, "d": 0.02, "wide": true, "am": [38, 0.95], "vary": { "pitch": 0.1, "time": 0.15 } }
       ]
     }
   }

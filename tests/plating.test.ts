@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { ARENA } from "./arena.ts";
+import { Cloak } from "../src/behaviours/cloak.ts";
 import { LOOP, type EnemyKind } from "../src/config.ts";
 import { Game, type Input } from "../src/game.ts";
 import { BUILT, ENEMIES } from "../src/models.ts";
@@ -83,6 +84,23 @@ test("without any gun a robot walks up and strikes, and a drone only circles", (
   e.sever("gun");
   run(g, 5);
   assert.ok(g.enemies.includes(e) && !g.shots.length && Math.hypot(e.pos.x - g.player.pos.x, e.pos.z - g.player.pos.z) > 2);
+});
+
+test("a Stalker that loses its rail gun while it hides comes out, runs at the player and uses what it has left", () => {
+  const { g, e } = alone("sniper", -20);
+  e.enter("cloak");
+  run(g, 1);
+  e.sever("arms");
+  run(g, 1.5);
+  const p = g.player.pos, far = () => Math.hypot(e.pos.x - p.x, e.pos.z - p.z), before = far();
+  const used = new Set<string>();
+  for (let i = 0; i < 20; i++) {
+    for (const v of run(g, 1)) if (v.type === "windup" && v.kind === "sniper") used.add(v.weapon);
+    assert.notEqual(e.state, "cloak");
+    assert.ok(e.find(Cloak)!.much < 0.01, "in plain sight");
+  }
+  assert.ok(far() < 4 && far() <= before, `${far().toFixed(1)} m away`);
+  assert.deepEqual([...used].sort(), ["blade", "needles"]);
 });
 
 test("without a leg a robot crawls slowly, and one with a gun goes on shooting", () => {

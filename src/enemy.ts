@@ -180,8 +180,10 @@ export class Enemy extends Body {
   readonly chest: { bone: string | undefined; pos: [number, number, number] };
   /** Without a leg it drags itself along. */
   get crawls() { return this.legs > 0; }
-  /** Too broken to sneak, climb or jump. */
-  get crippled() { return this.wild || this.crawls || this.unarmed; }
+  /** Its main gun is gone with its arm, though it may have others. */
+  get gunless() { return this.arms > 0 && !!this.def.attack && !this.def.muzzleBones.some((b) => this.holds(b)); }
+  /** Too broken to sneak, climb or jump. Hiding is only good for a shot of the main gun, so without that one it stops. */
+  get crippled() { return this.wild || this.crawls || this.unarmed || (!!this.def.cloak && this.gunless); }
   /** The side it leans to because legs are missing there: 1, -1, or 0. */
   get limps() {
     let side = 0;
@@ -688,6 +690,8 @@ export class Enemy extends Body {
   /** Where it wants to go. Without its head it only rushes at the player. */
   private manoeuvre(dt: number, s: Sight): Wish {
     if (this.wild && !this.def.fly) return this.walkTowards(s, this.def.brokenSpeed * (1 + 0.2 * this.hurry) * (this.crawls ? PLATING.crawl.rush : 1), 1.1);
+    // A stalker without its rail gun runs after the player, and fires and strikes with what it has left.
+    if (this.def.cloak?.always && this.gunless && !this.crawls) return this.walkTowards(s, this.def.cloak.speed, 1.4);
     if (this.crawls || (this.unarmed && !this.def.fly)) return this.walkTowards(s, this.walk, 1.4);
     for (const b of this.behaviours) {
       const wish = b.wish(dt, s);

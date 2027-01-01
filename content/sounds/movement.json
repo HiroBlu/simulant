@@ -24,12 +24,12 @@
       "seed": 1,
       "level": -34,
       "layers": [
-        { "name": "Blades", "noise": "dust", "gain": 0.85, "at": 0, "a": 0.022, "d": 0.05, "filter": ["band", 3800, 0.6], "h": 0.012, "wide": true, "rough": [60, 0.8], "vary": { "pitch": 0.2 } },
-        { "name": "Brush", "noise": "white", "gain": 0.3, "at": 0.02, "a": 0.03, "d": 0.045, "filter": ["band", 5600, 0.7], "wide": true, "rough": [34, 0.6], "vary": { "pitch": 0.18 } },
-        { "name": "Soil", "noise": "pink", "gain": 0.5, "at": 0, "a": 0.012, "d": 0.026, "filter": ["band", 300, 0.7], "vary": { "pitch": 0.16 } },
-        { "name": "Blades", "noise": "dust", "gain": 0.425, "at": 0.075, "a": 0.022, "d": 0.05, "filter": ["band", 3800, 0.6], "h": 0.012, "wide": true, "rough": [60, 0.8], "vary": { "pitch": 0.2, "time": 0.16, "gain": 0.25 } },
-        { "name": "Brush", "noise": "white", "gain": 0.15, "at": 0.095, "a": 0.03, "d": 0.045, "filter": ["band", 5600, 0.7], "wide": true, "rough": [34, 0.6], "vary": { "pitch": 0.18, "time": 0.16, "gain": 0.25 } },
-        { "name": "Soil", "noise": "pink", "gain": 0.25, "at": 0.075, "a": 0.012, "d": 0.026, "filter": ["band", 300, 0.7], "vary": { "pitch": 0.16, "time": 0.16, "gain": 0.25 } }
+        { "name": "Blades", "noise": "pink", "gain": 0.425, "at": 0, "a": 0.022, "d": 0.05, "filter": ["band", 1500, 0.8], "h": 0.012, "wide": true, "vary": { "pitch": 0.2 } },
+        { "name": "Brush", "noise": "pink", "gain": 0.135, "at": 0.02, "a": 0.03, "d": 0.045, "filter": ["band", 2600, 0.8], "wide": true, "vary": { "pitch": 0.18 } },
+        { "name": "Soil", "noise": "pink", "gain": 0.95, "at": 0, "a": 0.012, "d": 0.0442, "filter": ["band", 240, 0.7], "vary": { "pitch": 0.16 } },
+        { "name": "Blades", "noise": "pink", "gain": 0.2125, "at": 0.075, "a": 0.022, "d": 0.05, "filter": ["band", 1500, 0.8], "h": 0.012, "wide": true, "vary": { "pitch": 0.2, "time": 0.16, "gain": 0.25 } },
+        { "name": "Brush", "noise": "pink", "gain": 0.0675, "at": 0.095, "a": 0.03, "d": 0.045, "filter": ["band", 2600, 0.8], "wide": true, "vary": { "pitch": 0.18, "time": 0.16, "gain": 0.25 } },
+        { "name": "Soil", "noise": "pink", "gain": 0.475, "at": 0.075, "a": 0.012, "d": 0.0442, "filter": ["band", 240, 0.7], "vary": { "pitch": 0.16, "time": 0.16, "gain": 0.25 } }
       ]
     },
     "stepMetal": {
@@ -79,13 +79,13 @@
       "seed": 5,
       "level": -31,
       "layers": [
-        { "name": "Blades", "noise": "dust", "gain": 0.85, "at": 0, "a": 0.022, "d": 0.07, "filter": ["band", 3800, 0.6], "h": 0.012, "wide": true, "rough": [60, 0.8], "vary": { "pitch": 0.2 } },
-        { "name": "Brush", "noise": "white", "gain": 0.3, "at": 0.02, "a": 0.03, "d": 0.065, "filter": ["band", 5600, 0.7], "wide": true, "rough": [34, 0.6], "vary": { "pitch": 0.18 } },
-        { "name": "Soil", "noise": "pink", "gain": 0.5, "at": 0, "a": 0.012, "d": 0.036, "filter": ["band", 300, 0.7], "vary": { "pitch": 0.16 } },
-        { "name": "Blades", "noise": "dust", "gain": 0.425, "at": 0.045, "a": 0.022, "d": 0.07, "filter": ["band", 3800, 0.6], "h": 0.012, "wide": true, "rough": [60, 0.8], "vary": { "pitch": 0.2, "time": 0.16, "gain": 0.25 } },
-        { "name": "Brush", "noise": "white", "gain": 0.15, "at": 0.065, "a": 0.03, "d": 0.065, "filter": ["band", 5600, 0.7], "wide": true, "rough": [34, 0.6], "vary": { "pitch": 0.18, "time": 0.16, "gain": 0.25 } },
-        { "name": "Soil", "noise": "pink", "gain": 0.25, "at": 0.045, "a": 0.012, "d": 0.036, "filter": ["band", 300, 0.7], "vary": { "pitch": 0.16, "time": 0.16, "gain": 0.25 } },
-        { "name": "Armour", "noise": "dust", "gain": 0.2, "at": 0.02, "a": 0.015, "d": 0.03, "filter": ["band", 1300, 0.8], "wide": true, "vary": { "pitch": 0.17 } }
+        { "name": "Blades", "noise": "pink", "gain": 0.425, "at": 0, "a": 0.022, "d": 0.07, "filter": ["band", 1500, 0.8], "h": 0.012, "wide": true, "vary": { "pitch": 0.2 } },
+        { "name": "Brush", "noise": "pink", "gain": 0.135, "at": 0.02, "a": 0.03, "d": 0.065, "filter": ["band", 2600, 0.8], "wide": true, "vary": { "pitch": 0.18 } },
+        { "name": "Soil", "noise": "pink", "gain": 0.95, "at": 0, "a": 0.012, "d": 0.0612, "filter": ["band", 240, 0.7], "vary": { "pitch": 0.16 } },
+        { "name": "Blades", "noise": "pink", "gain": 0.2125, "at": 0.045, "a": 0.022, "d": 0.07, "filter": ["band", 1500, 0.8], "h": 0.012, "wide": true, "vary": { "pitch": 0.2, "time": 0.16, "gain": 0.25 } },
+        { "name": "Brush", "noise": "pink", "gain": 0.0675, "at": 0.065, "a": 0.03, "d": 0.065, "filter": ["band", 2600, 0.8], "wide": true, "vary": { "pitch": 0.18, "time": 0.16, "gain": 0.25 } },
+        { "name": "Soil", "noise": "pink", "gain": 0.475, "at": 0.045, "a": 0.012, "d": 0.0612, "filter": ["band", 240, 0.7], "vary": { "pitch": 0.16, "time": 0.16, "gain": 0.25 } },
+        { "name": "Armour", "noise": "pink", "gain": 0.12, "at": 0.02, "a": 0.015, "d": 0.03, "filter": ["band", 1300, 0.8], "wide": true, "vary": { "pitch": 0.17 } }
       ]
     },
     "sprintMetal": {
@@ -207,8 +207,8 @@
       "level": -35,
       "loop": 2,
       "layers": [
-        { "noise": "dust", "gain": 1, "d": 1, "wide": true, "rough": [35, 0.7], "filter": ["band", ["wobble", 3300, 600, 1.5, 0], 0.6] },
-        { "noise": "white", "gain": 0.25, "d": 1, "wide": true, "rough": [26, 0.6], "filter": ["band", 5600, 0.7] },
+        { "noise": "pink", "gain": 1, "d": 1, "wide": true, "rough": [20, 0.35], "filter": ["band", ["wobble", 1300, 240, 1.5, 0], 0.6] },
+        { "noise": "pink", "gain": 0.125, "d": 1, "wide": true, "filter": ["band", 2400, 0.7] },
         { "noise": "pink", "gain": 0.35, "d": 1, "filter": ["band", 320, 0.6] }
       ]
     },
@@ -256,12 +256,12 @@
       "seed": 19,
       "level": -29,
       "layers": [
-        { "name": "Blades", "noise": "dust", "gain": 0.85, "at": 0, "a": 0.022, "d": 0.09, "filter": ["band", 3800, 0.6], "h": 0.012, "wide": true, "rough": [60, 0.8], "vary": { "pitch": 0.2 } },
-        { "name": "Brush", "noise": "white", "gain": 0.3, "at": 0.02, "a": 0.03, "d": 0.085, "filter": ["band", 5600, 0.7], "wide": true, "rough": [34, 0.6], "vary": { "pitch": 0.18 } },
-        { "name": "Soil", "noise": "pink", "gain": 0.5, "at": 0, "a": 0.012, "d": 0.046, "filter": ["band", 300, 0.7], "vary": { "pitch": 0.16 } },
-        { "name": "Blades", "noise": "dust", "gain": 0.6375, "at": 0.03, "a": 0.022, "d": 0.09, "filter": ["band", 3800, 0.6], "h": 0.012, "wide": true, "rough": [60, 0.8], "vary": { "pitch": 0.2, "time": 0.3, "gain": 0.25 } },
-        { "name": "Brush", "noise": "white", "gain": 0.225, "at": 0.05, "a": 0.03, "d": 0.085, "filter": ["band", 5600, 0.7], "wide": true, "rough": [34, 0.6], "vary": { "pitch": 0.18, "time": 0.3, "gain": 0.25 } },
-        { "name": "Soil", "noise": "pink", "gain": 0.375, "at": 0.03, "a": 0.012, "d": 0.046, "filter": ["band", 300, 0.7], "vary": { "pitch": 0.16, "time": 0.3, "gain": 0.25 } },
+        { "name": "Blades", "noise": "pink", "gain": 0.425, "at": 0, "a": 0.022, "d": 0.09, "filter": ["band", 1500, 0.8], "h": 0.012, "wide": true, "vary": { "pitch": 0.2 } },
+        { "name": "Brush", "noise": "pink", "gain": 0.135, "at": 0.02, "a": 0.03, "d": 0.085, "filter": ["band", 2600, 0.8], "wide": true, "vary": { "pitch": 0.18 } },
+        { "name": "Soil", "noise": "pink", "gain": 0.95, "at": 0, "a": 0.012, "d": 0.0782, "filter": ["band", 240, 0.7], "vary": { "pitch": 0.16 } },
+        { "name": "Blades", "noise": "pink", "gain": 0.3187, "at": 0.03, "a": 0.022, "d": 0.09, "filter": ["band", 1500, 0.8], "h": 0.012, "wide": true, "vary": { "pitch": 0.2, "time": 0.3, "gain": 0.25 } },
+        { "name": "Brush", "noise": "pink", "gain": 0.1013, "at": 0.05, "a": 0.03, "d": 0.085, "filter": ["band", 2600, 0.8], "wide": true, "vary": { "pitch": 0.18, "time": 0.3, "gain": 0.25 } },
+        { "name": "Soil", "noise": "pink", "gain": 0.7125, "at": 0.03, "a": 0.012, "d": 0.0782, "filter": ["band", 240, 0.7], "vary": { "pitch": 0.16, "time": 0.3, "gain": 0.25 } },
         { "name": "Body", "noise": "pink", "gain": 0.45, "at": 0, "a": 0.004, "d": 0.05, "filter": ["band", 210, 0.7], "vary": { "pitch": 0.1 } }
       ]
     },

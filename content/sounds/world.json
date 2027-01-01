@@ -252,15 +252,14 @@
       ]
     },
     "lost": {
-      "about": "You fall: your own signal gives a soft cry and breaks up",
+      "about": "You fall: your suit loses power, with a soft breath of noise and a hum that dies away. No cry, and nothing that slides in pitch",
       "seed": 217,
-      "level": -24,
+      "level": -23,
       "squash": 0.15,
       "layers": [
-        { "name": "Cry, up", "wave": "sync", "morph": ["line", 0.15, 0.5, 0.08], "pitch": ["glide", 440, 700, 0.08], "unison": 2, "spread": 14, "gain": 0.7, "at": 0.01, "a": 0.012, "h": 0.068, "d": 0.012, "wide": true, "drive": 1.3, "filter": ["band", ["glide", 660, 945, 0.08], 0.9], "vary": { "pitch": 0.09 } },
-        { "name": "Cry, down", "wave": "sync", "morph": ["line", 0.5, 0.1, 0.7], "pitch": ["glide", 700, 240, 0.7], "unison": 2, "spread": 18, "gain": 1, "at": 0.09, "a": 0.01, "h": 0.385, "d": 0.154, "wide": true, "drive": 1.3, "am": [["glide", 34, 15, 0.7], 0.7], "filter": ["band", ["glide", 945, 408, 0.7], 0.9], "vary": { "pitch": 0.09 } },
-        { "name": "Static", "noise": "dust", "gain": 0.35, "at": 0.1, "a": 0.02, "d": 0.4, "wide": true, "rough": [30, 0.8], "filter": ["band", 2200, 0.7], "vary": { "pitch": 0.06 } },
-        { "name": "Signal lost", "noise": "white", "gain": 0.25, "at": 0.2, "a": 0.2, "d": 0.25, "wide": true, "rough": [20, 0.85], "filter": ["band", ["glide", 2200, 700, 0.8], 0.6] }
+        { "name": "Power goes", "noise": "pink", "gain": 0.9, "a": 0.012, "h": 0.07, "d": 0.3, "wide": true, "filter": ["band", ["drop", 1300, 380, 0.3], 0.5] },
+        { "name": "Hum, dying", "modes": [[196, 1, 0.9], [196.8, 0.8, 0.9], [293.7, 0.7, 0.8], [392, 0.4, 0.7]], "gain": 0.14, "at": 0, "a": 0.05, "h": 0.3, "d": 0.55, "wide": true, "am": [3.1, 0.18], "filter": ["low", 900] },
+        { "name": "Static", "noise": "dust", "gain": 0.16, "at": 0.06, "a": 0.03, "d": 0.3, "wide": true, "rough": [24, 0.7], "filter": ["band", 1400, 0.7] }
       ]
     },
     "orb": {

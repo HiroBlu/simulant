@@ -351,25 +351,26 @@ export class Rig {
 
     this.arms(dt, e, goal, { beat, swing: Math.sin(beat) * w.move * forward, pitch, struck, rigid, wild, run, flat: P * (1.42 + pitch), pull });
 
-    // Legs reach from the moved hips to where each foot belongs.
+    // Legs reach from the moved hips to where each foot belongs. In the air they don't walk: they hold one pose until it lands.
+    const walks = w.move * (1 - w.air);
     for (const side of [1, -1]) {
       const tag = side > 0 ? ".R" : ".L", hip = this.joints.get("thigh" + tag)!, ankle = this.joints.get("shoe" + tag)!;
       const p = this.phase + (side > 0 ? 0 : 0.5), k = p - Math.floor(p), planted = k < duty;
       const u = planted ? k / duty : (k - duty) / (1 - duty), swung = u * u * (3 - 2 * u);
       const along = planted ? reach * (1 - 2 * u) : reach * (2 * swung - 1);
-      const up = planted ? 0 : Math.sin(Math.PI * u) * L * (g.lift * w.move * (1 + 0.5 * run) + 0.06 * shuffle);
-      const wide = 1.15 + 0.35 * (1 - w.move) + 0.5 * w.shock + 0.3 * w.slash, set = (1 - w.move) * L * (g.stance + (0.16 + 0.6 * kneel) * brace + 0.1 * w.slash);
+      const up = planted ? 0 : Math.sin(Math.PI * u) * L * (g.lift * walks * (1 + 0.5 * run) + 0.06 * shuffle * (1 - w.air));
+      const wide = 1.15 + 0.35 * (1 - walks) + 0.5 * w.shock + 0.3 * w.slash, set = (1 - walks) * L * (g.stance + (0.16 + 0.6 * kneel) * brace + 0.1 * w.slash);
       const ux = speed > 0.05 ? vx / speed : 0, uz = speed > 0.05 ? vz / speed : 1;
-      const fx = ankle.pivot.x * wide, fz = ankle.pivot.z - side * set - L * 0.12 * w.air;
+      const fx = ankle.pivot.x * wide, fz = ankle.pivot.z - side * set + L * w.air * (side > 0 ? 0.14 : -0.26);
       F.set(
-        fx * hc + fz * hs + ux * along * w.move,
-        ankle.pivot.y + up + L * w.air * (side > 0 ? 0.16 : 0.08),
-        fz * hc - fx * hs + uz * along * w.move,
+        fx * hc + fz * hs + ux * along * walks,
+        ankle.pivot.y + up + L * w.air * (side > 0 ? 0.3 : 0.1), // one knee drawn up, the other leg behind
+        fz * hc - fx * hs + uz * along * walks,
       );
       // The leg that is left drags behind and pushes a little.
       if (P > 0) F.lerp(A.set(ankle.pivot.x * 1.5, ankle.pivot.y * 0.8, L * (-1.22 + 0.14 * pull * side)), P);
       const roll = planted ? -0.3 * clamp(1 - u * 6) + 0.55 * ease((u - 0.75) * 4) : 0.75 * (1 - u) - 0.3 * u;
-      this.leg(tag, hip, F, side, mix(roll * w.move * Math.max(0, ahead) + 0.4 * w.air, 1.25, P), hips * (1 - P));
+      this.leg(tag, hip, F, side, mix(roll * walks * Math.max(0, ahead) + 0.4 * w.air, 1.25, P), hips * (1 - P));
     }
   }
 

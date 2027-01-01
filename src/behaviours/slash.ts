@@ -50,7 +50,7 @@ export class Slash extends Behaviour<SlashData> {
   override react(dt: number, { game, to, flat }: Sight) {
     this.until -= dt;
     const { e, d } = this, { attack } = e.def;
-    if (!d.weapon || (d.weapon === "blade" && !e.unarmed && !e.holds("arcBlade")) || this.until > 0 || e.find(Mortar)?.left || e.jump.now || !e.sees || flat > d.range || Math.abs(to.y) > 2.5) return;
+    if (!d.weapon || (d.weapon === "blade" && !e.gunless && !e.holds("arcBlade")) || this.until > 0 || e.find(Mortar)?.left || e.jump.now || !e.sees || flat > d.range || Math.abs(to.y) > 2.5) return;
     const charging = e.state === "windup" && !!attack && e.time < attack.windup * 0.6;
     const hiding = e.state === "cloak" && e.time > 0.6 && e.grounded; // whoever finds a cloaked stalker gets the blade
     if (e.state !== "move" && e.state !== "recover" && !charging && !hiding) return;

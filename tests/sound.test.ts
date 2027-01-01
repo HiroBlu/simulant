@@ -142,10 +142,10 @@ test("the place, the machines and the score follow the player", () => {
   assert.equal(go(50, 200, { checkpoint: 2, area: { scene: "summit", music: "boss", boss: {} }, boss: { phase: 1 } }), "boss 0.70: summitLoop");
   // Every other mission has fights, an end and a victory of its own.
   for (const start of ["desert", "reactor", "jungle"] as const) {
-    const own = { map: { sound: { start } } }, last = { fight: { wave: 0 }, area: { bomb: { fuse: 80 } } };
-    assert.equal(go(0, 0, { ...own, fight: { wave: 1 } }), `${start}Fight 0.70: ${start}Loop`);
-    assert.equal(go(0, 0, { ...own, ...last, bomb: { state: "planted", left: 40 } }), `${start}Final 0.65: ${start}Loop`);
-    assert.equal(go(0, 0, { ...own, fight: { wave: 0 }, area: { laser: {}, music: "boss" }, laser: { destroyed: 0, required: 9 } }), `${start}Final 0.30: ${start}Loop`);
+    const own = { map: { sound: { start } } }, last = { fight: { wave: 0 }, area: { bomb: { fuse: 80 } } }, loop = start === "jungle" ? "" : `${start}Loop`; // nothing blows in the jungle
+    assert.equal(go(0, 0, { ...own, fight: { wave: 1 } }), `${start}Fight 0.70: ${loop}`);
+    assert.equal(go(0, 0, { ...own, ...last, bomb: { state: "planted", left: 40 } }), `${start}Final 0.65: ${loop}`);
+    assert.equal(go(0, 0, { ...own, fight: { wave: 0 }, area: { laser: {}, music: "boss" }, laser: { destroyed: 0, required: 9 } }), `${start}Final 0.30: ${loop}`);
     sound.play({ type: "won" });
     assert.equal(asked.at(-1), `${start}Won`);
   }
