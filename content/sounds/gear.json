@@ -344,17 +344,15 @@
       ]
     },
     "glideLoop": {
-      "about": "Hovering: the small jet engine on your body, a low pressed roar with a quiet turbine (repeats)",
+      "about": "Hovering: the small jet engine on your body, a low pressed roar (repeats)",
       "seed": 104,
       "level": -32,
       "channel": "movement",
       "loop": 3,
       "layers": [
         { "name": "Fire", "noise": "pink", "gain": 1, "d": 1, "drive": 3, "wide": true, "rough": [110, 0.3], "filter": ["low", 380, 0.7] },
-        { "name": "Tube", "noise": "pink", "gain": 0.75, "d": 1, "drive": 2, "wide": true, "filter": ["band", 250, 1.2], "comb": { "hz": 92, "feedback": 0.78, "damp": 0.5 } },
-        { "name": "Thrust", "noise": "pink", "gain": 0.45, "d": 1, "drive": 2, "wide": true, "rough": [130, 0.35], "filter": ["band", 720, 0.9] },
-        { "name": "Turbine", "wave": "saw", "morph": 0.1, "pitch": 587.3, "unison": 3, "spread": 9, "gain": 0.32, "d": 1, "wide": true, "filter": ["low", 1500] },
-        { "name": "Turbine, second row", "wave": "saw", "morph": 0, "pitch": 881, "unison": 2, "spread": 7, "gain": 0.13, "d": 1, "wide": true, "filter": ["low", 1800] }
+        { "name": "Tube", "noise": "pink", "gain": 0.75, "d": 1, "drive": 2, "wide": true, "filter": ["band", 250, 1.2], "comb": { "hz": 92, "feedback": 0.7, "damp": 0.8 } },
+        { "name": "Thrust", "noise": "pink", "gain": 0.28, "d": 1, "drive": 2, "wide": true, "rough": [130, 0.35], "filter": ["band", 720, 0.9] }
       ],
       "low": 90
     }
