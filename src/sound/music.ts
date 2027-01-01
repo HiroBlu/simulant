@@ -1,5 +1,5 @@
 import { BALANCE, gainOf, hall, type Mixer } from "./mixer.ts";
-import { SCORES, type Bowed, type Score, type ScoreMood } from "./scores.ts";
+import { SCORES, type Score, type ScoreMood } from "./scores.ts";
 
 // The score. It is played live, note by note, so it never repeats exactly and can follow the mission:
 // each mood has its own channel, and moods hand over on a beat. Everything is in D, so any two can overlap.
@@ -17,8 +17,8 @@ const hz = (note: number) => 440 * 2 ** ((note - 69) / 12);
 
 /** Chords as MIDI notes, low to high, two bars each. */
 const CHORDS: Record<Place, number[][]> = {
-  // The theme of the game, on the chords of its first mission, the Spire.
-  menu: [[38, 57, 60, 64, 65], [34, 57, 60, 62, 65], [41, 55, 60, 64, 69], [36, 55, 59, 62, 64], [38, 57, 60, 64, 65], [43, 57, 58, 62, 65], [34, 53, 57, 60, 62], [45, 55, 57, 62, 64]],
+  // As plain as can be: D minor, B flat, F, C.
+  menu: [[38, 57, 62, 65], [34, 58, 62, 65], [41, 57, 60, 65], [36, 55, 60, 64]],
   // Wide and lonely: D minor 9, B flat major 7, F major 9, C.
   field: [[38, 57, 60, 64, 65], [34, 57, 60, 62, 65], [41, 55, 60, 64, 69], [36, 55, 59, 62, 64], [38, 57, 60, 64, 65], [43, 57, 58, 62, 65], [34, 53, 57, 60, 62], [45, 55, 57, 62, 64]],
   // Slower, distant and serene: wide chords on the scale of the desert's fight, so that one can turn into the other.
@@ -41,11 +41,8 @@ const CHORDS: Record<Place, number[][]> = {
   won: [[38, 57, 62, 66, 69], [31, 55, 59, 62, 69], [38, 57, 62, 66, 76], [33, 57, 61, 64, 71]],
 };
 const LEVEL: Record<Place, number> = { menu: 1, field: 0.8, desert: 0.85, reactor: 0.76, jungle: 0.78, arctic: 0.84, servers: 0.78, under: 0.68, climb: 0.9, summit: 0.85, fight: 0.78, fightUnder: 0.78, boss: 0.85, won: 1 };
-/** The melody of the title screen and the menu, two bars for each chord: bar, sixteenth, MIDI note, and its length in sixteenths. */
-const MENU_THEME: Bowed[] = [
-  [0, 0, 69, 8], [0, 8, 74, 8], [1, 0, 72, 14], [2, 8, 74, 8], [3, 0, 69, 14], [4, 0, 72, 8], [4, 8, 76, 8], [5, 0, 72, 14], [6, 0, 67, 8], [6, 8, 71, 8], [7, 0, 74, 14],
-  [8, 0, 76, 8], [8, 8, 74, 8], [9, 0, 69, 14], [10, 8, 70, 8], [11, 0, 69, 14], [12, 0, 72, 14], [13, 0, 65, 14], [14, 0, 67, 8], [14, 8, 64, 8], [15, 0, 62, 14],
-];
+/** The title screen and the menu: two single notes over each chord. */
+const MENU_NOTES = [[69, 65], [74, 70], [72, 69], [67, 64]];
 /** Low strings, in steps above the root. Null rests. */
 const AREA_LINE = [0, null, null, null, 0, null, null, 3, null, null, 0, null, null, null, 1, null];
 /** Added when the enemies lose patience. */
@@ -220,13 +217,11 @@ export class Music {
     const { random } = this, chance = (p: number) => random() < p;
     switch (mood) {
       case "menu": {
-        // Calm: each chord stays for three bars. The melody sings over the first two and rests in the third.
-        const turn = Math.floor(bar / 3) % list.length, within = bar % 3, calm = list[turn];
-        if (s === 0 && within === 0) { this.pad(calm.slice(1), t, BAR * 3, 0.55, 950); this.low(calm[0], t, BAR * 3, 0.35); }
-        for (const [at, from, note, held] of MENU_THEME) if (within < 2 && at === turn * 2 + within && from === s) this.bow(note, t, STEP * held, 0.18);
-        // After its first line, a few soft short notes walk through the chords below it.
-        if (bar >= 6 && s % 8 === 0) this.pulse(calm[1 + ((s / 8 + bar) % 4)], t, s ? 0.045 : 0.065, 380, s ? 0.4 : -0.4);
-        if (s === 12 && chance(0.15)) this.glass(calm[1 + Math.floor(random() * 4)] + 24, t, 0.035);
+        // Only two things: a soft chord that stays for four bars, and two single notes over it, always the same time apart.
+        const turn = (bar >> 2) % list.length, within = bar % 4, calm = list[turn];
+        if (s) break;
+        if (within === 0) { this.pad(calm.slice(1), t, BAR * 4, 0.5, 850); this.low(calm[0], t, BAR * 4, 0.3); }
+        else if (within % 2) this.soft(MENU_NOTES[turn][within >> 1], t, 0.3);
         break;
       }
       case "field":
@@ -410,6 +405,15 @@ export class Music {
     sway.stop(end);
     for (const cents of [-5, 4]) depth.connect(this.tone("sawtooth", note, cents, t, end, f, cents / 12).detune);
     this.tone("sine", note, 0, t, end, g);
+  }
+
+  /** One round, quiet note that swells slowly and takes seconds to go. It has no repeats, so nothing follows it. */
+  private soft(note: number, t: number, gain: number) {
+    const g = this.shape(t, 1.4, 0.8, 4.5, gain * 0.16, 1);
+    this.tone("sine", note, 0, t, t + 8, g);
+    const over = new GainNode(this.ctx!, { gain: 0.25 });
+    over.connect(g);
+    this.tone("triangle", note, 4, t, t + 8, over);
   }
 
   /** A faint glint. */
