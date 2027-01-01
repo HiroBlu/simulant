@@ -154,7 +154,8 @@ Times are Central European Time.
 | 1 January 2027, 19:29 | **v0.2.0**, with five missions |
 | 1 January 2027, 21:32 | **v0.3.0**, with an intro, music in the menu, new default keys and a cleaner reactor room |
 | 1 January 2027, 21:48 | **v0.3.1**, with a new name: SIMULANT // ERGO. Until then it was called Simulant |
-| 1 January 2027, 22:10 | **v0.3.2**, with a full reset that starts the game as new |
+| 1 January 2027, 22:11 | **v0.3.2**, with a full reset that starts the game as new |
+| 1 January 2027, 22:25 | **v0.3.3**, with small fixes in Spire |
 
 ## Credits and licenses
 

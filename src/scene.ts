@@ -84,7 +84,6 @@ export class MapModel {
   private light: Light;
   private terrainMat: Partial<Record<"ground" | "rock", THREE.MeshStandardMaterial>> = {};
   private chevrons = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.85, ...FLAT });
-  private sign: THREE.CanvasTexture;
   private signs: ReturnType<typeof signs>;
   /** How far each door, shield, or destructible object is open, from 0 to 1. */
   private opened = new Map<string, { seconds: number; much: number; target?: boolean }>();
@@ -100,7 +99,6 @@ export class MapModel {
     this.objects = new ObjectsView(map.objects, this.look);
     for (const o of map.objects) if (o.object.gate || o.object.file.clips?.open) this.opened.set(o.name, { seconds: o.object.opening || 0.5, much: 0, target: !o.object.gate });
     this.buildArrows(map);
-    this.sign = this.buildSign(map);
     this.signs = signs(map);
     if (this.signs) this.root.add(this.signs);
     this.root.add(this.objects.root, this.grass.group);
@@ -112,7 +110,6 @@ export class MapModel {
     this.root.removeFromParent();
     this.root.traverse((o) => (o as THREE.Mesh).geometry?.dispose());
     this.look.dispose();
-    this.sign.dispose();
     this.signs?.material.map?.dispose();
   }
 
@@ -195,25 +192,6 @@ export class MapModel {
     if (shapes.length) this.root.add(new THREE.Mesh(mergeGeometries(shapes), this.chevrons));
   }
 
-  private buildSign({ sign }: GameMap) {
-    const canvas = document.createElement("canvas");
-    canvas.width = 1024;
-    canvas.height = 256;
-    const t = new THREE.CanvasTexture(canvas);
-    t.colorSpace = THREE.SRGBColorSpace;
-    t.anisotropy = 8;
-    if (!sign) return t;
-    const m = new THREE.Mesh(
-      new THREE.PlaneGeometry(14, 3.5),
-      new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }),
-    );
-    m.position.set(sign.x, sign.y, sign.z);
-    m.scale.setScalar(sign.scale);
-    m.rotation.y = sign.turn;
-    this.root.add(m);
-    return t;
-  }
-
   /** The small robots on the shelves are those of the game, and no longer only for show. */
   carriers(crew: ShelfCrew) { if (this.bots) this.bots.crew = crew; }
 
@@ -228,16 +206,6 @@ export class MapModel {
       m.color.set(hex);
       if (p.sky.stars) m.color.lerp(new THREE.Color(p.ink), 0.72);
     }
-
-    const s = (this.sign.image as HTMLCanvasElement).getContext("2d")!;
-    s.clearRect(0, 0, 1024, 256);
-    s.font = `300 190px "Inter", "Segoe UI", system-ui, sans-serif`;
-    s.letterSpacing = "18px";
-    s.textAlign = "center";
-    s.textBaseline = "middle";
-    s.fillStyle = p.signage;
-    s.fillText("elysium", 512, 120);
-    this.sign.needsUpdate = true;
   }
 
   /** Doors open and close over a moment after the rules say so, and destroyed targets play their open animation. */

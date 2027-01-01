@@ -254,8 +254,6 @@ export interface Sign { text: string; x: number; y: number; z: number; size: num
 export interface GameMap {
   /** For trying things out: no fights, and never part of the published game. */
   test?: boolean;
-  /** A lit name on a wall: its middle, its size and which way it faces, in radians. */
-  sign?: { x: number; y: number; z: number; scale: number; turn: number };
   /** Boards with words, such as the name of a place. */
   signs?: Sign[];
   id?: string;

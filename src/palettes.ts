@@ -21,7 +21,6 @@ export interface Palette {
   /** HUD plate opacity. */
   plate: string;
   ink: string;
-  signage: string;
 }
 
 /** Decided by Blu: one blue for everything electric that stuns and for every energy shield, in every theme. `face` fills a shield, and `bolt` is its edge. */
@@ -41,7 +40,7 @@ export const PALETTES = {
       green: "#00B56A", leafA: "#1B7D4E", leafB: "#2AA367", leafC: "#55C489", door: "#00E07A", water: "#4CC3DC",
     },
     mint: "#57F2AF", accent: "#00B56A", core: "#6BEBFF", threatPeak: "#FF4778",
-    slate: "#3A4D48", gunShell: "#F5F9F7", hudText: "#F5F9F7", plate: "86%", ink: "#182422", signage: "#182422",
+    slate: "#3A4D48", gunShell: "#F5F9F7", hudText: "#F5F9F7", plate: "86%", ink: "#182422",
   },
   labs: {
     label: "Labs",
@@ -52,7 +51,7 @@ export const PALETTES = {
       green: "#00C885", leafA: "#156E55", leafB: "#239172", leafC: "#47BA97", door: "#00E07A", water: "#3DAFC9",
     },
     mint: "#60FFC2", accent: "#00C885", core: "#70E6FF", threatPeak: "#FF4D8D",
-    slate: "#2D474B", gunShell: "#EFF6F7", hudText: "#EFF6F7", plate: "88%", ink: "#112022", signage: "#112022",
+    slate: "#2D474B", gunShell: "#EFF6F7", hudText: "#EFF6F7", plate: "88%", ink: "#112022",
   },
   night: {
     label: "Night",
@@ -63,7 +62,7 @@ export const PALETTES = {
       green: "#14F095", leafA: "#125E3F", leafB: "#1D8759", leafC: "#3CB37C", door: "#2BFF9A", water: "#17505C",
     },
     mint: "#8CFFD0", accent: "#14F095", core: "#94F3FF", threatPeak: "#FF6B8F",
-    slate: "#3E5953", gunShell: "#DCE9E3", hudText: "#DCE9E3", plate: "90%", ink: "#0A1110", signage: "#8CFFD0",
+    slate: "#3E5953", gunShell: "#DCE9E3", hudText: "#DCE9E3", plate: "90%", ink: "#0A1110",
   },
 } satisfies Record<string, Palette>;
 
