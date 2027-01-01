@@ -1,0 +1,81 @@
+{
+  "id": "runWall",
+  "order": 90,
+  "name": "Wall with arrows",
+  "class": "wall",
+  "about": "You can run along it. Put several in a row, with the arrows pointing the way, and only at quarter turns.",
+  "grid": 2,
+  "parts": [
+    { "id": "slab", "type": "box", "tone": "mid", "pos": [0, 3.5, 0], "scale": [4, 7, 0.6] },
+    { "id": "rail-top", "type": "box", "tone": "green", "pos": [0, 6.85, 0], "scale": [4, 0.14, 0.7] },
+    { "id": "rail-foot", "type": "box", "tone": "green", "pos": [0, 0.15, 0], "scale": [4, 0.14, 0.7] },
+    { "id": "arrow-1-front-up", "type": "bar", "tone": "door", "pos": [-1.333, 3.92, 0.33], "from": [-0.24, 0.48, 0], "to": [0.24, -0.48, 0], "thick": 0.06, "width": 0.3, "group": "arrow-1" },
+    { "id": "arrow-1-front-down", "type": "bar", "tone": "door", "pos": [-1.333, 3.08, 0.33], "from": [-0.24, -0.48, 0], "to": [0.24, 0.48, 0], "thick": 0.06, "width": 0.3, "group": "arrow-1" },
+    { "id": "arrow-1-back-up", "type": "bar", "tone": "door", "pos": [-1.333, 3.92, -0.33], "from": [-0.24, 0.48, 0], "to": [0.24, -0.48, 0], "thick": 0.06, "width": 0.3, "group": "arrow-1" },
+    { "id": "arrow-1-back-down", "type": "bar", "tone": "door", "pos": [-1.333, 3.08, -0.33], "from": [-0.24, -0.48, 0], "to": [0.24, 0.48, 0], "thick": 0.06, "width": 0.3, "group": "arrow-1" },
+    { "id": "arrow-2-front-up", "type": "bar", "tone": "door", "pos": [0, 3.92, 0.33], "from": [-0.24, 0.48, 0], "to": [0.24, -0.48, 0], "thick": 0.06, "width": 0.3, "group": "arrow-2" },
+    { "id": "arrow-2-front-down", "type": "bar", "tone": "door", "pos": [0, 3.08, 0.33], "from": [-0.24, -0.48, 0], "to": [0.24, 0.48, 0], "thick": 0.06, "width": 0.3, "group": "arrow-2" },
+    { "id": "arrow-2-back-up", "type": "bar", "tone": "door", "pos": [0, 3.92, -0.33], "from": [-0.24, 0.48, 0], "to": [0.24, -0.48, 0], "thick": 0.06, "width": 0.3, "group": "arrow-2" },
+    { "id": "arrow-2-back-down", "type": "bar", "tone": "door", "pos": [0, 3.08, -0.33], "from": [-0.24, -0.48, 0], "to": [0.24, 0.48, 0], "thick": 0.06, "width": 0.3, "group": "arrow-2" },
+    { "id": "arrow-3-front-up", "type": "bar", "tone": "door", "pos": [1.333, 3.92, 0.33], "from": [-0.24, 0.48, 0], "to": [0.24, -0.48, 0], "thick": 0.06, "width": 0.3, "group": "arrow-3" },
+    { "id": "arrow-3-front-down", "type": "bar", "tone": "door", "pos": [1.333, 3.08, 0.33], "from": [-0.24, -0.48, 0], "to": [0.24, 0.48, 0], "thick": 0.06, "width": 0.3, "group": "arrow-3" },
+    { "id": "arrow-3-back-up", "type": "bar", "tone": "door", "pos": [1.333, 3.92, -0.33], "from": [-0.24, 0.48, 0], "to": [0.24, -0.48, 0], "thick": 0.06, "width": 0.3, "group": "arrow-3" },
+    { "id": "arrow-3-back-down", "type": "bar", "tone": "door", "pos": [1.333, 3.08, -0.33], "from": [-0.24, -0.48, 0], "to": [0.24, 0.48, 0], "thick": 0.06, "width": 0.3, "group": "arrow-3" }
+  ],
+  "solids": [
+    { "id": "slab", "pos": [0, 3.5, 0], "size": [4, 7, 0.6], "surface": "mid", "run": true }
+  ],
+  "joints": { "arrow-1": { "at": [-1.333, 3.5, 0] }, "arrow-2": { "at": [0, 3.5, 0] }, "arrow-3": { "at": [1.333, 3.5, 0] } },
+  "clips": {
+    "idle": {
+      "length": 1.2,
+      "tracks": {
+        "arrow-1": [
+          { "at": 0, "size": [1.2, 1.2, 1], "ease": "linear" },
+          { "at": 0.1, "size": [1.153, 1.153, 1], "ease": "linear" },
+          { "at": 0.2, "size": [1.025, 1.025, 1], "ease": "linear" },
+          { "at": 0.3, "size": [0.85, 0.85, 1], "ease": "linear" },
+          { "at": 0.4, "size": [0.85, 0.85, 1], "ease": "linear" },
+          { "at": 0.5, "size": [0.85, 0.85, 1], "ease": "linear" },
+          { "at": 0.6, "size": [0.85, 0.85, 1], "ease": "linear" },
+          { "at": 0.7, "size": [0.85, 0.85, 1], "ease": "linear" },
+          { "at": 0.8, "size": [0.85, 0.85, 1], "ease": "linear" },
+          { "at": 0.9, "size": [0.85, 0.85, 1], "ease": "linear" },
+          { "at": 1, "size": [1.025, 1.025, 1], "ease": "linear" },
+          { "at": 1.1, "size": [1.153, 1.153, 1], "ease": "linear" },
+          { "at": 1.2, "size": [1.2, 1.2, 1], "ease": "linear" }
+        ],
+        "arrow-2": [
+          { "at": 0, "size": [0.85, 0.85, 1], "ease": "linear" },
+          { "at": 0.1, "size": [0.85, 0.85, 1], "ease": "linear" },
+          { "at": 0.2, "size": [1.025, 1.025, 1], "ease": "linear" },
+          { "at": 0.3, "size": [1.153, 1.153, 1], "ease": "linear" },
+          { "at": 0.4, "size": [1.2, 1.2, 1], "ease": "linear" },
+          { "at": 0.5, "size": [1.153, 1.153, 1], "ease": "linear" },
+          { "at": 0.6, "size": [1.025, 1.025, 1], "ease": "linear" },
+          { "at": 0.7, "size": [0.85, 0.85, 1], "ease": "linear" },
+          { "at": 0.8, "size": [0.85, 0.85, 1], "ease": "linear" },
+          { "at": 0.9, "size": [0.85, 0.85, 1], "ease": "linear" },
+          { "at": 1, "size": [0.85, 0.85, 1], "ease": "linear" },
+          { "at": 1.1, "size": [0.85, 0.85, 1], "ease": "linear" },
+          { "at": 1.2, "size": [0.85, 0.85, 1], "ease": "linear" }
+        ],
+        "arrow-3": [
+          { "at": 0, "size": [0.85, 0.85, 1], "ease": "linear" },
+          { "at": 0.1, "size": [0.85, 0.85, 1], "ease": "linear" },
+          { "at": 0.2, "size": [0.85, 0.85, 1], "ease": "linear" },
+          { "at": 0.3, "size": [0.85, 0.85, 1], "ease": "linear" },
+          { "at": 0.4, "size": [0.85, 0.85, 1], "ease": "linear" },
+          { "at": 0.5, "size": [0.85, 0.85, 1], "ease": "linear" },
+          { "at": 0.6, "size": [1.025, 1.025, 1], "ease": "linear" },
+          { "at": 0.7, "size": [1.153, 1.153, 1], "ease": "linear" },
+          { "at": 0.8, "size": [1.2, 1.2, 1], "ease": "linear" },
+          { "at": 0.9, "size": [1.153, 1.153, 1], "ease": "linear" },
+          { "at": 1, "size": [1.025, 1.025, 1], "ease": "linear" },
+          { "at": 1.1, "size": [0.85, 0.85, 1], "ease": "linear" },
+          { "at": 1.2, "size": [0.85, 0.85, 1], "ease": "linear" }
+        ]
+      }
+    }
+  }
+}

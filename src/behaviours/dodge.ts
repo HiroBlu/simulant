@@ -17,7 +17,7 @@ export class Dodge extends Behaviour<DodgeData> {
   /** Able to dart aside now. */
   private get free() {
     const { e } = this;
-    return e.shocked <= 0 && (e.state === "move" || (!!e.def.fly && e.state === "recover")) && this.until <= 0 && !e.jump.now && !e.find(Dash)?.lunge && !e.find(Climb)?.wall;
+    return e.shocked <= 0 && !e.crawls && (e.state === "move" || (!!e.def.fly && e.state === "recover")) && this.until <= 0 && !e.jump.now && !e.find(Dash)?.lunge && !e.find(Climb)?.wall;
   }
 
   override propel(dt: number) {

@@ -1,0 +1,17 @@
+{
+  "id": "coolingPort",
+  "order": 85,
+  "name": "Cooling port",
+  "class": "decoration",
+  "about": "Dark opening in a canyon wall that a cooling block comes out of. Too flat to stand on. Its middle is the top edge of the block, and x goes into the wall.",
+  "parts": [
+    { "id": "opening", "type": "box", "tone": "base", "color": "#12181C", "pos": [0.25, -1.2, 0], "scale": [0.62, 2.9, 5.3] },
+    { "id": "rim-top", "type": "box", "tone": "base", "color": "#5E6970", "pos": [0.2, 0.4, 0], "scale": [0.7, 0.34, 5.9] },
+    { "id": "rim-bot", "type": "box", "tone": "base", "color": "#5E6970", "pos": [0.2, -2.8, 0], "scale": [0.7, 0.34, 5.9] },
+    { "id": "rim-n", "type": "box", "tone": "base", "color": "#525D64", "pos": [0.2, -1.2, -2.78], "scale": [0.7, 2.9, 0.34] },
+    { "id": "rim-s", "type": "box", "tone": "base", "color": "#525D64", "pos": [0.2, -1.2, 2.78], "scale": [0.7, 2.9, 0.34] }
+  ],
+  "solids": [
+    { "id": "wall", "pos": [0.35, -1.2, 0], "size": [0.4, 3.5, 5.9], "surface": "base" }
+  ]
+}

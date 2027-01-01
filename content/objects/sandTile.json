@@ -1,0 +1,14 @@
+{
+  "id": "sandTile",
+  "order": 56,
+  "name": "Sand tile",
+  "class": "ground",
+  "about": "Warm golden desert sand.",
+  "grid": 4,
+  "parts": [
+    { "id": "slab", "type": "box", "tone": "base", "color": "#E2BF88", "pos": [0, -0.25, 0], "scale": [4, 0.5, 4] }
+  ],
+  "solids": [
+    { "id": "slab", "pos": [0, -0.25, 0], "size": [4, 0.5, 4], "surface": "base", "steps": "Sand" }
+  ]
+}

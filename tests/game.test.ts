@@ -50,7 +50,7 @@ test("every spawn point, and perch is clear, and ground spawns can walk to the p
   }
 });
 
-test("one shot to the head kills a trooper, two body shots do too, and body shots alone are slow on a heavy", () => {
+test("one shot to the head kills a trooper, three body shots do too, and body shots alone are slow on a heavy", () => {
   const shots = (kind: "trooper" | "brute", where: "head" | "body") => {
     const g = new Game(ARENA, "explore", seeded(5));
     const e = dummy(g, kind);
@@ -65,9 +65,9 @@ test("one shot to the head kills a trooper, two body shots do too, and body shot
     return n;
   };
   assert.equal(shots("trooper", "head"), 1);
-  assert.equal(shots("trooper", "body"), 2);
-  assert.equal(shots("brute", "head"), 8);
-  assert.equal(shots("brute", "body"), 15);
+  assert.equal(shots("trooper", "body"), 3);
+  assert.equal(shots("brute", "head"), 10);
+  assert.equal(shots("brute", "body"), 20);
 });
 
 test("only a shot at the head is a critical hit, from the front and from behind", () => {
@@ -77,7 +77,7 @@ test("only a shot at the head is a critical hit, from the front and from behind"
     e.shield = 0;
     const eye = { x: 0, y: 1.65, z: 20 };
     const visor = e.find(Visor);
-    assert.equal(!!visor, kind !== "trooper", `${kind} visor`);
+    assert.equal(!!visor, kind === "brute", `${kind} visor`);
     if (visor) {
       assert.equal(e.hit(eye, toward(eye, headOf(e)))?.zone, "visor", `${kind} behind its visor`);
       const { hp } = e;
@@ -96,11 +96,11 @@ test("only a shot at the head is a critical hit, from the front and from behind"
   const eye = { x: 0, y: 1.65, z: 18 };
   assert.equal(e.hit(eye, toward(eye, { x: 0, y: 2.87, z: 12.04 }))?.zone, "head", "the drone's globe of eyes is its head");
   e.damage(20, "head");
-  assert.deepEqual([e.hp, e.molted], [ENEMIES.drone.hp - 40, false], "critical, but it never comes off");
+  assert.deepEqual([e.hp, e.molted], [ENEMIES.drone.hp - 55, false], "critical, but it never comes off");
 });
 
 test("a visor covers the cameras only from the front, goes out in a stun, and comes back", () => {
-  for (const kind of ["brute", "giant", "sniper"] as const) {
+  for (const kind of ["brute", "giant"] as const) {
     const g = new Game(ARENA, "explore", seeded(5)), e = dummy(g, kind), visor = e.find(Visor)!;
     e.shield = 0;
     const at = headOf(e), front = { x: 0, y: at.y, z: 20 }, above = { x: 0, y: at.y + 6, z: at.z - 1 }, behind = { x: 0, y: at.y, z: 4 };
@@ -121,9 +121,9 @@ test("losing its head makes an enemy rush in and slash", () => {
   const e = dummy(g, "trooper", 6);
   e.damage(25, "head");
   assert.equal(e.molted, true);
-  assert.equal(e.hp, ENEMIES.trooper.hp - 50, "the hit is critical");
+  assert.equal(e.hp, ENEMIES.trooper.hp - 68.75, "the hit is critical");
   e.damage(5, "body");
-  assert.equal(e.hp, ENEMIES.trooper.hp - 60, "without a head, every hit does as much");
+  assert.equal(e.hp, ENEMIES.trooper.hp - 78.75, "without a head, every hit does as much");
   run(g, 4);
   assert.ok(g.health + g.shield < HEALTH.max + SHIELD.max);
 });
@@ -193,13 +193,16 @@ test("a sniper cloaks after its shot, walks somewhere else, and any damage revea
     for (let i = 0; i < 15 / LOOP.step && cloaked < 1; i++) {
       g.health = HEALTH.max;
       g.step(LOOP.step, idle);
-      cloaked = e.cloaked;
+      cloaked = g.events.some((v) => v.type === "beam") ? e.cloaked : 0;
     }
     assert.equal(cloaked, 1, "fully cloaked");
     assert.ok(g.events.some((v) => v.type === "beam"), "only after a shot");
     const from = { ...e.pos };
-    for (let i = 0; i < 6 / LOOP.step && e.state === "cloak"; i++) g.step(LOOP.step, idle);
-    const walked = Math.hypot(e.pos.x - from.x, e.pos.z - from.z);
+    let walked = 0;
+    for (let i = 0; i < 6 / LOOP.step && e.state === "cloak"; i++) {
+      g.step(LOOP.step, idle);
+      walked = Math.max(walked, Math.hypot(e.pos.x - from.x, e.pos.z - from.z));
+    }
     assert.ok(walked > 4, `walked ${walked.toFixed(1)} m from ${JSON.stringify(at)}`);
     assert.ok(Math.abs(e.pos.y - at.y) < 0.3, "stays on its level");
 

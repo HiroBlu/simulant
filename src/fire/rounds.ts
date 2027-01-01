@@ -28,7 +28,7 @@ export class Rounds {
       r.vel.y -= s.gravity * dt;
       const speed = length(r.vel), d = unit(r.vel), reach = speed * dt;
       const wall = castWalls(r.pos, d, reach + 0.2, walls);
-      const struck = host.enemies.some((e) => {
+      const struck = host.glass?.shot(r.pos, d, Math.min(wall, reach), weapon(r.id).damage) || host.enemies.some((e) => {
         if (s.proximity && e.presence === 1 && e.hp > 0 && toBody(e, r.pos).distance < s.proximity && canSee(r.pos, toBody(e, r.pos).point, walls)) return true;
         const hit = e.hit(r.pos, d);
         return hit && hit.distance <= Math.min(wall, reach + 0.1);
@@ -51,6 +51,7 @@ export class Rounds {
     const { host } = this, w = weapon(r.id), { radius } = w.shell!, at = { ...r.pos }, walls = host.walls;
     host.emit({ type: "blast", at, radius, weapon: r.id });
     const strength = (d: number) => (d >= radius ? 0 : d < 1 ? 1 : 1 - 0.7 * ((d - 1) / (radius - 1)));
+    host.glass?.blast(at, radius, w.damage);
     let landed = false;
     for (const e of [...host.enemies]) {
       if (e.presence < 1 || e.hp <= 0) continue;
@@ -59,7 +60,7 @@ export class Rounds {
       if (!share || !canSee(at, point, walls)) continue;
       landed = true;
       const covered = e.covers(at);
-      host.damageEnemy(e, share * damageOn(w, covered ? shieldOf(e) : null, isBoss(e)), covered ? "shield" : "body", point);
+      host.damageEnemy(e, share * damageOn(w, covered ? shieldOf(e) : null, isBoss(e)), covered ? "shield" : "body", point, "blast");
     }
     const chest = host.playerChest(), own = strength(length(sub(chest, at)));
     if (own && canSee(at, chest, walls)) host.hurtPlayer(w.damage * own * SELF_DAMAGE, at);

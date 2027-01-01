@@ -174,5 +174,5 @@ export class Sounds extends Tab {
       { name: "Sounds", rows: Object.entries(sounds).map(([id, x]) => ({ key: keyOf(["sounds", id]), label: id, note: x.recorded ? "recorded" : x.about })) },
     ];
   }
-  play() { return "/?map=arena"; }
+  play() { return "/test/?map=arena"; }
 }

@@ -15,6 +15,7 @@ import { Shield } from "./shield.ts";
 import { SideGuns } from "./sideGuns.ts";
 import { Slash } from "./slash.ts";
 import { Stand } from "./stand.ts";
+import { Teleport } from "./teleport.ts";
 import { Visor } from "./visor.ts";
 
 /**
@@ -22,7 +23,7 @@ import { Visor } from "./visor.ts";
  * The order is the order in which they get their turn in each step, so the first one here that wants something gets it.
  */
 export const BEHAVIOURS = {
-  phases: Phases, stand: Stand, prowl: Prowl, leap: Leap, climb: Climb, dash: Dash, slash: Slash, mortar: Mortar, attack: Gun, extras: SideGuns,
+  phases: Phases, stand: Stand, teleport: Teleport, prowl: Prowl, leap: Leap, climb: Climb, dash: Dash, slash: Slash, mortar: Mortar, attack: Gun, extras: SideGuns,
   dodge: Dodge, fly: Fly, cloak: Cloak, hex: Shield, visor: Visor, pulse: Pulse,
 };
 

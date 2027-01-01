@@ -2,6 +2,7 @@ import { Euler, Matrix4, Quaternion, Vector3 } from "three";
 import { Offsets, type Clips, type OBJECT_MOMENTS } from "./clips.ts";
 import type { Bed, Block, Box, Gate, Role } from "./map.ts";
 import type { Piece } from "./shapes.ts";
+import type { Surface } from "./surfaces.ts";
 
 // Objects that maps are built from: walls, doors, trees, turbines, tiles. Each file in content/objects is one class of object, and a map
 // only says where it stands. Changing the file changes it in every map. This has the rules, without any drawing, so it can be tested.
@@ -20,14 +21,18 @@ export interface Solid {
   /** Its middle. */
   pos: V3;
   size: V3;
-  /** What it sounds like underfoot. */
+  /** What it looks like. Without `steps`, this also decides how it sounds underfoot. */
   surface?: Role;
+  /** What it is made of underfoot. */
+  steps?: Surface;
   /** Part of a stair, which enemies can use. */
   step?: boolean;
   /** The joint it moves with. It stays level, and carries who stands on it. */
   group?: string;
   /** Goes away while the object is open. */
   gate?: boolean;
+  /** The player can run along its sides. Arrows should mark it. */
+  run?: boolean;
   /** Stays as wide as it is when the object is made bigger, such as a trunk. */
   keepWidth?: boolean;
 }
@@ -40,6 +45,8 @@ export interface Joint {
   axis?: "x" | "y" | "z";
   /** How many degrees it leans in a gust of wind. */
   sway?: number;
+  /** The rules of the game turn it, about its axis. */
+  aimed?: boolean;
   /** The sound of a machine, and how far it stretches from the joint. */
   hum?: Hum;
   reach?: number;
@@ -73,6 +80,8 @@ export interface Placement {
   speed?: number;
   /** How many seconds ahead its movement is. Without this it depends on where it stands, so that no two move alike. */
   ahead?: number;
+  /** A small plate with its name stands in front of it. */
+  plate?: boolean;
 }
 /** Machinery that is heard. */
 export interface Machine { id: string; x: number; y: number; z: number; speed: number; hum: Hum; reach: number }
@@ -105,8 +114,8 @@ export class MapObject {
     const joints = Object.entries(file.joints ?? {}), tracks = new Set(Object.values(file.clips ?? {}).flatMap((c) => Object.keys(c.tracks)));
     this.wholeMoves = tracks.has("all");
     for (const [name] of joints) for (let j: string | undefined = name, n = 0; j && n < 20; j = file.joints![j]?.parent, n++) {
-      const { spin, sway } = file.joints![j] ?? {};
-      if (spin || sway || tracks.has(j) || this.wholeMoves) { this.moving.add(name); break; }
+      const { spin, sway, aimed } = file.joints![j] ?? {};
+      if (spin || sway || aimed || tracks.has(j) || this.wholeMoves) { this.moving.add(name); break; }
     }
   }
   /** The part that opens, if it can. */
@@ -117,7 +126,7 @@ export class MapObject {
   get opening() { return this.file.clips?.open?.length ?? 0.35; }
 
   /** Where every moving joint is, as a matrix on top of the design. `open` goes from 0 to 1. */
-  pose(at: Placement, turned: Quaternion, time: number, open: number, out: Map<string, Matrix4>) {
+  pose(at: Placement, turned: Quaternion, time: number, open: number, out: Map<string, Matrix4>, aims?: Record<string, number>) {
     const { joints = {}, clips } = this.file, o = this.offsets, t = time * (at.speed ?? 1) + (at.ahead ?? 0);
     o.clear();
     if (clips?.idle) { const { length } = clips.idle; o.add(clips.idle, ((((t + (at.ahead === undefined ? at.x * 0.37 + at.z * 0.53 : 0)) % length) + length) % length), true); }
@@ -130,11 +139,12 @@ export class MapObject {
       if (known) return known;
       const j = joints[name], m = (j.parent ? place(j.parent) : whole).clone(), pivot = new Vector3(...j.at), own = o.matrix(name, pivot);
       if (own) m.multiply(own);
-      if (j.spin || j.sway) {
+      if (j.spin || j.sway || (j.aimed && aims?.[name])) {
         const q = new Quaternion();
         // The wind comes from one side of the map, whichever way the object stands.
         if (j.sway) q.setFromAxisAngle(LEAN.clone().applyQuaternion(turned.clone().invert()), j.sway * RAD * gust(at.x, at.z, time));
         if (j.spin) q.multiply(new Quaternion().setFromAxisAngle(AXES[j.axis ?? "y"], j.spin * RAD * t));
+        if (j.aimed) q.multiply(new Quaternion().setFromAxisAngle(AXES[j.axis ?? "y"], aims?.[name] ?? 0));
         m.multiply(new Matrix4().makeTranslation(pivot)).multiply(new Matrix4().makeRotationFromQuaternion(q)).multiply(new Matrix4().makeTranslation(pivot.negate()));
       }
       out.set(name, m);
@@ -178,7 +188,7 @@ export class Placed {
       return [box(c.x, c.y, c.z, reach(0), reach(1), reach(2))];
     }
     // Something thin and upright, such as a trunk, is the same from all sides.
-    if (Math.max(w, d) <= 1) return [box(c.x, c.y, c.z, w, h, d)];
+    if (keepWidth || Math.max(w, d) <= 1) return [box(c.x, c.y, c.z, w, h, d)];
     const cos = Math.abs(Math.cos(turn * RAD)), sin = Math.abs(Math.sin(turn * RAD)), wide = [w * cos + d * sin, w * sin + d * cos], along = wide[0] >= wide[1] ? 0 : 1;
     const n = Math.max(1, Math.ceil(wide[along] / Math.min(SLICE, Math.max(0.2, Math.min(w, d))))), step = wide[along] / n;
     // Corners of the turned rectangle, and where a line across it goes in and out.
@@ -202,7 +212,7 @@ export class Placed {
   }
   /** What stops you, as blocks of the map. The object itself is drawn in their place. */
   get blocks(): Block[] {
-    return this.object.file.solids.filter((s) => !s.gate && !s.group).flatMap((s) => this.boxes(s).map((b): Block => ({ id: s.step ? "step" : this.object.file.id, ...b, role: s.surface ?? "base", solid: true, hidden: true })));
+    return this.object.file.solids.filter((s) => !s.gate && !s.group).flatMap((s) => this.boxes(s).map((b): Block => ({ id: s.step ? "step" : this.object.file.id, ...b, role: s.surface ?? "base", solid: true, hidden: true, ...(s.run && { run: true }), ...(s.steps && { steps: s.steps }) })));
   }
   get gate(): Gate | null {
     const { gate } = this.object;

@@ -1,6 +1,6 @@
 import type { Host } from "../arsenal.ts";
 import type { Vec } from "../body.ts";
-import type { Enemy, Zone } from "../enemy.ts";
+import type { Enemy, Hit } from "../enemy.ts";
 import { along, castWalls } from "../ray.ts";
 import { damageOn, type Weapon } from "../weapons.ts";
 
@@ -16,7 +16,7 @@ export type Shot = (host: Host, w: Weapon, eye: Vec, d: Vec, first: boolean, end
 /** Reaches whatever it is pointed at in the same moment. */
 export const ray: Shot = (host, w, eye, d, first, ends) => {
   const wall = castWalls(eye, d, 200, host.walls);
-  let struck: { e: Enemy; distance: number; zone: Zone }[] = [];
+  let struck: (Hit & { e: Enemy })[] = [];
   for (const e of host.enemies) {
     const hit = e.hit(eye, d);
     if (hit && hit.distance < wall) struck.push({ e, ...hit });
@@ -31,12 +31,13 @@ export const ray: Shot = (host, w, eye, d, first, ends) => {
   if (first) for (const e of host.enemies) if (!struck.some((s) => s.e === e) && e.nearMiss(eye, d, distance)) host.emit({ type: "dodge", at: { ...e.pos }, kind: e.kind });
   const at = along(eye, d, distance);
   ends.push(at);
+  host.glass?.shot(eye, d, distance, w.damage);
   if (!through && wall < 200) host.emit({ type: "wallHit", at });
   let landed = false;
   for (const s of struck) {
     const share = fade(w, s.distance);
     if (share <= 0 || s.e.hp <= 0) continue;
-    host.damageEnemy(s.e, share * damageOn(w, s.zone === "shield" ? shieldOf(s.e) : null, isBoss(s.e)), s.zone, along(eye, d, s.distance));
+    host.damageEnemy(s.e, share * damageOn(w, s.zone === "shield" ? shieldOf(s.e) : null, isBoss(s.e)), s.zone, along(eye, d, s.distance), s.part);
     landed = true;
   }
   return landed;

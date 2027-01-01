@@ -1,8 +1,14 @@
 # Simulant: first alpha
 
-A single-player first-person shooter. Land on an alien planet, go down into its under areas, climb the Spire, win three fights, beat the mid boss to drop the energy shields, and destroy the Sentry in the glass crown. No imported 3D assets or audio files.
+A single-player first-person shooter. Five missions across distinct environments with no imported 3D assets or audio files.
 
-There is a second map, the Falls: follow a river into a canyon, cross it on slabs that move, plant a bomb at the reactor in the cave at its end, and hold out until it explodes. You choose the map in the menu.
+1. **Spire** — Go down into the under areas, climb the Spire, defeat the mid boss to drop the energy shields, and kill the server guardian in the glass crown.
+2. **Dunes** — Cross a vast open expanse of rolling sand dunes and fallen ancient ruins to the circular solar power plant, capture the central laser defense tower, and destroy 90% of the heliostat mirrors.
+3. **Falls** — Follow a canyon river over moving slabs to the nuclear plant courtyard, breach the heavy-water reactor chamber, and disable the cooling system to melt down the core.
+4. **Canopy** — Climb a long overgrown jungle trail up a mountain and blow up the summit satellite dish antenna.
+5. **Arctic** — Cross a snowstorm to a triangle-shaped cave, go through the ice into a buried datacenter, destroy its servers, the glass plates with its backups and the small robots that make new ones, and beat the Overseer in the gold room. Six covers with copper coils rise from its floor in turns and power the Overseer's shield until you break the glass and coil of each. The covers themselves stay and keep moving.
+
+Missions unlock in story order in the menu (with an option in Settings → Game to unlock all missions or reset progress), and finishing a mission prompts you to continue to the next one.
 
 ## Play
 
@@ -20,7 +26,7 @@ Run `npm run build` and open `dist/index.html` in a desktop browser. It is one s
 | Middle mouse or E | Energy blast (melee) |
 | X | Ultimate: protective dome |
 | R | Reload |
-| V | Hold to plant the bomb, on the Falls |
+| V | Hold to plant the bomb, on the Dunes and the Falls |
 | 1, 2, 3, C or wheel | Primary, secondary, heavy, last or next weapon |
 | Menu, Settings | Change any key or mouse button |
 | Esc | Pause |
@@ -33,12 +39,33 @@ Needs Node 22.18 or newer.
 ```
 npm install
 npm run editor   # the editor, and the game with every change you save
-npm run dev      # only the game
+npm run dev      # the same, without opening a page
+npm run update-game   # runs the tests, then moves everything into the base game
 npm test         # plays recorded runs, and checks movement, fights and every asset file
 npm run sound -- tilida joyeuse   # what a sound is like, in words and as a picture, against another
 npm run content  # checks the asset files and names what is wrong
 npm run build    # writes dist/index.html, the whole game in one file
 ```
+
+### Two versions
+
+**http://localhost:5199/dev/ is the page to bookmark.** This dev menu leads to the public version, the base game, the test version and the editor, and says how current each is.
+
+One source makes both. They share settings, but each keeps its own progress and scores.
+
+| | Base game | Test version |
+| :--- | :--- | :--- |
+| Where | http://localhost:5199/ | http://localhost:5199/test/, and **Play** in the editor |
+| Has | The missions | The missions, all open, the test maps, and **Explore without enemies** |
+| Changes | Only with `npm run update-game` | At once, with every saved change |
+
+A new feature always goes this way:
+
+1. Build it in the editor and the source, and try it in the test version.
+2. Once it works, run `npm run update-game`. If a test fails, the base game stays as it was. It moves everything that is in the source at that time, except maps that are marked as a test map. To move a new map, switch **Test map** off first.
+3. Publish a version from there.
+
+The base game is the file `game/index.html`, which is not in git. Without it, `/` runs the missions from the source.
 
 ### Assets
 
@@ -46,8 +73,9 @@ Everything you can see, hear or tune is one file in `content/`: `weapons/joyeuse
 
 - **Checks:** a missing sound, an unknown bone or a number in the wrong unit stops the save, the tests and the build, and the message names the file and the part.
 - **Units:** seconds, metres and the game's own numbers, such as `interval` for the seconds between shots. Weapons and the arm use radians with forward at -z, and the editor shows them in degrees. Enemies use degrees and face +z.
-- **Test maps:** a map with `"test": true` is never published. Open one with `?map=arena` on the dev server. `?map=yard` is built only from objects. Add `&weapon=tilida` to hold a weapon, `&enemy=brute` to meet an enemy or `&object=slidingDoor` to stand in front of an object. The panel calls enemies, freezes them, slows time and shows your damage. `?tools` has it on any other map.
-- **Objects:** maps are built from the files in `objects/`: tiles, walls, doors, plants, machines, cover and decoration. An object has parts, solid boxes, joints that spin or sway, beds of grass, and keyframes. A map only says where each one stands: `{ "object": "tree", "x": 4, "y": 0, "z": -9, "rot": [0, 30, 0], "scale": [1, 1, 1], "speed": 1 }`, with `rot` in degrees, and `scale` and `speed` only where they differ from 1. A change to an object shows everywhere it stands. A door also needs an `id`, which fights use to shut and open it, and only stands at quarter turns. A solid box with a `group` moves with that joint and carries the player, such as in `ferrySlab.json`, `liftSlab.json` and `wheelSlab.json`. `ahead` sets how many seconds ahead of the others such an object is.
+- **Skip parts of a mission:** in the test version, **Alt+M** shows a hidden menu while you play. **Alt+1** to **Alt+9** jump to an area, with everything before it done, and **Alt+0** to the start. **Alt+K** kills everyone in the area, with the waves still to come, and finishes what there is to do there. The keys also work while the menu is hidden.
+- **Test maps:** a map with `"test": true` is only in the test version. Pick one in its menu, or open it with `/test/?map=arena`. `?map=yard` has every object, with a column for each map, a row for each class and bigger ones toward the back, and a field of each surface to walk on. Put new objects there too. `"plate": true` on a placed object stands its name in front of it, and `signs` in a map are boards with words. Add `&weapon=tilida` to hold a weapon, `&enemy=brute` to meet an enemy, `&faction=overseers` to put it in the colors of a faction, or `&object=slidingDoor` to stand in front of an object. The panel calls enemies, freezes them, slows time and shows your damage. `?tools` has it on any other map. `?map=parkour` is a course to try movement on. Its `course` sets the height below which a fall puts you back at the last checkpoint.
+- **Objects:** maps are built from the files in `objects/`: tiles, walls, doors, plants, machines, cover and decoration. An object has parts, solid boxes, joints that spin or sway, beds of grass, and keyframes. A map only says where each one stands: `{ "object": "tree", "x": 4, "y": 0, "z": -9, "rot": [0, 30, 0], "scale": [1, 1, 1], "speed": 1 }`, with `rot` in degrees, and `scale` and `speed` only where they differ from 1. A change to an object shows everywhere it stands. A door also needs an `id`, which fights use to shut and open it, and only stands at quarter turns. A solid box with a `group` moves with that joint and carries the player, such as in `ferrySlab.json`. `ahead` sets how many seconds ahead of the others such an object is. A solid box with `"run": true` is a wall the player can run along, such as in `runWall.json`. It stands still and only at quarter turns. The `wall…` numbers under `movement` in `content/player.json` set how a wall run feels (all GUESS).
 - **Variants:** an object with `basedOn` holds only what differs from its original, and follows it in everything else.
 - **Drafts:** sounds in `sounds/drafts.json` can be played and changed like all others, but nothing in the game uses them yet.
 
@@ -107,7 +135,7 @@ git push origin v0.1.0
 | `src/objects.ts`, `src/variants.ts` | What an object is, how it moves and what is solid about it, and how variants follow their original |
 | `src/objectView.ts`, `src/mapLook.ts` | Drawing objects, and the surfaces of maps |
 | `src/shapes.ts`, `src/tones.ts` | The shapes and colours of guns, arms and objects, for the game and the editor |
-| `src/dev.ts` | Choosing a map and a weapon, and calling enemies, on the dev server only |
+| `src/dev.ts` | What only the test version has: test maps, exploring without enemies, choosing a weapon, and calling enemies |
 | `src/models.ts` | Turns the enemy file into the enemies, and scales the mid boss |
 | `src/slab.ts`, `src/slabhit.mjs` | Builds the block shape most enemy parts use, and tests shots against it |
 | `src/armor.ts` | The armor plates of the robots, in shapes taken from their head and from your gun. A part with `"shape": "plate"` names one |
@@ -136,7 +164,7 @@ git push origin v0.1.0
 
 - **Colours (decided):** the 2D lab's brighter emerald, with dark outlines on green pipes and rails. Change `DEFAULT_PALETTE` or the values in `src/palettes.ts`.
 - **HUD (decided):** built into the world, as in Dead Space 2. Holograms carry it: sharp light just above the surface of things, without frames, glow or tint. On the left forearm: one green health bar, a blue shield bar, and an icon each for dash, grenade and melee. On each gun: the magazine count over the hood, facing you, and the reserve exactly parallel to its side. Everything but health and shield is a light purple gradient. The screen keeps only the `[ + ]` crosshair, the boss bar, and one line for messages: the objective for the first seconds of a run, area names and what just happened.
-- **Text (decided):** all text is white and in one simple font, Inter (`src/fonts`, SIL Open Font License), on the screen and in the menus. Numbers on the holograms use the same font in light purple. No colored text and no outlines. The menu only has Play, Start over and Settings; everything else is in the settings, by topic.
+- **Text (decided):** all text is white and in one simple font, Inter (`src/fonts`, SIL Open Font License), on the screen and in the menus. Numbers on the holograms use the same font in light purple. No colored text and no outlines. The menu only has the map tiles (a picture from `src/previews`, or `src/previews/test` for a test map, the name and whether it is completed), Play, Start over and Settings; everything else is in the settings, by topic. A goal is one short line.
 - **Ammo (decided):** JOYEUSE has 30 / 120 with R to reload.
 - **Two sets of guns:** energy guns are named after legendary swords, ballistic ones (`"set": "ballistic"`) after spears and bows. A loadout can mix them. TIZONA, the twin hand cannons, is gone (decided): a saved loadout with it gets the scout rifle TILIDA.
 - **Guesses to tune:** health that returns after 5 s without damage, and all enemy and weapon numbers.
@@ -149,6 +177,11 @@ git push origin v0.1.0
 - **Stalker** (`sniper`): after each shot it turns nearly invisible and walks to a new spot on the same level. Damage reveals it for 3 s. It hums within 10 m.
 - **Giant Knight** (`giant`, mid boss): the Knight at one and a half times the size. Calls drones at 66% health and Soldiers at 33%.
 - **Sentry** (`torus`, final boss): floats in the middle of the crown behind turning shield panels. Shoot through the gap or break the shield, which stuns it. At 66% it gains a second ring and beams that sweep the floor: jump over them or hide. At 33% its head can be shot off, which ends the shield.
+- **Overseer** (`titan`, boss of the Arctic): black and gray with blue eyes, blue tentacles and a halo, and about one and a half times as tall as the Sentry. It floats without modules and teleports every 8 to 12 s, sooner late in the fight and right after a stun. The raised energy ports in its room refill its shield (`hex.feed`). Once all ports are broken, its halo goes dark and its shield never comes back.
+
+A faction (`content/factions/`) is a set of colors. A map with a `faction` puts all its robots in those colors, as the Arctic does with the Overseers. They do the same as everywhere else. Calls Soldiers, drones and a Lurker at 66% health and Knights and Spiders at 33%.
+
+Every robot wears pale plates over a black skeleton. A plate dampens shots until it falls off, and the bare skeleton takes more (`src/plating.ts` has the numbers). A robot that loses an arm only loses the weapon on it. With no gun left, it walks up and strikes. Only a robot without its head rushes at you. One that loses a leg crawls, and keeps shooting if it has a gun. A drone falls without a rotor and only circles without its gun. The Giant Knight loses arms and legs like the others, and the Sentry only loses plates. Spiders and Lurkers come in on a climbable wall of the area and go back to one whenever they can. The Spider stays cloaked until it is in the air, jumps at you from there, and attacks from the ground when no wall gives it a chance. Badly damaged robots smoke a little (`src/smokeView.ts`). A dead robot collapses in one piece, and a drone breaks apart where it lands (`src/wreck.ts`).
 
 Shooting off a head makes Soldier, Knight and Stalker rush you.
 

@@ -1,0 +1,25 @@
+{
+  "id": "powerCover",
+  "order": 128,
+  "name": "Power cover",
+  "class": "cover",
+  "about": "Rises out of the floor around the last boss and sends it power through the air. The coil and its glass can be shot to pieces, the rest stays. Its top is one gold plate.",
+  "parts": [
+    { "id": "lid", "type": "tube", "tone": "mid", "color": "#D9A338", "pos": [0, 2.62, 0], "rot": [0, -0.5236, 0], "radiusBottom": 1.947, "radiusTop": 1.847, "height": 0.16, "segments": 6 },
+    { "id": "foot", "type": "tube", "tone": "mid", "color": "#56616E", "pos": [0, 0.497, 0], "rot": [0, -0.5236, 0], "radiusBottom": 1.827, "radiusTop": 1.827, "height": 0.994, "segments": 6 },
+    { "id": "neck", "type": "tube", "tone": "mid", "color": "#56616E", "pos": [0, 2.461, 0], "rot": [0, -0.5236, 0], "radiusBottom": 1.827, "radiusTop": 1.827, "height": 0.158, "segments": 6 },
+    { "id": "trim-low", "type": "tube", "tone": "mid", "color": "#1B1F22", "pos": [0, 1.064, 0], "rot": [0, -0.5236, 0], "radiusBottom": 1.907, "radiusTop": 1.907, "height": 0.14, "segments": 6 },
+    { "id": "trim-high", "type": "tube", "tone": "mid", "color": "#1B1F22", "pos": [0, 2.352, 0], "rot": [0, -0.5236, 0], "radiusBottom": 1.907, "radiusTop": 1.907, "height": 0.06, "segments": 6 },
+    { "id": "post", "type": "tube", "tone": "mid", "color": "#1B1F22", "pos": [0, 1.728, 0], "rot": [0, -0.5236, 0], "radiusBottom": 0.42, "radiusTop": 0.42, "height": 1.188, "segments": 6 },
+    { "id": "core", "type": "tube", "tone": "mid", "color": "#DDF4FF", "pos": [0, 1.728, 0], "rot": [0, -0.5236, 0], "radiusBottom": 0.47, "radiusTop": 0.47, "height": 0.988, "segments": 6, "lit": true },
+    { "id": "coil-1", "type": "hoop", "tone": "mid", "color": "#B8622A", "pos": [0, 1.33, 0], "rot": [0.1, 0, 0], "around": 0.85, "thick": 0.1, "segments": 18 },
+    { "id": "coil-2", "type": "hoop", "tone": "mid", "color": "#B8622A", "pos": [0, 1.53, 0], "rot": [0.1, 0, 0], "around": 0.85, "thick": 0.1, "segments": 18 },
+    { "id": "coil-3", "type": "hoop", "tone": "mid", "color": "#B8622A", "pos": [0, 1.73, 0], "rot": [0.1, 0, 0], "around": 0.85, "thick": 0.1, "segments": 18 },
+    { "id": "coil-4", "type": "hoop", "tone": "mid", "color": "#B8622A", "pos": [0, 1.93, 0], "rot": [0.1, 0, 0], "around": 0.85, "thick": 0.1, "segments": 18 },
+    { "id": "coil-5", "type": "hoop", "tone": "mid", "color": "#B8622A", "pos": [0, 2.13, 0], "rot": [0.1, 0, 0], "around": 0.85, "thick": 0.1, "segments": 18 },
+    { "id": "glass", "type": "tube", "tone": "mid", "color": "#CFE9F2", "pos": [0, 1.728, 0], "rot": [0, -0.5236, 0], "radiusBottom": 1.587, "radiusTop": 1.587, "height": 1.188, "segments": 6, "opacity": 0.2 }
+  ],
+  "solids": [
+    { "id": "cover", "pos": [0, 1.35, 0], "size": [3.3, 2.7, 3.5], "surface": "mid", "steps": "Metal" }
+  ]
+}

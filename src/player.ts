@@ -6,6 +6,7 @@ import { Dash } from "./moves/dash.ts";
 import { Run } from "./moves/run.ts";
 import { Slide } from "./moves/slide.ts";
 import type { MoveState, Wish } from "./moves/state.ts";
+import { WallRun } from "./moves/wallRun.ts";
 
 export interface MoveInput {
   /** -1 to 1. Positive is forward. */
@@ -23,7 +24,7 @@ export interface MoveInput {
 }
 
 /** What the player just did, for sound and for enemies that listen. */
-export type Move = { type: "jump" } | { type: "airJump" } | { type: "dash" } | { type: "slide" } | { type: "slideEnd" } | { type: "ledgeGrab" } | { type: "ledgeClimb" } | { type: "land"; speed: number };
+export type Move = { type: "jump" } | { type: "airJump" } | { type: "dash" } | { type: "slide" } | { type: "slideEnd" } | { type: "ledgeGrab" } | { type: "ledgeClimb" } | { type: "wallRun" } | { type: "wallJump" } | { type: "land"; speed: number };
 
 const jumpSpeed = (height: number) => Math.sqrt(2 * PLAYER.gravity * height);
 
@@ -33,8 +34,9 @@ export class Player extends Body {
   private readonly dash = new Dash(this);
   private readonly skid = new Slide(this);
   private readonly climb = new Climb(this);
+  private readonly wall = new WallRun(this);
   /** Every way of moving. The first one that asks takes over. */
-  readonly states: readonly MoveState[] = [this.dash, this.skid, this.climb, this.foot];
+  readonly states: readonly MoveState[] = [this.dash, this.skid, this.climb, this.wall, this.foot];
   private state: MoveState = this.foot;
 
   /** Floating on a held jump. */
@@ -50,8 +52,8 @@ export class Player extends Body {
   private sinceJumpPress = Infinity;
   private airJumps: number = PLAYER.airJumps;
 
-  constructor(colliders: Box[], spawn: Vec) {
-    super(colliders, spawn, PLAYER);
+  constructor(colliders: Box[], spawn: Vec, ground?: (x: number, z: number) => number) {
+    super(colliders, spawn, PLAYER, ground);
   }
 
   // ---------- What the picture, the sound and the arm show ----------
@@ -67,6 +69,11 @@ export class Player extends Body {
   get sliding() { return this.skid.time; }
   /** Pulling yourself onto an edge. */
   get climbing() { return this.climb.way; }
+  /** Running along a wall: which way that looks. */
+  get wallRunning(): { x: number; z: number } | null {
+    const { on } = this.wall;
+    return on && (on.axis === "x" ? { x: on.out, z: 0 } : { x: 0, z: on.out });
+  }
   /** How much a stun holds you back, from 0 to 1. It eases off at the end. */
   get daze() { return Math.min(1, this.stunned / STUN.ease); }
 
@@ -169,6 +176,7 @@ export class Player extends Body {
 
   private jumpIfAsked({ moving, want }: Wish) {
     if (this.sinceJumpPress > PLAYER.jumpBuffer) return;
+    if (this.state.jumps()) return void (this.sinceGround = this.sinceJumpPress = Infinity);
     const onGround = this.sinceGround <= PLAYER.coyoteTime;
     // A press in the air is an air jump, unless there is none left. Then it waits for the landing.
     if ((!onGround && (this.airJumps === 0 || this.sinceJumpPress > 0)) || !this.state.canJump) return;

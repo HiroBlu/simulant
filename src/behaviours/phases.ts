@@ -41,7 +41,8 @@ export class Phases extends Behaviour<Phase[]> {
   override before(_dt: number, game: Game) {
     if (!this.changed) return;
     this.changed = false;
-    if (this.rules!.shieldRefills && !this.e.molted) this.e.find(Shield)?.fill(game);
+    const shield = this.e.find(Shield);
+    if (this.rules!.shieldRefills && !this.e.crippled && this.e.holdsShield && (!shield?.d.feed || game.ports.powered)) shield?.fill(game);
     game.nextPhase(this.e, this.rules!);
   }
 }

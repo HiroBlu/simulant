@@ -81,5 +81,32 @@
     { "id": "lens", "type": "roundedBox", "color": "#a614db", "opacity": 0.15, "pos": [0, 0.098, -0.099], "rot": [1.582, 0, 0], "scale": [0.062, 0.004, 0.03], "radius": 0.14, "segments": 4 },
     { "id": "scope", "type": "roundedBox", "tone": "shell", "pos": [0, 0.098, -0.191], "scale": [0.07, 0.039, 0.18], "radius": 0.14, "segments": 4 },
     { "id": "lens-2", "type": "roundedBox", "color": "#a614db", "opacity": 0.15, "pos": [0, 0.098, -0.282], "rot": [1.582, 0, 0], "scale": [0.062, 0.004, 0.03], "radius": 0.14, "segments": 4 }
-  ]
+  ],
+  "clips": {
+    "idle": {
+      "length": 2,
+      "tracks": {
+        "all": [
+          { "at": 0 },
+          { "at": 1, "move": [0, 0, 0], "turn": [0, 0, 0] },
+          { "at": 2 }
+        ],
+        "left": [
+          { "at": 0 },
+          { "at": 1.801, "move": [0, 0, 0], "turn": [0, 0, 0] },
+          { "at": 2 }
+        ],
+        "slide": [
+          { "at": 0 },
+          { "at": 1.751, "move": [0, 0, 0], "turn": [0, 0, 0] },
+          { "at": 2 }
+        ],
+        "gun": [
+          { "at": 0 },
+          { "at": 1.567, "move": [0, 0, 0], "turn": [0, 0, 0] },
+          { "at": 2 }
+        ]
+      }
+    }
+  }
 }

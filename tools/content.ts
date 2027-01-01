@@ -43,6 +43,8 @@ const byOrder = (assets: Record<string, any>) => Object.values(assets).sort((a, 
 function used(maps: any[], objects: Record<string, any>): string[] {
   const found = new Set<string>(), add = (id?: string) => { if (id && objects[id] && !found.has(id)) { found.add(id); add(objects[id].basedOn); } };
   for (const m of maps) for (const o of m.objects ?? []) add(o.object);
+  // The last boss brings its covers, which the map only gives places for.
+  if (maps.some((m) => m.areas?.some((a: any) => a.ports))) add("powerCover");
   return byOrder(objects).filter((id) => found.has(id));
 }
 

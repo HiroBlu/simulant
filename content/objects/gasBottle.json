@@ -1,0 +1,15 @@
+{
+  "id": "gasBottle",
+  "order": 113,
+  "name": "Gas bottle",
+  "class": "machine",
+  "about": "Nitrogen that puts fires out.",
+  "parts": [
+    { "id": "column", "type": "tube", "radiusBottom": 0.46, "radiusTop": 0.46, "height": 3, "segments": 12, "tone": "mid", "color": "#B9C3C7", "pos": [0, 1.6, 0], "rot": [0, -0.2618, 0] },
+    { "id": "column-2", "type": "tube", "radiusBottom": 0.46, "radiusTop": 0.16, "height": 0.36, "segments": 12, "tone": "mid", "color": "#B9C3C7", "pos": [0, 3.28, 0], "rot": [0, -0.2618, 0] },
+    { "id": "column-3", "type": "tube", "radiusBottom": 0.475, "radiusTop": 0.475, "height": 0.22, "segments": 12, "tone": "green", "pos": [0, 2.3, 0], "rot": [0, -0.2618, 0] }
+  ],
+  "solids": [
+    { "id": "bottle", "pos": [0, 1.75, 0], "size": [0.92, 3.5, 0.92], "surface": "mid", "keepWidth": true }
+  ]
+}

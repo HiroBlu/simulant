@@ -5,7 +5,7 @@ import { along, canSee, castWalls, length, sub, unit } from "../ray.ts";
 import { Behaviour, VIEW, type Sight, type Wish } from "./behaviour.ts";
 import { Climb, type Way } from "./climb.ts";
 import { Gun } from "./gun.ts";
-import { Shield } from "./shield.ts";
+import { SideGuns } from "./sideGuns.ts";
 
 /** Says that something hidden is near, now and then. Returns the seconds until the next time. */
 export function hum(much: number, wait: number, at: Vec, reach: number, game: Game): number {
@@ -20,7 +20,7 @@ export function hideFrom(e: Enemy, game: Game): Way | null {
   const p = game.player.pos;
   const taken = game.enemies.flatMap((o) => { const c = o === e ? undefined : o.find(Cloak); return c?.d.wait ? [c.goal?.goal ?? o.pos] : []; });
   const here = game.routeTo(e.pos);
-  const good = game.hides().filter((s) => length(sub(s, e.pos)) > 5 && length(sub(s, e.pos)) < 30 && length(sub(s, p)) > 7 && length(sub(s, p)) < 32
+  const good = game.hides().filter((s) => length(sub(s, e.pos)) > 5 && length(sub(s, e.pos)) < 30 && length(sub(s, p)) > Math.max(7, e.find(Cloak)?.d.keeps ?? 0) && length(sub(s, p)) < 32
     && taken.every((t) => length(sub(t, s)) > 3) && here.direction(s.x, s.z));
   const out = game.hidden(good), behind = out.filter((s) => game.watched(s) < VIEW), pool = behind.length ? behind : out;
   if (!pool.length) return null;
@@ -40,6 +40,12 @@ export interface CloakData {
   arrives?: boolean;
   /** How many shots it fires from one place before it moves on. */
   shots?: number;
+  /** Nobody sees it but while it fires or strikes, and for a moment after a hit. It also moves on the moment it has fired. */
+  always?: boolean;
+  /** How many places it goes to, one after the other, before it fires again. */
+  hops?: number[];
+  /** It hides again when the player comes this close. */
+  keeps?: number;
 }
 
 export class Cloak extends Behaviour<CloakData> {
@@ -53,6 +59,13 @@ export class Cloak extends Behaviour<CloakData> {
   private spent = 0;
   /** In a test map it stands still, in plain sight. */
   private still = false;
+  /** Places it still goes to before it comes out, and where it has just been. */
+  private hops = 0;
+  private been: Vec[] = [];
+  /** A second gun was firing. */
+  private busy = false;
+  /** Seconds until it can make off again. */
+  private untilFlight = 0;
   /** Where it walks to. */
   goal: Way | null = null;
 
@@ -60,6 +73,7 @@ export class Cloak extends Behaviour<CloakData> {
   override noticed() {
     const { e } = this;
     this.revealed = this.d.revealedFor;
+    if (this.d.always) return;
     this.hiding = null;
     if (e.state !== "cloak") return;
     e.cooldown = Math.min(e.cooldown, 0.5);
@@ -72,33 +86,43 @@ export class Cloak extends Behaviour<CloakData> {
   override before(dt: number, game: Game) {
     const { e, d } = this;
     this.revealed -= dt;
-    const hide = (e.state === "cloak" || (!!d.arrives && (e.state === "arrive" || e.state === "leave"))) && this.revealed <= 0 && !e.molted && !this.still;
+    this.untilFlight -= dt;
+    const guns = !!e.find(SideGuns)?.busy, open = guns || e.shocked > 0 || ["windup", "fire", "recover", "slash"].includes(e.state);
+    if (d.always && this.busy && !guns && e.state === "move" && e.shocked <= 0 && !e.crippled && !this.still) this.start(game);
+    this.busy = guns;
+    const hide = (d.always ? !open : e.state === "cloak" || (!!d.arrives && (e.state === "arrive" || e.state === "leave"))) && this.revealed <= 0 && !e.crippled && !this.still;
     this.still = false;
     this.much = hide ? Math.min(1, this.much + dt / d.fadeOut) : Math.max(0, this.much - dt / (e.state === "slash" ? 0.15 : d.fadeIn));
     this.untilHum = hum(this.much, this.untilHum - dt, e.pos, d.hum, game);
   }
 
   /** One that comes in cloaked goes to a place of its own before it shows itself. */
-  override arrived(game: Game) { if (this.d.arrives && !this.e.molted && !this.e.find(Climb)?.held) this.start(game); }
+  override arrived(game: Game) { if (this.d.arrives && !this.e.crippled && !this.e.find(Climb)?.held) this.start(game); }
   override calm() { this.still = true; }
 
   /** It moves only while cloaked. */
   override wish(): Wish { return { x: 0, z: 0 }; }
 
   override decide({ game, to }: Sight) {
-    const { e, d } = this, far = e.def.attack && length(to) > e.def.attack.range[1];
-    if (e.molted || this.revealed > 0) return false;
-    if ((d.wait && e.time > 1.5 && far) || (e.sinceSeen > (d.wait ? 0.7 : 3) && e.sinceSeen < 14)) {
+    const { e, d } = this;
+    if (d.keeps && !e.crippled && this.untilFlight <= 0 && Math.hypot(to.x, to.z) < d.keeps) {
+      this.untilFlight = 3;
+      this.revealed = 0;
+      this.start(game);
+      return true;
+    }
+    const far = e.def.attack && length(to) > e.def.attack.range[1];
+    if (e.crippled || (this.revealed > 0 && !d.always)) return false;
+    if ((d.wait && e.time > 1.5 && far) || (e.sinceSeen > (d.wait ? 0.7 : 2.2) && e.sinceSeen < 14) || (!d.wait && e.time > 1.6 && e.cooldown > 0.6)) {
       this.start(game);
       return true;
     }
     return false;
   }
 
-  /** After a shot. With its shield up it stands its ground. Returns whether it hides now. */
+  /** After a shot. Returns whether it hides now. */
   afterShot(game: Game): boolean {
-    const shield = this.e.find(Shield);
-    if (this.revealed > 0 || shield?.left || shield?.raising || ++this.spent < (this.d.shots ?? 1)) return false;
+    if (this.e.crippled || (this.revealed > 0 && !this.d.always) || ++this.spent < (this.d.shots ?? 1)) return false;
     this.start(game);
     return true;
   }
@@ -106,7 +130,7 @@ export class Cloak extends Behaviour<CloakData> {
   private start(game: Game) {
     const { e, d } = this, climb = e.find(Climb);
     e.enter("cloak");
-    if (climb?.held) {
+    if (climb?.remains(game)) {
       this.spent = 0;
       this.goal = null;
       return climb.crawl(game);
@@ -119,9 +143,31 @@ export class Cloak extends Behaviour<CloakData> {
       if (climb?.wall) climb.wall.leaving = true;
       return;
     }
-    // From block to block where there are any. It never walks down.
-    if (d.leap && e.grounded && e.jump.tops(game, d.leap).slice(0, 6).some((top) => e.jump.start(top, d.fadeOut))) return;
+    this.spent = 0;
+    const [least, most] = d.hops ?? [1, 1];
+    this.hops = least + Math.floor(game.random() * (most - least + 1));
+    this.been = [];
+    this.go(game, d.fadeOut);
+  }
+
+  /** On to the next place: from block to block where there are any. It never walks down. */
+  private go(game: Game, crouch: number) {
+    const { e, d } = this, back = (p: Vec) => this.been.some((b) => length(sub(b, p)) < 2);
+    this.hops--;
+    this.been.push({ ...e.pos });
+    if (d.leap && e.grounded) {
+      const tops = e.jump.tops(game, d.leap);
+      if ([...tops.filter((p) => !back(p)), ...tops.filter(back)].slice(0, 6).some((top) => e.jump.start(top, crouch))) return;
+    }
     this.goal = this.findSpot(game);
+  }
+
+  /** It got to a place. Returns whether it goes on to another one. */
+  onward(game: Game): boolean {
+    if (this.hops <= 0 || this.e.crippled) return false;
+    this.e.time = 0;
+    this.go(game, 0.18);
+    return true;
   }
 
   /** Somewhere it can walk to on this level, best with a view of the player. */
@@ -163,6 +209,7 @@ export class Cloak extends Behaviour<CloakData> {
     const { e } = this, { maxTime, speed, wait } = this.d, climb = e.find(Climb), way = this.goal, still = { x: 0, z: 0 };
     const flat = way ? Math.hypot(way.goal.x - e.pos.x, way.goal.z - e.pos.z) : 0;
     const appear = () => {
+      if (this.onward(game)) return still;
       e.cooldown = 0.2;
       e.enter("move");
       return still;

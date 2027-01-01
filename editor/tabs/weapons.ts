@@ -78,5 +78,5 @@ export class Weapons extends Tab {
   override get timeline() { return this.mode === "hands" ? this.time : null; }
   override over() { return this.mode === "hands" ? eyes(() => this.hands, () => this.id) : null; }
   override picked() { this.timeline?.draw(); }
-  play() { return `/?map=arena&weapon=${this.id}`; }
+  play() { return `/test/?map=arena&weapon=${this.id}`; }
 }

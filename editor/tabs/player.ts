@@ -95,5 +95,5 @@ export class Player extends Tab {
   override below() { return this.timeline?.el ?? null; }
   override over() { return this.mode === "hands" ? eyes(() => this.hands, () => GUN) : this.mode === "display" ? this.frames() : null; }
   override picked() { this.timeline?.draw(); }
-  play() { return "/?map=arena"; }
+  play() { return "/test/?map=arena"; }
 }

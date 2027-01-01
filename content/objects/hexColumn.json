@@ -1,0 +1,13 @@
+{
+  "id": "hexColumn",
+  "order": 118,
+  "name": "Six-sided column",
+  "class": "wall",
+  "about": "A dark column. It can be made taller, and stands alone or in groups.",
+  "parts": [
+    { "id": "column", "type": "tube", "tone": "deep", "pos": [0, 4, 0], "rot": [0, -0.5236, 0], "radiusBottom": 1.5, "radiusTop": 1.5, "height": 8, "segments": 6 }
+  ],
+  "solids": [
+    { "id": "column", "pos": [0, 4, 0], "size": [2.55, 8, 2.55], "surface": "deep", "steps": "Stone" }
+  ]
+}

@@ -17,6 +17,8 @@ export interface RigDef {
   blow?: "slam" | "swing" | "cut";
   /** Braces fully for a shot and holds still while it fires. */
   steady?: boolean;
+  /** How much further down it goes to aim, as a share of its hip height. */
+  kneel?: number;
   /** How slowly it looks around, where 1 is usual. */
   glance?: number;
   /** Height of the hips and of the ankles. */
@@ -34,6 +36,8 @@ export interface Actor {
   presence: number; asleep: boolean; grounded: boolean; molted: boolean; lobbing: number; cloaked: number; invulnerable: number;
   shield: number; raising: number; coiled: number; shocked: number; charge(weapon: "needles" | "rail"): number;
   /** Rushing behind its shield, and how far a boss has gathered its wave. */
+  /** Rushing because its head or an arm is gone, crawling without a leg, and the side on which legs are missing. */
+  wild?: boolean; crawls?: boolean; limps?: number;
   bashing?: boolean; gatheringPulse?: number | null;
   /** For climbers: how far over it lies onto a wall in front of it, 0 to 1, and which way it faces on that surface, in radians. */
   surface?: { lean: number; heading: number };
@@ -84,7 +88,7 @@ export class Rig {
   private turning = 0;
   /** How far the hips of a walker are turned toward where it goes, against where it looks. */
   private hipTurn = 0;
-  private w = { move: 0, aim: 0, lob: 0, cloak: 0, shock: 0, slash: 0, molt: 0, air: 0, hush: 0, needles: 0, rail: 0, guard: 0, bash: 0 };
+  private w = { move: 0, aim: 0, lob: 0, cloak: 0, shock: 0, slash: 0, molt: 0, air: 0, hush: 0, needles: 0, rail: 0, guard: 0, bash: 0, prone: 0 };
   private open: Record<Drive, number> = { attack: 0, mortar: 0, blade: 0 };
   private sinceStrike = 9;
   private sinceShock = 9;
@@ -217,7 +221,8 @@ export class Rig {
     w.guard = near(w.guard, e.shield > 0 || e.raising > 0 ? 1 : 0, 9);
     w.bash = near(w.bash, e.bashing ? 1 : 0, e.bashing ? 12 : 5);
     w.cloak = near(w.cloak, e.state === "cloak" ? 1 : 0, 6);
-    w.molt = near(w.molt, e.molted ? 1 : 0, 8);
+    w.molt = near(w.molt, e.wild ?? e.molted ? 1 : 0, 8);
+    w.prone = near(w.prone, e.crawls ? 1 : 0, 5);
     w.air = near(w.air, e.grounded || (this.def.kind === "boss" || this.def.kind === "drone") ? 0 : 1, 10);
     w.hush = near(w.hush, e.state === "fire" && this.def.steady ? 1 : 0, 25); // holds still before the beam
     w.slash = e.state === "slash" && e.def.slash && this.sinceStrike > 0.3 ? ease(e.time / e.def.slash.windup / 0.8) : near(w.slash, 0, 30);
@@ -274,7 +279,7 @@ export class Rig {
 
   private walk(dt: number, e: Actor, goal: Vector3, vx: number, vz: number) {
     const g = this.def.gait ?? GAIT, heavy = this.def.blow === "slam", w = this.w, L = this.hip, sp = this.s, t = e.age;
-    const speed = Math.hypot(vx, vz), pace = speed / L;
+    const speed = Math.hypot(vx, vz), pace = speed / L, P = ease(w.prone);
     w.move += (clamp(speed / (0.4 * L)) - w.move) * (1 - Math.exp(-9 * dt));
     const run = ease((pace - 3) / 4), awake = 1 - w.shock;
 
@@ -301,15 +306,18 @@ export class Rig {
     // Hips.
     const brace = this.def.steady ? w.aim : w.aim * 0.35, held = heavy ? 0.22 : 0, struck = this.sinceStrike < 0.5 + held ? ease(1 - (this.sinceStrike - held) / 0.5) : 0;
     const curl = e.state === "leave" ? 1 - ease(e.presence) : 0;
+    const kneel = this.def.kneel ?? 0;
     const crouch = clamp(
-      g.crouch + 0.035 * w.move + 0.05 * run + 0.13 * brace + 0.1 * w.slash + (heavy ? 0.2 : 0.1) * struck + 0.15 * w.cloak + 0.24 * w.shock + 0.07 * w.molt + 0.06 * w.lob + 0.3 * curl + 0.26 * ease(e.coiled)
-      - sp.dip.x * 0.12 + (1 - w.move) * 0.008 * Math.sin(t * 2.1), 0.02, 0.45) * L;
+      g.crouch + 0.035 * w.move + 0.05 * run + (0.13 + kneel) * brace * (1 - P) + 0.1 * w.slash + (heavy ? 0.2 : 0.1) * struck + 0.15 * w.cloak + 0.24 * w.shock + 0.07 * w.molt + 0.06 * w.lob + 0.3 * curl + 0.26 * ease(e.coiled)
+      - sp.dip.x * 0.12 + (1 - w.move) * 0.008 * Math.sin(t * 2.1), 0.02, 0.45 + 0.7 * kneel * brace) * L;
+    // On its belly it pulls itself along with one arm after the other.
+    const pull = Math.sin(t * (2.2 + 2.6 * w.move)) * (0.25 + 0.75 * w.move) * P * awake;
     const sway = Math.cos(beat) * g.sway * L * w.move, bob = Math.cos(2 * beat) * g.bob * L * w.move * (1 - 2.6 * run);
     const leanF = sp.leanX.step(dt, clamp(vz / L, -4, 7) * g.lean * 0.42 + g.lean * 0.5);
     const leanS = sp.leanZ.step(dt, -clamp(vx / L, -4, 4) * g.lean * 0.55);
     const forward = ahead, twist = Math.sin(beat) * g.twist * w.move * forward;
-    H.set(sway, -crouch - bob, L * (-0.03 * brace - 0.1 * w.shock + 0.22 * struck - 0.12 * w.slash));
-    this.turnBy("hips", leanF * 0.35 + 0.12 * w.shock, twist + 0.25 * brace + hips, leanS * 0.5 - Math.cos(beat) * 0.05 * w.move, H);
+    H.set(sway * (1 - P), mix(-crouch - bob, -0.86 * L, P), mix(L * (-0.03 * brace - 0.1 * w.shock + 0.22 * struck - 0.12 * w.slash), L * (-0.35 + 0.12 * struck), P));
+    this.turnBy("hips", mix(leanF * 0.35 + 0.12 * w.shock, 1.42, P), mix(twist + 0.25 * brace + hips, 0, P), mix(leanS * 0.5 - Math.cos(beat) * 0.05 * w.move, 0.12 * pull, P), H);
 
     // Upper body: turns against the hips, leans into the way it goes, and winds up for a blow.
     const wild = w.molt * awake;
@@ -333,10 +341,15 @@ export class Rig {
     // The first moment of a shock throws it back, rigid and shaking.
     const rigid = e.shocked > 0 ? clamp(1 - this.sinceShock / 0.3) : 0;
     pitch += rigid * (-0.35 + 0.06 * Math.sin(t * 90));
+    if (P > 0.001) { // the chest is propped up so that it still sees where it goes
+      pitch = mix(pitch, -0.32 + 0.22 * w.shock - 0.2 * w.slash + 0.25 * struck + sp.pitch.x * 0.08, P);
+      yaw = mix(yaw, aimYaw * 0.4 + 0.16 * pull, P);
+      roll = mix(roll, 0.14 * pull + sp.roll.x * 0.08, P);
+    }
     this.turnBy("torso", pitch, yaw, roll);
-    this.turnBy("head", sp.headPitch.x - pitch * 0.75 * awake, sp.headYaw.x - (yaw + hips) * 0.8, sp.headRoll.x - roll * 0.6 + rigid * 0.2 * Math.sin(t * 70));
+    this.turnBy("head", mix(sp.headPitch.x - pitch * 0.75 * awake, sp.headPitch.x * 0.6 - 0.95 + 0.6 * w.shock, P), sp.headYaw.x - (yaw + hips) * 0.8 * (1 - P), sp.headRoll.x - roll * 0.6 + rigid * 0.2 * Math.sin(t * 70));
 
-    this.arms(dt, e, goal, { beat, swing: Math.sin(beat) * w.move * forward, pitch, struck, rigid, wild, run });
+    this.arms(dt, e, goal, { beat, swing: Math.sin(beat) * w.move * forward, pitch, struck, rigid, wild, run, flat: P * (1.42 + pitch), pull });
 
     // Legs reach from the moved hips to where each foot belongs.
     for (const side of [1, -1]) {
@@ -345,7 +358,7 @@ export class Rig {
       const u = planted ? k / duty : (k - duty) / (1 - duty), swung = u * u * (3 - 2 * u);
       const along = planted ? reach * (1 - 2 * u) : reach * (2 * swung - 1);
       const up = planted ? 0 : Math.sin(Math.PI * u) * L * (g.lift * w.move * (1 + 0.5 * run) + 0.06 * shuffle);
-      const wide = 1.15 + 0.35 * (1 - w.move) + 0.5 * w.shock + 0.3 * w.slash, set = (1 - w.move) * L * (g.stance + 0.16 * brace + 0.1 * w.slash);
+      const wide = 1.15 + 0.35 * (1 - w.move) + 0.5 * w.shock + 0.3 * w.slash, set = (1 - w.move) * L * (g.stance + (0.16 + 0.6 * kneel) * brace + 0.1 * w.slash);
       const ux = speed > 0.05 ? vx / speed : 0, uz = speed > 0.05 ? vz / speed : 1;
       const fx = ankle.pivot.x * wide, fz = ankle.pivot.z - side * set - L * 0.12 * w.air;
       F.set(
@@ -353,16 +366,20 @@ export class Rig {
         ankle.pivot.y + up + L * w.air * (side > 0 ? 0.16 : 0.08),
         fz * hc - fx * hs + uz * along * w.move,
       );
+      // The leg that is left drags behind and pushes a little.
+      if (P > 0) F.lerp(A.set(ankle.pivot.x * 1.5, ankle.pivot.y * 0.8, L * (-1.22 + 0.14 * pull * side)), P);
       const roll = planted ? -0.3 * clamp(1 - u * 6) + 0.55 * ease((u - 0.75) * 4) : 0.75 * (1 - u) - 0.3 * u;
-      this.leg(tag, hip, F, side, roll * w.move * Math.max(0, ahead) + 0.4 * w.air, hips);
+      this.leg(tag, hip, F, side, mix(roll * w.move * Math.max(0, ahead) + 0.4 * w.air, 1.25, P), hips * (1 - P));
     }
   }
 
-  private arms(dt: number, e: Actor, goal: Vector3, m: { beat: number; swing: number; pitch: number; struck: number; rigid: number; wild: number; run: number }) {
+  private arms(dt: number, e: Actor, goal: Vector3, m: { beat: number; swing: number; pitch: number; struck: number; rigid: number; wild: number; run: number; flat: number; pull: number }) {
     const w = this.w, t = e.age, drift = Math.sin(t * 1.9) * 0.05;
     const cut = w.slash, hit = m.struck, flail = (seed: number) => Math.sin(t * 11 + seed) * 0.5 + Math.sin(t * 17.3 + seed * 2) * 0.3;
     // A hanging arm points at the ground however far the body slumps.
-    const hang = (v: number, side: number) => mix(v, -m.pitch * 0.9 + 0.05 * Math.sin(t * 2.3 + side), w.shock) - m.rigid * 0.7;
+    // A crawling one reaches ahead along the floor.
+    const hang = (v: number, side: number) => mix(up(v, side), -m.flat - 0.9 - 0.55 * m.pull * side, this.w.prone);
+    const up = (v: number, side: number) => mix(v, -m.pitch * 0.9 + 0.05 * Math.sin(t * 2.3 + side), w.shock) - m.rigid * 0.7;
     const splay = (v: number, side: number) => v + side * (m.rigid * 0.7 - 0.05 * w.shock);
 
     // The thin pair on the back sways like a scorpion's tail, and rears up before it fires.
@@ -385,7 +402,7 @@ export class Rig {
       this.holdShield("backFore.L", [-0.35, 1.7, 0.62], -0.02, goal);
       this.point("arms", goal, e, dt, w.aim * (1 - w.molt), [
         mix(-0.32 + drift, -0.12, w.cloak) - 0.5 * cut - 0.3 * hit + m.wild * flail(1) * 0.7,
-        mix(-0.42 + m.swing * 0.12, -0.75, w.cloak) + w.molt * 0.65 + m.wild * flail(2) * 0.8 - 0.4 * cut, 1,
+        mix(mix(-0.42 + m.swing * 0.12, -0.75, w.cloak), 0.02, w.prone) + w.molt * 0.65 * (1 - w.prone) + m.wild * flail(2) * 0.8 - 0.4 * cut, 1,
       ], 0.55);
       return;
     }
@@ -504,10 +521,10 @@ export class Rig {
     const beat = 2 * Math.PI * this.phase, still = (1 - w.move) * awake;
 
     // The body hangs low between its legs. It drops when it runs or gathers for a leap, and lies down when shocked.
-    const low = S * (0.06 * run + 0.30 * gather + 0.16 * rush + 0.40 * w.shock * (1 - w.air) + 0.4 * curl - 0.1 * cut + 0.08 * hit - sp.dip.x * 0.1 + 0.025 * Math.sin(t * 2.1) * still);
+    const low = 0.72 * S * (0.06 * run + 0.30 * gather + 0.16 * rush + 0.40 * w.shock * (1 - w.air) + 0.34 * w.prone * (1 - w.shock) + 0.4 * curl - 0.1 * cut + 0.08 * hit - sp.dip.x * 0.1 + 0.025 * Math.sin(t * 2.1) * still);
     H.set(0.04 * Math.sin(t * 1.1) * still + 0.02 * Math.sin(beat) * w.move, -low + (0.012 + 0.016 * run) * Math.cos(2 * beat) * w.move, -0.18 * cut + 0.28 * hit);
     const pitch = 0.1 * run - 0.22 * cut + 0.26 * hit - 0.2 * w.air * awake + 0.12 * w.shock + sp.pitch.x * 0.14 - 0.3 * rigid + 0.12 * wild * Math.sin(t * 13);
-    const roll = -clamp(vx / 9, -1, 1) * 0.12 + sp.roll.x * 0.1 + 0.12 * w.shock * Math.sin(t * 1.3) + 0.16 * wild * Math.sin(t * 9.7) + rigid * 0.12 * Math.sin(t * 80);
+    const roll = -clamp(vx / 9, -1, 1) * 0.12 + sp.roll.x * 0.1 + 0.12 * w.shock * Math.sin(t * 1.3) - 0.24 * w.prone * (e.limps ?? 0) + w.prone * 0.07 * Math.sin(t * 5.3) * w.move + 0.16 * wild * Math.sin(t * 9.7) + rigid * 0.12 * Math.sin(t * 80);
     this.turnBy("hull", pitch, sp.yaw.x * 0.12 + 0.02 * Math.sin(beat) * w.move + 0.25 * wild * Math.sin(t * 7), roll, H);
     this.turnBy("head", sp.headPitch.x - pitch * 0.8 * awake + 0.5 * w.shock, sp.headYaw.x * 0.9, sp.headRoll.x - roll * 0.7);
     // The abdomen swings after every turn and breathes.
@@ -528,15 +545,23 @@ export class Rig {
       if (wild > 0.01) F.add(A.set(Math.sin(t * 15 + side * 2) * 0.12, Math.max(0, Math.sin(t * 19 + side)) * 0.25, Math.sin(t * 17 + tip.z) * 0.12).multiplyScalar(wild));
       if (rigid) F.add(A.set(side * 0.2, 0.2 + 0.05 * Math.sin(t * 90), 0).multiplyScalar(rigid));
       // Knees stand up above the body.
-      this.stab(["femur" + tag, "tibia" + tag, "tip" + tag], F, C.set(side * 0.7, 1, Math.sign(tip.z) * 0.3));
+      // The last segment stands steeply on the foot and leans in toward the body. In the air it trails.
+      const ankle = this.joints.get("tarsus" + tag)!, end = this.joints.get("tip" + tag)!, last = ankle.pivot.distanceTo(end.pivot);
+      A.copy(ankle.pivot).sub(end.pivot).normalize();
+      A.lerp(B.set(-side * 0.35, 0.5, front ? -0.8 : 0.8), w.air * (1 - w.shock)).normalize().multiplyScalar(last);
+      const reached = new Vector3().copy(F).add(A), lean = A.clone();
+      this.stab(["femur" + tag, "tibia" + tag, "tarsus" + tag], reached, C.set(side * 0.7, 1, Math.sign(tip.z) * 0.3));
+      F.copy(reached).sub(lean);
+      this.limb(ankle, end.pivot, reached, F);
+      this.set(end, M.identity(), F);
     }
 
     // Two small arms. They feel about, draw back and up, and stab one just after the other.
     for (const side of [1, -1]) {
       const tag = side > 0 ? ".R" : ".L", late = this.sinceStrike < 0.42 ? 1 - ease(Math.max(0, this.sinceStrike - (side > 0 ? 0 : 0.055)) / 0.36) : 0;
-      A.set(side * 0.17, 0.80, 1.18).multiplyScalar(S).setY(0.80 * S - low * 0.8);
+      A.set(side * 0.17, 0.52, 1.18).multiplyScalar(S).setY(0.52 * S - low * 0.8);
       F.copy(A).add(B.set(0.05 * Math.sin(t * 2.3 + side), 0.06 * Math.sin(t * 3.1 + side * 2) - 0.02 * Math.sin(beat + side) * w.move, 0.07 * Math.sin(t * 2.7 + side)));
-      F.lerp(A.set(side * 0.42, 1.42 + 0.02 * Math.sin(t * 34 + side), 0.85).multiplyScalar(S), cut);
+      F.lerp(A.set(side * 0.42, 1.14 + 0.02 * Math.sin(t * 34 + side), 0.85).multiplyScalar(S), cut);
       F.lerp(A.set(side * 0.08, clamp(goal.y, 0.7, 1.9), 2), late * awake);
       F.lerp(A.set(side * 0.3, 0.3, 0.9).multiplyScalar(S), w.shock);
       if (wild > 0.01) F.add(A.set(Math.sin(t * 14 + side) * 0.2, Math.sin(t * 17 + side) * 0.25, 0).multiplyScalar(wild));
@@ -564,10 +589,10 @@ export class Rig {
     const run = clamp(speed / 7), reach = 0.19 + 0.2 * run, duty = mix(0.68, 0.42, run);
     const shuffle = clamp(Math.abs(this.turning) / 2) * (1 - w.move) * awake;
     this.phase += dt * ((speed * duty) / (2 * reach) + shuffle * 1.4);
-    const beat = 2 * Math.PI * this.phase, still = (1 - w.move) * awake, low = 0.26 * w.shock + 0.1 * w.cloak + 0.05 * w.aim + (e.state === "leave" ? 0.2 * (1 - ease(e.presence)) : 0) - sp.dip.x * 0.06;
+    const beat = 2 * Math.PI * this.phase, still = (1 - w.move) * awake, low = 0.26 * w.shock + 0.24 * w.prone * (1 - w.shock) + 0.1 * w.cloak + 0.05 * w.aim + (e.state === "leave" ? 0.2 * (1 - ease(e.presence)) : 0) - sp.dip.x * 0.06;
     const rigid = e.shocked > 0 ? clamp(1 - this.sinceShock / 0.3) : 0;
-    H.set(0.02 * Math.sin(t * 1.3) * still, -low + 0.018 * Math.cos(2 * beat) * w.move + 0.012 * Math.sin(t * 2.2) * still, 0);
-    const pitch = 0.06 * run - 0.06 * w.aim + sp.pitch.x * 0.1 - 0.25 * rigid, roll = sp.roll.x * 0.1 + 0.1 * w.shock * Math.sin(t * 1.4) + rigid * 0.12 * Math.sin(t * 80);
+    H.set(0.02 * Math.sin(t * 1.3) * still, -low + 0.018 * Math.cos(2 * beat) * w.move + 0.012 * Math.sin(t * 2.2) * still, -0.14 * w.slash + (this.sinceStrike < 0.35 ? 0.4 * (1 - ease(this.sinceStrike / 0.35)) : 0));
+    const pitch = -0.3 * w.slash + 0.06 * run - 0.06 * w.aim + sp.pitch.x * 0.1 - 0.25 * rigid, roll = sp.roll.x * 0.1 - 0.24 * w.prone * (e.limps ?? 0) + w.prone * 0.07 * Math.sin(t * 5.3) * w.move + 0.1 * w.shock * Math.sin(t * 1.4) + rigid * 0.12 * Math.sin(t * 80);
     this.turnBy("hull", pitch, sp.yaw.x * 0.1 + 0.02 * Math.sin(beat) * w.move, roll, H);
     this.turnBy("head", clamp(Math.atan2(0.5 - goal.y, Math.max(0.5, goal.z)), -0.45, 0.3) * awake - pitch + 0.45 * w.shock, clamp(Math.atan2(goal.x, Math.max(0.2, goal.z)), -0.7, 0.7) * awake, sp.headRoll.x * 0.8 - roll);
     // The tail sways, lies flat while it hides or runs, and rears up to fire. A shot throws it back.

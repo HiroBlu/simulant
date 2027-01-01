@@ -23,6 +23,8 @@ function instancedLines(g: THREE.BufferGeometry, material: THREE.Material, count
 export class ObjectsView {
   readonly root = new THREE.Group();
   private kinds: { object: MapObject; all: Placed[]; movers: Mover[]; started: boolean }[] = [];
+  /** How far the game has turned the joints it aims, by class of object, in radians. */
+  readonly aims: Record<string, Record<string, number>> = {};
   private poses = new Map<string, THREE.Matrix4>();
 
   constructor(placed: Placed[], look: MapLook) {
@@ -62,6 +64,13 @@ export class ObjectsView {
     for (const [material, list] of stillLines) this.root.add(new THREE.LineSegments(mergeGeometries(list), material));
   }
 
+  /** Draws these joints of a class of object, or not: what would stand in front of the eye of whoever is up there. */
+  show(object: string, joints: string[], on: boolean) {
+    for (const k of this.kinds) if (k.object.file.id === object) {
+      for (const { joint, meshes } of k.movers) if (joints.includes(joint)) for (const m of meshes) (m as unknown as THREE.Object3D).visible = on;
+    }
+  }
+
   /** `open` is how far each object has opened, from 0 to 1. What carries the player goes by the time of the game, `played`. */
   update(time: number, eye: THREE.Vector3, open: (name: string) => number, played = time) {
     const m = new THREE.Matrix4();
@@ -69,7 +78,7 @@ export class ObjectsView {
       const now = kind.object.carried.length ? played : time;
       kind.all.forEach((p, i) => {
         if (kind.started && Math.hypot(p.at.x - eye.x, p.at.z - eye.z) > FAR) return;
-        kind.object.pose(p.at, p.turned, now, open(p.name), this.poses);
+        kind.object.pose(p.at, p.turned, now, open(p.name), this.poses, this.aims[kind.object.file.id]);
         for (const { joint, meshes } of kind.movers) {
           m.multiplyMatrices(p.matrix, this.poses.get(joint) ?? this.poses.get("")!);
           for (const { instanceMatrix } of meshes) m.toArray(instanceMatrix.array, i * 16);

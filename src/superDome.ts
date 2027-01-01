@@ -1,7 +1,7 @@
 // The look of the ultimate: a sphere of hexagons that opens from the floor up, ripples where it stops a shot, and folds away.
 import * as THREE from "three";
 import type { Vec } from "./body.ts";
-import type { Palette } from "./palettes.ts";
+import { ELECTRIC, type Palette } from "./palettes.ts";
 
 const OPEN = 0.4, CLOSE = 0.4, WARN = 2, RIPPLE = 0.7, HITS = 6;
 /** Triangles along each edge of the ball that the cells are cut from. Makes 10 n² + 2 cells: hexagons, and 12 pentagons. */
@@ -106,10 +106,10 @@ export class SuperDome {
   }
 
   applyPalette(p: Palette) {
-    const { tone, edge } = this.mesh.material.uniforms, core = new THREE.Color(p.core);
-    tone.value.copy(core);
+    const { tone, edge } = this.mesh.material.uniforms, night = p.sky.stars > 0;
+    tone.value.set(ELECTRIC.face);
     // Deeper lines, which still show against a bright sky.
-    edge.value.copy(core).lerp(new THREE.Color("#1496E0"), p.sky.stars > 0 ? 0 : 0.6);
+    edge.value.set(ELECTRIC.bolt).lerp(new THREE.Color(ELECTRIC.halo), night ? 0 : 0.25);
   }
 
   /** It opens at the middle of the sphere. */

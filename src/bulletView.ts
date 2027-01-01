@@ -3,21 +3,21 @@ import type { Vec } from "./body.ts";
 import type { Bullet } from "./fire/bullets.ts";
 
 /** Bullets, their flash and what they knock loose are warm, so that they are never mistaken for energy, or for the enemies' crimson. */
-export const WARM = { tracer: "#ffd58a", flash: "#ffb03b", spark: "#ffc766", light: "#ffb347", idle: "#4a3416" };
+export const WARM = { tracer: "#ffd58a", flash: "#ffb03b", light: "#ffb347", idle: "#4a3416" };
 
-const MOST = 220, SPARKS = 160;
+const MOST = 220, CHIPS = 160;
 /** A tracer is as long as the way it flies in this many seconds, and at most this many metres. */
 const TRAIL = { time: 0.018, most: 6, width: 0.02 };
 /** From the barrel to here, in metres, a tracer moves over from the gun's muzzle to the line it really flies along. */
 const JOIN = 14;
 
-interface Spark { pos: THREE.Vector3; vel: THREE.Vector3; life: number }
+interface Chip { pos: THREE.Vector3; vel: THREE.Vector3; life: number }
 
-/** Draws bullets in flight as short, thin tracers, and sparks where they stop at a wall. */
+/** Draws bullets in flight as short, thin tracers, and gray chips where they stop at a wall. */
 export class BulletView {
   private tracers: THREE.InstancedMesh;
-  private sparks: THREE.InstancedMesh;
-  private bits: Spark[] = [];
+  private chips: THREE.InstancedMesh;
+  private bits: Chip[] = [];
   /** How far the muzzle was from the true line when each was fired. */
   private seen = new Map<Bullet, THREE.Vector3>();
   private struck = new WeakSet<Bullet>();
@@ -31,13 +31,13 @@ export class BulletView {
       return mesh;
     };
     this.tracers = make(WARM.tracer, MOST);
-    this.sparks = make(WARM.spark, SPARKS);
+    this.chips = make("#7f898b", CHIPS);
   }
 
   reset() {
     this.seen.clear();
     this.bits = [];
-    this.tracers.count = this.sparks.count = 0;
+    this.tracers.count = this.chips.count = 0;
   }
 
   update(list: Bullet[], dt: number, muzzle: THREE.Vector3, eye: THREE.Vector3) {
@@ -67,15 +67,15 @@ export class BulletView {
     this.tracers.count = n;
     this.tracers.instanceMatrix.needsUpdate = true;
 
-    this.bits = this.bits.filter((s) => (s.life -= dt) > 0).slice(-SPARKS);
+    this.bits = this.bits.filter((s) => (s.life -= dt) > 0).slice(-CHIPS);
     this.bits.forEach((s, i) => {
       s.vel.y -= 14 * dt;
       s.pos.addScaledVector(s.vel, dt);
-      const speed = s.vel.length() || 1, thin = 0.014 * Math.min(1, s.life * 10);
+      const speed = s.vel.length() || 1, thin = 0.02 * Math.min(1, s.life * 10);
       turn.setFromUnitVectors(forward, s.vel.clone().divideScalar(speed));
-      this.sparks.setMatrixAt(i, matrix.compose(s.pos, turn, size.set(thin, thin, Math.min(0.22, speed * 0.03))));
+      this.chips.setMatrixAt(i, matrix.compose(s.pos, turn, size.set(thin, thin, Math.min(0.07, speed * 0.012))));
     });
-    this.sparks.count = this.bits.length;
-    this.sparks.instanceMatrix.needsUpdate = true;
+    this.chips.count = this.bits.length;
+    this.chips.instanceMatrix.needsUpdate = true;
   }
 }

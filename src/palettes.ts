@@ -24,6 +24,9 @@ export interface Palette {
   signage: string;
 }
 
+/** Decided by Blu: one blue for everything electric that stuns and for every energy shield, in every theme. `face` fills a shield, and `bolt` is its edge. */
+export const ELECTRIC = { core: "#eafaff", bolt: "#3fb4ff", face: "#9ad8ff", halo: "#1f7dff", spark: "#58c4ff" };
+
 // Decided by Blu: the 2D lab's brighter emerald colours (elysium_lab_v3.html).
 // The palette and HUD spec is the source for exact values.
 export const DEFAULT_PALETTE: PaletteKey = "atrium";
@@ -63,5 +66,10 @@ export const PALETTES = {
     slate: "#3E5953", gunShell: "#DCE9E3", hudText: "#DCE9E3", plate: "90%", ink: "#0A1110", signage: "#8CFFD0",
   },
 } satisfies Record<string, Palette>;
+
+/** The theme as a map shows it, which can have an accent of its own. */
+export function themeOf(p: Palette, accent?: { trim: string; lamp: string; glow: string }): Palette {
+  return accent ? { ...p, mint: accent.glow, accent: accent.trim, roles: { ...p.roles, green: accent.trim, door: accent.lamp } } : p;
+}
 
 export type PaletteKey = keyof typeof PALETTES;

@@ -1,11 +1,11 @@
 import * as THREE from "three";
 
-// While a stun slows the player, the view looks like a broken camera feed: gray, with torn rows, stretched blocks and stray colour.
-// The tears move the picture and tint it, but every row keeps about its own brightness, and only a few small blocks go dark. So the screen as a whole never flashes.
+// While a stun slows the player, the view looks like a camera feed with a bad signal: paler, with now and then a torn row and a little stray colour.
+// The tears move the picture and tint it, but every row keeps about its own brightness, so the screen as a whole never flashes.
 
-const GRAY = 0.92; // how much of the colour goes
+const GRAY = 0.5; // how much of the colour goes
 const EVERY = 0.2; // seconds between two tears, slow enough that nothing flickers
-const CALM = 0.05; // how much is torn in between
+const CALM = 0.02; // how much is torn in between
 
 const VERTEX = `
 varying vec2 vUv;
@@ -38,8 +38,7 @@ void main() {
   // Stray colour in some of the blocks: cyan, blue, magenta, and now and then green or red.
   float pick = hash(vec2(block + 17.0 * thin, seed + 11.0)), hue = hash(vec2(broad * 3.0 + floor(vUv.x * 5.0), seed + 13.0));
   vec3 tint = hue < 0.36 ? vec3(0.25, 1.15, 1.25) : hue < 0.62 ? vec3(0.45, 0.75, 1.9) : hue < 0.88 ? vec3(1.45, 0.45, 1.5) : hue < 0.95 ? vec3(0.6, 1.3, 0.55) : vec3(1.9, 0.5, 0.45);
-  shown = mix(shown, tint * (light * 0.85 + 0.12), max(tears * step(0.35, pick), slips * step(0.72, pick) * 0.7) * 0.8 * torn);
-  shown *= 1.0 - 0.85 * tears * step(0.86, pick) * min(1.0, torn);
+  shown = mix(shown, tint * (light * 0.85 + 0.12), max(tears * step(0.35, pick), slips * step(0.72, pick) * 0.7) * 0.45 * min(1.0, torn * 4.0));
   // Faint scan lines hold it together.
   shown *= 1.0 - 0.07 * gray * step(0.5, fract(vUv.y * wide));
   gl_FragColor = vec4(shown, 1.0);
@@ -74,8 +73,8 @@ export class Feed {
     this.age += dt;
     u.gray.value = GRAY * daze;
     if (this.still.matches) return void (u.torn.value = 0);
-    // Worst at the first moment, then it comes and goes.
-    const now = this.age < 0.45 ? 0.8 : 0.42 + 0.3 * Math.sin(this.age * 5.3) * Math.sin(this.age * 2.1 + 1);
+    // Clearest at the first moment, then it comes and goes faintly.
+    const now = this.age < 0.25 ? 0.2 : 0.05 + 0.06 * Math.sin(this.age * 5.3) * Math.sin(this.age * 2.1 + 1);
     u.torn.value = Math.max(CALM, now) * daze;
     if ((this.wait -= dt) > 0) return;
     this.wait = EVERY * (0.7 + 0.6 * Math.random());

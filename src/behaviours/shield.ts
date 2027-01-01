@@ -12,12 +12,12 @@ export class Shield extends Behaviour<HexDef> {
   raising = 0;
   /** Where it was last struck, for the picture. */
   struck: { at: Vec; age: number } | null = null;
+  /** False once every energy port that it lives on is broken. */
+  powered = true;
   /** Seconds until it can be raised again. */
   private wait = 0;
   /** The health its owner had when it last broke. */
   private since = this.e.def.hp;
-  /** What it may still heal behind this shield. */
-  private spare = 0;
 
   /** Whether it is between its owner and a blast at this point. A held shield leaves the sides and the back open. */
   covers(p: Vec): boolean {
@@ -55,15 +55,18 @@ export class Shield extends Behaviour<HexDef> {
   override before(dt: number, game: Game) {
     const { e, d } = this;
     if (this.struck) this.struck.age += dt;
-    if (this.left > 0) this.heal(dt);
-    if (this.left > 0 || e.shocked > 0 || e.molted || e.presence < 1 || e.state === "arrive") return;
+    if (d.feed) {
+      this.powered = game.ports.powered;
+      if (this.left > 0 && this.powered && e.presence >= 1) this.left = Math.min(d.hp, this.left + d.feed * game.ports.list.filter((p) => p.up > 0.9 && !p.broken).length * dt);
+      if (!this.powered) this.raising = 0;
+    }
+    if (!this.powered || this.left > 0 || e.shocked > 0 || e.crippled || !e.holdsShield || e.presence < 1 || e.state === "arrive") return;
     const at = { ...e.pos };
     if (this.raising > 0) {
       this.raising += dt;
       if (this.raising < d.raise) return;
       this.raising = 0;
       this.left = d.hp;
-      this.spare = (d.heals?.most ?? 0) * e.def.hp;
       this.struck = null;
       return;
     }
@@ -77,15 +80,6 @@ export class Shield extends Behaviour<HexDef> {
     if (this.since - e.hp < e.def.hp * d.hurt) return;
     this.raising = dt;
     game.emit({ type: "hexUp", at, kind: e.kind });
-  }
-
-  /** Left alone behind its shield, it mends itself a little. */
-  private heal(dt: number) {
-    const { e } = this, { heals } = this.d;
-    if (!heals || e.molted || e.shocked > 0 || e.sinceDamage < heals.after || e.hp >= e.def.hp) return;
-    const more = Math.min(this.spare, heals.rate * e.def.hp * dt, e.def.hp - e.hp);
-    this.spare -= more;
-    e.hp += more;
   }
 
   override interrupt() {

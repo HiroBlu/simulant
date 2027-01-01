@@ -1,0 +1,11 @@
+{
+  "id": "glassShard",
+  "order": 121,
+  "name": "Glass shard",
+  "class": "decoration",
+  "about": "A long splinter of glass. Floats, with its middle where it is placed.",
+  "parts": [
+    { "id": "shard", "type": "octahedron", "tone": "glass", "pos": [0, 0, 0], "scale": [3, 18, 3] }
+  ],
+  "solids": []
+}

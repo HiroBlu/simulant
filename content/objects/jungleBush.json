@@ -1,0 +1,21 @@
+{
+  "id": "jungleBush",
+  "order": 86,
+  "name": "Tropical understory shrub",
+  "class": "plant",
+  "about": "Waist-to-head-high broad-leaf tropical shrub with vibrant jungle blossoms.",
+  "parts": [
+    { "id": "core-main", "type": "leaves", "tone": "base", "color": "#276E3E", "pos": [0, 1.35, 0], "scale": [3.2, 2.3, 3.1], "seed": 19, "group": "foliage" },
+    { "id": "core-l", "type": "leaves", "tone": "base", "color": "#368E4E", "pos": [-1.25, 1, 0.75], "scale": [2.3, 1.8, 2.2], "seed": 41, "group": "foliage" },
+    { "id": "core-r", "type": "leaves", "tone": "base", "color": "#44A356", "pos": [1.15, 1.1, -0.65], "scale": [2.4, 1.9, 2.2], "seed": 67, "group": "foliage" },
+    { "id": "core-top", "type": "leaves", "tone": "base", "color": "#52B35F", "pos": [0.15, 2.15, 0.2], "scale": [1.9, 1.3, 1.9], "seed": 83, "group": "foliage" },
+    { "id": "leaf-1", "type": "plate", "tone": "base", "color": "#328448", "pos": [0.2, 0.9, 0.9], "rot": [0, 0.35, 0], "points": [[0, 0], [1.1, 0.8], [2.1, 0.45], [1.2, 0.05]], "depth": 0.7, "bevel": 0.04, "group": "foliage" },
+    { "id": "leaf-2", "type": "plate", "tone": "base", "color": "#46A156", "pos": [-0.8, 1, -0.5], "rot": [0, -2.1, 0], "points": [[0, 0], [1.1, 0.85], [2.1, 0.4], [1.2, 0.05]], "depth": 0.7, "bevel": 0.04, "group": "foliage" },
+    { "id": "leaf-3", "type": "plate", "tone": "base", "color": "#3C9650", "pos": [0.85, 0.85, -0.65], "rot": [0, 2.35, 0], "points": [[0, 0], [1, 0.75], [1.9, 0.35], [1.1, 0.05]], "depth": 0.65, "bevel": 0.04, "group": "foliage" },
+    { "id": "bloom-1", "type": "octahedron", "tone": "base", "color": "#FF7E5F", "pos": [0.95, 1.75, 0.85], "scale": [0.42, 0.36, 0.42], "group": "foliage" },
+    { "id": "bloom-2", "type": "octahedron", "tone": "base", "color": "#FFD166", "pos": [-1.15, 1.55, 0.6], "scale": [0.38, 0.34, 0.38], "group": "foliage" },
+    { "id": "bloom-3", "type": "octahedron", "tone": "base", "color": "#FF8A6B", "pos": [0.25, 2.35, -0.45], "scale": [0.36, 0.32, 0.36], "group": "foliage" }
+  ],
+  "solids": [],
+  "joints": { "foliage": { "at": [0, 0.6, 0], "sway": 3.2 } }
+}

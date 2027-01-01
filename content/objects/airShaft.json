@@ -1,0 +1,24 @@
+{
+  "id": "airShaft",
+  "order": 104,
+  "name": "Air shaft",
+  "class": "cover",
+  "about": "Fresh air for rooms far below. Red light shines out of it.",
+  "parts": [
+    { "id": "block", "type": "box", "tone": "base", "pos": [0, 1, 0], "scale": [3.2, 4, 3.2] },
+    { "id": "block-2", "type": "box", "tone": "mullion", "pos": [0, 3.25, 0], "scale": [3.8, 0.5, 3.8] },
+    { "id": "block-3", "type": "box", "tone": "mullion", "pos": [-1.6, 1.025, 0], "scale": [0.1, 0.25, 2.4] },
+    { "id": "block-4", "type": "box", "tone": "mullion", "pos": [-1.6, 1.525, 0], "scale": [0.1, 0.25, 2.4] },
+    { "id": "block-5", "type": "box", "tone": "mullion", "pos": [-1.6, 2.025, 0], "scale": [0.1, 0.25, 2.4] },
+    { "id": "block-6", "type": "box", "tone": "mullion", "pos": [-1.6, 2.525, 0], "scale": [0.1, 0.25, 2.4] },
+    { "id": "block-7", "type": "box", "tone": "mullion", "pos": [1.6, 1.025, 0], "scale": [0.1, 0.25, 2.4] },
+    { "id": "block-8", "type": "box", "tone": "mullion", "pos": [1.6, 1.525, 0], "scale": [0.1, 0.25, 2.4] },
+    { "id": "block-9", "type": "box", "tone": "mullion", "pos": [1.6, 2.025, 0], "scale": [0.1, 0.25, 2.4] },
+    { "id": "block-10", "type": "box", "tone": "mullion", "pos": [1.6, 2.525, 0], "scale": [0.1, 0.25, 2.4] },
+    { "id": "taper", "type": "taper", "foot": [3.3, 3.3], "head": [3.3, 3.3], "height": 0.12, "tone": "deep", "color": "#FF3540", "lit": true, "pos": [0, 2.85, 0] }
+  ],
+  "solids": [
+    { "id": "block", "pos": [0, 1, 0], "size": [3.2, 4, 3.2], "surface": "base" },
+    { "id": "block-2", "pos": [0, 3.25, 0], "size": [3.8, 0.5, 3.8], "surface": "mullion" }
+  ]
+}

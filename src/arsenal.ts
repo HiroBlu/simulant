@@ -1,8 +1,8 @@
 import type { AbilityId } from "./abilities/index.ts";
-import type { Box } from "./map.ts";
+import type { Walls } from "./ray.ts";
 import type { Vec } from "./body.ts";
 import type { EnemyKind } from "./config.ts";
-import type { Enemy, Zone } from "./enemy.ts";
+import type { Enemy, Struck, Zone } from "./enemy.ts";
 import { FIRE_MODES, SHOTS } from "./fire/index.ts";
 import { Bullets } from "./fire/bullets.ts";
 import type { FireMode } from "./fire/mode.ts";
@@ -34,11 +34,13 @@ export interface Host {
   enemies: Enemy[];
   random: () => number;
   /** Everything solid right now, including closed doors. */
-  readonly walls: Box[];
+  readonly walls: Walls;
+  /** Panels of glass that shots break and go through. */
+  readonly glass?: { shot(from: Vec, dir: Vec, reach: number, damage: number): boolean; blast(at: Vec, radius: number, damage: number): void; shock?(at: Vec, radius: number): void };
   /** Where the player was last heard. */
   noise: Vec | null;
   emit(e: WeaponEvent): void;
-  damageEnemy(e: Enemy, amount: number, zone: Zone, at: Vec): void;
+  damageEnemy(e: Enemy, amount: number, zone: Zone, at: Vec, on?: Struck): void;
   hurtPlayer(amount: number, from: Vec): void;
   playerChest(): Vec;
 }

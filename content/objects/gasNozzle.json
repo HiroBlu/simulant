@@ -1,0 +1,14 @@
+{
+  "id": "gasNozzle",
+  "order": 114,
+  "name": "Gas nozzle",
+  "class": "machine",
+  "about": "Hangs under a gas pipe. Its middle is that of the pipe.",
+  "parts": [
+    { "id": "column", "type": "tube", "radiusBottom": 0.09, "radiusTop": 0.09, "height": 0.4, "segments": 8, "tone": "mid", "color": "#B9C3C7", "pos": [0, -0.24, 0], "rot": [0, -0.3927, 0] },
+    { "id": "column-2", "type": "tube", "radiusBottom": 0.3, "radiusTop": 0.11, "height": 0.3, "segments": 10, "tone": "deep", "color": "#2A3236", "pos": [0, -0.56, 0], "rot": [0, -0.31416, 0] },
+    { "id": "ring", "type": "hoop", "around": 0.17, "thick": 0.035, "segments": 10, "tone": "green", "pos": [0, -0.16, 0], "rot": [1.5708, 0, 0] },
+    { "id": "taper", "type": "taper", "foot": [0.34, 0.34], "head": [0.34, 0.34], "height": 0.34, "tone": "deep", "color": "#B9C3C7", "pos": [0, 0, 0] }
+  ],
+  "solids": []
+}

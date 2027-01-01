@@ -26,10 +26,17 @@ export class FlowField {
   /** Marks which cells are clear. Call again when something solid appears or goes. */
   rebuild(walls: Box[]) {
     const { radius, w, h, floor } = this, low = floor.top + LOW, high = floor.top + HIGH;
-    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-      const [x, z] = this.centre(i, j);
-      this.open[j * w + i] = walls.some((b) =>
-        b.maxY > low && b.minY < high && x + radius > b.minX && x - radius < b.maxX && z + radius > b.minZ && z - radius < b.maxZ) ? 0 : 1;
+    this.open.fill(1);
+    // Each wall marks only the cells it touches. Asking every cell about every wall froze the game on maps with thousands of them.
+    for (const b of walls) {
+      if (b.maxY <= low || b.minY >= high) continue;
+      const x0 = b.minX - radius, x1 = b.maxX + radius, z0 = b.minZ - radius, z1 = b.maxZ + radius;
+      const i0 = Math.max(0, Math.floor(x0 - floor.x0 - 0.5)), i1 = Math.min(w - 1, Math.ceil(x1 - floor.x0 - 0.5));
+      const j0 = Math.max(0, Math.floor(z0 - floor.z0 - 0.5)), j1 = Math.min(h - 1, Math.ceil(z1 - floor.z0 - 0.5));
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+        const [x, z] = this.centre(i, j);
+        if (x > x0 && x < x1 && z > z0 && z < z1) this.open[j * w + i] = 0;
+      }
     }
   }
 

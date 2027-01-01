@@ -2,10 +2,12 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { Vec } from "./body.ts";
 import { shellAt, type Mortar, type Shot } from "./game.ts";
+import { ELECTRIC } from "./palettes.ts";
 
 // What enemies fire: energy, held together by what is left of the field that fired it. All of it is crimson around a hot, pale core, so that it reads as danger at once.
+// Only the orb that stuns is blue.
 
-type Kind = "bolt" | "needle" | "cannon" | "seeker" | "mortar" | "grenade";
+type Kind = "bolt" | "needle" | "cannon" | "seeker" | "mortar" | "grenade" | "tracer";
 type Tone = "threat" | "core" | "shell" | "dark" | "halo" | "tail";
 const PUFFS = 200, PUFF = { every: 0.03, lasts: 0.4 }, UP = new THREE.Vector3(0, 1, 0);
 
@@ -25,8 +27,10 @@ const SHAPES: Record<Kind, Partial<Record<Tone, THREE.BufferGeometry[]>> & { spa
   needle: { spin: 0, core: drop(0.045, 0.08, -0.15), threat: drop(0.038, 0.2, -0.5), halo: drop(0.075, 0.24, -0.6), spark: 0.03 },
   // A heavy ball inside two rings.
   cannon: { spin: 6, core: [ball(0.12)], threat: [loop(0.21, 0.018, 0.5), loop(0.21, 0.018, -0.5, 1.57), ...splinters(4, 0.15, 0.03)], halo: [ball(0.27, 2)], tail: [tube(0.002, 0.17, -1.2, -0.05, 8)], spark: 0.07 },
-  // The one that stuns: splinters circle it, and a ring shows how it feels for you.
-  seeker: { spin: 11, core: [ball(0.075)], threat: [...splinters(3, 0.19, 0.045), loop(0.27, 0.009)], halo: [ball(0.2, 2)], tail: [tube(0.002, 0.09, -0.9, -0.03, 6)], spark: 0.055 },
+  // From the gun of the solar tower: long and thick enough to be seen from far away.
+  tracer: { spin: 0, core: drop(0.075, 0.3, -2.2), threat: drop(0.12, 0.5, -4.5), halo: drop(0.26, 0.7, -5.5) },
+  // The one that stuns: a round orb with currents that run around it.
+  seeker: { spin: 7, core: [ball(0.12, 2)], threat: [loop(0.2, 0.011, 0.35), loop(0.22, 0.009, -0.9, 1.1), loop(0.21, 0.009, 1.35, 2.3)], halo: [ball(0.29, 3)], spark: 0.045 },
   mortar: { spin: 4, core: [ball(0.1)], threat: [loop(0.17, 0.02), loop(0.17, 0.012, 1.57)], halo: [ball(0.24, 2)], tail: [tube(0.002, 0.13, -0.8, -0.04, 8)], spark: 0.06 },
   // Small enough to throw: two pale caps hold the charge.
   grenade: { spin: 14, core: [tube(0.045, 0.045, -0.035, 0.035, 8)], shell: [tube(0.062, 0.035, 0.035, 0.095, 8), tube(0.035, 0.062, -0.095, -0.035, 8)], threat: [loop(0.068, 0.012)], halo: [ball(0.14, 1)], spark: 0.035 },
@@ -42,17 +46,28 @@ function shape(kind: Kind, tone: Tone): THREE.BufferGeometry | null {
   }
   return shapes.get(key)!;
 }
-export const kindOf = (s: Pick<Shot, "splash" | "weapon">): Kind => s.splash ? "cannon" : s.weapon === "needles" ? "needle" : s.weapon === "seeker" ? "seeker" : "bolt";
+export const kindOf = (s: Pick<Shot, "splash" | "weapon" | "tracer">): Kind => s.tracer ? "tracer" : s.splash ? "cannon" : s.weapon === "needles" ? "needle" : s.weapon === "seeker" ? "seeker" : "bolt";
 const TONES: Tone[] = ["threat", "core", "shell", "dark", "halo", "tail"];
+
+const blue = (color: string, opacity = 1) => new THREE.MeshBasicMaterial({ color, transparent: opacity < 1, opacity, depthWrite: opacity === 1 });
+/** The orb that stuns. */
+const ORB: Partial<Record<Tone, THREE.Material>> = { core: blue(ELECTRIC.core), threat: blue(ELECTRIC.bolt), halo: blue(ELECTRIC.halo, 0.38) };
+/** The same orb for the player's grenade. */
+export function orbModel(): THREE.Group {
+  const root = new THREE.Group();
+  for (const tone of ["threat", "core", "halo"] as const) root.add(new THREE.Mesh(shape("seeker", tone)!, ORB[tone]));
+  return root;
+}
 
 interface Model { root: THREE.Group; halo: THREE.Mesh | null; tail: THREE.Mesh | null }
 
 export class ShotView {
   private materials: Record<Tone, THREE.Material>;
-  private free: Record<Kind, Model[]> = { bolt: [], needle: [], cannon: [], seeker: [], mortar: [], grenade: [] };
+  private threat: THREE.Color;
+  private free: Record<Kind, Model[]> = { bolt: [], needle: [], cannon: [], seeker: [], mortar: [], grenade: [], tracer: [] };
   private shown = new Map<Shot | Mortar, { kind: Kind; model: Model; late: number }>();
   private sparks: THREE.InstancedMesh;
-  private puffs: { at: THREE.Vector3; size: number; age: number }[] = [];
+  private puffs: { at: THREE.Vector3; size: number; age: number; orb: boolean }[] = [];
   private scene: THREE.Scene;
 
   constructor(scene: THREE.Scene, threat: THREE.MeshBasicMaterial) {
@@ -66,7 +81,8 @@ export class ShotView {
       threat, halo: faint(0.28), tail: faint(0.45), core: new THREE.MeshBasicMaterial({ color: "#fff1ee" }),
       shell: new THREE.MeshStandardMaterial({ color: "#eef3f1", roughness: 1, flatShading: true }), dark: new THREE.MeshStandardMaterial({ color: "#1b2422", roughness: 1, flatShading: true }),
     };
-    this.sparks = new THREE.InstancedMesh(new THREE.OctahedronGeometry(1, 0), faint(0.5), PUFFS);
+    this.threat = threat.color;
+    this.sparks = new THREE.InstancedMesh(new THREE.OctahedronGeometry(1, 0), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.5, depthWrite: false }), PUFFS);
     this.sparks.frustumCulled = false;
     this.sparks.count = 0;
     scene.add(this.sparks);
@@ -83,7 +99,7 @@ export class ShotView {
     for (const tone of TONES) {
       const g = shape(kind, tone);
       if (!g) continue;
-      const mesh = new THREE.Mesh(g, this.materials[tone]);
+      const mesh = new THREE.Mesh(g, (kind === "seeker" && ORB[tone]) || this.materials[tone]);
       if (tone === "halo" || tone === "tail") model[tone] = mesh;
       model.root.add(mesh);
     }
@@ -115,7 +131,7 @@ export class ShotView {
     while (own.late > PUFF.every) {
       own.late -= PUFF.every;
       const off = () => (Math.random() - 0.5) * spark * 3;
-      this.puffs.push({ at: root.position.clone().addScaledVector(way, -0.25).add(new THREE.Vector3(off(), off(), off())), size: spark, age: 0 });
+      this.puffs.push({ at: root.position.clone().addScaledVector(way, -0.25).add(new THREE.Vector3(off(), off(), off())), size: spark, age: 0, orb: kind === "seeker" });
     }
   }
 
@@ -128,8 +144,12 @@ export class ShotView {
       this.draw(m, m.arc === undefined ? "mortar" : "grenade", at, new THREE.Vector3(next.x - at.x, next.y - at.y, next.z - at.z), dt, time);
     }
     this.puffs = this.puffs.filter((p) => (p.age += dt) < PUFF.lasts).slice(-PUFFS);
-    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), size = new THREE.Vector3();
-    this.puffs.forEach((p, i) => this.sparks.setMatrixAt(i, m.compose(p.at, q, size.setScalar(p.size * (1 - p.age / PUFF.lasts)))));
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), size = new THREE.Vector3(), blue = new THREE.Color(ELECTRIC.spark);
+    this.puffs.forEach((p, i) => {
+      this.sparks.setMatrixAt(i, m.compose(p.at, q, size.setScalar(p.size * (1 - p.age / PUFF.lasts))));
+      this.sparks.setColorAt(i, p.orb ? blue : this.threat);
+    });
+    if (this.sparks.instanceColor) this.sparks.instanceColor.needsUpdate = true;
     this.sparks.count = this.puffs.length;
     this.sparks.instanceMatrix.needsUpdate = true;
   }

@@ -36,14 +36,25 @@ function clear(piece: Point[], { x0, x1, z0, z1, top }: Deck): Point[][] {
   return Math.max(...heights) > top && Math.min(...heights) < top + HEADROOM ? kept : [piece];
 }
 
+/** Height of the terrain mesh at (x, z), matching the exact triangles of `terrainFaces`. */
+export function terrainHeight({ x0, z0, step, cols, rows, heights }: Terrain, x: number, z: number): number {
+  const gx = Math.max(0, Math.min(cols - 1.0001, (x - x0) / step));
+  const gz = Math.max(0, Math.min(rows - 1.0001, (z - z0) / step));
+  const i = Math.floor(gx), j = Math.floor(gz), u = gx - i, v = gz - j;
+  const a = heights[j * cols + i], b = heights[j * cols + i + 1];
+  const c = heights[(j + 1) * cols + i], d = heights[(j + 1) * cols + i + 1];
+  return u + v <= 1 ? a + u * (b - a) + v * (c - a) : d + (1 - u) * (c - d) + (1 - v) * (b - d);
+}
+
 /** Triangles of the terrain, none of them inside a room or a passage. */
-export function terrainFaces({ x0, z0, step, cols, rows, heights }: Terrain, floors: Deck[]): [Point, Point, Point][] {
+export function terrainFaces({ x0, z0, step, cols, rows, heights, solid }: Terrain, floors: Deck[]): [Point, Point, Point][] {
   const at = (i: number, j: number): Point => [x0 + i * step, heights[j * cols + i], z0 + j * step];
   const faces: [Point, Point, Point][] = [];
+  const cuts = solid ? [] : floors;
   const add = (...face: Point[]) => {
     const xs = face.map((p) => p[0]), zs = face.map((p) => p[2]);
     let pieces: Point[][] = [face];
-    for (const f of floors) {
+    for (const f of cuts) {
       if (Math.max(...xs) <= f.x0 || Math.min(...xs) >= f.x1 || Math.max(...zs) <= f.z0 || Math.min(...zs) >= f.z1) continue;
       pieces = pieces.flatMap((p) => clear(p, f));
     }

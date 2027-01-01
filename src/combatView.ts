@@ -10,18 +10,20 @@ import { WARD, wardBetween } from "./abilities/dome.ts";
 import { GRENADE, type Thrown } from "./abilities/index.ts";
 import { WARM } from "./bulletView.ts";
 import { ArriveView } from "./arriveView.ts";
-import { WreckView } from "./wreckView.ts";
+import { SmokeView } from "./smokeView.ts";
+import { prepareWreck, WreckView } from "./wreckView.ts";
 import { HexView } from "./hexView.ts";
+import { Shield } from "./behaviours/shield.ts";
 import { Visor } from "./behaviours/visor.ts";
 import { BUILT, ENEMIES, SHELLS, tonesOf, type BuiltPart } from "./models.ts";
 import type { EnemyKind } from "./config.ts";
 import { FACTIONS, type Tone } from "./factions.ts";
 import { EnemyHealth } from "./enemyHealth.ts";
-import type { Palette } from "./palettes.ts";
+import { ELECTRIC, type Palette } from "./palettes.ts";
 import { edgeInk } from "./edges.ts";
 import { lensMaterial } from "./lens.ts";
 import { partShape } from "./slab.ts";
-import { ShotView } from "./shotView.ts";
+import { orbModel, ShotView } from "./shotView.ts";
 import { tentacleMaterial, Tentacles } from "./tentacles.mjs";
 import { overBed, type Bed } from "./map.ts";
 import { SLOTS, weapon } from "./weapons.ts";
@@ -59,6 +61,7 @@ interface Cluster {
   /** Pitches with the gun. */
   aims: boolean;
   removed: boolean;
+  parts: BuiltPart[];
   /** The joint of the skeleton that carries it. */
   bone: string | null;
 }
@@ -111,19 +114,32 @@ function cluster(parts: BuiltPart[], height: number, tones: Record<Tone, string>
       aims: !!first.aim,
       bone: first.bone ?? null,
       removed: !!first.molt || first.zone === "head",
+      parts: group,
     };
   });
 }
 
-/** Each design is prepared once, so every copy shares its shapes. */
-const CLUSTERS: Record<EnemyKind, Cluster[]> = {};
+/** Each design is prepared once for each faction that wears it, so every copy shares its shapes. */
+const CLUSTERS = new Map<string, Cluster[]>();
+function clustersOf(kind: EnemyKind, faction = ENEMIES[kind].faction): Cluster[] {
+  const key = `${kind} ${faction}`;
+  let c = CLUSTERS.get(key);
+  if (!c) CLUSTERS.set(key, (c = cluster(BUILT[kind], ENEMIES[kind].height, tonesOf(kind, faction))));
+  return c;
+}
 /** Prepares a design, also again after the editor has changed it. */
-export function prepare(kind: EnemyKind) { CLUSTERS[kind] = cluster(BUILT[kind], ENEMIES[kind].height, tonesOf(kind)); }
+export function prepare(kind: EnemyKind) {
+  for (const key of [...CLUSTERS.keys()]) if (key.startsWith(`${kind} `)) CLUSTERS.delete(key);
+  clustersOf(kind);
+}
 Object.keys(BUILT).forEach(prepare);
 
 class EnemyModel {
   readonly root = new THREE.Group();
   private joints = new Map<string, THREE.Group>();
+  /** How many of its parts were gone when it was last drawn, and the shapes made without them. */
+  private missing = 0;
+  private made: THREE.BufferGeometry[] = [];
   private pieces: { group: THREE.Group; cluster: Cluster; lit: THREE.Mesh | null; glow: THREE.Mesh | null; lens: THREE.Mesh | null; lines: THREE.LineSegments | null; spun: number }[] = [];
   private shield: HexView | null = null;
   private visor: HexView | null = null;
@@ -146,17 +162,17 @@ class EnemyModel {
     if (visor) this.root.add((this.visor = new HexView(enemy, visor)).group);
     if (enemy.veil) {
       const clear = <M extends THREE.Material>(m: M) => Object.assign(m.clone(), { transparent: true }) as M;
-      this.faint = { body: clear(look.body), glow: clear(look.glow), eye: clear(look.glow), lens: Object.assign(lensMaterial(tonesOf(enemy.kind).lens), { transparent: true }) };
+      this.faint = { body: clear(look.body), glow: clear(look.glow), eye: clear(look.glow), lens: Object.assign(lensMaterial(tonesOf(enemy.kind, enemy.faction).lens), { transparent: true }) };
     }
     if (enemy.def.tentacles.length) {
       // A cloaked enemy fades, so it needs a material of its own.
       if (enemy.veil) this.slick = Object.assign(tentacleMaterial(), { transparent: true });
-      this.tentacles = new Tentacles(enemy.def.tentacles, tonesOf(enemy.kind).frame, tonesOf(enemy.kind).glow, this.slick ?? look.slick);
+      this.tentacles = new Tentacles(enemy.def.tentacles, tonesOf(enemy.kind, enemy.faction).tentacle ?? tonesOf(enemy.kind, enemy.faction).frame, tonesOf(enemy.kind, enemy.faction).glow, this.slick ?? look.slick);
       this.tentacles.mesh.castShadow = true;
       scene.add(this.tentacles.mesh);
     }
     scene.add(this.root);
-    for (const c of CLUSTERS[enemy.kind]) {
+    for (const c of clustersOf(enemy.kind, enemy.faction)) {
       const group = new THREE.Group();
       if (c.pivot) group.position.set(...c.pivot);
       const lit = c.lit && new THREE.Mesh(c.lit, look.body);
@@ -186,6 +202,30 @@ class EnemyModel {
     return g;
   }
 
+  /** Plates and limbs that were shot off are cut out of the shapes. */
+  private cut() {
+    const { lost, kind, faction } = this.enemy;
+    if (lost.size === this.missing) return;
+    this.missing = lost.size;
+    const old = this.made;
+    this.made = [];
+    for (const piece of this.pieces) {
+      const all = piece.cluster.parts;
+      if (!all.some((p) => lost.has(p))) continue;
+      const left = all.filter((p) => !lost.has(p)), now = left.length ? cluster(left, ENEMIES[kind].height, tonesOf(kind, faction))[0] : null;
+      for (const k of ["lit", "glow", "lens", "lines"] as const) {
+        const mesh = piece[k], shape = now?.[k];
+        if (!mesh) continue;
+        if (shape) this.made.push((mesh.geometry = shape));
+        else {
+          mesh.removeFromParent();
+          piece[k] = null;
+        }
+      }
+    }
+    for (const g of old) g.dispose();
+  }
+
   /** Rings of light that run down from the modules a floating enemy hangs on, and fade. */
   private rings: { mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>; at: Vec; shift: number }[] = [];
   private lift() {
@@ -209,6 +249,7 @@ class EnemyModel {
   }
 
   dispose() {
+    for (const g of this.made) g.dispose();
     for (const r of this.rings) r.mesh.material.dispose();
     this.root.removeFromParent();
     this.tentacles?.mesh.removeFromParent();
@@ -240,7 +281,7 @@ class EnemyModel {
       g.matrixWorldNeedsUpdate = true;
     }
 
-    const moving = Math.min(1, Math.hypot(e.vel.x, e.vel.z) / 1.5) * (e.molted ? 1.4 : 1);
+    const moving = Math.min(1, Math.hypot(e.vel.x, e.vel.z) / 1.5) * (e.wild ? 1.4 : 1);
     const step = Math.sin(e.stride * (5 / e.height)) * moving;
     const raise = e.state === "slash" && e.def.slash ? -1.1 * Math.min(1, e.time / e.def.slash.windup) : 0;
     const blink = Math.sin(e.age * 45) > 0, dying = e.state === "dying";
@@ -251,6 +292,8 @@ class EnemyModel {
     const smashing = e.state === "slash" && e.def.slash?.weapon === "smash";
     // A shock makes every light stutter and go out.
     const out = e.rig.limp > 0.3 && Math.sin(e.age * 23) + Math.sin(e.age * 41) < 0.9;
+    // Without its energy ports the halo goes dark.
+    const starved = e.find(Shield)?.powered === false;
     const safe = e.invulnerable > 0 && Math.sin(e.age * 30) > 0;
     this.shield?.update();
     this.visor?.update();
@@ -261,6 +304,7 @@ class EnemyModel {
     }
     this.moveTentacles(eye, floor, dt);
     this.lift();
+    this.cut();
     // One-pixel edges would turn a small, distant figure solid black.
     const near = this.root.position.distanceTo(eye) < 16 * Math.max(1, e.height / 3) && e.cloaked === 0;
 
@@ -276,18 +320,16 @@ class EnemyModel {
         lines.visible = near || !!making;
         lines.material = making?.lines ?? this.look.edge;
       }
-      // The shield takes the flash while it is up.
-      const hot = e.flash > 0 && e.shield <= 0;
-      if (lit) lit.material = making ? making.body : hot ? this.look.hit : hidden?.body ?? this.look.body;
-      if (lens) lens.material = making ? making.body : hot ? this.look.hit : hidden?.lens ?? this.look.lens;
-      if (glow) glow.material = making ? making.glow : hot ? this.look.hit : hidden ? (c.eye ? hidden.eye : hidden.glow) : (c.warn && ((warning[c.warn] && !(smashing && c.warn === "blade")) || (smashing && c.right && c.warn !== "needles"))) || (dying && blink && !c.eye) ? this.look.threat : out ? this.look.off : safe ? this.look.moltCore : this.look.glow;
+      if (lit) lit.material = making ? making.body : hidden?.body ?? this.look.body;
+      if (lens) lens.material = making ? making.body : hidden?.lens ?? this.look.lens;
+      if (glow) glow.material = making ? making.glow : hidden ? (c.eye ? hidden.eye : hidden.glow) : (c.warn && ((warning[c.warn] && !(smashing && c.warn === "blade")) || (smashing && c.right && c.warn !== "needles"))) || (dying && blink && !c.eye) ? this.look.threat : out || (starved && c.bone?.startsWith("fan")) ? this.look.off : safe ? this.look.moltCore : this.look.glow;
     }
   }
 
   private moveTentacles(eye: THREE.Vector3, floor: number, dt: number) {
     const e = this.enemy, t = this.tentacles;
     if (!t) return;
-    t.mesh.visible = this.root.visible && e.state !== "dying" && this.root.position.distanceTo(eye) < TENTACLE_RANGE * Math.max(1, e.height / 3);
+    t.mesh.visible = this.root.visible && e.state !== "dying" && !(e.state === "leave" && e.presence < 0.7) && this.root.position.distanceTo(eye) < TENTACLE_RANGE * Math.max(1, e.height / 3);
     if (!t.mesh.visible) return;
     if (this.slick) {
       this.slick.opacity = e.flash > 0 ? 1 : 1 - (1 - e.veil!.opacity) * e.cloaked;
@@ -300,7 +342,7 @@ class EnemyModel {
 
 /** One enemy by itself, posed by whoever moves it. The editor shows enemies with this. */
 export function showEnemy(enemy: Enemy, scene: THREE.Scene, p: Palette) {
-  const look = new Look(), paint = new Paint(tonesOf(enemy.kind));
+  const look = new Look(), paint = new Paint(tonesOf(enemy.kind, enemy.faction));
   look.threat.color.set(p.threatPeak);
   look.core.color.set(p.core);
   return new EnemyModel(enemy, { ...look, ...paint } as Look & Paint, scene);
@@ -316,13 +358,14 @@ class Paint {
   shield = new THREE.Color();
   moltCore = new THREE.MeshBasicMaterial();
   /** A light that has gone out. */
-  off = new THREE.MeshBasicMaterial({ color: "#0C4A30" });
+  off = new THREE.MeshBasicMaterial();
   edge = edgeInk(new THREE.LineBasicMaterial());
   /** Colours for the shards an enemy breaks into. */
   shards: THREE.Color[];
 
   constructor(colors: Record<Tone, string>) {
     this.glow.color.set(colors.glow);
+    this.off.color.set(colors.glow).multiplyScalar(0.08);
     this.lens = lensMaterial(colors.lens);
     this.shield.set(colors.shieldEdge);
     this.moltCore.color.set(colors.moltCore);
@@ -333,9 +376,8 @@ class Paint {
 
 /** Materials shared by everything that moves. */
 class Look {
-  /** Crimson: enemy shots, warnings and the flash when you land a hit. */
+  /** Crimson: enemy shots and warnings. */
   threat = new THREE.MeshBasicMaterial();
-  hit = this.threat;
   outline = edgeInk(new THREE.LineBasicMaterial());
   shadow = new THREE.MeshBasicMaterial({ color: "#0a1110", transparent: true, opacity: 0.28, depthWrite: false });
   shadowShape = new THREE.CircleGeometry(1, 12).rotateX(-Math.PI / 2);
@@ -365,14 +407,19 @@ interface Streak { mesh: THREE.Mesh; life: number; total: number; own?: Own }
 const BITS = 420;
 /** What a rocket leaves behind. */
 const SMOKE = new THREE.Color("#F7FBFA");
+/** What flies off a robot: metal and bits of its black skeleton, and white chips where armor was hit. */
+const CHIPS = { metal: new THREE.Color("#7f898b"), black: new THREE.Color("#15191a"), armor: new THREE.Color("#ffffff") };
 
 export class CombatView {
   private look = new Look();
   private paints = Object.fromEntries(Object.entries(FACTIONS).map(([id, f]) => [id, new Paint(f.colors)]));
-  private paint(kind?: EnemyKind) { return this.paints[ENEMIES[kind!]?.faction] ?? Object.values(this.paints)[0]; }
+  /** The faction that everyone in this game belongs to, or null if each has its own. */
+  private faction: string | null = null;
+  private paint(kind?: EnemyKind, faction = this.faction ?? ENEMIES[kind!]?.faction) { return this.paints[faction] ?? Object.values(this.paints)[0]; }
   private scene: THREE.Scene;
   private models = new Map<Enemy, EnemyModel>();
   private wrecks: WreckView;
+  private smoke: SmokeView;
   private shotView: ShotView;
   private markers: Marker[] = [];
   private boxes = new Map<Drop, THREE.Group>();
@@ -389,9 +436,14 @@ export class CombatView {
   private ringShape = new THREE.TorusGeometry(1, 0.07, 3, 6);
   /** Your grenades and rockets, and the flash where they went off. */
   private rounds: THREE.Mesh[] = [];
+  /** What is left of an orb that stuns: electricity that jumps around for a moment. */
+  private crackles: { at: THREE.Vector3; radius: number; age: number; wait: number }[] = [];
+  private bolt = new THREE.MeshBasicMaterial({ color: ELECTRIC.bolt });
+  private boltCore = new THREE.MeshBasicMaterial({ color: ELECTRIC.core });
   private flares: { mesh: THREE.Mesh; age: number; radius: number }[] = [];
   /** The grenade and the electric dart. */
-  private thrown: THREE.Mesh[] = [];
+  /** Each one is an orb, or the wide blast of the arm. */
+  private thrown: THREE.Group[] = [];
   /** The rings of a grenade while it charges, and its waves. */
   private pulses: Pulse[] = [];
   /** The dome of the ultimate. */
@@ -418,7 +470,8 @@ export class CombatView {
     this.healthLines = new EnemyHealth(scene);
     this.superDome = new SuperDome(scene);
     this.shotView = new ShotView(scene, this.look.threat);
-    this.wrecks = new WreckView(scene, (kind) => this.paint(kind));
+    this.smoke = new SmokeView(scene);
+    this.wrecks = new WreckView(scene, (w) => this.paint(w.kind, w.faction));
     this.bitMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial(), BITS);
     this.bitMesh.frustumCulled = false;
     this.bitMesh.setColorAt(0, new THREE.Color());
@@ -446,6 +499,7 @@ export class CombatView {
     for (const m of this.models.values()) m.dispose();
     this.healthLines.reset();
     this.wrecks.reset();
+    this.smoke.reset();
     for (const m of [...this.markers.map((m) => m.group), ...this.boxes.values(), ...this.streaks.map((s) => s.mesh), ...this.rounds, ...this.thrown, ...this.flares.map((f) => f.mesh), ...this.pulses.map((d) => d.root), ...[...this.charging.values()].map((d) => d.root), ...this.aims.values(), ...[...this.gathering.values(), ...this.waves.map((w) => w.pulse)].map((p) => p.root)]) this.scene.remove(m);
     this.models.clear();
     this.boxes.clear();
@@ -460,6 +514,7 @@ export class CombatView {
     this.rounds = [];
     this.thrown = [];
     this.flares = [];
+    this.crackles = [];
     for (const d of [...this.pulses, ...this.charging.values()]) d.dispose();
     this.pulses = [];
     this.superDome.reset();
@@ -479,8 +534,12 @@ export class CombatView {
       case "wardHit": this.superDome.hit(e.at); break;
       case "wardEnd": this.superDome.close(); break;
       case "wallHit": this.spray(e.at, 4, this.wall, 2.5, 0.05); break;
-      case "hit": this.spray(e.at, e.zone === "head" ? 9 : 4, e.zone === "body" ? paint.shards[2] : e.zone === "shield" ? paint.shield : paint.glow.color, 4, 0.06); break;
-      case "molt": this.spray(e.at, 14, paint.shards[4], 5, 0.06); break;
+      case "hit":
+        if (e.zone === "shield") this.chips(e.at, 3, true, 4, 0.045); // the shield itself lights up where it was hit
+        else this.chips(e.at, e.zone === "head" ? 11 : 7, !!e.armor, 4.5, 0.05);
+        break;
+      case "plate": this.chips(e.at, 10, true, 4, 0.055); break;
+      case "molt": this.chips(e.at, 18, true, 5, 0.06); break;
       case "hexBreak":
         // Every hexagon falls off.
         for (const { cells } of SHELLS[e.kind]) for (const c of cells) {
@@ -489,16 +548,15 @@ export class CombatView {
         }
         break;
       case "kill":
-        // The body itself falls apart as a wreck. Only sparks fly.
+        // The body itself collapses as a wreck. Chips fly.
         for (let i = 0, wide = Math.max(0.5, e.height * 0.2); i < Math.min(60, 12 * e.height); i++) {
           const at = { x: e.at.x + (Math.random() - 0.5) * wide, y: e.at.y + (0.3 + Math.random() * 0.6) * e.height, z: e.at.z + (Math.random() - 0.5) * wide };
-          this.spray(at, 1, paint.shards[i % 4 ? 4 : 3], 5, 0.05 + Math.random() * 0.05, 0.6);
+          this.chips(at, 1, i % 3 === 0, 5, 0.05 + Math.random() * 0.05, 0.6);
         }
         break;
       case "blast": {
         const color = weapon(e.weapon).set === "ballistic" ? l.warm.color : l.core.color;
-        this.spray(e.at, 46, color, 11, 0.2, 0.55);
-        this.spray(e.at, 14, paint.shards[0], 7, 0.12, 0.7);
+        this.chips(e.at, 46, true, 11, 0.16, 0.6);
         this.flares.push({ mesh: this.flare(e.at, color), age: 0, radius: e.radius });
         break;
       }
@@ -510,21 +568,27 @@ export class CombatView {
           const to = new THREE.Vector3(Math.cos(a), up, Math.sin(a)).multiplyScalar(e.radius * (0.55 + Math.random() * 0.45)).add(at);
           this.lightning(at, to, 0.06, 0.28);
         }
-        this.spray(e.at, big ? 40 : 14, l.core.color, big ? 12 : 6, 0.09, 0.4);
-        if (!big) this.flares.push({ mesh: this.flare(e.at), age: 0, radius: e.radius * 0.8 });
+        this.spray(e.at, big ? 40 : 14, this.bolt.color, big ? 12 : 6, 0.09, 0.4);
+        if (!big) this.flares.push({ mesh: this.flare(e.at, this.bolt.color), age: 0, radius: e.radius * 0.8 });
         break;
       }
+      case "rackBreak": this.spray(e.at, 12, this.wall, 4, 0.07, 0.5); break;
       case "smash": // chips and dust fly low along the floor
         this.spray({ ...e.at, y: e.at.y + 0.15 }, 34, this.wall, 9, 0.09, 0.6);
         this.spray({ ...e.at, y: e.at.y + 0.15 }, 10, l.threat.color, 6, 0.08, 0.35);
         break;
-      case "stunned": this.spray({ ...e.at, y: e.at.y + 1 }, 10, l.core.color, 5, 0.07, 0.5); break;
+      case "stunned": this.spray({ ...e.at, y: e.at.y + 1 }, 10, this.bolt.color, 5, 0.07, 0.5); break;
       case "burst":
         this.flares.push({ mesh: this.flare(e.at, l.threat.color), age: 0, radius: e.radius });
         this.spray(e.at, 26, l.threat.color, 9, 0.13, 0.45);
         break;
-      case "stunBurst": this.flares.push({ mesh: this.flare(e.at, l.threat.color), age: 0, radius: e.radius }); this.wave(e.at, e.radius * 1.3, 0.35, 0.1); break;
-      case "pulse": this.wave(e.at, e.radius, 0.45, 2.2); break;
+      case "stunBurst":
+        this.flares.push({ mesh: this.flare(e.at, this.bolt.color), age: 0, radius: e.radius * 0.55 });
+        this.wave(e.at, e.radius * 1.3, 0.35, 0.1, this.bolt.color);
+        this.spray(e.at, 16, this.bolt.color, 6, 0.05, 0.45);
+        this.crackles.push({ at: vec(e.at), radius: e.radius, age: 0, wait: 0 });
+        break;
+      case "pulse": this.wave(e.at, e.radius, 0.45, 2.2, this.bolt.color); break;
       case "beam": this.railTrail(vec(e.from), vec(e.to), l.threat); break;
       case "awake":
         for (let i = 0; i < 22; i++) {
@@ -536,11 +600,11 @@ export class CombatView {
         }
         break;
       case "blink":
-        for (let i = 0; i < 18; i++) {
-          const a = Math.random() * 6.28, r = 0.5 + Math.random() * 0.5;
+        for (let i = 0, big = Math.max(1, e.height / 3); i < 18 * big; i++) {
+          const a = Math.random() * 6.28, r = (0.5 + Math.random() * 0.5) * big;
           this.bits.push({
             pos: new THREE.Vector3(e.at.x + Math.cos(a) * r, e.at.y + Math.random() * e.height, e.at.z + Math.sin(a) * r),
-            vel: new THREE.Vector3(0, 2 + Math.random() * 4, 0), life: 0.6, size: 0.1, color: paint.glow.color, gravity: 0,
+            vel: new THREE.Vector3(0, 2 + Math.random() * 4, 0), life: 0.6, size: 0.1 * Math.sqrt(big), color: paint.glow.color, gravity: 0,
           });
         }
         break;
@@ -574,6 +638,7 @@ export class CombatView {
       else m.scale.set(rocket ? 0.11 : 0.12, rocket ? 0.42 : 0.16, rocket ? 0.11 : 0.12);
       if (rocket && dt > 0) this.spray(r.pos, 2, SMOKE, 1.5, 0.12, 0.35);
     });
+    this.crackle(dt);
     this.flares = this.flares.filter((f) => {
       f.age += dt;
       const k = f.age / 0.22;
@@ -587,15 +652,34 @@ export class CombatView {
   }
 
   /** A jagged line from one point to another. */
-  private lightning(from: THREE.Vector3, to: THREE.Vector3, width: number, life: number) {
+  private lightning(from: THREE.Vector3, to: THREE.Vector3, width: number, life: number, material: THREE.Material = this.bolt) {
     const steps = 4, wild = from.distanceTo(to) * 0.16;
     let a = from;
     for (let i = 1; i <= steps; i++) {
       const b = from.clone().lerp(to, i / steps);
       if (i < steps) b.add(new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).multiplyScalar(wild * 2));
-      this.streak(a, b, width * (1 - i * 0.12), life * (0.7 + Math.random() * 0.5), this.look.core);
+      this.streak(a, b, width * (1 - i * 0.12), life * (0.7 + Math.random() * 0.5), material);
       a = b;
     }
+  }
+
+  /** Bolts burst out of the orb at once, and then fewer and smaller ones jump from place to place until they die out. */
+  private crackle(dt: number) {
+    const lasts = 0.65, way = () => new THREE.Vector3().randomDirection();
+    this.crackles = this.crackles.filter((c) => {
+      const first = c.age === 0, left = 1 - c.age / lasts;
+      c.age += dt;
+      if ((c.wait -= dt) > 0) return left > 0;
+      c.wait = 0.05;
+      for (let i = first ? 11 : Math.ceil(5 * left); i > 0; i--) {
+        const out = way(), from = first ? c.at : c.at.clone().addScaledVector(out, c.radius * (0.3 + 0.5 * Math.random()));
+        const to = first ? c.at.clone().addScaledVector(out, c.radius * (0.8 + 0.6 * Math.random())) : from.clone().addScaledVector(way(), c.radius * 0.55);
+        this.lightning(from, to, first ? 0.085 : 0.045, first ? 0.34 : 0.18, i % 3 ? this.bolt : this.boltCore);
+        // Every other bolt forks.
+        if (first && i % 2) this.lightning(from.clone().lerp(to, 0.6), to.clone().addScaledVector(way(), c.radius * 0.5), 0.045, 0.28, this.bolt);
+      }
+      return left > 0;
+    });
   }
 
   /** One wave outward over the ground, with lightning running ahead of it. */
@@ -605,7 +689,7 @@ export class CombatView {
       const turn = (i + Math.random() * 0.6) * Math.PI * 2 / 14, up = i % 3 ? 0 : 0.35 + Math.random() * 0.3, r = radius * (0.6 + Math.random() * 0.35);
       this.lightning(at, new THREE.Vector3(Math.cos(turn) * Math.cos(up), Math.sin(up) - 0.08, Math.sin(turn) * Math.cos(up)).multiplyScalar(r).add(at), 0.09, 0.3);
     }
-    const pulse = new Pulse(this.look.core.color);
+    const pulse = new Pulse(this.bolt.color);
     pulse.root.position.set(at.x, floor ?? at.y - GRENADE.hover, at.z);
     this.scene.add(pulse.root);
     this.pulses.push(pulse);
@@ -625,7 +709,7 @@ export class CombatView {
       if (t.landed === undefined) continue;
       let p = this.charging.get(t);
       if (!p) {
-        this.charging.set(t, p = new Pulse(this.look.core.color));
+        this.charging.set(t, p = new Pulse(this.bolt.color));
         p.root.position.set(t.pos.x, t.floor!, t.pos.z);
         this.scene.add(p.root);
       }
@@ -648,8 +732,8 @@ export class CombatView {
     const { thrown } = game.arms.gear;
     this.drawPulses(thrown, dt);
     while (this.thrown.length < thrown.length) {
-      const m = new THREE.Mesh(this.shotShape, this.look.core);
-      m.add(new THREE.LineSegments(new THREE.EdgesGeometry(this.shotShape), this.look.outline));
+      const m = new THREE.Group();
+      m.add(orbModel(), new THREE.Mesh(this.waveShape, this.bolt));
       this.thrown.push(m);
       this.scene.add(m);
     }
@@ -661,13 +745,16 @@ export class CombatView {
       const t = thrown[i];
       m.visible = !!t;
       if (!t) return;
-      const at = m.position.copy(vec(t.pos)), dart = t.what === "melee";
+      const at = m.position.copy(vec(t.pos)), dart = t.what === "melee", [orb, blast] = m.children;
+      orb.visible = !dart;
+      blast.visible = dart;
+      orb.children[2].scale.setScalar(1 + 0.15 * Math.sin(t.age * 16)); // its halo breathes
       if (t.landed !== undefined) {
         // It hovers over the spot, spins faster, and draws sparks up from the ground.
-        const k = Math.min(1, (t.age - t.landed) / GRENADE.wait), size = 0.15 + 0.13 * k + 0.012 * k * Math.sin(t.age * 60);
+        const k = Math.min(1, (t.age - t.landed) / GRENADE.wait), size = 0.6 + 0.6 * k + 0.05 * k * Math.sin(t.age * 60);
         at.y += Math.sin(t.age * 5) * 0.03;
         m.quaternion.setFromAxisAngle(UP, t.age * 4 + k * k * 24);
-        m.scale.set(size, size * 1.6, size);
+        m.scale.setScalar(size);
         if (spark) for (let n = 0; n < 1 + 2 * k; n++) {
           const turn = Math.random() * Math.PI * 2, r = 0.5 + k * 1.8;
           this.lightning(at, new THREE.Vector3(t.pos.x + Math.cos(turn) * r, t.floor! + 0.02, t.pos.z + Math.sin(turn) * r), 0.03 + 0.03 * k, 0.15);
@@ -675,16 +762,14 @@ export class CombatView {
         return;
       }
       m.quaternion.setFromUnitVectors(UP, vec(t.vel).normalize());
-      m.geometry = dart ? this.waveShape : this.shotShape;
-      m.children[0].visible = !dart;
       // The blast widens as it flies, up to the size of its burst.
       if (dart) {
         const wide = Math.min(0.75, 0.16 + t.age * 1.8);
         m.scale.set(wide, 0.16, wide);
       }
       else {
-        m.rotateX(t.age * 14);
-        m.scale.set(0.1, 0.15, 0.1);
+        m.rotateX(t.age * 9);
+        m.scale.setScalar(0.5);
       }
       if (spark) this.lightning(at, around(at, 0.6), 0.03, 0.14);
     });
@@ -712,11 +797,11 @@ export class CombatView {
         if (power > 0.5) this.lightning(tip, around(tip, 0.4 * power), 0.022 * power, 0.14);
       }
     }
-    // Sparks crawl over everything that is shocked.
+    // Sparks crawl over everything that a grenade or a blast of the arm has stopped.
     for (const e of game.enemies) {
-      if (e.shocked <= 0) continue;
+      if (e.shocked <= 0 || !e.electric) continue;
       // They start on the parts themselves, so they follow a body that slumps.
-      const parts = BUILT[e.kind].filter((p) => !(e.molted && (p.zone === "head" || p.molt === "remove")));
+      const parts = BUILT[e.kind].filter((p) => !e.lost.has(p) && !(e.molted && (p.zone === "head" || p.molt === "remove")));
       const point = () => {
         const p = parts[Math.floor(Math.random() * parts.length)];
         return vec(e.pointOn(p.bone, p.pos));
@@ -732,6 +817,14 @@ export class CombatView {
     for (let i = 0; i < count; i++) {
       const vel = new THREE.Vector3(Math.random() - 0.5, Math.random() * 0.8, Math.random() - 0.5).multiplyScalar(speed);
       this.bits.push({ pos: vec(at), vel, life: life * (0.6 + Math.random() * 0.6), size, color, gravity: 16 });
+    }
+  }
+
+  /** Chips from a robot. */
+  private chips(at: Vec, count: number, armor: boolean, speed: number, size: number, life = 0.5) {
+    for (let i = 0; i < count; i++) {
+      const r = Math.random(), color = armor && r < 0.5 ? CHIPS.armor : r < (armor ? 0.75 : 0.5) ? CHIPS.metal : CHIPS.black;
+      this.spray(at, 1, color, speed, size, life);
     }
   }
 
@@ -821,8 +914,8 @@ export class CombatView {
     });
   }
 
-  private wave({ x, y, z }: Vec, radius: number, time: number, rise: number) {
-    const pulse = new Pulse(this.look.threat.color);
+  private wave({ x, y, z }: Vec, radius: number, time: number, rise: number, color = this.look.threat.color) {
+    const pulse = new Pulse(color);
     pulse.root.position.set(x, y, z);
     this.scene.add(pulse.root);
     this.waves.push({ pulse, radius, time, rise });
@@ -839,7 +932,7 @@ export class CombatView {
       if (e.gatheringPulse === null) continue;
       let p = this.gathering.get(e);
       if (!p) {
-        this.gathering.set(e, (p = new Pulse(this.look.threat.color)));
+        this.gathering.set(e, (p = new Pulse(this.bolt.color)));
         p.root.position.set(e.pos.x, e.pos.y + 0.03, e.pos.z);
         this.scene.add(p.root);
       }
@@ -870,7 +963,7 @@ export class CombatView {
         box.add(new THREE.LineSegments(new THREE.EdgesGeometry(box.geometry), this.look.outline));
         // The orb has a ring in the shield's blue. The boxes have two dark straps.
         if (d.slot === "regen") {
-          const ring = new THREE.Mesh(this.orbRing, this.look.core);
+          const ring = new THREE.Mesh(this.orbRing, this.bolt);
           ring.rotation.x = 1.2;
           box.add(ring);
         } else for (const x of [-0.11, 0.11]) {
@@ -897,12 +990,17 @@ export class CombatView {
   update(game: Game, dt: number, time: number, camera: THREE.PerspectiveCamera, muzzle: THREE.Vector3) {
     const eye = camera.position;
     this.floor = game.deck.top;
+    if (this.faction !== game.faction) {
+      this.faction = game.faction;
+      // Prepared now, so that the first one to come in does not stutter.
+      if (this.faction) for (const kind of Object.keys(BUILT)) { clustersOf(kind, this.faction); prepareWreck(kind, this.faction); }
+    }
     this.healthLines.update(game.enemies, game.boss, camera, dt);
     // Enemies
     for (const e of game.enemies) {
       let m = this.models.get(e);
       if (!m) {
-        m = new EnemyModel(e, { ...this.look, ...this.paint(e.kind) }, this.scene);
+        m = new EnemyModel(e, { ...this.look, ...this.paint(e.kind, e.faction) }, this.scene);
         this.models.set(e, m);
       }
       m.update(eye, e.def.fly ? game.floorBelow(e.pos.x, e.pos.y, e.pos.z) : e.pos.y, dt);
@@ -931,6 +1029,7 @@ export class CombatView {
     }
 
     this.wrecks.update(game.wrecks.list, eye);
+    this.smoke.update(game.enemies, game.wrecks.list, eye, dt);
 
     this.shotView.update(game.shots, game.mortars, dt, time);
     this.drawDanger(game);

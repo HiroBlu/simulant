@@ -20,5 +20,5 @@ export type Voice = { [M in Moment]?: Cue | null } & {
   silent?: boolean;
 };
 
-export interface Faction { id: string; name: string; colors: Record<Tone, string>; voice: Voice }
+export interface Faction { id: string; name: string; colors: Record<Tone, string> & { tentacle?: string }; voice: Voice }
 export const FACTIONS = FACTION_FILES as unknown as Record<string, Faction>;

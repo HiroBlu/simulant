@@ -1,0 +1,11 @@
+{
+  "id": "stoneShard",
+  "order": 123,
+  "name": "Sky needle",
+  "class": "decoration",
+  "about": "As tall as a tower, far outside the Spire.",
+  "parts": [
+    { "id": "shard", "type": "octahedron", "tone": "mid", "pos": [0, 0, 0], "scale": [14, 100, 14] }
+  ],
+  "solids": []
+}

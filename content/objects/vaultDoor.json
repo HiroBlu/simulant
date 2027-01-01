@@ -1,0 +1,42 @@
+{
+  "id": "vaultDoor",
+  "order": 95,
+  "name": "Vault door",
+  "class": "door",
+  "about": "The sliding door in dark gray.",
+  "parts": [
+    { "id": "post-1", "type": "box", "tone": "deep", "pos": [-2.8, 2.1, 0], "scale": [0.6, 4.2, 0.8], "color": "#2E3236" },
+    { "id": "post-2", "type": "box", "tone": "deep", "pos": [2.8, 2.1, 0], "scale": [0.6, 4.2, 0.8], "color": "#2E3236" },
+    { "id": "beam", "type": "box", "tone": "deep", "pos": [0, 4.5, 0], "scale": [6.2, 0.6, 0.8], "color": "#2E3236" },
+    { "id": "light-1", "type": "box", "tone": "green", "pos": [-2.46, 2.1, 0], "scale": [0.08, 4.2, 0.86] },
+    { "id": "light-2", "type": "box", "tone": "green", "pos": [2.46, 2.1, 0], "scale": [0.08, 4.2, 0.86] },
+    { "id": "half-1", "type": "box", "tone": "mid", "pos": [-1.25, 2.1, 0], "scale": [2.48, 4.2, 0.24], "group": "left", "color": "#3B4045" },
+    { "id": "half-2", "type": "box", "tone": "mid", "pos": [1.25, 2.1, 0], "scale": [2.48, 4.2, 0.24], "group": "right", "color": "#3B4045" },
+    { "id": "stripe-1", "type": "box", "tone": "door", "pos": [-0.12, 2.1, 0], "scale": [0.1, 4.2, 0.28], "group": "left" },
+    { "id": "stripe-2", "type": "box", "tone": "door", "pos": [0.12, 2.1, 0], "scale": [0.1, 4.2, 0.28], "group": "right" }
+  ],
+  "solids": [
+    { "id": "panel", "pos": [0, 2.1, 0], "size": [5, 4.2, 0.24], "surface": "mid", "gate": true },
+    { "id": "post-1", "pos": [-2.8, 2.1, 0], "size": [0.6, 4.2, 0.8], "surface": "deep" },
+    { "id": "post-2", "pos": [2.8, 2.1, 0], "size": [0.6, 4.2, 0.8], "surface": "deep" },
+    { "id": "beam", "pos": [0, 4.5, 0], "size": [6.2, 0.6, 0.8], "surface": "deep" }
+  ],
+  "joints": { "left": { "at": [-2.5, 0, 0] }, "right": { "at": [2.5, 0, 0] } },
+  "clips": {
+    "open": {
+      "length": 0.6,
+      "tracks": {
+        "left": [
+          { "at": 0 },
+          { "at": 0.1, "move": [0.03, 0, 0] },
+          { "at": 0.6, "size": [0.02, 1, 1] }
+        ],
+        "right": [
+          { "at": 0 },
+          { "at": 0.1, "move": [-0.03, 0, 0] },
+          { "at": 0.6, "size": [0.02, 1, 1] }
+        ]
+      }
+    }
+  }
+}

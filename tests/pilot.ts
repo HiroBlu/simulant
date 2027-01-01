@@ -11,7 +11,7 @@ const ACROSS: Record<string, [number, number][]> = {
   columnHall: [[-128.7, 249], [-128.7, 241], [-130.5, 232], [-132, 226], [-132, 221]],
   "descent.1": [[-132, 205]], "descent.2": [[-132, 193]], "descent.3": [[-132, 180], [-132, 174]], "descent.4": [[-136, 171.5], [-154.5, 172]],
   court: [[-161, 172], [-166, 168], [-177.8, 167], [-177.8, 158]],
-  gallery: [[-177.8, 132], [-175, 125.8]], vault: [[-147.5, 79], [-146, 68], [-143, 64], [-142, 56.5], [-130, 56], [-123, 56]], "undercroft.1": [[-108.5, 56]], "undercroft.2": [[-81, 56]],
+  gallery: [[-177.8, 132], [-175, 125.8]], vault: [[-147.5, 79], [-146, 68], [-143, 64], [-142, 56.5], [-130, 56], [-123, 56]], "undercroft.1": [[-108.5, 56]], "undercroft.2": [[-96, 52]],
   "undercroft.3": [[-46, 56]], "ascent.1": [[-34, 56]], "ascent.2": [[-22, 56]], "ascent.3": [[-10, 56], [0, 56]], rim: [[6, 52.5]], foot: [[0, 33], [-11, 33]],
   terrace: [[-26, 9], [-26, 4], [-30, 4.2], [-38, 3], [-38, -7], [-33, -9], [-33, -12.5]],
   hanging: [[-19, -43], [-8, -45], [4, -45], [12, -47], [18, -44], [21.6, -40]], shieldHall: [[38, -16], [36.5, 12], [38, 23.5]], porch: [[0, 25]],
@@ -20,6 +20,24 @@ const DOORS: Record<string, [number, number]> = {
   yard: [-61, 182], lane: [-98, 210], grove: [-98, 217], link: [-118, 252], columnHall: [-125, 252], court: [-155, 172], vault: [-151.8, 81.5], hanging: [-21, -40], shieldHall: [38, -22], porch: [-3, 34], terrace: [-33, 12], foot: [5, 37],
 };
 const STAIRS = new Set(["field", "pass", "yard", "lane", "grove", "link", "columnHall", "descent.1", "descent.2", "descent.3", "descent.4", "court", "vault", "undercroft.3", "ascent.1", "ascent.2", "ascent.3"]);
+/** Walls to run along from a deck: where the face is, where to let go, and where to land. */
+const WALLS: Record<string, [[at: number, until: number][], [number, number]]> = {
+  "bridge.1": [[[-166, 98]], [-151.8, 87.5]], "undercroft.2": [[[51.3, -76]], [-66, 54]], "C.3": [[[-41.8, 42.5]], [37, -34.5]], "D.5": [[[10.5, 37.5]], [1, 32]],
+};
+/** One step of a run over walls, each given by its face and where to jump off it, and then to a landing. */
+export function runWalls(g: Game, walls: [at: number, until: number][], [lx, lz]: [number, number], axis: "x" | "z" = "x"): Input {
+  const { player } = g, p = player.pos, on = player.wallRunning, along = axis === "x" ? "z" : "x";
+  const to = axis === "x" ? lz : lx, way = Math.sign(to - p[along]), left = walls.filter(([, until]) => (until - p[along]) * way > 0);
+  const wall = left[0], past = on && !walls.some(([at, until]) => Math.abs(at - p[axis]) < 1.2 && (until - p[along]) * way > 0);
+  const toward = (x: number, z: number): Partial<Input> => ({ yaw: Math.atan2(p.x - x, p.z - z), forward: 1, sprint: true });
+  const ahead = (side: number, far: number) => axis === "x" ? toward(side, p.z + way * far) : toward(p.x + way * far, side);
+  if (past) return { ...idle, ...(wall ? ahead(wall[0], 7) : toward(lx, lz)), jump: true };
+  if (on) return { ...idle, ...ahead(p[axis], 7) };
+  if (!wall) return { ...idle, ...toward(lx, lz), jump: player.vel.y < -3 && player.vel.y > -3.3 };
+  // Beside the wall, and not into its end.
+  const face = wall[0] + Math.sign((walls[walls.indexOf(wall) + 1]?.[0] ?? (axis === "x" ? lx : lz)) - wall[0]) * 0.55, { vel } = player;
+  return { ...idle, ...ahead(face, 5), jump: player.grounded && !over(g.deck, p.x + vel.x * 0.04, p.z + vel.z * 0.04, -0.3) };
+}
 /** Low bars on the way, by position. */
 const BARS = SPIRE.blocks.filter((b) => b.id === "lintel");
 
@@ -39,6 +57,8 @@ export class Pilot {
       this.ready = false;
     }
     this.air = player.grounded ? 0 : this.air + 1;
+    const run = WALLS[here.id];
+    if (run && (this.ready || !player.grounded)) return runWalls(g, run[0], run[1], here.id === "undercroft.2" || here.id === "C.3" ? "z" : "x");
     const next = route[route.indexOf(here) + 1], legs = ACROSS[here.id] ?? [];
     while (player.grounded && this.leg < legs.length && Math.hypot(legs[this.leg][0] - p.x, legs[this.leg][1] - p.z) < 0.8) this.leg++;
     const landing = next && (DOORS[next.id] ?? [(next.x0 + next.x1) / 2, (next.z0 + next.z1) / 2]);

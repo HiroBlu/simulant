@@ -1,0 +1,60 @@
+{
+  "id": "desert",
+  "order": 15,
+  "name": "Desert",
+  "channel": "ambience",
+  "sounds": {
+    "desertLoop": {
+      "about": "Open desert: slow dry wind over vast sand dunes",
+      "seed": 501,
+      "level": -31,
+      "loop": 16,
+      "layers": [
+        { "noise": "pink", "gain": 1, "d": 1, "wide": true, "am": [0.125, 0.45], "filter": ["band", ["wobble", 240, 75, 0.125, 0], 0.55] },
+        { "noise": "dust", "gain": 0.24, "d": 1, "wide": true, "rough": [9, 0.65], "am": [0.1875, 0.65], "filter": ["band", ["wobble", 2600, 500, 0.125, 1.4], 0.7] },
+        { "noise": "pink", "gain": 0.55, "d": 1, "wide": true, "filter": ["low", 95] }
+      ]
+    },
+    "desertGust": {
+      "about": "A warm dry gust sweeping across the dunes",
+      "takes": 4,
+      "seed": 502,
+      "level": -29,
+      "layers": [
+        { "noise": "pink", "gain": 1, "a": 1.35, "h": 0.45, "d": 0.85, "wide": true, "rough": [5, 0.45], "filter": ["band", ["wobble", 310, 110, 0.28, 1.2], 0.55], "vary": { "pitch": 0.14 } },
+        { "noise": "dust", "gain": 0.26, "a": 1.5, "h": 0.35, "d": 0.7, "wide": true, "rough": [14, 0.75], "filter": ["band", 2400, 0.75], "vary": { "pitch": 0.16 } }
+      ]
+    },
+    "sandDrift": {
+      "about": "Dry sand grains sifting across a dune crest",
+      "takes": 5,
+      "seed": 503,
+      "level": -33,
+      "layers": [
+        { "noise": "dust", "gain": 0.9, "a": 0.7, "h": 0.5, "d": 0.6, "wide": true, "rough": [18, 0.8], "filter": ["band", ["wobble", 3400, 650, 0.4, 0.5], 0.8], "vary": { "pitch": 0.18 } },
+        { "noise": "white", "gain": 0.18, "a": 0.85, "h": 0.3, "d": 0.55, "wide": true, "filter": ["band", 5200, 1.1], "vary": { "pitch": 0.15 } }
+      ]
+    },
+    "heatHum": {
+      "about": "Still, sun-baked air humming faintly across the valley",
+      "takes": 4,
+      "seed": 504,
+      "level": -34,
+      "layers": [
+        { "modes": [[73.4, 1, 5], [73.8, 0.7, 5], [110, 0.55, 5], [146.8, 0.25, 4]], "gain": 0.75, "a": 1.4, "h": 0.9, "d": 1.2, "wide": true, "am": [0.35, 0.22], "filter": ["low", 420], "vary": { "pitch": 0.03 } },
+        { "noise": "pink", "gain": 0.45, "a": 1.1, "h": 0.6, "d": 0.9, "wide": true, "filter": ["band", 280, 0.9], "vary": { "pitch": 0.12 } }
+      ]
+    },
+    "distantTower": {
+      "about": "A distant thermal hum from the solar tower across the desert",
+      "takes": 4,
+      "seed": 505,
+      "level": -32,
+      "slaps": [[0.28, 0.35, 700], [0.64, 0.2, 480]],
+      "layers": [
+        { "modes": [[92.5, 1, 5], [93.1, 0.75, 5], [138.6, 0.45, 5], [185, 0.2, 4]], "gain": 0.85, "a": 0.9, "h": 0.6, "d": 0.9, "wide": true, "am": [2.2, 0.25], "filter": ["low", 520], "vary": { "pitch": 0.06 } },
+        { "noise": "pink", "gain": 0.4, "a": 0.7, "h": 0.4, "d": 0.7, "wide": true, "rough": [14, 0.6], "filter": ["band", 340, 1.2], "vary": { "pitch": 0.12 } }
+      ]
+    }
+  }
+}

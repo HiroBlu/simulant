@@ -1,0 +1,99 @@
+{
+  "id": "commandCore",
+  "order": 63,
+  "name": "Command Array",
+  "class": "machine",
+  "about": "The ruling AI's regional desert uplink. A bomb shatters its core and drops the whole desert relay network.",
+  "parts": [
+    { "id": "plinth", "type": "tube", "tone": "deep", "color": "#9E734A", "pos": [0, 0.35, 0], "radiusBottom": 6.2, "radiusTop": 5.8, "height": 0.7, "segments": 8 },
+    { "id": "step", "type": "tube", "tone": "base", "color": "#D9C39E", "pos": [0, 0.9, 0], "radiusBottom": 5, "radiusTop": 4.8, "height": 0.4, "segments": 8 },
+    { "id": "band", "type": "hoop", "tone": "green", "pos": [0, 0.74, 0], "around": 5.3, "thick": 0.1, "segments": 8 },
+    { "id": "stump", "type": "tube", "tone": "mullion", "pos": [0, 1.4, 0], "radiusBottom": 1.9, "radiusTop": 1.7, "height": 0.6, "segments": 8 },
+    { "id": "collar", "type": "tube", "tone": "mid", "color": "#C9B38B", "pos": [0, 2, 0], "radiusBottom": 2.3, "radiusTop": 2.1, "height": 1.2, "segments": 8, "group": "core" },
+    { "id": "glass", "type": "tube", "tone": "thickGlass", "pos": [0, 7.6, 0], "radiusBottom": 1.75, "radiusTop": 1.75, "height": 10, "segments": 8, "group": "core" },
+    { "id": "cap", "type": "tube", "tone": "mullion", "pos": [0, 13.2, 0], "radiusBottom": 2.6, "radiusTop": 2.2, "height": 1.2, "segments": 8, "group": "cap" },
+    { "id": "spire", "type": "taper", "tone": "base", "color": "#D9C39E", "pos": [0, 17, 0], "foot": [0.9, 0.9], "head": [0.2, 0.2], "height": 6.4, "group": "cap" },
+    { "id": "light", "type": "octahedron", "tone": "green", "pos": [0, 7.6, 0], "scale": [2.2, 8.2, 2.2], "group": "light" },
+    { "id": "glow", "type": "octahedron", "tone": "energy", "pos": [0, 7.6, 0], "scale": [3, 9.2, 3], "group": "light" },
+    { "id": "beam", "type": "tube", "tone": "base", "color": "#57F2AF", "opacity": 0.16, "pos": [0, 62, 0], "radiusBottom": 1.5, "radiusTop": 0.5, "height": 90, "segments": 8, "group": "light" },
+    { "id": "ring-1", "type": "hoop", "tone": "mid", "color": "#D9C39E", "pos": [0, 4.4, 0], "around": 3.5, "thick": 0.26, "segments": 8, "group": "ring-1" },
+    { "id": "ring-2", "type": "hoop", "tone": "green", "pos": [0, 7.6, 0], "around": 4.2, "thick": 0.28, "segments": 8, "group": "ring-2" },
+    { "id": "ring-3", "type": "hoop", "tone": "mid", "color": "#D9C39E", "pos": [0, 10.8, 0], "around": 3.5, "thick": 0.26, "segments": 8, "group": "ring-3" },
+    { "id": "pylon-1", "type": "taper", "tone": "base", "color": "#D9C39E", "pos": [3.5, 6.2, 3.5], "foot": [1.3, 1.3], "head": [0.7, 0.7], "height": 10.6, "rot": [-0.06, 0, 0.06], "group": "pylon-1" },
+    { "id": "stripe-1", "type": "box", "tone": "green", "pos": [3.5, 8.6, 3.5], "scale": [1.02, 0.45, 1.02], "group": "pylon-1" },
+    { "id": "pylon-2", "type": "taper", "tone": "base", "color": "#D9C39E", "pos": [-3.5, 6.2, 3.5], "foot": [1.3, 1.3], "head": [0.7, 0.7], "height": 10.6, "rot": [-0.06, 0, -0.06], "group": "pylon-2" },
+    { "id": "stripe-2", "type": "box", "tone": "green", "pos": [-3.5, 8.6, 3.5], "scale": [1.02, 0.45, 1.02], "group": "pylon-2" },
+    { "id": "pylon-3", "type": "taper", "tone": "base", "color": "#D9C39E", "pos": [-3.5, 6.2, -3.5], "foot": [1.3, 1.3], "head": [0.7, 0.7], "height": 10.6, "rot": [0.06, 0, -0.06], "group": "pylon-3" },
+    { "id": "stripe-3", "type": "box", "tone": "green", "pos": [-3.5, 8.6, -3.5], "scale": [1.02, 0.45, 1.02], "group": "pylon-3" },
+    { "id": "pylon-4", "type": "taper", "tone": "base", "color": "#D9C39E", "pos": [3.5, 6.2, -3.5], "foot": [1.3, 1.3], "head": [0.7, 0.7], "height": 10.6, "rot": [0.06, 0, 0.06], "group": "pylon-4" },
+    { "id": "stripe-4", "type": "box", "tone": "green", "pos": [3.5, 8.6, -3.5], "scale": [1.02, 0.45, 1.02], "group": "pylon-4" }
+  ],
+  "solids": [
+    { "id": "base", "pos": [0, 0.55, 0], "size": [10.4, 1.1, 10.4], "surface": "mid" },
+    { "id": "machine", "pos": [0, 6.6, 0], "size": [7.6, 11, 7.6], "surface": "mid", "gate": true }
+  ],
+  "joints": {
+    "core": { "at": [0, 1.1, 0] },
+    "cap": { "at": [0, 12.6, 0] },
+    "light": { "at": [0, 7.6, 0], "spin": 48 },
+    "ring-1": { "at": [0, 4.4, 0], "spin": 36, "hum": "large", "reach": 8 },
+    "ring-2": { "at": [0, 7.6, 0], "spin": -56 },
+    "ring-3": { "at": [0, 10.8, 0], "spin": 42 },
+    "pylon-1": { "at": [3.5, 1.1, 3.5] },
+    "pylon-2": { "at": [-3.5, 1.1, 3.5] },
+    "pylon-3": { "at": [-3.5, 1.1, -3.5] },
+    "pylon-4": { "at": [3.5, 1.1, -3.5] }
+  },
+  "clips": {
+    "open": {
+      "length": 1.6,
+      "tracks": {
+        "core": [
+          { "at": 0 },
+          { "at": 0.14, "size": [1, 0.02, 1], "ease": "out" }
+        ],
+        "light": [
+          { "at": 0 },
+          { "at": 0.12, "size": [0.01, 0.01, 0.01], "ease": "out" }
+        ],
+        "cap": [
+          { "at": 0 },
+          { "at": 0.55, "move": [2.5, 6, -3.5], "turn": [75, 0, 55], "ease": "out" },
+          { "at": 1.55, "move": [6, -11.5, -6.5], "turn": [172, 0, 22], "ease": "in" }
+        ],
+        "ring-1": [
+          { "at": 0 },
+          { "at": 0.18, "size": [0.01, 0.01, 0.01], "ease": "out" }
+        ],
+        "ring-2": [
+          { "at": 0 },
+          { "at": 0.18, "size": [0.01, 0.01, 0.01], "ease": "out" }
+        ],
+        "ring-3": [
+          { "at": 0 },
+          { "at": 0.18, "size": [0.01, 0.01, 0.01], "ease": "out" }
+        ],
+        "pylon-1": [
+          { "at": 0 },
+          { "at": 0.35, "turn": [14, 0, -14], "ease": "out" },
+          { "at": 1.15, "turn": [64, 0, -48], "ease": "in" }
+        ],
+        "pylon-2": [
+          { "at": 0 },
+          { "at": 0.35, "turn": [14, 0, 14], "ease": "out" },
+          { "at": 1.28, "turn": [4, 0, 28], "ease": "in" }
+        ],
+        "pylon-3": [
+          { "at": 0 },
+          { "at": 0.35, "turn": [-14, 0, 14], "ease": "out" },
+          { "at": 1.4, "turn": [-60, 0, 58], "ease": "in" }
+        ],
+        "pylon-4": [
+          { "at": 0 },
+          { "at": 0.35, "turn": [-14, 0, -14], "ease": "out" },
+          { "at": 1.52, "turn": [-72, 0, -14], "ease": "in" }
+        ]
+      }
+    }
+  }
+}

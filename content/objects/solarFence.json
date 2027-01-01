@@ -1,0 +1,27 @@
+{
+  "id": "solarFence",
+  "order": 66,
+  "name": "Solar fence",
+  "class": "wall",
+  "about": "Near-future desert perimeter security fence around the circular solar power plant, 8 metres wide.",
+  "grid": 4,
+  "parts": [
+    { "id": "curb", "type": "taper", "tone": "base", "color": "#505A60", "pos": [0, 0.34, 0], "foot": [8, 0.86], "head": [8, 0.52], "height": 0.68 },
+    { "id": "post-1", "type": "taper", "tone": "mullion", "pos": [-3.9, 2.1, 0], "foot": [0.34, 0.42], "head": [0.22, 0.28], "height": 3.8 },
+    { "id": "post-2", "type": "taper", "tone": "mullion", "pos": [0, 2.1, 0], "foot": [0.34, 0.42], "head": [0.22, 0.28], "height": 3.8 },
+    { "id": "post-3", "type": "taper", "tone": "mullion", "pos": [3.9, 2.1, 0], "foot": [0.34, 0.42], "head": [0.22, 0.28], "height": 3.8 },
+    { "id": "arm-1", "type": "bar", "pos": [-3.9, 4.15, -0.275], "from": [-3.9, 3.85, 0], "to": [-3.9, 4.45, -0.55], "thick": 0.14, "tone": "base", "color": "#D5DCDF" },
+    { "id": "arm-2", "type": "bar", "pos": [0, 4.15, -0.275], "from": [0, 3.85, 0], "to": [0, 4.45, -0.55], "thick": 0.14, "tone": "base", "color": "#D5DCDF" },
+    { "id": "arm-3", "type": "bar", "pos": [3.9, 4.15, -0.275], "from": [3.9, 3.85, 0], "to": [3.9, 4.45, -0.55], "thick": 0.14, "tone": "base", "color": "#D5DCDF" },
+    { "id": "rail-top", "type": "box", "tone": "mullion", "pos": [0, 3.82, 0], "scale": [8, 0.16, 0.2] },
+    { "id": "rail-wire", "type": "box", "tone": "base", "color": "#E5A952", "pos": [0, 4.45, -0.55], "scale": [8, 0.06, 0.06] },
+    { "id": "lamp-1", "type": "octahedron", "tone": "base", "color": "#E5A952", "pos": [-3.9, 4.52, -0.58], "scale": [0.22, 0.3, 0.22] },
+    { "id": "lamp-2", "type": "octahedron", "tone": "base", "color": "#E5A952", "pos": [0, 4.52, -0.58], "scale": [0.22, 0.3, 0.22] },
+    { "id": "lamp-3", "type": "octahedron", "tone": "base", "color": "#E5A952", "pos": [3.9, 4.52, -0.58], "scale": [0.22, 0.3, 0.22] },
+    { "id": "mesh-1", "type": "box", "tone": "glass", "color": "#C2CCD2", "opacity": 0.22, "pos": [-1.95, 2.25, 0], "scale": [3.62, 3.05, 0.06] },
+    { "id": "mesh-2", "type": "box", "tone": "glass", "color": "#C2CCD2", "opacity": 0.22, "pos": [1.95, 2.25, 0], "scale": [3.62, 3.05, 0.06] }
+  ],
+  "solids": [
+    { "id": "fence", "pos": [0, 2.1, 0], "size": [8, 4.2, 1], "surface": "mid", "keepWidth": true }
+  ]
+}

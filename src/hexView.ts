@@ -48,7 +48,7 @@ export class HexView {
         transparent: true, depthWrite: false, side: THREE.DoubleSide,
         uniforms: {
           grown: { value: 0 }, strength: { value: 1 }, time: { value: 0 }, struck: { value: new THREE.Vector3() }, since: { value: 9 }, reach: { value: 0.5 + enemy.height * 0.22 },
-          tone: { value: new THREE.Color(tonesOf(enemy.kind).shield) }, edge: { value: new THREE.Color(tonesOf(enemy.kind).shieldEdge) }, hot: { value: new THREE.Color("#FFFFFF") },
+          tone: { value: new THREE.Color(tonesOf(enemy.kind, enemy.faction).shield) }, edge: { value: new THREE.Color(tonesOf(enemy.kind, enemy.faction).shieldEdge) }, hot: { value: new THREE.Color("#FFFFFF") },
         },
         vertexShader: `
           attribute vec3 center; attribute float rim, order; uniform float grown; varying float vRim, vNew, vOrder; varying vec3 vCenter;
@@ -81,8 +81,8 @@ export class HexView {
   /** Bright when struck, and stuttering when it is nearly gone. */
   private updateVisor(v: Visor) {
     const e = this.enemy, [{ mesh }] = this.walls, u = mesh.material.uniforms;
-    this.group.visible = v.up;
-    if (!v.up) return;
+    this.group.visible = v.up && e.cloaked < 0.35;
+    if (!this.group.visible) return;
     mesh.matrix.copy(e.rig.matrix("head")!);
     mesh.matrixWorldNeedsUpdate = true;
     u.grown.value = 1;

@@ -17,7 +17,7 @@ export class Grass {
   private time = { value: 0 };
   private tiles: Tile[] = [];
 
-  constructor(beds: Bed[]) {
+  constructor(beds: Bed[], ground?: (x: number, z: number) => number) {
     const random = dice(4242), shape = this.tuft();
     const materials = new Map<number, THREE.Material>();
     for (const bed of beds) {
@@ -36,7 +36,8 @@ export class Grass {
         const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
         spots.forEach(([x, z], k) => {
           const [low, high] = bed.height ?? (field ? [0.4, 0.85] : [0.28, 0.6]), size = low + random() * (high - low), wide = bed.height ? size * 1.6 : 1.15;
-          mesh.setMatrixAt(k, m.compose(new THREE.Vector3(x, bed.y, z), q.setFromAxisAngle(up, random() * 6.28), new THREE.Vector3(wide, size, wide)));
+          const y = ground ? ground(x, z) - 0.04 : bed.y;
+          mesh.setMatrixAt(k, m.compose(new THREE.Vector3(x, y, z), q.setFromAxisAngle(up, random() * 6.28), new THREE.Vector3(wide, size, wide)));
           tint.push(random());
         });
         mesh.computeBoundingSphere();

@@ -86,18 +86,24 @@ export class MapLook {
       ? { emissiveIntensity: 0.25, transparent: true, opacity: 0.22, depthWrite: false, roughness: 1, side: THREE.DoubleSide }
       : { map: STONE.includes(role) ? this.panel : null, roughness: 1 },
   ))));
+  /** Panels in a colour of their own. */
+  painting(color: string) {
+    const key = `panel ${color}`;
+    if (!this.own.has(key)) this.own.set(key, new THREE.MeshStandardMaterial({ color, map: this.panel, roughness: 1 }));
+    return this.own.get(key)!;
+  }
   smooth = (role: Role): THREE.Material => (STONE.includes(role) ? (this.smooths[role] ??= this.fresh(role, new THREE.MeshStandardMaterial({ roughness: 1 }))) : this.material(role));
 
   /** What a part of an object is made of. Only plain boxes have panel lines. */
   part(p: Piece): THREE.Material {
     if (p.color || (p.opacity ?? 1) < 1) {
-      const key = `${p.color ?? p.tone} ${p.opacity ?? 1}`;
+      const key = `${p.color ?? p.tone} ${p.opacity ?? 1} ${!!p.lit}`;
       let m = this.own.get(key);
       if (!m) {
         const see = (p.opacity ?? 1) < 1;
         // As faint as this it is a beam of light, which nothing shades.
-        const light = (p.opacity ?? 1) < FAINT;
-        this.own.set(key, (m = light ? new THREE.MeshBasicMaterial({ color: p.color, transparent: true, opacity: p.opacity, depthWrite: false }) : new THREE.MeshStandardMaterial({ roughness: 1, ...(p.color && { color: p.color }), ...(see && { transparent: true, opacity: p.opacity, depthWrite: false }) })));
+        const light = (p.opacity ?? 1) < FAINT || p.lit;
+        this.own.set(key, (m = light ? new THREE.MeshBasicMaterial({ color: p.color, ...(see && { transparent: true, opacity: p.opacity, depthWrite: false }) }) : new THREE.MeshStandardMaterial({ roughness: 1, ...(p.color && { color: p.color }), ...(see && { transparent: true, opacity: p.opacity, depthWrite: false }) })));
         if (!p.color) m.userData.tone = p.tone;
         if (!p.color && this.painted) this.paintOwn(m, this.painted);
       }

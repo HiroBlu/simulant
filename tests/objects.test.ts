@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { Matrix4, Quaternion, Vector3 } from "three";
 import { Game } from "../src/game.ts";
 import { MAPS, OBJECTS, readMap, readObjects, SPIRE, type GameMap } from "../src/map.ts";
-import { MapObject, Placed, type ObjectFile, type Placement } from "../src/objects.ts";
+import { MapObject, OBJECT_CLASSES, Placed, type ObjectFile, type Placement } from "../src/objects.ts";
+import { surfaceAt } from "../src/audio.ts";
 import { LOOP } from "../src/config.ts";
 import { idle } from "./pilot.ts";
 import { readTexts } from "../tools/content.ts";
@@ -67,4 +68,26 @@ test("a map can be made of objects alone, and a fight can shut its doors", () =>
   for (let i = 0; i < 60; i++) g.step(LOOP.step, idle);
   assert.ok(Math.abs(g.player.pos.y - yard.spawn.y) < 0.2, `stands at ${g.player.pos.y}`);
   assert.ok(!("yard" in MAPS), "test maps are never published");
+});
+
+test("the object yard has things of every class, and a field of each surface to walk on", () => {
+  const map = readMap(JSON.parse(readTexts().get("maps/yard.json")!)), named = map.objects.filter((o) => o.at.plate);
+  assert.deepEqual([...new Set(named.map((o) => o.object.file.class))].sort(), [...OBJECT_CLASSES].sort());
+  const fields = named.filter((o) => o.at.z === 0).map((o) => surfaceAt({ x: o.at.x + 1, y: 0, z: 1 }, map));
+  assert.deepEqual(fields.sort(), ["Glass", "Grass", "Metal", "Plastic", "Sand", "Snow", "Stone"]);
+  // Doors start open, and what can be blown up still stands.
+  const g = new Game(map, "explore");
+  for (const o of map.objects) if (o.gate) assert.equal(g.isClosed(o.name), o.object.file.class !== "door", o.name);
+});
+
+test("every object is in the yard, and you can't walk through dunes and ruins", () => {
+  const files = [...readTexts()], map = readMap(JSON.parse(readTexts().get("maps/yard.json")!)), here = new Set(map.objects.map((o) => o.object.file.id));
+  assert.deepEqual(files.map(([p]) => /^objects\/(.+)\.json$/.exec(p)?.[1]).filter((id) => id && !id.startsWith("title") && !here.has(id)), []);
+  for (const id of ["duneMound", "ruinArch", "ruinPillar", "ruinWall"]) {
+    const { at, blocks } = map.objects.find((o) => o.object.file.id === id)!, g = new Game(map, "explore"), x = blocks[0].x, front = Math.max(...blocks.map((b) => b.z + b.d / 2));
+    g.player.teleport({ x, y: 0, z: front + 2 });
+    for (let t = 0; t < 1; t += LOOP.step) g.step(LOOP.step, { ...idle, forward: 1 });
+    const { pos } = g.player;
+    assert.ok(pos.z > at.z - 20 && (id === "duneMound" ? pos.y > 0.5 : pos.z > blocks[0].z), `${id}: stopped or on top, at ${pos.y}, ${pos.z}`);
+  }
 });

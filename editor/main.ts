@@ -225,7 +225,7 @@ addEventListener("beforeunload", (e) => { if (store.dirty.length) e.preventDefau
 let listed = "";
 function redraw() {
   const { dirty } = store;
-  $("top").replaceChildren(h("nav", { "aria-label": "Kinds of files" }, ...TABS.map((t) => button(t.label, () => { if (t !== tab) open(last[t.kind] && store.files[last[t.kind]!] ? last[t.kind]! : store.list(t.kind)[0]); }, { "aria-current": t === tab && "page" }))),
+  $("top").replaceChildren(h("a", { href: "/dev/", class: "home", title: "All versions of the game" }, "Dev menu"), h("nav", { "aria-label": "Kinds of files" }, ...TABS.map((t) => button(t.label, () => { if (t !== tab) open(last[t.kind] && store.files[last[t.kind]!] ? last[t.kind]! : store.list(t.kind)[0]); }, { "aria-current": t === tab && "page" }))),
     button("Undo", () => undo(false), { disabled: !store.canUndo, title: `${store.canUndo ?? "Nothing to undo"} (Ctrl+Z)` }), button("Redo", () => undo(true), { disabled: !store.canRedo, title: `${store.canRedo ?? "Nothing to redo"} (Ctrl+Y)` }),
     button(dirty.length ? `Save ${dirty.length} ${dirty.length === 1 ? "file" : "files"}` : "Saved", () => void save(), { disabled: !dirty.length, title: dirty.map(nameOf).join(", ") || "Nothing has changed" }),
     button("Play", () => void tryOut(), { class: "main", title: "Saves, and opens this in the game" }));

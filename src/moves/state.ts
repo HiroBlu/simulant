@@ -42,6 +42,8 @@ export abstract class MoveState {
   abstract steer(dt: number, wish: Wish): void;
   /** A jump starts from it. */
   leave() {}
+  /** Jump was pressed. Returns whether it did a jump of its own, in place of the usual one. */
+  jumps(): boolean { return false; }
   /** After collisions. */
   after() {}
   /** Something else put an end to it, such as a teleport. */

@@ -6,7 +6,7 @@ import { Game, type GameEvent, type Input } from "../src/game.ts";
 import { MAPS, toBox } from "../src/map.ts";
 import { FlowField } from "../src/nav.ts";
 import { Hopper } from "./falls-way.ts";
-import { idle } from "./pilot.ts";
+import { idle, runWalls } from "./pilot.ts";
 
 const FALLS = MAPS.falls, yard = FALLS.areas.at(-1)!, site = yard.bomb!;
 const seeded = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -33,15 +33,15 @@ const atBomb = (seed = 5) => {
 };
 const plant = (g: Game) => run(g, site.plant + 0.1, { use: true }, { until: () => g.bomb.state === "planted" });
 
-/** The way through: places on the floor, stones by their name, and slabs that move by their number. For the wheel any of its four will do. */
+/** The way through: places on the floor, stones by their name, the 2 cooling blocks [0..1] that come out of the wall, and the long run over two walls. */
 const WAY: ([x: number, z: number] | string | number[])[] = [
-  [-2, -30], [-2, -58], [-2, -78], [-2, -90], [0, -103], [-0.4, -111], "stone.1", [0], "stone.2", [1], [18, -161.5], [21, -166.8],
-  [2], [3], "stone.3", [4, 5, 6, 7], [21, -217.5], [20, -222.8], [8], [9], "stone.4", [10], [11], [0, -273.5], [0, -290], [0, -302], [0, -318],
+  [-2, -30], [-2, -58], [-2, -78], [-2, -90], [0, -103], [-0.4, -111], "stone.1", [0], "stone.2", "stone.2b", "stone.2c", [18, -161.5], [21, -166.8],
+  "stone.3a", "stone.3b", "stone.3", [1], "stone.3c", [21, -217.5], [14.5, -218.5], "walls", [0, -275], [0, -290], [0, -314], [0, -328.8],
 ];
 
 test("the Falls plays from the meadow to the explosion, over every slab", () => {
   const g = new Game(FALLS, "mission", seeded(8)), seen: string[] = [], hop = new Hopper(g), dt = LOOP.step;
-  let leg = 0, falls = 0, home = 0, target = -1;
+  let leg = 0, falls = 0, home = 0, target = -1, ran = 0;
   for (let i = 0; i < 420 / dt && !g.over; i++) {
     g.health = HEALTH.max;
     hop.tick(dt);
@@ -52,6 +52,9 @@ test("the Falls plays from the meadow to the explosion, over every slab", () => 
       if (Math.hypot(to[0] - p.x, to[1] - p.z) < 0.9 && g.player.grounded && leg < WAY.length) { leg++; continue; }
       const input = g.fight && g.area?.id === "basin" ? idle : leg === WAY.length ? { ...idle, use: true } : jump && g.deck.z0 > to[1] + 1 ? hop.to({ x: to[0], y: 0, z: to[1] }, still, dt, true) : { ...idle, forward: 1, yaw: Math.atan2(p.x - to[0], p.z - to[1]) };
       g.step(dt, input);
+    } else if (to === "walls") {
+      if (g.player.grounded && p.z < -272.5) { leg++; continue; }
+      g.step(dt, runWalls(g, [[16, -240], [7, -259]], [5, -275]));
     } else if (typeof to === "string") {
       const d = FALLS.platforms.find((d) => d.id === to)!;
       if (g.deck === d && g.player.grounded) { leg++; continue; }
@@ -70,29 +73,58 @@ test("the Falls plays from the meadow to the explosion, over every slab", () => 
     for (const e of g.events.splice(0)) {
       if (e.type === "fight" || e.type === "cleared") seen.push(`${e.type} ${e.area.id}`);
       if (e.type === "bombPlanted" || e.type === "bombBlast" || e.type === "won") seen.push(e.type);
+      if (e.type === "wallRun") ran++;
       if (e.type === "fell") { falls++; const at = WAY.indexOf(g.deck.id); if (process.env.TELL) console.log("fell to", g.deck.id, "from leg", leg, WAY[leg]); leg = at >= 0 ? at + 1 : home; target = -1; }
     }
   }
   assert.equal(g.over, "won", `stopped at ${g.deck.id}, leg ${leg}, ${JSON.stringify(g.player.pos)}, ${falls} falls`);
   assert.ok(falls <= 4, `${falls} falls`);
+  assert.ok(ran >= 2, "over both walls");
   assert.deepEqual(seen, ["fight basin", "cleared basin", "bombPlanted", "fight generator", "bombBlast", "cleared generator", "won"]);
 });
 
-test("the waves come out of one room, through a door that opens with the fuse", () => {
-  const g = atBomb();
-  assert.ok(g.isClosed("cave.door"));
-  plant(g);
-  assert.ok(!g.isClosed("cave.door"));
-  const from: number[] = [];
-  let inside = 0;
-  for (let i = 0; i < 40; i++) {
-    g.health = HEALTH.max;
-    for (const e of run(g, 1, {}, { kill: false })) if (e.type === "teleport") from.push(e.at.x);
-    // Those that made it into the chamber are gone.
-    for (const e of g.enemies.filter((e) => e.pos.x < 18 && e.state !== "dying")) { inside++; e.shield = 0; g.damageEnemy(e, 10000, "body", e.pos); }
+test("nuclear plant waves spawn outside in the open courtyard and storm into the reactor chamber while cave.in shuts the courtyard", () => {
+  assert.equal(FALLS.sound?.start, "reactor", "nuclear plant has its own ambience, not Spire wind");
+  assert.equal(yard.scene, "chamber");
+  assert.equal(site.kind, "meltdown");
+  assert.ok(FALLS.objects.filter((o) => o.object.file.id === "coolingTower").length >= 2, "cooling towers flank the plant");
+  assert.ok(FALLS.objects.some((o) => o.object.file.id === "nuclearReactor"), "heavy-water nuclear reactor stands in the chamber");
+  assert.ok(FALLS.objects.some((o) => o.object.file.id === "controlPanel"), "cooling control panel stands in the chamber");
+  assert.equal(FALLS.objects.some((o) => o.object.file.id === "ferrySlab"), false, "cooling blocks are the ONLY moving platform type on The Falls");
+  const blocks = FALLS.objects.filter((o) => o.object.file.id === "coolingModule");
+  assert.equal(blocks.length, 2, "few cooling blocks in the canyon walls");
+  const modFile = blocks[0].object.file;
+  const vis = modFile.parts.find((p) => p.id === "block-body")!;
+  const col = modFile.solids.find((s) => s.id === "module")!;
+  assert.deepEqual(col.pos, vis.pos, "cooling block solid collider matches visible block position 1:1");
+  assert.deepEqual(col.size, vis.scale, "cooling block solid collider matches visible block dimensions 1:1");
+  assert.ok((modFile.clips?.idle?.tracks.module[0].move?.[0] ?? 0) >= 10, "retracted block slides completely inside the cliff wall behind the square hole");
+  // Nothing of a block shows where it can't be stood on: out, it still reaches into the rock, and back in, all of its top is under rock.
+  assert.ok(modFile.parts.every((p) => p.group), "no part of it stays behind when it goes in");
+  const rock = FALLS.blocks.filter((b) => b.solid && b.id === "canyon").map(toBox), { pos: [cx, cy], size: [w, h, d] } = col;
+  for (const { at } of blocks) for (const [move, from] of [[modFile.clips!.idle!.tracks.module[0].move![0], 0], [0, w]] as const) for (let z = -d / 2; z <= d / 2; z += d / 8) {
+    const x = at.x + move + cx - w / 2 + from, y = at.y + cy + h / 2 + 0.05;
+    assert.ok(rock.some((b) => x >= b.minX && x <= b.maxX && y >= b.minY && y <= b.maxY && at.z + z >= b.minZ && at.z + z <= b.maxZ), `block at ${at.z}: ${x.toFixed(1)}, ${(at.z + z).toFixed(1)} is in the open`);
   }
-  assert.ok(from.length >= 8 && from.every((x) => x > 24), `${from}`);
-  assert.ok(inside >= from.length - 2, `${inside} of ${from.length} came in`);
+  // Airtight containment shell blocks seal the reactor chamber from the abyss
+  for (const id of ["rxWallW", "rxWallE", "rxWallN", "rxArchTop", "rxRoof", "rxSubFloor"]) {
+    assert.ok(FALLS.blocks.some((b) => b.id === id), `reactor containment block ${id} seals abyss`);
+  }
+
+  const g = atBomb();
+  assert.ok(!g.isClosed("cave.in"), "courtyard entrance starts open");
+  plant(g);
+  assert.ok(g.isClosed("cave.in"), "courtyard entrance shuts during meltdown");
+  const fromZ: number[] = [];
+  let enteredChamber = 0;
+  for (let i = 0; i < 55; i++) {
+    g.health = HEALTH.max;
+    for (const e of run(g, 1, {}, { kill: false })) if (e.type === "teleport") fromZ.push(e.at.z);
+    // Enemies that stormed through the open chamber archway (z < -317) are eliminated.
+    for (const e of g.enemies.filter((e) => e.pos.z < -317 && e.state !== "dying")) { enteredChamber++; e.shield = 0; g.damageEnemy(e, 10000, "body", e.pos); }
+  }
+  assert.ok(fromZ.length >= 8 && fromZ.every((z) => z > -315 && z < -284), `spawns outside in courtyard: ${fromZ}`);
+  assert.ok(enteredChamber >= 10, `${enteredChamber} of ${fromZ.length} stormed into the reactor chamber`);
 });
 
 test("each area can be crossed by walkers and has clear places to appear", () => {
@@ -100,7 +132,7 @@ test("each area can be crossed by walkers and has clear places to appear", () =>
   const walls = [...FALLS.blocks.filter((b) => b.solid), ...FALLS.gates.filter((g) => !doors.includes(g.id))].map(toBox);
   for (const { id, bounds, ground, perches, air, hides = [], from = [] } of FALLS.areas) {
     const field = new FlowField(walls, bounds, 0.95);
-    field.aim(FALLS.checkpoints.find((c) => c.id === id)!);
+    field.aim(id === "generator" ? { x: site.at[0], y: site.at[1], z: site.at[2] } : FALLS.checkpoints.find((c) => c.id === id)!);
     const clear = (kind: EnemyKind, x: number, y: number, z: number) => assert.equal(new Enemy(kind, walls, { x, y, z }, Math.random).overlaps(), false, `${kind} in ${id} at ${x}, ${z}`);
     for (const [x, z] of [...ground, ...from]) {
       clear("brute", x, bounds.top, z);

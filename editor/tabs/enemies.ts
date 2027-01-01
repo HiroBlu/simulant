@@ -178,5 +178,5 @@ export class Enemies extends Tab {
   override get timeline() { return this.mode === "alive" ? this.time : null; }
   override below() { return this.timeline?.el ?? null; }
   override picked() { this.timeline?.draw(); }
-  play() { return `/?map=arena&enemy=${this.id}`; }
+  play() { return `/test/?map=arena&enemy=${this.id}`; }
 }

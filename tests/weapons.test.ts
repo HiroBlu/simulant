@@ -12,7 +12,7 @@ const WALL = { minX: -50, maxX: 50, minY: 0, maxY: 20, minZ: -21, maxZ: -20 };
 function setup(id: WeaponId, targetZ?: number, walls = [FLOOR, WALL]) {
   const events: WeaponEvent[] = [], hits: number[] = [], hurt: number[] = [];
   const target = targetZ === undefined ? null : {
-    pos: { x: 0, y: 0, z: targetZ }, hp: 1e6, shield: 0, covers: () => false, presence: 1, lift: 0, height: 2, halfWidth: 0.4, def: { solid: 0 }, nearMiss() {},
+    pos: { x: 0, y: 0, z: targetZ }, hp: 1e6, shield: 0, covers: () => false, presence: 1, lift: 0, height: 2, tall: 2, halfWidth: 0.4, def: { solid: 0 }, nearMiss() {},
     hit: (o: { x: number; y: number; z: number }, d: { x: number; y: number; z: number }) => {
       const t = (targetZ! - o.z) / d.z;
       return t > 0 && Math.abs(o.x + d.x * t) < 0.4 && o.y + d.y * t > 0 && o.y + d.y * t < 2 ? { distance: t, zone: "body" } : null;

@@ -42,9 +42,10 @@ export class SideGuns extends Behaviour<Extra[]> {
     const { e } = this, distance = length(to);
     // A sniper has one mind: it never uses both guns at once.
     const single = !!e.def.cloak, firing = e.state === "windup" || e.state === "fire";
-    if (e.molted || e.presence < 1 || ["arrive", "slash", "stunned", "cloak"].includes(e.state) || e.find(Cloak)?.much) return this.stop();
+    if (e.wild || e.presence < 1 || ["arrive", "slash", "stunned", "cloak"].includes(e.state) || (!e.def.cloak?.always && e.find(Cloak)?.much)) return this.stop();
     for (const a of this.arming) {
-      const { x } = a, from = (n: number) => e.pointOn(x.bones[n % x.bones.length], x.muzzles[n % x.muzzles.length]);
+      const { x } = a, from = (n: number) => { const i = e.turn(n, x.bones); return e.pointOn(x.bones[i], x.muzzles[i]); };
+      if (e.arms > 0 && !x.bones.some((b) => e.holds(b))) continue;
       if (a.time < 0) {
         a.wait -= dt;
         if (a.wait > 0 || !e.sees || e.phase + 1 < (x.fromPhase ?? 1) || distance < x.range[0] || distance > x.range[1]) continue;
@@ -59,11 +60,11 @@ export class SideGuns extends Behaviour<Extra[]> {
         e.rail.follow(dt, muzzle, target, a.time < x.windup ? null : x.follow);
         if (a.time < x.windup + x.lock) continue;
         e.rail.fire(game, muzzle, x.damage);
-        e.rig.recoil(x.bones[this.beams++ % x.bones.length], 1.4);
+        e.rig.recoil(x.bones[e.turn(this.beams++, x.bones)], 1.4);
       } else {
         if (a.time < x.windup + a.shots * x.spacing) continue;
         e.fireBolt(game, from(a.shots), target, { ...x, splash: 0, spread: 0.22, weapon: "needles" });
-        e.rig.recoil(x.bones[a.shots % x.bones.length], 0.4);
+        e.rig.recoil(x.bones[e.turn(a.shots, x.bones)], 0.4);
         if (++a.shots < x.count) continue;
       }
       a.time = -1;

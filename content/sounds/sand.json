@@ -1,0 +1,63 @@
+{
+  "id": "sand",
+  "order": 16,
+  "name": "Sand",
+  "channel": "movement",
+  "sounds": {
+    "stepSand": {
+      "about": "Footstep on sand: a long, soft hiss of grains that slide away under the foot",
+      "takes": 8,
+      "seed": 511,
+      "level": -33,
+      "layers": [
+        { "name": "Grains slide", "noise": "white", "gain": 0.7, "at": 0, "a": 0.032, "d": 0.06, "filter": ["band", ["drop", 2900, 1500, 0.08], 0.55], "h": 0.02, "wide": true, "rough": [130, 0.45], "vary": { "pitch": 0.14 } },
+        { "name": "Fine grains", "noise": "dust", "gain": 0.4, "at": 0.03, "a": 0.03, "d": 0.07, "filter": ["band", 4700, 0.7], "wide": true, "rough": [80, 0.6], "vary": { "pitch": 0.16 } },
+        { "name": "Sinks in", "noise": "pink", "gain": 0.45, "at": 0, "a": 0.02, "d": 0.035, "filter": ["band", 260, 0.7], "vary": { "pitch": 0.14 } },
+        { "name": "Grains slide", "noise": "white", "gain": 0.35, "at": 0.09, "a": 0.032, "d": 0.06, "filter": ["band", ["drop", 2900, 1500, 0.08], 0.55], "h": 0.02, "wide": true, "rough": [130, 0.45], "vary": { "pitch": 0.14, "time": 0.16, "gain": 0.25 } },
+        { "name": "Fine grains", "noise": "dust", "gain": 0.2, "at": 0.12, "a": 0.03, "d": 0.07, "filter": ["band", 4700, 0.7], "wide": true, "rough": [80, 0.6], "vary": { "pitch": 0.16, "time": 0.16, "gain": 0.25 } },
+        { "name": "Sinks in", "noise": "pink", "gain": 0.225, "at": 0.09, "a": 0.02, "d": 0.035, "filter": ["band", 260, 0.7], "vary": { "pitch": 0.14, "time": 0.16, "gain": 0.25 } }
+      ]
+    },
+    "sprintSand": {
+      "about": "Sprint on sand: harder and quicker, with a little of the armour",
+      "takes": 8,
+      "seed": 512,
+      "level": -30,
+      "layers": [
+        { "name": "Grains slide", "noise": "white", "gain": 0.7, "at": 0, "a": 0.032, "d": 0.085, "filter": ["band", ["drop", 2900, 1500, 0.08], 0.55], "h": 0.02, "wide": true, "rough": [130, 0.45], "vary": { "pitch": 0.14 } },
+        { "name": "Fine grains", "noise": "dust", "gain": 0.4, "at": 0.03, "a": 0.03, "d": 0.1, "filter": ["band", 4700, 0.7], "wide": true, "rough": [80, 0.6], "vary": { "pitch": 0.16 } },
+        { "name": "Sinks in", "noise": "pink", "gain": 0.45, "at": 0, "a": 0.02, "d": 0.05, "filter": ["band", 260, 0.7], "vary": { "pitch": 0.14 } },
+        { "name": "Grains slide", "noise": "white", "gain": 0.35, "at": 0.054, "a": 0.032, "d": 0.085, "filter": ["band", ["drop", 2900, 1500, 0.08], 0.55], "h": 0.02, "wide": true, "rough": [130, 0.45], "vary": { "pitch": 0.14, "time": 0.16, "gain": 0.25 } },
+        { "name": "Fine grains", "noise": "dust", "gain": 0.2, "at": 0.084, "a": 0.03, "d": 0.1, "filter": ["band", 4700, 0.7], "wide": true, "rough": [80, 0.6], "vary": { "pitch": 0.16, "time": 0.16, "gain": 0.25 } },
+        { "name": "Sinks in", "noise": "pink", "gain": 0.225, "at": 0.054, "a": 0.02, "d": 0.05, "filter": ["band", 260, 0.7], "vary": { "pitch": 0.14, "time": 0.16, "gain": 0.25 } },
+        { "name": "Armour", "noise": "dust", "gain": 0.2, "at": 0.02, "a": 0.015, "d": 0.03, "filter": ["band", 1300, 0.8], "wide": true, "vary": { "pitch": 0.17 } }
+      ]
+    },
+    "landSand": {
+      "about": "Landing on sand: both feet come down, and the knees take the weight",
+      "takes": 4,
+      "seed": 513,
+      "level": -28,
+      "layers": [
+        { "name": "Grains slide", "noise": "white", "gain": 0.7, "at": 0, "a": 0.032, "d": 0.11, "filter": ["band", ["drop", 2900, 1500, 0.08], 0.55], "h": 0.02, "wide": true, "rough": [130, 0.45], "vary": { "pitch": 0.14 } },
+        { "name": "Fine grains", "noise": "dust", "gain": 0.4, "at": 0.03, "a": 0.03, "d": 0.13, "filter": ["band", 4700, 0.7], "wide": true, "rough": [80, 0.6], "vary": { "pitch": 0.16 } },
+        { "name": "Sinks in", "noise": "pink", "gain": 0.45, "at": 0, "a": 0.02, "d": 0.065, "filter": ["band", 260, 0.7], "vary": { "pitch": 0.14 } },
+        { "name": "Grains slide", "noise": "white", "gain": 0.525, "at": 0.03, "a": 0.032, "d": 0.11, "filter": ["band", ["drop", 2900, 1500, 0.08], 0.55], "h": 0.02, "wide": true, "rough": [130, 0.45], "vary": { "pitch": 0.14, "time": 0.3, "gain": 0.25 } },
+        { "name": "Fine grains", "noise": "dust", "gain": 0.3, "at": 0.06, "a": 0.03, "d": 0.13, "filter": ["band", 4700, 0.7], "wide": true, "rough": [80, 0.6], "vary": { "pitch": 0.16, "time": 0.3, "gain": 0.25 } },
+        { "name": "Sinks in", "noise": "pink", "gain": 0.3375, "at": 0.03, "a": 0.02, "d": 0.065, "filter": ["band", 260, 0.7], "vary": { "pitch": 0.14, "time": 0.3, "gain": 0.25 } },
+        { "name": "Body", "noise": "pink", "gain": 0.45, "at": 0, "a": 0.004, "d": 0.05, "filter": ["band", 210, 0.7], "vary": { "pitch": 0.1 } }
+      ]
+    },
+    "slideLoopSand": {
+      "about": "Sliding on sand (repeats while you slide)",
+      "seed": 514,
+      "level": -34,
+      "loop": 2,
+      "layers": [
+        { "noise": "white", "gain": 0.9, "d": 1, "wide": true, "rough": [120, 0.4], "filter": ["band", ["wobble", 2200, 420, 1.5, 0], 0.55] },
+        { "noise": "dust", "gain": 0.5, "d": 1, "wide": true, "rough": [60, 0.6], "filter": ["band", ["wobble", 4500, 600, 1, 0.7], 0.8] },
+        { "noise": "pink", "gain": 0.35, "d": 1, "wide": true, "filter": ["band", 300, 0.6] }
+      ]
+    }
+  }
+}

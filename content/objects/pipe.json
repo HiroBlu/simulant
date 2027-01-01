@@ -1,0 +1,11 @@
+{
+  "id": "pipe",
+  "order": 126,
+  "name": "Pipe",
+  "class": "decoration",
+  "about": "Stands upright until it is turned. Its middle is where it is placed.",
+  "parts": [
+    { "id": "pipe", "type": "tube", "tone": "base", "pos": [0, 0, 0], "rot": [0, -0.5236, 0], "radiusBottom": 0.76, "radiusTop": 0.62, "height": 10, "segments": 6 }
+  ],
+  "solids": []
+}

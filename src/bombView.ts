@@ -126,7 +126,8 @@ export class BombView {
     this.filled.scale.setScalar(Math.max(0.001, reach * bomb.progress));
     (this.filled.material as THREE.MeshBasicMaterial).opacity = 0.35;
 
-    this.bomb.visible = state === "planted" || bomb.planting;
+    const meltdown = area.bomb!.kind === "meltdown";
+    this.bomb.visible = !meltdown && (state === "planted" || bomb.planting);
     this.bomb.position.set(at.x, at.y, at.z);
     this.bomb.scale.setScalar(waiting ? 0.4 + 0.6 * Math.min(1, bomb.progress * 1.6) : 1);
     this.beat *= Math.exp(-6 * dt);

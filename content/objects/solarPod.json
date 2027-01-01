@@ -1,0 +1,18 @@
+{
+  "id": "solarPod",
+  "order": 76,
+  "name": "Solar capacitor pod",
+  "class": "cover",
+  "about": "Near-future hexagonal thermal capacitor and armor baffle providing chest-high tactical cover around the solar plant.",
+  "parts": [
+    { "id": "base", "type": "tube", "tone": "base", "color": "#434E54", "pos": [0, 0.22, 0], "radiusBottom": 1.75, "radiusTop": 1.6, "height": 0.44, "segments": 6 },
+    { "id": "core", "type": "tube", "tone": "base", "color": "#E4E9EB", "pos": [0, 0.95, 0], "radiusBottom": 1.4, "radiusTop": 1.15, "height": 1.15, "segments": 6 },
+    { "id": "glow", "type": "hoop", "tone": "base", "color": "#E5A952", "pos": [0, 1.18, 0], "around": 1.32, "thick": 0.08, "segments": 6 },
+    { "id": "cap", "type": "tube", "tone": "mullion", "pos": [0, 1.65, 0], "radiusBottom": 1.18, "radiusTop": 0.72, "height": 0.28, "segments": 6 },
+    { "id": "fin-l", "type": "plate", "tone": "base", "color": "#CFD7DA", "pos": [-1.55, 0.2, 0], "points": [[-0.55, 0], [0.55, 0], [0.28, 1.45], [-0.38, 1.45]], "depth": 0.28, "bevel": 0.04 },
+    { "id": "fin-r", "type": "plate", "tone": "base", "color": "#CFD7DA", "pos": [1.55, 0.2, 0], "points": [[-0.55, 0], [0.55, 0], [0.28, 1.45], [-0.38, 1.45]], "depth": 0.28, "bevel": 0.04 }
+  ],
+  "solids": [
+    { "id": "pod", "pos": [0, 0.88, 0], "size": [3.2, 1.76, 2.8], "surface": "mid" }
+  ]
+}

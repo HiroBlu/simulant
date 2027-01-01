@@ -1,6 +1,6 @@
 import type { Host } from "../arsenal.ts";
 import type { Vec } from "../body.ts";
-import type { Enemy, Zone } from "../enemy.ts";
+import type { Enemy, Hit } from "../enemy.ts";
 import { along, castWalls, length, unit } from "../ray.ts";
 import { damageOn, weapon, type WeaponId } from "../weapons.ts";
 import { fade, isBoss, shieldOf } from "./ray.ts";
@@ -56,17 +56,18 @@ export class Bullets {
     const { host } = this, w = weapon(b.id);
     b.vel.y -= w.bullet!.gravity * dt;
     const d = unit(b.vel), way = length(b.vel) * dt, wall = castWalls(b.pos, d, way, walls);
-    const back = Math.min(BACK, b.gone), from = along(b.pos, d, -back), struck: { e: Enemy; distance: number; zone: Zone }[] = [];
+    const back = Math.min(BACK, b.gone), from = along(b.pos, d, -back), struck: (Hit & { e: Enemy })[] = [];
     for (const e of host.enemies) {
       const hit = b.through.has(e) || e.hp <= 0 ? null : e.hit(from, d);
-      if (hit && hit.distance - back < wall) struck.push({ e, zone: hit.zone, distance: Math.max(0, hit.distance - back) });
+      if (hit && hit.distance - back < wall) struck.push({ e, ...hit, distance: Math.max(0, hit.distance - back) });
     }
     struck.sort((p, q) => p.distance - q.distance);
+    host.glass?.shot(b.pos, d, Math.min(wall, struck[0]?.distance ?? wall), w.damage);
     let landed = false;
-    for (const { e, distance, zone } of struck) {
+    for (const { e, distance, zone, part } of struck) {
       const at = along(b.pos, d, distance), share = fade(w, b.gone + distance);
       if (share > 0) {
-        host.damageEnemy(e, share * damageOn(w, zone === "shield" ? shieldOf(e) : null, isBoss(e)), zone, at);
+        host.damageEnemy(e, share * damageOn(w, zone === "shield" ? shieldOf(e) : null, isBoss(e)), zone, at, part);
         landed ||= !b.shot.landed;
         b.shot.landed = true;
       }

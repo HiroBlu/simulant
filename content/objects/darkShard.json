@@ -1,0 +1,11 @@
+{
+  "id": "darkShard",
+  "order": 122,
+  "name": "Dark shard",
+  "class": "decoration",
+  "about": "A long splinter of stone beside the mountain pass.",
+  "parts": [
+    { "id": "shard", "type": "octahedron", "tone": "deep", "pos": [0, 0, 0], "scale": [4, 24, 4] }
+  ],
+  "solids": []
+}

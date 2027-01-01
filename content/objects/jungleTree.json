@@ -1,0 +1,26 @@
+{
+  "id": "jungleTree",
+  "order": 80,
+  "name": "Jungle canopy tree",
+  "class": "plant",
+  "about": "Tall rainforest canopy tree with buttress roots and broad layered tropical foliage.",
+  "parts": [
+    { "id": "root", "type": "tube", "tone": "base", "color": "#4D3B2B", "pos": [0, 1.2, 0], "radiusBottom": 1.55, "radiusTop": 0.72, "height": 2.4, "segments": 6 },
+    { "id": "trunk-low", "type": "tube", "tone": "base", "color": "#574230", "pos": [0, 4.8, 0], "radiusBottom": 0.72, "radiusTop": 0.56, "height": 5.2, "segments": 6 },
+    { "id": "trunk-high", "type": "tube", "tone": "base", "color": "#5E4834", "pos": [0.2, 9.2, -0.15], "rot": [0.04, 0, -0.05], "radiusBottom": 0.56, "radiusTop": 0.36, "height": 4.4, "segments": 6 },
+    { "id": "branch-1", "type": "bar", "pos": [1.65, 10.3, 0.9], "from": [0.1, 9.2, 0], "to": [3.2, 11.4, 1.8], "thick": 0.32, "tone": "base", "color": "#523F2E", "group": "canopy" },
+    { "id": "branch-2", "type": "bar", "pos": [-1.65, 10.65, -0.8], "from": [0.1, 9.5, 0], "to": [-3.4, 11.8, -1.6], "thick": 0.32, "tone": "base", "color": "#523F2E", "group": "canopy" },
+    { "id": "branch-3", "type": "bar", "pos": [-0.55, 10.95, 1.6], "from": [0.1, 9.8, 0], "to": [-1.2, 12.1, 3.2], "thick": 0.28, "tone": "base", "color": "#523F2E", "group": "canopy" },
+    { "id": "crown-main", "type": "leaves", "tone": "base", "color": "#2D7A47", "pos": [0.2, 13.4, 0], "scale": [9.6, 4.2, 9.2], "seed": 11, "group": "canopy" },
+    { "id": "crown-e", "type": "leaves", "tone": "base", "color": "#3A8F52", "pos": [3.6, 12.1, 1.9], "scale": [6.4, 3.2, 6.2], "seed": 23, "group": "canopy" },
+    { "id": "crown-w", "type": "leaves", "tone": "base", "color": "#23643B", "pos": [-3.5, 12.4, -1.8], "scale": [6.8, 3.3, 6.5], "seed": 37, "group": "canopy" },
+    { "id": "crown-s", "type": "leaves", "tone": "base", "color": "#4BA35C", "pos": [-1.1, 13.8, 3.1], "scale": [5.6, 2.8, 5.4], "seed": 53, "group": "canopy" },
+    { "id": "vine-1", "type": "tube", "tone": "base", "color": "#387846", "pos": [2.8, 7.6, 1.5], "radiusBottom": 0.06, "radiusTop": 0.09, "height": 6.8, "segments": 5, "group": "canopy" },
+    { "id": "vine-2", "type": "tube", "tone": "base", "color": "#387846", "pos": [-2.6, 8.2, -1.4], "radiusBottom": 0.06, "radiusTop": 0.09, "height": 5.8, "segments": 5, "group": "canopy" }
+  ],
+  "solids": [
+    { "id": "root", "pos": [0, 1.2, 0], "size": [1.8, 2.4, 1.8], "surface": "base", "keepWidth": true },
+    { "id": "trunk", "pos": [0, 4.8, 0], "size": [1.3, 9.6, 1.3], "surface": "base", "keepWidth": true }
+  ],
+  "joints": { "canopy": { "at": [0, 9.5, 0], "sway": 2.2 } }
+}

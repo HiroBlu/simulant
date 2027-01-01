@@ -10,7 +10,7 @@
     "lens": "#0B1E52",
     "moltCore": "#E9FFF4",
     "shield": "#9AD8FF",
-    "shieldEdge": "#36AEFF"
+    "shieldEdge": "#3FB4FF"
   },
   "voice": {
     "aim": { "sound": "trooperAim", "gain": 1.5 },

@@ -2,17 +2,23 @@ import type { Vec } from "./body.ts";
 import { Arsenal, type WeaponEvent } from "./arsenal.ts";
 import { DIFFICULTY, FIGHT, HEALTH, PLAYER, SHIELD, STUN, type Difficulty, type EnemyKind } from "./config.ts";
 import { Bomb, type BombEvent } from "./bomb.ts";
+import { LaserTower, type LaserEvent } from "./laserTower.ts";
+import { Ports, type PortEvent } from "./ports.ts";
+import { Racks, type RackEvent } from "./racks.ts";
 import { Carriers } from "./carriers.ts";
 import { Climb as OnWall } from "./behaviours/climb.ts";
 import { Drops, type DropEvent } from "./drops.ts";
 import { Wrecks, type WreckEvent } from "./wreck.ts";
-import { Enemy, type Zone } from "./enemy.ts";
+import { Enemy, type Struck, type Zone } from "./enemy.ts";
+import { makeup } from "./plating.ts";
+import { Prowl } from "./behaviours/prowl.ts";
 import { over, toBox, type Area, type Box, type Climb, type Deck, type GameMap, type Squad } from "./map.ts";
 import type { Phase } from "./behaviours/phases.ts";
 import { ENEMIES, type WeaponName } from "./models.ts";
 import { FlowField } from "./nav.ts";
 import { Player, type Move, type MoveInput } from "./player.ts";
-import { along, canSee, castWalls, length, rayBox, sub, unit } from "./ray.ts";
+import { along, canSee, castWalls, length, rayBox, sub, unit, type Ground, type Walls } from "./ray.ts";
+import { terrainHeight } from "./terrain.ts";
 import { Dome, wardBetween, wardStops, type WardEvent } from "./abilities/dome.ts";
 import { HAND_ABILITIES, type AbilityId } from "./abilities/index.ts";
 import { DEFAULT_LOADOUT, type Loadout, type Slot } from "./weapons.ts";
@@ -22,9 +28,11 @@ export type GameEvent =
   | Move
   | { type: "step"; sprint: boolean }
   | WeaponEvent
-  | { type: "hit"; zone: Zone; at: Vec }
+  /** `armor`: a plate took it. */
+  | { type: "hit"; zone: Zone; at: Vec; armor?: boolean }
   | { type: "kill"; kind: EnemyKind; at: Vec; height: number; crit: boolean }
   | { type: "molt"; at: Vec }
+  | { type: "plate"; at: Vec }
   /** An enemy starts to raise its shield, blocks a stun, loses the shield, runs out of it, or could raise it again. */
   | { type: "hexUp" | "hexBreak"; at: Vec; kind: EnemyKind; yaw?: number } | { type: "hexReady"; at: Vec }
   | { type: "fuse"; at: Vec }
@@ -47,7 +55,7 @@ export type GameEvent =
   | { type: "dash" | "dodge"; at: Vec; kind: EnemyKind }
   /** An enemy jumps between heights. */
   | { type: "leap" | "land"; at: Vec; kind: EnemyKind }
-  | { type: "blink"; at: Vec; height: number }
+  | { type: "blink"; at: Vec; height: number; kind?: EnemyKind }
   /** An energy curtain opens and an enemy's body is made in it. After `time` seconds it is there, and `awake` follows. */
   | { type: "teleport"; at: Vec; kind: EnemyKind; time: number }
   | { type: "awake"; at: Vec; kind: EnemyKind; height: number }
@@ -56,6 +64,8 @@ export type GameEvent =
   | DropEvent
   | WardEvent
   | BombEvent
+  | LaserEvent
+  | RackEvent | PortEvent
   /** A piece of a destroyed robot strikes the ground or a wall. */
   | WreckEvent
   /** A spider's sting or a stalker's blade: the player is slower for this long. */
@@ -71,6 +81,7 @@ export type GameEvent =
   /** A shot that stuns bursts beside the player. */
   | { type: "stunBurst"; at: Vec; radius: number }
   | { type: "fell" }
+  | { type: "outOfBounds"; left: number }
   | { type: "respawn"; yaw: number }
   | { type: "orb"; at: Vec } | { type: "revive"; at: Vec } | { type: "risen" }
   | { type: "won" } | { type: "lost" };
@@ -89,7 +100,9 @@ export interface Input extends MoveInput, Partial<Record<AbilityId, boolean>> {
 }
 
 /** One that stuns bursts as soon as it is within `near` metres of the player. */
-export interface Shot { pos: Vec; dir: Vec; speed: number; damage: number; splash: number; life: number; homing: number; weapon: WeaponName; near?: number }
+export interface Shot { pos: Vec; dir: Vec; speed: number; damage: number; splash: number; life: number; homing: number; weapon: WeaponName; near?: number;
+  /** A long streak from a machine gun. */
+  tracer?: boolean }
 /** A shell in the air. It lands at `to` when `time` reaches `flight`. `arc` is how high it rises. */
 export interface Mortar { from: Vec; to: Vec; time: number; flight: number; radius: number; damage: number; arc?: number }
 /** Where a shell is on its arc. */
@@ -127,7 +140,9 @@ export class Game {
   readonly map: GameMap;
   readonly mode: Mode;
   /** Everything solid. Closed gates come and go, so this one list is shared and changed in place. */
-  readonly walls: Box[];
+  readonly walls: Walls;
+  /** Walkable terrain height function when `map.terrain.solid` is set. */
+  readonly ground?: Ground;
   readonly player: Player;
   readonly random: () => number;
   health = HEALTH.max;
@@ -145,6 +160,18 @@ export class Game {
   /** The dome of the ultimate while it stands, and how much of the next one is charged, from 0 to 1. */
   readonly dome = new Dome(this);
   readonly bomb = new Bomb(this);
+  readonly laser: LaserTower;
+  /** Servers to destroy. */
+  readonly racks: Racks;
+  /** Covers that power the boss. */
+  readonly ports: Ports;
+  /** What shots break and go through. */
+  readonly glass = {
+    shot: (from: Vec, dir: Vec, reach: number, damage: number) => this.ports.shot(from, dir, reach, damage) || (this.racks.any ? this.racks : this.laser).shot(from, dir, reach, damage),
+    blast: (at: Vec, radius: number, damage: number) => { this.ports.blast(at, radius, damage); (this.racks.any ? this.racks : this.laser).blast(at, radius, damage); },
+    shock: (at: Vec, radius: number) => this.racks.shock(at, radius),
+  };
+  get laserFiring() { return this.laser.firing; }
   get ward() { return this.dome.up; }
   set ward(w) { this.dome.up = w; }
   get charge() { return this.dome.charge; }
@@ -155,6 +182,8 @@ export class Game {
   difficulty: Difficulty = "hard";
   /** Enemies only stand and look at you. Test maps use it. */
   peace = false;
+  /** Whose colours every robot that comes in wears, or null for its own. */
+  faction: string | null = null;
   /** The floor enemies find their way on, whether or not there is a fight. */
   area: Area | null = null;
   fight: Fight | null = null;
@@ -165,6 +194,8 @@ export class Game {
   checkpoint = 0;
   /** Seconds until you are back at the checkpoint, or 0 while you live. */
   down = 0;
+  /** Seconds left to return inside `map.playArea`, or 0 while inside. */
+  outOfBounds = 0;
   /** Seconds until you are on your feet there. */
   rising = 0;
   /** The revive orb, from when it comes out until you are up. */
@@ -177,30 +208,29 @@ export class Game {
   kills = 0;
   over: "won" | null = null;
   events: GameEvent[] = [];
-  /** Seconds that someone has been outside the fight they belong to. */
-  private outside = new Map<Enemy | Player, number>();
+  /** Seconds that an enemy has been outside the fight it belongs to. */
+  private outside = new Map<Enemy, number>();
   private queue: { kind: EnemyKind; in: number }[] = [];
   private sinceHurt = Infinity;
   private untilStun = 0;
   private small: FlowField | null = null;
   private big: FlowField | null = null;
   private gates = new Map<string, { box: Box; at: Vec; closed: boolean }>();
-  /** A clear spot on the last platform. */
-  private safe: Vec | null = null;
-  private stranded = 0;
   private stride = 0;
   private climbed = new Set<string>();
   private fences: Box[] = [];
   private untilRoute = 0;
   /** Slabs and lifts that move, and take the player along. */
   readonly carriers: Carriers;
-  /** Stairs between platforms, where you may stand as long as you like. */
-  private steps: Box[] = [];
-  /** Fixed enemies the routes currently lead around. */
+  /** Fixed enemies and covers the routes currently lead around. */
   private inTheWay = 0;
 
   constructor(map: GameMap, mode: Mode = "mission", random: () => number = Math.random, loadout: Loadout = DEFAULT_LOADOUT) {
     this.map = map;
+    this.faction = map.faction ?? null;
+    this.laser = new LaserTower(this);
+    this.racks = new Racks(this);
+    this.ports = new Ports(this);
     this.loadout = loadout;
     this.arms = new Arsenal(this, loadout);
     this.mode = mode;
@@ -208,18 +238,23 @@ export class Game {
     if (mode === "explore") this.charge = 1;
     this.random = random;
     this.walls = map.blocks.filter((b) => b.solid).map(toBox);
-    this.player = new Player(this.walls, map.spawn);
+    if (map.terrain?.solid) {
+      const t = map.terrain;
+      this.walls.ground = this.ground = Object.assign((x: number, z: number) => terrainHeight(t, x, z), { top: Math.max(...t.heights) });
+    }
+    this.player = new Player(this.walls, map.spawn, this.ground);
     this.deck = map.platforms[0];
     const waiting = new Set(map.areas.flatMap((a) => [...a.opens.filter((id) => !a.shuts.includes(id)), ...(a.lets ?? [])]));
     // What a bomb is for stands until then, also when there is nothing to win.
     const targets = new Set(map.areas.flatMap((a) => (a.bomb ? a.opens.filter((id) => !a.shuts.includes(id)) : [])));
+    // Whatever can be blown up stands as well, until it is. Only doors start open.
+    for (const o of map.objects) if (o.object.gate && o.object.file.class !== "door") targets.add(o.name);
     for (const g of map.gates) {
       this.gates.set(g.id, { box: toBox(g), at: { x: g.x, y: g.y, z: g.z }, closed: false });
       if (targets.has(g.id) || (mode === "mission" && waiting.has(g.id))) this.setGate(g.id, true);
     }
     this.carriers = new Carriers(map.objects);
     this.walls.push(...this.carriers.list.map((c) => c.box));
-    this.steps = map.blocks.filter((b) => b.solid && b.id === "step").map(toBox);
     this.events.length = 0;
   }
 
@@ -234,6 +269,8 @@ export class Game {
 
   isClosed(gate: string) { return this.gates.get(gate)!.closed; }
 
+  gateBox(gate: string): Box { return this.gates.get(gate)!.box; }
+
   /** The next area to win, or null when all are won. */
   get goal(): Area | null { return this.map.areas.find((a) => !this.cleared.has(a.id)) ?? null; }
 
@@ -246,6 +283,9 @@ export class Game {
     const p = this.player.pos;
     return { x: p.x, y: p.y + this.player.height * 0.65, z: p.z };
   }
+
+  /** What enemies go for: you, or the barrier while you are safe behind it. */
+  prey(): Vec { return this.laser.siege ?? this.playerChest(); }
 
   playerBox(): Box {
     const p = this.player.pos, r = PLAYER.halfWidth;
@@ -299,16 +339,21 @@ export class Game {
     }
     this.untilStun = Math.max(0, this.untilStun - dt);
     this.carriers.step(this.time, dt, this.player);
-    this.player.update(dt, input);
+    const moveInput = this.laser.controlling ? { ...input, forward: 0, strafe: 0, jump: false, sprint: false, dash: false, slide: false } : input;
+    this.player.update(dt, moveInput);
     this.carriers.leave(this.player);
     this.listen(dt);
     this.followPlayer(dt);
+    if (this.down > 0) return;
     this.bomb.step(dt, input);
+    this.laser.step(dt, input);
+    this.racks.step(dt);
+    this.ports.step(dt);
     if (this.over) return;
     this.regenerate(dt);
     this.dome.step(dt, input);
-    // Both hands are on the edge while you climb, or on the bomb while you plant it.
-    const busy = this.player.climbing || this.bomb.planting;
+    // Both hands are on the edge while you climb, on the bomb/panel while interacting, or operating the laser turret.
+    const busy = this.player.climbing || this.bomb.planting || this.laser.capturing || this.laser.controlling;
     if (busy) this.arms.dropCharge();
     const hands = busy ? { ...input, ...HANDS_OFF } : input;
     this.arms.step(dt, hands, { ...this.player.pos, y: this.player.pos.y + this.player.eye });
@@ -319,10 +364,15 @@ export class Game {
     if (this.small && this.big && this.untilRoute <= 0 && this.enemies.length) {
       this.untilRoute = 0.25;
       this.routeAroundFixed(this.small, this.big);
-      this.small.aim(this.player.pos);
-      this.big.aim(this.player.pos);
+      const goal = this.laser.siege ?? this.player.pos;
+      this.small.aim(goal);
+      this.big.aim(goal);
     }
-    for (const e of this.enemies) e.update(dt, this);
+    for (const e of this.enemies) {
+      e.update(dt, this);
+      // Nothing that flies ends up in a hill.
+      if (this.ground && e.def.fly) e.pos.y = Math.max(e.pos.y, this.ground(e.pos.x, e.pos.z) + 0.8);
+    }
     this.keepOutside();
     this.updateShots(dt);
     this.updateMortars(dt);
@@ -331,14 +381,14 @@ export class Game {
 
   /** Turns what the player just did into sounds that enemies can hear. */
   private listen(dt: number) {
-    const { vel, grounded, moves, sliding } = this.player;
+    const { vel, grounded, moves, sliding, wallRunning } = this.player;
     for (const m of moves) {
       this.emit(m);
       if (m.type !== "slideEnd") this.noise = this.playerChest();
     }
     moves.length = 0;
     const speed = Math.hypot(vel.x, vel.z), sprint = speed > PLAYER.walkSpeed + 1;
-    if (!grounded || sliding !== null) return;
+    if ((!grounded && !wallRunning) || sliding !== null) return;
     if (sprint) this.noise = this.playerChest();
     this.stride += speed * dt;
     if (speed < 1 || this.stride < (sprint ? 3.4 : 2.6)) return;
@@ -348,8 +398,9 @@ export class Game {
 
   private routeAroundFixed(small: FlowField, big: FlowField) {
     const fixed = this.enemies.filter((e) => e.def.stand);
-    if (fixed.length === this.inTheWay) return;
-    this.inTheWay = fixed.length;
+    const now = fixed.length + this.ports.version * 100;
+    if (now === this.inTheWay) return;
+    this.inTheWay = now;
     const walls = [...this.walls, ...fixed.map(({ pos, height, def }): Box => {
       const r = Math.max(0.6, def.solid);
       return { minX: pos.x - r, maxX: pos.x + r, minY: pos.y, maxY: pos.y + height, minZ: pos.z - r, maxZ: pos.z + r };
@@ -369,11 +420,11 @@ export class Game {
     this.emit({ type: "gate", id, closed, at: g.at });
   }
 
-  /** Unseen walls above the real ones, so nobody jumps out of a fight. */
+  /** Unseen walls above the real ones, so nobody jumps out of a locked fight. */
   private fence(area: Area | null) {
     for (const b of this.fences) this.walls.splice(this.walls.indexOf(b), 1);
     this.fences = [];
-    if (!area) return;
+    if (!area || !area.shuts.length) return;
     const { x0, x1, z0, z1, top } = area.bounds, t = 0.3, minY = top + 3.9, maxY = top + 40;
     const side = (minX: number, maxX: number, minZ: number, maxZ: number) => this.fences.push({ minX, maxX, minY, maxY, minZ, maxZ });
     side(x0, x0 + t, z0, z1);
@@ -388,43 +439,79 @@ export class Game {
     const { player, map } = this, p = player.pos;
     if (player.grounded) {
       const deck = map.platforms.reduce<Deck | null>((best, d) =>
-        over(d, p.x, p.z, -PLAYER.halfWidth) && p.y > d.top - 0.1 && p.y < d.top + 15 && d.top > (best?.top ?? -Infinity) ? d : best, null);
+        over(d, p.x, p.z, -PLAYER.halfWidth) && p.y > d.top - 0.1 && p.y < d.top + 40 && d.top > (best?.top ?? -Infinity) ? d : best, null);
       if (deck) {
         if (deck !== this.deck) {
           this.deck = deck;
-          this.safe = null;
           this.sendClimbDrones(deck);
         }
-        this.stranded = 0;
-        if (over(deck, p.x, p.z, 0.9) && Math.abs(p.y - deck.top) < 0.05) this.safe = { ...p };
-      } else if (!this.carriers.riding && !this.steps.some((b) => Math.abs(p.y - b.maxY) < 0.05 && p.x > b.minX - 0.4 && p.x < b.maxX + 0.4 && p.z > b.minZ - 0.4 && p.z < b.maxZ + 0.4)) {
-        // On a beam under the map, with no way back up.
-        this.stranded += dt;
-        if (this.stranded > 1.5) this.backToDeck();
       }
     }
+    if (map.course) return this.followCourse(map.course);
     if (p.y < this.deck.top - map.fall.below) {
-      // GUESS: a fall hurts but never kills.
-      this.health = Math.max(1, this.health - (map.fall.damagePct / 100) * HEALTH.max);
-      this.sinceHurt = 0;
-      this.backToDeck();
       this.emit({ type: "fell" });
+      this.killPlayer();
+      return;
+    }
+    const pa = map.playArea;
+    if (pa) {
+      const outside = p.x < pa.x0 || p.x > pa.x1 || p.z < pa.z0 || p.z > pa.z1;
+      if (outside) {
+        if (this.outOfBounds <= 0) {
+          this.outOfBounds = pa.countdown;
+          this.emit({ type: "outOfBounds", left: Math.ceil(this.outOfBounds) });
+        } else {
+          const prev = Math.ceil(this.outOfBounds);
+          this.outOfBounds = Math.max(0, this.outOfBounds - dt);
+          const now = Math.ceil(this.outOfBounds);
+          if (now < prev && now > 0) this.emit({ type: "outOfBounds", left: now });
+          if (this.outOfBounds <= 0) {
+            this.killPlayer();
+            return;
+          }
+        }
+      } else {
+        this.outOfBounds = 0;
+      }
     }
 
     map.checkpoints.forEach((c, i) => {
       if (this.mode === "mission" && i > this.checkpoint && Math.hypot(c.x - p.x, c.z - p.z) < 3 && Math.abs(c.y - p.y) < 1) this.reach(i);
     });
     if (this.fight) return;
-    const inside = map.areas.find(({ bounds: b }) => over(b, p.x, p.z, INSIDE) && p.y > b.top - 0.5 && p.y < b.top + 15) ?? null;
+    const slack = this.ground ? 6 : 0.5, ceiling = this.ground ? 24 : 15;
+    const matches = ({ bounds: b }: Area) => over(b, p.x, p.z, INSIDE) && p.y > b.top - slack && p.y < b.top + ceiling;
+    const inside = map.areas.find((a) => !this.cleared.has(a.id) && matches(a)) ?? map.areas.find(matches) ?? null;
     if (inside && inside !== this.area) this.enter(inside);
     else if (this.area && !over(this.area.bounds, p.x, p.z)) this.enter(null);
-    if (inside && this.mode === "mission" && !this.cleared.has(inside.id) && !inside.bomb) this.startFight(inside);
+    if (inside && this.mode === "mission" && !this.cleared.has(inside.id) && !inside.bomb && !inside.laser) this.startFight(inside);
   }
 
-  private backToDeck() {
-    const d = this.deck, near = (v: number, a: number, b: number) => Math.max(a + 1, Math.min(b - 1, v)), p = this.player.pos;
-    this.player.teleport(this.safe ?? { x: near(p.x, d.x0, d.x1), y: d.top, z: near(p.z, d.z0, d.z1) });
-    this.stranded = 0;
+  private followCourse({ below }: { below: number }) {
+    const { player, map, home } = this, last = map.checkpoints.length - 1;
+    if (player.pos.y < below) {
+      this.deaths++;
+      player.teleport(home);
+      this.deck = map.platforms.find((d) => d.id === home.id) ?? this.deck;
+      this.emit({ type: "fell" });
+      return this.emit({ type: "respawn", yaw: home.yaw });
+    }
+    if (!player.grounded) return;
+    this.reach(map.checkpoints.findIndex((c) => c.id === this.deck.id));
+    if (this.checkpoint !== last) return;
+    this.over = "won";
+    this.emit({ type: "won" });
+  }
+
+  private killPlayer() {
+    if (this.over || this.down > 0 || this.rising > 0) return;
+    this.health = 0;
+    this.shield = 0;
+    this.sinceHurt = 0;
+    this.down = FIGHT.respawn;
+    this.deaths++;
+    this.dome.reset();
+    this.emit({ type: "lost" });
   }
 
   private reach(checkpoint: number) {
@@ -444,6 +531,17 @@ export class Game {
 
   private sendClimbDrones(deck: Deck) {
     if (this.mode !== "mission" || this.climbed.has(deck.id)) return;
+    // Never spawn trail patrols behind or inside an already-cleared area — only on roads ahead!
+    const deckIdx = this.map.platforms.indexOf(deck);
+    let furthestCleared = -1;
+    for (const id of this.cleared) {
+      const idx = this.map.platforms.findIndex((d) => d.id === id);
+      if (idx > furthestCleared) furthestCleared = idx;
+    }
+    if (deckIdx >= 0 && deckIdx <= furthestCleared) {
+      this.climbed.add(deck.id);
+      return;
+    }
     this.climbed.add(deck.id);
     for (const { on, kind, at, walls = [] } of this.map.climbDrones) {
       if (on !== deck.id) continue;
@@ -467,6 +565,7 @@ export class Game {
   private respawn() {
     const c = this.home;
     this.down = 0;
+    this.outOfBounds = 0;
     this.enemies = [];
     this.shots = [];
     this.mortars = [];
@@ -479,6 +578,9 @@ export class Game {
     this.climbed.clear();
     this.dome.reset();
     this.bomb.reset();
+    this.laser.reset();
+    this.racks.reset();
+    this.ports.reset();
     this.health = HEALTH.max;
     this.shield = SHIELD.max;
     this.arms.refill();
@@ -486,7 +588,6 @@ export class Game {
     this.wrecks.clear();
     this.player.teleport(c);
     this.deck = this.map.platforms.find((d) => over(d, c.x, c.z) && Math.abs(d.top - c.y) < 0.1) ?? this.deck;
-    this.safe = { x: c.x, y: c.y, z: c.z };
     this.enter(null);
     this.rising = FIGHT.rise;
     this.orb = { pos: this.orbSpot() };
@@ -498,6 +599,11 @@ export class Game {
 
   hurtPlayer(amount: number, from: Vec) {
     if (this.over || this.down > 0 || this.rising > 0) return;
+    // While sealed inside the control room behind an intact barrier, absorb stray damage into the barrier instead of the player.
+    if (this.laser.barrierActive) {
+      this.laser.absorbDamage(amount);
+      return;
+    }
     amount *= this.rules.hurt;
     const stopped = Math.min(this.shield, amount);
     this.shield -= stopped;
@@ -505,12 +611,7 @@ export class Game {
     this.sinceHurt = 0;
     if (stopped) this.emit({ type: this.shield === 0 ? "shieldBreak" : "shieldHit", from: { ...from } });
     this.emit({ type: "hurt", from: { ...from }, amount, health: amount - stopped });
-    if (this.health === 0) {
-      this.down = FIGHT.respawn;
-      this.deaths++;
-      this.dome.reset();
-      this.emit({ type: "lost" });
-    }
+    if (this.health === 0) this.killPlayer();
   }
 
   /** An explosion that hurts but never kills: a percentage of full health. */
@@ -592,18 +693,19 @@ export class Game {
 
   // ---------- Weapons ----------
 
-  damageEnemy(e: Enemy, amount: number, zone: Zone, at: Vec) {
+  damageEnemy(e: Enemy, amount: number, zone: Zone, at: Vec, on?: Struck) {
     if (e.hp <= 0) return;
     if (e.invulnerable > 0) return this.emit({ type: "hit", zone: "shield", at });
     const hadHead = !e.molted, hadShield = e.shield > 0, absorbed = zone === "shield";
     if (absorbed) e.struck = { at: { ...at }, age: 0 };
-    const had = e.hp + e.shield, dead = e.damage(amount * this.rules.power, zone);
+    const armor = on === "blast" || (!!on && !e.lost.has(on) && makeup(e.kind).plateOf.has(on));
+    const had = e.hp + e.shield, dead = e.damage(amount * this.rules.power, zone, on, at);
     this.dome.fed(Math.max(0, had - Math.max(0, e.hp) - e.shield));
-    this.emit({ type: "hit", zone: zone === "visor" ? "shield" : zone, at });
+    this.emit({ type: "hit", zone: zone === "visor" ? "shield" : zone, at, armor });
     if (hadShield && e.shield === 0) this.emit({ type: "hexBreak", at: { ...e.pos }, kind: e.kind, yaw: e.yaw });
-    if (hadHead && e.molted) {
-      this.emit({ type: "molt", at });
-      this.wrecks.add(e, "head");
+    for (const { parts, limb } of e.fallen.splice(0)) {
+      this.emit({ type: limb ? "molt" : "plate", at });
+      this.wrecks.drop(e, parts);
     }
     if (!dead) {
       if (e.flinch(this.playerChest(), this.random)) this.emit({ type: "dodge", at: { ...e.pos }, kind: e.kind });
@@ -611,7 +713,8 @@ export class Game {
     }
     this.kills++;
     this.dome.fill(e.def.ultimate);
-    this.drops.roll(e.kind, this.dropSpot(e));
+    const spot = this.dropSpot(e);
+    this.drops.roll(e.kind, spot, this.wayDown(spot));
     // A kill through the head counts double, and so does one that has lost it.
     const headshot = zone === "head" && hadHead;
     this.score += e.def.score * (headshot || e.molted ? 2 : 1);
@@ -661,6 +764,21 @@ export class Game {
     return { ...at, x: keep(at.x, b.x0, b.x1), z: keep(at.z, b.z0, b.z1) };
   }
 
+  /** The closest place to walk to for what would stay lying on a pillar or a roof, on your side of it if there is one. */
+  private wayDown(at: Vec): Vec | undefined {
+    const b = this.area?.bounds, you = this.player.pos;
+    if (!b) return;
+    const base = (x: number, z: number) => this.ground?.(x, z) ?? b.top, top = this.floorBelow(at.x, at.y, at.z);
+    if (top < base(at.x, at.z) + 1.5 || top < you.y + 1.5) return;
+    const ways = this.small && this.routeTo(you), facing = Math.atan2(you.z - at.z, you.x - at.x);
+    for (let far = 2; far <= 14; far += 1.5) for (let i = 0; i < 12; i++) {
+      const turn = facing + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * (Math.PI / 6), x = at.x + Math.cos(turn) * far, z = at.z + Math.sin(turn) * far;
+      if (!over(b, x, z, 1.2) || (ways && !(ways.isOpen(x, z) && ways.direction(x, z)))) continue;
+      const y = this.floorBelow(x, at.y + 1, z);
+      if (Math.abs(y - base(x, z)) < 0.6) return { x, y, z };
+    }
+  }
+
   // ---------- Enemy shots ----------
 
   /** `homing` is how many degrees a second the shot can turn toward the player. */
@@ -671,7 +789,7 @@ export class Game {
 
   /** Fires a shell at the spot the player is on now. */
   lob(from: Vec, shell: { flight: number; radius: number; damage: number; arc?: number }) {
-    const { x, y, z } = this.player.pos;
+    const { x, y, z } = this.laser.siege ?? this.player.pos;
     const { flight, radius, damage, arc } = shell;
     this.mortars.push({ from, to: { x, y: this.floorBelow(x, y + 1, z), z }, time: 0, flight, radius, damage, arc });
     this.emit({ type: "lob", at: { ...from } });
@@ -688,6 +806,7 @@ export class Game {
       const at = roof ?? { ...m.to, y: m.to.y + 0.4 };
       this.emit({ type: "burst", at, radius: m.radius });
       this.blast(at, m.radius, m.damage);
+      this.laser.struck(at, m.damage);
       return false;
     });
   }
@@ -704,6 +823,7 @@ export class Game {
       if (dome <= reach && dome < wall && dome <= player) {
         const at = along(s.pos, s.dir, dome);
         this.emit({ type: "wardHit", at });
+        if (s.near) this.emit({ type: "stunBurst", at, radius: s.near });
         if (s.splash) this.emit({ type: "burst", at, radius: s.splash });
         return false;
       }
@@ -725,14 +845,16 @@ export class Game {
       }
       if (wall < reach) {
         const at = along(s.pos, s.dir, wall);
+        this.laser.struck(at, s.damage);
         if (s.splash) {
           const d = length(sub(this.playerChest(), at));
           if (d < s.splash && !this.shielded(at)) this.hurtPlayer(s.damage * (1 - d / s.splash), at);
           this.emit({ type: "burst", at, radius: s.splash });
-        } else this.emit({ type: "wallHit", at });
+        } else this.emit(s.near ? { type: "stunBurst", at, radius: s.near } : { type: "wallHit", at });
         return false;
       }
       s.pos = along(s.pos, s.dir, reach);
+      if (s.near && s.life <= 0) this.emit({ type: "stunBurst", at: s.pos, radius: s.near });
       return s.life > 0;
     });
   }
@@ -740,13 +862,17 @@ export class Game {
   // ---------- Fights ----------
 
   startFight(area: Area) {
-    // Drones that followed you up stay outside. Those around a bomb were there before.
-    if (!area.bomb) {
-      for (const e of this.enemies) this.emit({ type: "blink", at: { ...e.pos }, height: e.height });
-      this.enemies = [];
-    }
+    // Drones that followed you up stay outside. Those around a bomb or laser console were there before.
+    // On open ground those still on the trail behind you stay behind too.
+    const stay = (e: Enemy) => (!!area.bomb || !!area.laser) && (!this.ground || over(area.bounds, e.pos.x, e.pos.z));
+    for (const e of this.enemies) if (!stay(e)) this.emit({ type: "blink", at: { ...e.pos }, height: e.height });
+    this.enemies = this.enemies.filter(stay);
     this.fight = { area, wave: 0, timer: FIGHT.firstWave, time: 0, sent: 0, pressure: 0, dry: 0 };
-    this.reach(this.map.checkpoints.findIndex((c) => c.id === area.id));
+    const stop = this.map.checkpoints.findIndex((c) => c.id === area.id);
+    if (stop >= 0 && stop !== this.checkpoint) {
+      this.checkpoint = stop;
+      this.emit({ type: "checkpoint" });
+    }
     for (const id of area.shuts) this.setGate(id, true);
     for (const id of area.lets ?? []) this.setGate(id, false);
     // The way out of there is new.
@@ -762,7 +888,8 @@ export class Game {
     this.bringBack(fight.area, dt);
     this.press(fight, dt);
     this.supply(fight, dt);
-    if (fight.area.bomb) return;
+    if (fight.area.bomb || fight.area.laser) return;
+    if (fight.area.racks) return void (this.racks.fight(fight, dt) && this.winFight(fight.area));
     if (this.enemiesLeft > 0) return;
 
     const { boss, waves = [] } = fight.area;
@@ -816,21 +943,19 @@ export class Game {
     this.send({ [this.map.helper ?? "drone"]: 2 });
   }
 
-  /** Puts whoever left the locked area back into it. */
-  private bringBack({ id, bounds }: Area, dt: number) {
-    for (const who of [this.player, ...this.enemies]) {
-      const { x, y, z } = who.pos;
-      const away = !over(bounds, x, z, -0.5) || y < bounds.top - 1;
-      const time = away ? (this.outside.get(who) ?? 0) + dt : 0;
-      this.outside.set(who, time);
+  /** Puts any enemy that left its fight area back into it. Never teleports the player. */
+  private bringBack({ bounds }: Area, dt: number) {
+    const floorSlack = this.ground ? 6 : 1;
+    for (const e of this.enemies) {
+      const { x, y, z } = e.pos;
+      const away = !over(bounds, x, z, -0.5) || y < bounds.top - floorSlack;
+      const time = away ? (this.outside.get(e) ?? 0) + dt : 0;
+      this.outside.set(e, time);
       if (time < FIGHT.outside) continue;
-      this.outside.delete(who);
-      if (who === this.player) this.player.teleport(this.map.checkpoints.find((c) => c.id === id) ?? this.safe ?? this.player.pos);
-      else {
-        const e = who as Enemy, spot = this.spotFor(e.kind);
-        e.teleport(spot);
-        this.emit({ type: "blink", at: { ...spot }, height: e.height });
-      }
+      this.outside.delete(e);
+      const spot = this.spotFor(e.kind);
+      e.teleport(spot);
+      this.emit({ type: "blink", at: { ...spot }, height: e.height });
     }
   }
 
@@ -858,14 +983,20 @@ export class Game {
   }
 
   /** Adds an enemy to the current area. */
-  spawn(kind: EnemyKind): Enemy { return this.place(kind, this.spotFor(kind)); }
+  spawn(kind: EnemyKind): Enemy { return this.place(kind, this.spotFor(kind), true); }
 
   /** A place to appear, away from the player and from other enemies. */
   private spotFor(kind: EnemyKind): Vec {
-    const { ground, air, perches, bounds, hides = [], from: door } = this.area!;
+    const { ground, air, perches, bounds, hides = [], from: door, laser } = this.area!;
     const at = ([x, y, z]: [number, number, number]) => ({ x, y, z });
     const { room, appears } = ENEMIES[kind], own = { perch: perches, air, hidden: hides, ground: [] }[appears.where].map(at);
-    const spots: Vec[] = door ? door.map(([x, z]) => ({ x, y: bounds.top + (ENEMIES[kind].fly ? 2.5 : 0), z })) : !own.length ? ground.map(([x, z]) => ({ x, y: this.floorBelow(x, bounds.top + 1, z), z })) : appears.where === "hidden" ? this.hidden(own) : own;
+    let spots: Vec[] = door ? door.map(([x, z]) => ({ x, y: bounds.top + (ENEMIES[kind].fly ? 2.5 : 0), z })) : !own.length ? ground.map(([x, z]) => ({ x, y: this.floorBelow(x, bounds.top + 1, z), z })) : appears.where === "hidden" ? this.hidden(own) : own;
+    // Never spawn enemies inside the tower control room perimeter!
+    if (laser) {
+      const [tx, , tz] = laser.vantage;
+      const outside = spots.filter((s) => Math.hypot(s.x - tx, s.z - tz) >= 23);
+      if (outside.length) spots = outside;
+    }
     const far = (s: Vec) => length(sub(s, this.player.pos));
     const free = spots.filter((s) => this.enemies.every((e) => length(sub(e.pos, s)) > e.def.room + room));
     const pool = (free.length ? free : spots).sort((a, b) => far(b) - far(a));
@@ -874,8 +1005,11 @@ export class Game {
     return from[Math.floor(this.random() * from.length)];
   }
 
-  place(kind: EnemyKind, spot: Vec): Enemy {
-    const e = new Enemy(kind, this.walls, spot, this.random);
+  /** Puts an enemy here, or on a wall if it is one that comes in on walls and may. */
+  place(kind: EnemyKind, spot: Vec, walls = false): Enemy {
+    const e = new Enemy(kind, this.walls, spot, this.random, this.ground);
+    e.faction = this.faction ?? e.faction;
+    if (walls) spot = e.find(OnWall)?.begin(this) ?? e.find(Prowl)?.begin(this) ?? spot;
     this.enemies.push(e);
     this.emit({ type: "teleport", at: { ...spot }, kind, time: e.arrivesIn });
     return e;
@@ -904,23 +1038,28 @@ export class Game {
 
   /** Height of the first surface under a point. */
   floorBelow(x: number, y: number, z: number): number {
-    return y - castWalls({ x, y, z }, { x: 0, y: -1, z: 0 }, 60, this.walls);
+    const wall = y - castWalls({ x, y, z }, { x: 0, y: -1, z: 0 }, 60, this.walls);
+    return this.ground ? Math.max(wall, this.ground(x, z)) : wall;
   }
 
   /** A clear place to teleport to, at a distance between `min` and `max` from the player. */
   spotNearPlayer(e: Enemy, [min, max]: [number, number]): Vec | null {
     const p = this.player.pos;
+    // On open ground nobody follows you by teleport between the fights: what is cleared stays empty.
+    if (this.ground && !this.fight && this.mode === "mission") return null;
+    // There they also need more room, since you can be seen from all sides.
+    if (this.ground && !e.def.fly && max < 14) [min, max] = [min + 5, max + 6];
     // Everyone comes in through the door.
     if (this.area?.from?.some(([x, z]) => Math.hypot(x - e.pos.x, z - e.pos.z) < 8)) return null;
     for (let i = 0; i < 40; i++) {
       const a = this.random() * Math.PI * 2, r = min + this.random() * (max - min);
       const x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r;
       const edge = e.halfWidth + 0.1;
-      if (!this.inBounds(x, z, edge + 0.3)) continue;
+      if (!this.inBounds(x, z, edge + 0.3) || this.laser.inRoom(x, z)) continue;
       const { fly } = e.def, top = p.y + 1.7;
       // The start of the drop must be in open air, not inside a wall.
       if (this.walls.some((b) => rayBox({ x, y: top, z }, { x: 0, y: 1, z: 0 }, b) === 0)) continue;
-      const spot = { x, y: fly ? p.y + fly.altitude[0] : this.floorBelow(x, top, z), z };
+      const spot = { x, y: fly ? Math.max(p.y, this.ground?.(x, z) ?? -Infinity) + fly.altitude[0] : this.floorBelow(x, top, z), z };
       if (e.overlaps(spot) || this.enemies.some((o) => o !== e && length(sub(o.pos, spot)) < o.def.room + e.def.room - 0.5)) continue;
       return spot;
     }

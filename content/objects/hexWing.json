@@ -1,0 +1,35 @@
+{
+  "id": "hexWing",
+  "order": 73,
+  "name": "Hex hub wing",
+  "class": "wall",
+  "about": "Near-future diagrid glass and cantilevered wing forming the enclosed sides of the solar tower control room.",
+  "parts": [
+    { "id": "base-plinth", "type": "taper", "tone": "base", "color": "#434E54", "pos": [0, 0.7, 0], "foot": [20.4, 3], "head": [19.8, 2.5], "height": 1.4 },
+    { "id": "wall-low", "type": "box", "tone": "base", "color": "#E5EAEB", "pos": [0, 2.1, 0], "scale": [18.8, 1.6, 2.1] },
+    { "id": "glass-main", "type": "box", "tone": "thickGlass", "pos": [0, 4.9, 0], "scale": [17.4, 4.2, 0.55] },
+    { "id": "trim-band-l", "type": "box", "tone": "base", "color": "#E5A952", "pos": [-5.4, 2.86, 1.08], "scale": [5.6, 0.16, 0.14] },
+    { "id": "trim-band-r", "type": "box", "tone": "base", "color": "#E5A952", "pos": [5.4, 2.86, 1.08], "scale": [5.6, 0.16, 0.14] },
+    { "id": "canopy-wing", "type": "plate", "tone": "base", "color": "#EDF1F2", "pos": [0, 7.2, 0], "points": [[-3.1, 0.65], [1.9, -0.15], [2.4, 0.85], [0.4, 1.7], [-2.5, 1.9], [-3.4, 1.15]], "depth": 20.6, "bevel": 0.14 },
+    { "id": "brow", "type": "box", "tone": "mullion", "pos": [0, 7.22, 1.55], "scale": [19.4, 0.34, 1.2] },
+    { "id": "corner-l", "type": "tube", "tone": "base", "color": "#4D575E", "pos": [-10, 4.5, 0], "radiusBottom": 1.75, "radiusTop": 1.45, "height": 9, "segments": 6 },
+    { "id": "corner-r", "type": "tube", "tone": "base", "color": "#4D575E", "pos": [10, 4.5, 0], "radiusBottom": 1.75, "radiusTop": 1.45, "height": 9, "segments": 6 },
+    { "id": "fin-c1", "type": "plate", "tone": "base", "color": "#D3DCDE", "pos": [-3.2, 1.2, 1.05], "points": [[0, 0], [-1.75, 0.4], [-1.25, 5.9], [0, 6.2]], "depth": 0.42, "bevel": 0.06 },
+    { "id": "fin-c2", "type": "plate", "tone": "base", "color": "#D3DCDE", "pos": [3.2, 1.2, 1.05], "points": [[0, 0], [-1.75, 0.4], [-1.25, 5.9], [0, 6.2]], "depth": 0.42, "bevel": 0.06 },
+    { "id": "turbine-hex", "type": "tube", "tone": "base", "color": "#5C6870", "pos": [0, 4.5, 1.25], "radiusBottom": 1.55, "radiusTop": 1.25, "height": 5.4, "segments": 6 },
+    { "id": "turbine-cap", "type": "tube", "tone": "base", "color": "#E5EAEB", "pos": [0, 7.35, 1.25], "radiusBottom": 1.32, "radiusTop": 0.85, "height": 0.55, "segments": 6 },
+    { "id": "turbine-ring", "type": "hoop", "tone": "base", "color": "#E5A952", "pos": [0, 5.2, 1.25], "around": 1.52, "thick": 0.12, "segments": 6 },
+    { "id": "diag--1-1", "type": "bar", "pos": [-4.9, 5, 1], "from": [-3.4, 2.9, 1], "to": [-6.4, 7.1, 1], "thick": 0.22, "tone": "mullion" },
+    { "id": "diag--1-2", "type": "bar", "pos": [-4.9, 5, 1], "from": [-6.4, 2.9, 1], "to": [-3.4, 7.1, 1], "thick": 0.22, "tone": "mullion" },
+    { "id": "diag--1-3", "type": "bar", "pos": [-7.8, 5, 1], "from": [-6.4, 2.9, 1], "to": [-9.2, 7.1, 1], "thick": 0.22, "tone": "mullion" },
+    { "id": "diag--1-4", "type": "bar", "pos": [-7.8, 5, 1], "from": [-9.2, 2.9, 1], "to": [-6.4, 7.1, 1], "thick": 0.22, "tone": "mullion" },
+    { "id": "diag-1-1", "type": "bar", "pos": [4.9, 5, 1], "from": [3.4, 2.9, 1], "to": [6.4, 7.1, 1], "thick": 0.22, "tone": "mullion" },
+    { "id": "diag-1-2", "type": "bar", "pos": [4.9, 5, 1], "from": [6.4, 2.9, 1], "to": [3.4, 7.1, 1], "thick": 0.22, "tone": "mullion" },
+    { "id": "diag-1-3", "type": "bar", "pos": [7.8, 5, 1], "from": [6.4, 2.9, 1], "to": [9.2, 7.1, 1], "thick": 0.22, "tone": "mullion" },
+    { "id": "diag-1-4", "type": "bar", "pos": [7.8, 5, 1], "from": [9.2, 2.9, 1], "to": [6.4, 7.1, 1], "thick": 0.22, "tone": "mullion" }
+  ],
+  "solids": [
+    { "id": "wall", "pos": [0, 4.4, 0], "size": [23, 8.8, 2.6], "surface": "mid" },
+    { "id": "turbine", "pos": [0, 3.8, 1.25], "size": [2.4, 7.6, 2.6], "surface": "mid" }
+  ]
+}

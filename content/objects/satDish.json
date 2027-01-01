@@ -1,0 +1,64 @@
+{
+  "id": "satDish",
+  "order": 82,
+  "name": "Satellite dish antenna",
+  "class": "machine",
+  "about": "Monumental mountain-top orbital satellite dish transmitting to Earth and orbital relays. Blow it up to sever the AI's uplink.",
+  "parts": [
+    { "id": "pad", "type": "tube", "tone": "base", "color": "#505A5E", "pos": [0, 0.75, 0], "radiusBottom": 7.4, "radiusTop": 6.6, "height": 1.5, "segments": 8 },
+    { "id": "pedestal", "type": "tube", "tone": "base", "color": "#D6DCE0", "pos": [0, 3.6, 0], "radiusBottom": 4.2, "radiusTop": 3.4, "height": 4.4, "segments": 8 },
+    { "id": "ring-az", "type": "hoop", "tone": "green", "pos": [0, 5.7, 0], "around": 3.85, "thick": 0.18, "segments": 8 },
+    { "id": "bay", "type": "taper", "tone": "mullion", "pos": [0, 2.2, 4.1], "foot": [3.4, 1.6], "head": [2.8, 1.2], "height": 2.8 },
+    { "id": "bay-led", "type": "box", "tone": "green", "pos": [0, 2.5, 4.88], "scale": [2, 0.35, 0.14] },
+    { "id": "turret", "type": "tube", "tone": "mullion", "pos": [0, 7.1, 0], "radiusBottom": 3.3, "radiusTop": 2.8, "height": 2.6, "segments": 8, "group": "yoke" },
+    { "id": "arm-l", "type": "bar", "pos": [-3.4, 10.2, 0.4], "from": [-2.4, 7.8, 0], "to": [-4.4, 12.6, 0.8], "thick": 0.75, "tone": "base", "color": "#49545A", "group": "yoke" },
+    { "id": "arm-r", "type": "bar", "pos": [3.4, 10.2, 0.4], "from": [2.4, 7.8, 0], "to": [4.4, 12.6, 0.8], "thick": 0.75, "tone": "base", "color": "#49545A", "group": "yoke" },
+    { "id": "axle", "type": "bar", "pos": [0, 12.6, 0.8], "from": [-4.8, 12.6, 0.8], "to": [4.8, 12.6, 0.8], "thick": 0.68, "tone": "mullion", "group": "yoke" },
+    { "id": "dish-back", "type": "tube", "tone": "mullion", "pos": [0, 11.993, 0.452], "rot": [0.52, 0, 0], "radiusBottom": 3.6, "radiusTop": 6.4, "height": 1.5, "segments": 12, "group": "dish" },
+    { "id": "dish-inner", "type": "tube", "tone": "base", "color": "#E9EFF2", "pos": [0, 12.904, 0.974], "rot": [0.52, 0, 0], "radiusBottom": 2.2, "radiusTop": 7.4, "height": 1.6, "segments": 12, "group": "dish" },
+    { "id": "dish-outer", "type": "tube", "tone": "base", "color": "#F4F8FA", "pos": [0, 14.205, 1.719], "rot": [0.52, 0, 0], "radiusBottom": 7.4, "radiusTop": 11.4, "height": 2.2, "segments": 12, "group": "dish" },
+    { "id": "dish-rim", "type": "hoop", "tone": "mullion", "pos": [0, 15.16, 2.266], "rot": [0.52, 0, 0], "around": 11.4, "thick": 0.32, "segments": 12, "group": "dish" },
+    { "id": "dish-glow-ring", "type": "hoop", "tone": "green", "pos": [0, 14.987, 2.166], "rot": [0.52, 0, 0], "around": 10.6, "thick": 0.14, "segments": 12, "group": "dish" },
+    { "id": "rib-0", "type": "bar", "pos": [0, 10.622, 7.273], "from": [0, 11.78, 2.635], "to": [0, 9.465, 11.911], "thick": 0.22, "tone": "mullion", "group": "dish" },
+    { "id": "tripod-0", "type": "bar", "pos": [0, 16.52, 7.539], "from": [0, 10.46, 8.563], "to": [0, 22.58, 6.514], "thick": 0.28, "tone": "base", "color": "#434E54", "group": "dish" },
+    { "id": "rib-1", "type": "bar", "pos": [5.716, 12.262, 4.409], "from": [1.732, 12.277, 1.767], "to": [9.699, 12.247, 7.051], "thick": 0.22, "tone": "mullion", "group": "dish" },
+    { "id": "rib-2", "type": "bar", "pos": [5.716, 15.541, -1.318], "from": [1.732, 13.27, 0.032], "to": [9.699, 17.812, -2.669], "thick": 0.22, "tone": "mullion", "group": "dish" },
+    { "id": "tripod-2", "type": "bar", "pos": [3.378, 19.426, 2.462], "from": [6.755, 16.273, -1.591], "to": [0, 22.58, 6.514], "thick": 0.28, "tone": "base", "color": "#434E54", "group": "dish" },
+    { "id": "rib-3", "type": "bar", "pos": [0, 17.181, -4.182], "from": [0, 13.767, -0.836], "to": [0, 20.595, -7.528], "thick": 0.22, "tone": "mullion", "group": "dish" },
+    { "id": "rib-4", "type": "bar", "pos": [-5.715, 15.541, -1.318], "from": [-1.732, 13.27, 0.032], "to": [-9.699, 17.812, -2.669], "thick": 0.22, "tone": "mullion", "group": "dish" },
+    { "id": "tripod-4", "type": "bar", "pos": [-3.377, 19.426, 2.462], "from": [-6.755, 16.273, -1.591], "to": [0, 22.58, 6.514], "thick": 0.28, "tone": "base", "color": "#434E54", "group": "dish" },
+    { "id": "rib-5", "type": "bar", "pos": [-5.715, 12.262, 4.409], "from": [-1.732, 12.277, 1.767], "to": [-9.699, 12.247, 7.051], "thick": 0.22, "tone": "mullion", "group": "dish" },
+    { "id": "feed-housing", "type": "tube", "tone": "mullion", "pos": [0, 22.58, 6.514], "rot": [0.52, 0, 0], "radiusBottom": 0.9, "radiusTop": 1.45, "height": 2.2, "segments": 6, "group": "dish" },
+    { "id": "feed-emitter", "type": "octahedron", "tone": "green", "pos": [0, 23.882, 7.259], "scale": [1.5, 1.5, 1.5], "group": "beam" }
+  ],
+  "solids": [
+    { "id": "pad", "pos": [0, 0.75, 0], "size": [12.4, 1.5, 12.4], "surface": "base", "steps": "Metal" },
+    { "id": "core", "pos": [0, 6.4, 0], "size": [8.4, 11.2, 8.4], "surface": "mid", "gate": true, "steps": "Metal" }
+  ],
+  "joints": {
+    "yoke": { "at": [0, 5.8, 0] },
+    "dish": { "parent": "yoke", "at": [0, 12.6, 0.8], "hum": "large", "reach": 20 },
+    "beam": { "parent": "dish", "at": [0, 22.58, 6.514], "spin": 32 }
+  },
+  "clips": {
+    "open": {
+      "length": 1.9,
+      "tracks": {
+        "beam": [
+          { "at": 0 },
+          { "at": 0.14, "size": [0.01, 0.01, 0.01], "ease": "out" }
+        ],
+        "dish": [
+          { "at": 0 },
+          { "at": 0.45, "move": [0, 2.2, 1.5], "turn": [28, 12, -16], "ease": "out" },
+          { "at": 1.85, "move": [3, -11.5, 7], "turn": [98, 28, -42], "size": [0.85, 0.55, 0.85], "ease": "in" }
+        ],
+        "yoke": [
+          { "at": 0 },
+          { "at": 0.4, "turn": [8, 0, -6], "ease": "out" },
+          { "at": 1.75, "move": [0, -3.5, 0], "turn": [44, 0, -24], "ease": "in" }
+        ]
+      }
+    }
+  }
+}

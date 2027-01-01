@@ -23,7 +23,7 @@ export class Blast extends HandAbility {
 
   override lost() { this.host.emit({ type: "armLost" }); }
 
-  private middle(e: Enemy): Vec { return { x: e.pos.x, y: e.pos.y + e.lift + e.height * 0.6, z: e.pos.z }; }
+  private middle(e: Enemy): Vec { return { x: e.pos.x, y: e.pos.y + e.lift + e.tall * 0.6, z: e.pos.z }; }
 
   private nearestInView(eye: Vec, d: Vec): Enemy | null {
     let best: Enemy | null = null, bestAngle = Infinity;
@@ -54,6 +54,7 @@ export class Blast extends HandAbility {
     if (!struck && !over) return r.age <= MELEE.life;
     const at = { ...r.pos };
     host.emit({ type: "shock", what: this.id, at, radius: MELEE.radius });
+    host.glass?.shock?.(at, MELEE.radius);
     for (const e of [...host.enemies]) if (e === struck || this.reaches(e, at, MELEE.radius)) this.stun(e, MELEE.stun, at);
     return false;
   }

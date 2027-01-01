@@ -1,0 +1,14 @@
+{
+  "id": "serverPillar",
+  "order": 111,
+  "name": "Server room pillar",
+  "class": "wall",
+  "about": "Holds up a high room.",
+  "parts": [
+    { "id": "block", "type": "box", "tone": "base", "pos": [0, 5, 0], "scale": [2, 10, 2] },
+    { "id": "block-2", "type": "box", "tone": "green", "pos": [0, 3.06, 0], "scale": [2.1, 0.12, 2.1] }
+  ],
+  "solids": [
+    { "id": "block", "pos": [0, 5, 0], "size": [2, 10, 2], "surface": "base" }
+  ]
+}

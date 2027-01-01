@@ -207,7 +207,7 @@ export function rereadEnemies(files: object) {
   }
 }
 /** The colours of an enemy, which are those of its faction. They stay the same in every theme. */
-export const tonesOf = (kind: EnemyKind) => FACTIONS[ENEMIES[kind].faction].colors;
+export const tonesOf = (kind: EnemyKind, faction = ENEMIES[kind].faction) => FACTIONS[faction].colors;
 
 export interface BuiltPart extends Part {
   /** The part in the file it was made from. A plate becomes several slabs. */

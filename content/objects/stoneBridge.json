@@ -13,6 +13,6 @@
     { "id": "vine-2", "type": "leaves", "tone": "leafB", "pos": [3.6, 9.9, 2.5], "scale": [1.8, 1.4, 0.7], "seed": 8 }
   ],
   "solids": [
-    { "id": "span", "pos": [0, 10.4, 0], "size": [24, 1.4, 5], "surface": "mid" }
+    { "id": "span", "pos": [0, 10.4, 0], "size": [24, 1.4, 5], "surface": "mid", "steps": "Stone" }
   ]
 }

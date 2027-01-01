@@ -3,7 +3,7 @@
   "order": 7,
   "name": "Sentry",
   "faction": "robots",
-  "hp": 4500,
+  "hp": 5800,
   "headHp": 350,
   "mult": { "body": 0.5, "head": 2, "headless": 2 },
   "score": 5000,
@@ -96,7 +96,7 @@
       "recharge": 14,
       "stagger": 4,
       "rings": [
-        { "r": 3.75, "y": [0.1, 8.3], "gapDeg": 0, "secondsPerTurn": 40 }
+        { "r": 3.75, "y": [0.1, 8.3], "gapDeg": 0, "secondsPerTurn": 40, "openTop": true }
       ]
     },
     "phases": [

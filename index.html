@@ -5,6 +5,10 @@
 <title>Simulant alpha</title>
 <meta name="claude:search" content="A first-person shooter in the browser. The player climbs a tall spire by jumping between floating platforms, clears robot fights on the way, defeats a mid boss to drop the energy shields and fights a floating boss in a glass arena at the top. Nine energy guns and eight that fire real bullets, in three slots, a loadout screen, checkpoints and a score. An early single-player FPS alpha with switchable colour themes.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Dark from the first moment, and nothing shows before it has its styles. -->
+<meta name="color-scheme" content="dark">
+<style>html { background: #182422; }</style>
+<link rel="stylesheet" href="/src/style.css">
 </head>
 <body>
 <canvas id="view"></canvas>
@@ -23,20 +27,45 @@
   <svg id="hitmark" viewBox="-20 -20 40 40" aria-hidden="true"><path d="M-14-14l7 7M14-14l-7 7M-14 14l7-7M14 14l-7-7"/></svg>
   <div id="hurtFrom"></div>
   <div id="boss" hidden><b id="bossName"></b><div class="track"><i id="bossHealth"></i><span id="phases"></span></div><div id="shieldTrack" class="track thin"><i id="bossShield"></i></div></div>
+  <div id="gun" hidden><div id="gunHeat"><b id="gunHeatName">Gun heat</b><div class="track"><i id="gunHeatBar"></i></div></div><div id="gunBarrier" class="barrier"><b>Barrier</b><div class="track"><i id="gunBarrierBar"></i></div></div></div>
   <p id="message" role="status"></p>
+</div>
+
+<div id="title">
+  <canvas></canvas>
+  <div class="words"><h1>SIMULANT</h1><button>Press any key</button></div>
 </div>
 
 <main id="menu">
   <h1>SIMULANT</h1>
   <section id="result" hidden><h2 id="resultTitle"></h2><p id="resultStats"></p></section>
-  <section id="mapChoice" hidden><label for="map">Map</label><select id="map" aria-describedby="mapNote"></select><p id="mapNote"></p></section>
-  <button id="play">Play</button>
+  <ol id="missions" aria-label="Missions"></ol>
+  <div class="actions">
+    <button id="play">Play</button>
+    <button id="restart" class="secondary" hidden>Start over</button>
+    <button id="openSettings" class="secondary">Settings</button>
+  </div>
   <p id="refused" hidden>The browser didn't capture the mouse. Wait a second and press Play again, or
     <button id="drag" class="link">play by dragging the mouse</button> and fire with <span id="dragFire">F</span>.</p>
-  <button id="restart" class="secondary" hidden>Start over</button>
-  <button id="openSettings" class="secondary">Settings</button>
   <p class="touch">This needs a mouse and keyboard, so open it on a computer.</p>
 </main>
+
+<dialog id="missionComplete" aria-labelledby="completeTitle">
+  <p class="kicker" id="completeKicker"></p>
+  <h2 id="completeTitle"></h2>
+  <p id="completeLine"></p>
+  <p id="completeScore"><span>Score</span><strong></strong><em>New best</em></p>
+  <dl id="completeStats"></dl>
+  <section id="nextBox">
+    <img id="nextPicture" alt="">
+    <div><h3 id="nextTitle"></h3><p id="nextGoal"></p></div>
+  </section>
+  <footer class="dialogActions">
+    <button id="nextMission" class="primary"></button>
+    <button id="replayMission" class="secondary">Play again</button>
+    <button id="backToMenu" class="secondary">Menu</button>
+  </footer>
+</dialog>
 
 <dialog id="settings" aria-labelledby="settingsTitle">
   <header><h2 id="settingsTitle">Settings</h2><button id="closeSettings" class="secondary">Done</button></header>
@@ -51,7 +80,10 @@
       <label for="difficulty">Difficulty</label>
       <select id="difficulty" aria-describedby="difficultyNote"></select>
       <p id="difficultyNote">Changes at once, also during a run.</p>
-      <button id="explore" class="secondary">Explore without enemies</button>
+      <h3>Campaign</h3>
+      <label class="check"><input id="unlockAll" type="checkbox"> Unlock all missions</label>
+      <button id="resetProgress" class="secondary">Reset campaign progress</button>
+      <p id="progressNote" role="status"></p>
   </section>
   <section role="tabpanel" id="panel-controls" aria-labelledby="tab-controls" hidden>
       <label for="sensitivity">Mouse sensitivity <output id="sensitivityValue" for="sensitivity"></output></label>
@@ -81,7 +113,7 @@
       <label class="check"><input id="edges" type="checkbox"> Black lines along the edges of armor and guns</label>
   </section>
   <section role="tabpanel" id="panel-help" aria-labelledby="tab-help" hidden>
-      <p id="mapAbout"></p>
+      <p id="mapGoal"></p>
       <p>Shoot glowing cores. An enemy that loses its head rushes you, but takes more damage.</p>
       <dl id="keys"></dl>
   </section>

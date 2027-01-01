@@ -1,0 +1,13 @@
+{
+  "id": "iceCrystal",
+  "order": 108,
+  "name": "Ice crystal",
+  "class": "decoration",
+  "about": "Grows along the foot of a cave wall.",
+  "parts": [
+    { "id": "ice", "type": "tube", "tone": "deep", "color": "#BBDCEA", "pos": [0, 0, 0], "rot": [0, -0.62832, 0], "radiusBottom": 0.4375, "radiusTop": 0.06, "height": 2.5, "segments": 5 }
+  ],
+  "solids": [
+    { "id": "ice", "pos": [0, -0.3, 0], "size": [0.6, 1.9, 0.6], "surface": "deep", "steps": "Snow" }
+  ]
+}

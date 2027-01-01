@@ -28,7 +28,7 @@ export class Gun extends Behaviour<Attack> {
   override decide({ game, to }: Sight) {
     const { e, d: a } = this, far = length(to);
     // A sniper has one mind: it never uses both guns at once.
-    if (e.molted || e.cooldown > 0 || !e.sees || (e.def.cloak && e.find(SideGuns)?.busy) || far < a.range[0] || far > a.range[1]) return false;
+    if (e.wild || (e.arms > 0 && !e.def.muzzleBones.some((b) => e.holds(b))) || e.cooldown > 0 || !e.sees || (e.def.cloak && e.find(SideGuns)?.busy) || far < a.range[0] || far > a.range[1]) return false;
     this.shots = 0;
     game.emit({ type: "windup", kind: e.kind, at: { ...e.pos }, weapon: a.weapon, time: a.windup + (a.kind === "beam" ? a.lock : 0) });
     e.enter("windup");

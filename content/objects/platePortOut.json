@@ -1,0 +1,60 @@
+{
+  "id": "platePortOut",
+  "order": 94,
+  "name": "Glass output",
+  "class": "machine",
+  "about": "Worn or damaged glass plates leave here. Its covers fall off in steps.",
+  "parts": [
+    { "id": "foot", "type": "box", "tone": "mullion", "pos": [0, 0.1, 0], "scale": [1.4, 0.2, 1.7] },
+    { "id": "core", "type": "box", "tone": "mullion", "pos": [0, 1.55, -0.1], "scale": [1, 2.8, 1.1] },
+    { "id": "backplate", "type": "box", "tone": "mid", "color": "#4E545A", "pos": [0, 1.55, -0.71], "scale": [1.3, 2.9, 0.08] },
+    { "id": "postLb", "type": "box", "tone": "mullion", "pos": [-0.59, 1.55, -0.62], "scale": [0.1, 2.9, 0.1] },
+    { "id": "postLf", "type": "box", "tone": "mullion", "pos": [-0.59, 1.55, 0.64], "scale": [0.1, 2.9, 0.1] },
+    { "id": "postRb", "type": "box", "tone": "mullion", "pos": [0.59, 1.55, -0.62], "scale": [0.1, 2.9, 0.1] },
+    { "id": "postRf", "type": "box", "tone": "mullion", "pos": [0.59, 1.55, 0.64], "scale": [0.1, 2.9, 0.1] },
+    { "id": "board0", "type": "box", "tone": "base", "color": "#8A3A3D", "pos": [-0.06, 0.6, 0.5], "scale": [0.86, 0.05, 0.2] },
+    { "id": "board1", "type": "box", "tone": "base", "color": "#5A666D", "pos": [0.06, 1.22, 0.5], "scale": [0.66, 0.05, 0.2] },
+    { "id": "board2", "type": "box", "tone": "base", "color": "#8A3A3D", "pos": [-0.06, 1.84, 0.5], "scale": [0.86, 0.05, 0.2] },
+    { "id": "board3", "type": "box", "tone": "base", "color": "#5A666D", "pos": [0.06, 2.46, 0.5], "scale": [0.66, 0.05, 0.2] },
+    { "id": "lower", "type": "box", "tone": "mid", "color": "#4E545A", "group": "first", "pos": [0, 0.88, 0.72], "scale": [1.28, 1.36, 0.06] },
+    { "id": "screen", "type": "box", "tone": "mullion", "group": "first", "pos": [0, 1.15, 0.765], "scale": [0.7, 0.4, 0.04] },
+    { "id": "line0", "type": "box", "tone": "energy", "group": "first", "pos": [-0.08, 1.25, 0.79], "scale": [0.42, 0.03, 0.02] },
+    { "id": "line1", "type": "box", "tone": "energy", "group": "first", "pos": [-0.05, 1.15, 0.79], "scale": [0.33, 0.03, 0.02] },
+    { "id": "line2", "type": "box", "tone": "energy", "group": "first", "pos": [-0.02, 1.05, 0.79], "scale": [0.24, 0.03, 0.02] },
+    { "id": "upper", "type": "box", "tone": "mid", "color": "#4E545A", "group": "second", "pos": [0, 2.28, 0.72], "scale": [1.28, 1.42, 0.06] },
+    { "id": "slot", "type": "box", "tone": "mullion", "group": "second", "pos": [0, 2.05, 0.76], "scale": [0.8, 0.72, 0.05] },
+    { "id": "edgeL", "type": "box", "tone": "base", "color": "#F4F8FA", "lit": true, "group": "second", "pos": [-0.44, 2.05, 0.79], "scale": [0.05, 0.8, 0.05] },
+    { "id": "barB", "type": "box", "tone": "base", "color": "#F4F8FA", "lit": true, "group": "second", "pos": [0, 1.63, 0.79], "scale": [0.93, 0.05, 0.05] },
+    { "id": "edgeR", "type": "box", "tone": "base", "color": "#F4F8FA", "lit": true, "group": "second", "pos": [0.44, 2.05, 0.79], "scale": [0.05, 0.8, 0.05] },
+    { "id": "barT", "type": "box", "tone": "base", "color": "#F4F8FA", "lit": true, "group": "second", "pos": [0, 2.47, 0.79], "scale": [0.93, 0.05, 0.05] },
+    { "id": "flankL", "type": "box", "tone": "mid", "color": "#4E545A", "group": "front", "pos": [-0.64, 1.58, 0], "scale": [0.06, 2.8, 1.36] },
+    { "id": "flankR", "type": "box", "tone": "mid", "color": "#4E545A", "group": "front", "pos": [0.64, 1.58, 0], "scale": [0.06, 2.8, 1.36] },
+    { "id": "hood", "type": "box", "tone": "mullion", "group": "front", "pos": [0, 3.05, 0.05], "scale": [1.4, 0.12, 1.7] }
+  ],
+  "solids": [
+    { "id": "box", "pos": [0, 1.55, 0], "size": [1.3, 3.1, 1.5], "surface": "mid" }
+  ],
+  "joints": { "first": { "at": [0, 1.5, 0] }, "second": { "at": [0, 1.5, 0] }, "front": { "at": [0, 1.5, 0] } },
+  "clips": {
+    "open": {
+      "length": 0.3,
+      "tracks": {
+        "first": [
+          { "at": 0 },
+          { "at": 0.095 },
+          { "at": 0.1, "size": [0.001, 0.001, 0.001] }
+        ],
+        "second": [
+          { "at": 0 },
+          { "at": 0.195 },
+          { "at": 0.2, "size": [0.001, 0.001, 0.001] }
+        ],
+        "front": [
+          { "at": 0 },
+          { "at": 0.295 },
+          { "at": 0.3, "size": [0.001, 0.001, 0.001] }
+        ]
+      }
+    }
+  }
+}

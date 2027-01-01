@@ -5,6 +5,7 @@ import { ENEMIES } from "./models.ts";
 import { BANK, type Channel, type SoundId } from "./sound/bank.ts";
 import { Mixer, type Place, type PlayOptions } from "./sound/mixer.ts";
 import { Music, type Mood } from "./sound/music.ts";
+import type { Surface } from "./surfaces.ts";
 import { WEAPONS, type Weapon, type WeaponId } from "./weapons.ts";
 
 // Decides which sound goes with what. The sounds themselves are recipes in src/sound/bank.ts.
@@ -23,6 +24,9 @@ export interface Heard {
   time?: number;
   /** Which piece of gear: the shock grenade or the arm blaster. */
   what?: string;
+  /** Something came off a rack. */
+  loose?: boolean;
+  part?: string;
   /** The moment of a reload. */
   step?: string;
   /** Which kind of ammo: "primary", "secondary" or "heavy". */
@@ -45,7 +49,7 @@ export interface Heard {
 
 /** The parts of the running game that sounds follow from frame to frame. `Game` fits this as it is. */
 export interface World {
-  player: { pos: Place; vel: Place; grounded: boolean; sliding?: number | null; gliding?: boolean; dashWait?: number; dashesReady?: number };
+  player: { pos: Place; vel: Place; grounded: boolean; sliding?: number | null; wallRunning?: object | null; gliding?: boolean; dashWait?: number; dashesReady?: number };
   health: number;
   /** The player's own. At 0 it is broken. */
   shield?: number;
@@ -53,12 +57,18 @@ export interface World {
   orb?: { pos: Place } | null;
   down?: number;
   checkpoint?: number;
-  area?: { scene?: Scene; under?: SoundId; music?: Mood; boss?: object } | null;
+  area?: { scene?: Scene; under?: SoundId; music?: Mood; boss?: object; bomb?: { fuse: number }; laser?: object } | null;
+  /** Servers to destroy in this fight. */
+  racks?: { task: { left: number; of: number } | null };
   /** `pressure`, 0 to 1, is how far the enemies' patience has run out. */
   fight?: { wave: number; pressure?: number } | null;
   boss?: { phase?: number } | null;
-  bomb?: { state: string; at: Place; planting: boolean };
-  map?: { sound?: Soundscape; checkpoints?: Place[]; machines?: Machine[]; blocks?: Block[]; grass?: Bed[] };
+  bomb?: { state: string; at: Place; planting: boolean; left?: number };
+  /** The mirrors to break from the tower. */
+  laser?: { destroyed: number; required: number };
+  map?: { test?: boolean; sound?: Soundscape; checkpoints?: Place[]; machines?: Machine[]; blocks?: Block[]; grass?: Bed[]; terrain?: { solid?: boolean; surface?: Surface } };
+  /** True while the player is firing the solar defense laser turret. */
+  laserFiring?: boolean;
   /** Enemy shots in the air. */
   shots?: { pos: Place; weapon?: string }[];
   /** Shells in the air. */
@@ -66,7 +76,7 @@ export interface World {
   /** Ammo boxes and regen orbs on their way down or on the floor. */
   drops?: { list: { slot: string; pos: Place; landed: boolean }[] };
   /** A slab or a lift that moves with the player on it. */
-  carriers?: { riding: { surface: string } | null };
+  carriers?: { riding: { surface: string; steps?: Surface } | null };
   enemies: {
     /** Seconds before a raised launcher fires, or 0. */
     lobbing?: number;
@@ -82,32 +92,48 @@ export interface World {
 /** Something in the map that turns. `reach` is its radius, `speed` degrees a second. */
 export interface Machine extends Place { id: string; speed: number; reach: number; hum: string }
 
-interface Block extends Place { id?: string; w: number; h: number; d: number; role: string; solid: boolean }
+interface Block extends Place { id?: string; w: number; h: number; d: number; role: string; solid: boolean; steps?: Surface }
 interface Bed extends Place { w: number; d: number; clear?: { x: number; z: number; r: number }; turn?: number }
-type Surface = "Stone" | "Grass" | "Metal" | "Glass" | "Water";
-/** What is under a foot. Floors that hang in the air, stairs and machinery are metal, and floors on the ground are stone. */
+/** What is under a foot. A floor can say so itself. Of the others, floors that hang in the air, stairs and machinery are metal, sand tiles are sand, and paved floors are stone. */
 export function surfaceAt({ x, y, z }: Place, map: World["map"]): Surface | null {
   if (!map?.blocks) return null;
   const over = (b: { x: number; z: number; w: number; d: number }, edge: number) => Math.abs(x - b.x) <= b.w / 2 + edge && Math.abs(z - b.z) <= b.d / 2 + edge;
-  if (map.grass?.some((g) => Math.abs(y - g.y) < 0.3 && overBed(g, x, z))) {
-    return "Grass";
-  }
   const under = (edge: number) => map.blocks!.find((b) => b.solid && Math.abs(y - b.y - b.h / 2) < 0.3 && over(b, edge));
-  const b = under(0) ?? under(0.45);
-  return !b ? null : b.role === "glass" ? "Glass" : b.role === "water" ? "Water" : b.role === "mid" || b.h < 2 && b.id !== "stoneTile" ? "Metal" : "Stone";
+  const on = under(0);
+  if (on?.steps) return on.steps;
+  if (map.grass?.some((g) => Math.abs(y - g.y) < 0.3 && overBed(g, x, z))) return "Grass";
+  const b = on ?? under(0.45);
+  if (b?.steps) return b.steps;
+  if (!b) return map.terrain?.solid ? (map.terrain.surface ?? "Sand") : null;
+  return b.role === "glass" ? "Glass" : b.role === "water" ? "Water" : b.id === "sandTile" || b.id === "duneMound" ? "Sand" : b.role === "mid" || (b.h < 2 && b.id !== "stoneTile" && b.id !== "sandstoneTile" && b.id !== "roadTile") ? "Metal" : "Stone";
 }
 
-export type Scene = "field" | "under" | "spire" | "summit";
+export type Scene = "field" | "desert" | "reactor" | "chamber" | "jungle" | "under" | "spire" | "summit" | "arctic" | "ice" | "servers";
 /** Where a map sounds like what: at its start, below a height, and above that again later on. An area can have a scene of its own. */
 export interface Soundscape { start: Scene; below?: { y: number; scene: Scene }; after?: Scene }
-const ROOM: Record<Scene, number> = { field: 0.3, under: 1.15, spire: 0.85, summit: 0.65 };
-const MUSIC: Record<Scene, Mood> = { field: "field", under: "under", spire: "climb", summit: "summit" };
+const ROOM: Record<Scene, number> = { field: 0.3, desert: 0.22, reactor: 0.42, chamber: 1.25, jungle: 0.48, under: 1.15, spire: 0.85, summit: 0.65, arctic: 0.2, ice: 1.3, servers: 0.7 };
+const MUSIC: Record<Scene, Mood> = { field: "field", desert: "desert", reactor: "reactor", chamber: "reactor", jungle: "jungle", under: "under", spire: "climb", summit: "summit", arctic: "arctic", ice: "arctic", servers: "servers" };
+/** What plays in a fight, at the end of a mission and once it is won. Everywhere else it is the Spire's music. */
+const MISSIONS: Partial<Record<Scene, { fight: Mood; final: Mood; won: Mood }>> = {
+  desert: { fight: "desertFight", final: "desertFinal", won: "desertWon" },
+  reactor: { fight: "reactorFight", final: "reactorFinal", won: "reactorWon" },
+  jungle: { fight: "jungleFight", final: "jungleFinal", won: "jungleWon" },
+};
+MISSIONS.chamber = MISSIONS.reactor;
+MISSIONS.arctic = MISSIONS.ice = MISSIONS.servers = { fight: "arcticFight", final: "arcticFinal", won: "arcticWon" };
 /** What is heard now and then around you, and the seconds between. */
 const AROUND: Record<Scene, { sounds: SoundId[]; gap: number }> = {
   field: { sounds: ["gust", "insects", "creature", "insects", "gust", "farGroan"], gap: 5 },
+  desert: { sounds: ["desertGust", "sandDrift", "heatHum", "desertGust", "distantTower"], gap: 6.5 },
+  reactor: { sounds: ["steamVent", "turbineGroan", "coolantPipe", "steamVent", "turbineGroan"], gap: 5.5 },
+  chamber: { sounds: ["geigerTick", "coolantPipe", "turbineGroan", "geigerTick"], gap: 3.8 },
+  jungle: { sounds: ["jungleBird", "jungleInsect", "canopyRustle", "jungleBird", "dishPing"], gap: 4.2 },
   under: { sounds: ["drip", "farGroan", "drip", "farMachine", "drip"], gap: 4 },
   spire: { sounds: ["farMachine", "gust", "farGroan", "farMachine"], gap: 6 },
   summit: { sounds: ["gust", "gust", "farGroan"], gap: 6 },
+  arctic: { sounds: ["blizzardGust", "snowDrift", "blizzardGust", "iceGroan"], gap: 5 },
+  ice: { sounds: ["drip", "iceCrack", "iceGroan", "drip", "iceCrack"], gap: 4.5 },
+  servers: { sounds: ["fanRack", "relayChatter", "fanRack", "farMachine"], gap: 5 },
 };
 /** How far past its edge a machine is heard, in metres. */
 const CARRY = { small: 20, large: 42, falls: 48, stream: 13 };
@@ -149,6 +175,8 @@ export class Sound {
   private healing = false;
   /** The dome around the player, and how much longer it stands. */
   private dome?: { at: { x: number; y: number; z: number }; radius: number; left: number };
+  /** How hard the jet engine on the body pushes, 0 to 1. */
+  private thrust = 0;
   private splashes = 4;
   private raised = new WeakSet<object>();
   private boxes = new WeakSet<object>();
@@ -169,9 +197,11 @@ export class Sound {
   }
 
   private surface(): Surface {
+    if (this.world?.player.wallRunning) return "Stone";
     const slab = this.world?.carriers?.riding;
-    if (slab) return slab.surface === "mid" ? "Metal" : "Stone";
-    return (this.world && surfaceAt(this.world.player.pos, this.world.map)) ?? (this.now === "field" ? "Grass" : "Stone");
+    if (this.now === "ice") return "Stone";
+    if (slab) return slab.steps ?? slab.surface === "mid" ? "Metal" : "Stone";
+    return (this.world && surfaceAt(this.world.player.pos, this.world.map)) ?? (this.now === "desert" ? "Sand" : this.now === "field" || this.now === "jungle" ? "Grass" : "Stone");
   }
 
   setMusicVolume(v: number) { this.music.setVolume(v); }
@@ -206,15 +236,29 @@ export class Sound {
 
     this.heardAt = typeof performance === "undefined" ? 0 : performance.now();
     this.music.muffle(!alive);
-    if (world.area?.music && (world.fight || world.boss)) this.music.follow(world.area.music, 0.35 + 0.35 * (world.boss?.phase ?? 0));
+    this.music.hush(!!world.map?.test);
+    const mission = MISSIONS[this.now], { area } = world;
+    if (mission && (world.fight || world.boss)) {
+      // The end grows with what is left to do: the fuse of the bomb, or the mirrors.
+      const { bomb, laser } = world, done = area?.bomb ? (bomb?.state === "planted" ? 1 - (bomb.left ?? 0) / area.bomb.fuse : 1) : area?.laser && laser ? laser.destroyed / Math.max(1, laser.required) : world.boss?.phase ?? 0;
+      if (area?.bomb || area?.laser || area?.music === "boss") this.music.follow(mission.final, Math.min(1, 0.3 + 0.7 * done));
+      else {
+        const task = world.racks?.task, gone = task ? 0.6 * (1 - task.left / task.of) : 0;
+        this.music.follow(mission.fight, Math.max(world.fight?.pressure ?? 0, 0.35 + 0.35 * Math.min(1, world.fight?.wave ?? 0), 0.35 + gone));
+      }
+    } else if (world.area?.music && (world.fight || world.boss)) this.music.follow(world.area.music, 0.35 + 0.35 * (world.boss?.phase ?? 0));
     else if (world.fight) this.music.follow(this.now === "under" ? "fightUnder" : "fight", world.area?.boss ? 1 : Math.max(world.fight.pressure ?? 0, 0.35 + 0.35 * Math.min(1, world.fight.wave)));
     else this.music.follow(MUSIC[this.now]);
 
     const speed = Math.hypot(vel.x, vel.y * 0.7, vel.z);
     const rush = Math.min(1, Math.max(0, (speed - 9) / 14));
-    if (rush > 0 && alive) mixer.keep("windLoop", { gain: rush ** 1.5 * 1.6, rate: 0.8 + rush * 0.6 });
-    if (player.gliding) mixer.keep("glideLoop", { rate: Math.min(1.25, Math.max(0.85, 1 + vel.y / 40)) });
+    // The jet engine is what you hear while hovering, so the rush of air steps back.
+    if (rush > 0 && alive) mixer.keep("windLoop", { gain: rush ** 1.5 * (player.gliding ? 0.6 : 1.6), rate: 0.8 + rush * 0.6 });
+    // The jet engine spools up and down, so its pitch and its strength follow the thrust.
+    this.thrust = Math.min(1, Math.max(0, this.thrust + (player.gliding && alive ? dt / 0.16 : -dt / 0.28)));
+    if (this.thrust > 0) mixer.keep("glideLoop", { gain: this.thrust, rate: 0.68 + 0.32 * this.thrust });
     if (player.sliding != null) mixer.keep(this.surface() === "Stone" ? "slideLoop" : `slideLoop${this.surface() as "Metal"}`, { gain: Math.min(1.2, speed / 13), rate: 0.75 + speed / 45 });
+    if (world.laserFiring && alive) mixer.keep("laserBeamLoop", { gain: 1.35 });
 
     if (health < 30 && alive) mixer.keep("lowHealthLoop", { gain: 0.7 + (30 - health) / 60, rate: 1 + (30 - health) / 100 });
     // A jump to full is an orb or a revival, which have sounds of their own.
@@ -393,6 +437,8 @@ export class Sound {
       }
       case "jump": say("jump"); break;
       case "airJump": say("doubleJump"); break;
+      case "wallRun": say("ledgeGrab", { gain: 0.6 }); break;
+      case "wallJump": say("jump"); break;
       // Enemies rush too: a Knight behind its shield, with thrusters.
       case "dash": if (e.kind) say("shieldRush", { gain: 1.6 }); else say("dash"); break;
       case "slide": say("slideStart"); break;
@@ -411,6 +457,7 @@ export class Sound {
         break;
       }
       case "fell": say("fall"); break;
+      case "outOfBounds": tell("bombTick"); break;
       case "respawn": if (!this.world?.orb) say("respawn"); break; // the orb has its own
       case "ledgeGrab": say("ledgeGrab"); break;
       case "ledgeClimb": say("ledgeClimb"); break;
@@ -525,8 +572,9 @@ export class Sound {
       case "awake": cue("awake"); break;
       case "dodge": cue("dodge"); break;
       case "molt":
+        // With the last shot the enemy is gone already, and its own sound would be a guess.
         say("enrage", { gain: 1.4 });
-        cue("molt");
+        if (kind) cue("molt");
         break;
       case "shieldDown": say("hexBreak", { gain: 1.6 }); break;
       case "hexUp": cue("hexUp"); break;
@@ -538,9 +586,24 @@ export class Sound {
       case "bombStart": say("bombArm", { gain: 1.4 }); break;
       case "bombStop": mixer.cut((id) => id === "bombArm"); break;
       case "bombPlanted": tell("bombSet"); break;
-      case "bombTick": say("bombTick", { gain: 1.3, near: Math.max(0.35, near ?? 0) }); break;
+      case "bombTick": say(e.kind === "meltdown" ? "meltdownAlarm" : "bombTick", { gain: 1.3, near: Math.max(0.35, near ?? 0) }); break;
       case "bombTime": tell(e.last ? "bombLast" : "objective"); break;
       case "bombBlast": tell("bombBlast"); break;
+      case "rackBreak": say(e.what === "robot" ? "carrierBreak" : e.what === "glass" ? "glassRow" : "serverBreak", { gain: 1.1 }); break;
+      case "rackHit": if (e.loose) say(e.part === "server" ? "boxCrack" : e.part === "row" ? "glassRow" : "rackSpark", { gain: 1 }); break;
+      case "rackLand": say("plateLand", { gain: 0.9 }); break;
+      case "rackAlarm": say("gasRelease", { gain: 1.3, near: 0.5 }); break;
+      case "portMove": say("portMove", { gain: 1.1 }); break;
+      case "portHit": say("portHit", { gain: 1 }); break;
+      case "portBreak": say("portBreak", { gain: 1.5, near: 0.3 }); break;
+      case "mirrorBreak": say("mirrorShatter", { gain: 1.4 }); break;
+      case "aaFire": say("flakShot", { gain: 1.1 }); break;
+      case "turretLock": say("turretLock", { gain: 1.5 }); break;
+      case "gunHeat": tell("gunHeat"); break;
+      case "gunOverheat": tell("gunOverheat"); break;
+      case "barrierBreak": tell("shieldGone"); say("hexBreak", { gain: 1.8 }); break;
+      case "barrierReady": tell("shieldUp"); break;
+      case "laserCapture": tell("objective"); break;
       case "fuse": cue("fuse"); break;
       case "boss": say("bossIntro"); break;
       case "phase": say("bossPhase", { gain: 2 }); say("shieldUp", { gain: 1.5, delay: 0.7 }); break;
@@ -567,7 +630,7 @@ export class Sound {
         say("won", { delay: 0.6 });
         this.heardAt = 0;
         this.music.muffle(false);
-        this.music.follow("won");
+        this.music.follow(MISSIONS[this.now]?.won ?? "won");
         break;
       case "lost": say("lost"); break;
     }

@@ -1,0 +1,79 @@
+{
+  "id": "reactor",
+  "order": 16,
+  "name": "Nuclear plant",
+  "channel": "ambience",
+  "sounds": {
+    "reactorLoop": {
+      "about": "Nuclear cooling plant exterior: steady steam updraft and deep turbine hum without open-field wind",
+      "seed": 601,
+      "level": -30,
+      "loop": 16,
+      "layers": [
+        { "modes": [[55, 1, 8], [110, 0.55, 8], [165, 0.22, 6]], "gain": 0.65, "d": 1, "wide": true, "am": [0.25, 0.14], "filter": ["low", 260] },
+        { "noise": "pink", "gain": 0.72, "d": 1, "wide": true, "am": [0.1875, 0.28], "filter": ["band", ["wobble", 420, 90, 0.125, 0.5], 0.85] },
+        { "noise": "white", "gain": 0.14, "d": 1, "wide": true, "filter": ["band", 1650, 1.1] }
+      ]
+    },
+    "chamberLoop": {
+      "about": "Heavy-water reactor chamber: resonant Cherenkov core hum and submerged coolant circulation",
+      "seed": 602,
+      "level": -28,
+      "loop": 16,
+      "layers": [
+        { "modes": [[73.4, 1, 8], [146.8, 0.7, 8], [220.2, 0.35, 6], [293.7, 0.18, 5]], "gain": 0.85, "d": 1, "wide": true, "am": [0.5, 0.16], "filter": ["low", 480] },
+        { "noise": "pink", "gain": 0.48, "d": 1, "wide": true, "filter": ["band", 220, 1.2] },
+        { "noise": "dust", "gain": 0.18, "d": 1, "wide": true, "rough": [22, 0.85], "filter": ["band", 3400, 1.4] }
+      ]
+    },
+    "steamVent": {
+      "about": "Cooling tower steam plume venting high overhead",
+      "takes": 4,
+      "seed": 603,
+      "level": -29,
+      "layers": [
+        { "noise": "pink", "gain": 0.9, "a": 0.9, "h": 0.8, "d": 1.1, "wide": true, "filter": ["band", ["wobble", 1100, 280, 0.35, 0.4], 0.7], "vary": { "pitch": 0.14 } },
+        { "noise": "white", "gain": 0.25, "a": 1.1, "h": 0.5, "d": 0.9, "wide": true, "filter": ["band", 2800, 0.9], "vary": { "pitch": 0.16 } }
+      ]
+    },
+    "turbineGroan": {
+      "about": "Deep metallic resonance from the nuclear power station turbines",
+      "takes": 4,
+      "seed": 604,
+      "level": -30,
+      "slaps": [[0.22, 0.4, 650], [0.52, 0.22, 420]],
+      "layers": [
+        { "modes": [[65.4, 1, 5], [98, 0.65, 5], [130.8, 0.4, 4]], "gain": 0.9, "a": 0.7, "h": 0.8, "d": 1.1, "wide": true, "am": [3.5, 0.22], "filter": ["low", 420], "vary": { "pitch": 0.08 } },
+        { "noise": "pink", "gain": 0.32, "a": 0.5, "h": 0.6, "d": 0.8, "wide": true, "filter": ["band", 240, 1.4] }
+      ]
+    },
+    "coolantPipe": {
+      "about": "Pressurized heavy-water coolant rushing through containment pipes",
+      "takes": 4,
+      "seed": 605,
+      "level": -31,
+      "layers": [
+        { "noise": "pink", "gain": 0.85, "a": 0.45, "h": 0.7, "d": 0.75, "wide": true, "rough": [12, 0.55], "filter": ["band", 620, 1.1], "vary": { "pitch": 0.15 } },
+        { "modes": [[196, 0.5, 3], [294, 0.25, 2]], "gain": 0.3, "a": 0.35, "h": 0.5, "d": 0.6, "filter": ["low", 600] }
+      ]
+    },
+    "geigerTick": {
+      "about": "Faint radiation counter clicks near the heavy-water reactor core",
+      "takes": 6,
+      "seed": 606,
+      "level": -30,
+      "layers": [
+        { "noise": "dust", "gain": 0.95, "a": 0.01, "h": 0.18, "d": 0.12, "wide": true, "rough": [34, 0.92], "filter": ["band", 4400, 1.8], "vary": { "pitch": 0.22 } }
+      ]
+    },
+    "meltdownAlarm": {
+      "about": "Reactor core meltdown warning klaxon",
+      "seed": 607,
+      "level": -16,
+      "layers": [
+        { "wave": "saw", "pitch": ["glide", 520, 390, 0.42], "gain": 0.75, "a": 0.02, "h": 0.36, "d": 0.12, "drive": 0.35, "filter": ["band", 950, 1.4] },
+        { "wave": "pulse", "pitch": ["glide", 260, 195, 0.42], "gain": 0.4, "a": 0.02, "h": 0.36, "d": 0.12, "filter": ["low", 700] }
+      ]
+    }
+  }
+}

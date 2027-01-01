@@ -1,0 +1,63 @@
+{
+  "id": "snow",
+  "order": 20,
+  "name": "Snow",
+  "channel": "movement",
+  "sounds": {
+    "stepSnow": {
+      "about": "Footstep on snow: a thick crunch that creaks as the snow is pressed together",
+      "takes": 8,
+      "seed": 911,
+      "level": -33,
+      "layers": [
+        { "name": "Crunch", "noise": "dust", "gain": 1, "at": 0, "a": 0.012, "d": 0.045, "filter": ["band", ["glide", 1150, 720, 0.08], 1.1], "h": 0.03, "wide": true, "rough": [48, 0.95], "drive": 1.6, "vary": { "pitch": 0.12 } },
+        { "name": "Creak", "noise": "pink", "gain": 0.5, "at": 0.018, "a": 0.014, "d": 0.03, "filter": ["band", ["glide", 560, 880, 0.07], 5], "h": 0.03, "wide": true, "rough": [85, 0.9], "vary": { "pitch": 0.12 } },
+        { "name": "Powder", "noise": "white", "gain": 0.14, "at": 0.02, "a": 0.03, "d": 0.05, "filter": ["band", 3200, 0.7], "wide": true, "rough": [40, 0.7], "vary": { "pitch": 0.18 } },
+        { "name": "Crunch", "noise": "dust", "gain": 0.5, "at": 0.1, "a": 0.012, "d": 0.045, "filter": ["band", ["glide", 1150, 720, 0.08], 1.1], "h": 0.03, "wide": true, "rough": [48, 0.95], "drive": 1.6, "vary": { "pitch": 0.12, "time": 0.16, "gain": 0.25 } },
+        { "name": "Creak", "noise": "pink", "gain": 0.25, "at": 0.118, "a": 0.014, "d": 0.03, "filter": ["band", ["glide", 560, 880, 0.07], 5], "h": 0.03, "wide": true, "rough": [85, 0.9], "vary": { "pitch": 0.12, "time": 0.16, "gain": 0.25 } },
+        { "name": "Powder", "noise": "white", "gain": 0.07, "at": 0.12, "a": 0.03, "d": 0.05, "filter": ["band", 3200, 0.7], "wide": true, "rough": [40, 0.7], "vary": { "pitch": 0.18, "time": 0.16, "gain": 0.25 } }
+      ]
+    },
+    "sprintSnow": {
+      "about": "Sprint on snow: harder and quicker, with a little of the armour",
+      "takes": 8,
+      "seed": 912,
+      "level": -30,
+      "layers": [
+        { "name": "Crunch", "noise": "dust", "gain": 1, "at": 0, "a": 0.012, "d": 0.065, "filter": ["band", ["glide", 1150, 720, 0.08], 1.1], "h": 0.03, "wide": true, "rough": [48, 0.95], "drive": 1.6, "vary": { "pitch": 0.12 } },
+        { "name": "Creak", "noise": "pink", "gain": 0.5, "at": 0.018, "a": 0.014, "d": 0.042, "filter": ["band", ["glide", 560, 880, 0.07], 5], "h": 0.03, "wide": true, "rough": [85, 0.9], "vary": { "pitch": 0.12 } },
+        { "name": "Powder", "noise": "white", "gain": 0.14, "at": 0.02, "a": 0.03, "d": 0.08, "filter": ["band", 3200, 0.7], "wide": true, "rough": [40, 0.7], "vary": { "pitch": 0.18 } },
+        { "name": "Crunch", "noise": "dust", "gain": 0.5, "at": 0.06, "a": 0.012, "d": 0.065, "filter": ["band", ["glide", 1150, 720, 0.08], 1.1], "h": 0.03, "wide": true, "rough": [48, 0.95], "drive": 1.6, "vary": { "pitch": 0.12, "time": 0.16, "gain": 0.25 } },
+        { "name": "Creak", "noise": "pink", "gain": 0.25, "at": 0.078, "a": 0.014, "d": 0.042, "filter": ["band", ["glide", 560, 880, 0.07], 5], "h": 0.03, "wide": true, "rough": [85, 0.9], "vary": { "pitch": 0.12, "time": 0.16, "gain": 0.25 } },
+        { "name": "Powder", "noise": "white", "gain": 0.07, "at": 0.08, "a": 0.03, "d": 0.08, "filter": ["band", 3200, 0.7], "wide": true, "rough": [40, 0.7], "vary": { "pitch": 0.18, "time": 0.16, "gain": 0.25 } },
+        { "name": "Armour", "noise": "dust", "gain": 0.2, "at": 0.02, "a": 0.015, "d": 0.03, "filter": ["band", 1300, 0.8], "wide": true, "vary": { "pitch": 0.17 } }
+      ]
+    },
+    "landSnow": {
+      "about": "Landing on snow: both feet come down, and the knees take the weight",
+      "takes": 4,
+      "seed": 913,
+      "level": -28,
+      "layers": [
+        { "name": "Crunch", "noise": "dust", "gain": 1, "at": 0, "a": 0.012, "d": 0.085, "filter": ["band", ["glide", 1150, 720, 0.08], 1.1], "h": 0.03, "wide": true, "rough": [48, 0.95], "drive": 1.6, "vary": { "pitch": 0.12 } },
+        { "name": "Creak", "noise": "pink", "gain": 0.5, "at": 0.018, "a": 0.014, "d": 0.054, "filter": ["band", ["glide", 560, 880, 0.07], 5], "h": 0.03, "wide": true, "rough": [85, 0.9], "vary": { "pitch": 0.12 } },
+        { "name": "Powder", "noise": "white", "gain": 0.14, "at": 0.02, "a": 0.03, "d": 0.11, "filter": ["band", 3200, 0.7], "wide": true, "rough": [40, 0.7], "vary": { "pitch": 0.18 } },
+        { "name": "Crunch", "noise": "dust", "gain": 0.75, "at": 0.03, "a": 0.012, "d": 0.085, "filter": ["band", ["glide", 1150, 720, 0.08], 1.1], "h": 0.03, "wide": true, "rough": [48, 0.95], "drive": 1.6, "vary": { "pitch": 0.12, "time": 0.3, "gain": 0.25 } },
+        { "name": "Creak", "noise": "pink", "gain": 0.375, "at": 0.048, "a": 0.014, "d": 0.054, "filter": ["band", ["glide", 560, 880, 0.07], 5], "h": 0.03, "wide": true, "rough": [85, 0.9], "vary": { "pitch": 0.12, "time": 0.3, "gain": 0.25 } },
+        { "name": "Powder", "noise": "white", "gain": 0.105, "at": 0.05, "a": 0.03, "d": 0.11, "filter": ["band", 3200, 0.7], "wide": true, "rough": [40, 0.7], "vary": { "pitch": 0.18, "time": 0.3, "gain": 0.25 } },
+        { "name": "Body", "noise": "pink", "gain": 0.45, "at": 0, "a": 0.004, "d": 0.05, "filter": ["band", 210, 0.7], "vary": { "pitch": 0.1 } }
+      ]
+    },
+    "slideLoopSnow": {
+      "about": "Sliding on snow (repeats while you slide)",
+      "seed": 914,
+      "level": -34,
+      "loop": 2,
+      "layers": [
+        { "noise": "dust", "gain": 1, "d": 1, "wide": true, "rough": [55, 0.9], "drive": 1.6, "filter": ["band", ["wobble", 1100, 200, 1.5, 0], 0.9] },
+        { "noise": "pink", "gain": 0.5, "d": 1, "wide": true, "rough": [75, 0.8], "filter": ["band", ["wobble", 640, 120, 1, 0.7], 3] },
+        { "noise": "white", "gain": 0.14, "d": 1, "wide": true, "filter": ["band", 3400, 0.7] }
+      ]
+    }
+  }
+}

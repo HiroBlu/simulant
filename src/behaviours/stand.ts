@@ -2,13 +2,14 @@ import { Behaviour, type Sight } from "./behaviour.ts";
 import { Shield } from "./shield.ts";
 import { Pulse } from "./pulse.ts";
 import { SideGuns } from "./sideGuns.ts";
+import { Teleport } from "./teleport.ts";
 
 export interface StandData {
   /** What it does without its head: bolts at the last noise it heard, then a rest. */
   spray?: { spacing: number; duration: number; rest: number; speed: number; damage: number };
 }
 
-/** Stays where it was placed: never walks, falls or teleports. */
+/** Stays where it was placed: never walks or falls. It only gets elsewhere with `teleport`. */
 export class Stand extends Behaviour<StandData> {
   private shots = 0;
 
@@ -24,6 +25,9 @@ export class Stand extends Behaviour<StandData> {
         e.comeIn(dt, s);
         if (e.arrived) e.enter("move");
         return;
+      case "leave":
+        e.find(Teleport)?.redirect(s);
+        return e.vanish(game);
       case "stunned":
         if (e.time < (e.molted ? 0.5 : e.find(Shield)?.d.stagger ?? 0)) return;
         this.shots = 0;

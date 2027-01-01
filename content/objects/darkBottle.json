@@ -1,0 +1,8 @@
+{
+  "id": "darkBottle",
+  "order": 115,
+  "name": "Dark gas bottle",
+  "basedOn": "gasBottle",
+  "about": "The same in dark steel.",
+  "parts": { "column": { "color": "#5A6167" }, "column-2": { "color": "#5A6167" } }
+}

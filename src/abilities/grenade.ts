@@ -72,6 +72,7 @@ export class Grenade extends HandAbility {
   private burst(r: Thrown) {
     const at = { ...r.pos };
     this.host.emit({ type: "shock", what: this.id, at, radius: GRENADE.radius });
+    this.host.glass?.shock?.(at, GRENADE.radius);
     this.waves.push({ at, r: 0, passed: new Set() });
     return false;
   }

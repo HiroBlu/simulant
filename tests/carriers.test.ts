@@ -2,8 +2,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { LOOP } from "../src/config.ts";
 import { Game, type Input } from "../src/game.ts";
-import { readMap, type GameMap } from "../src/map.ts";
+import { readMap, readObjects, type GameMap } from "../src/map.ts";
+import { parseAll, readTexts } from "../tools/content.ts";
 import { idle } from "./pilot.ts";
+
+// All authored objects, also those on no shipped map, and a slab that goes up and down, which only this test has.
+const objects = parseAll(readTexts()).content.objects, slab = objects.ferrySlab;
+const move = (at: number, y: number) => ({ at, move: [0, y, 0] as [number, number, number] });
+readObjects({ ...objects, testLift: { ...slab, id: "testLift", clips: { idle: { length: 7, tracks: { slab: [move(0, 0), move(3.5, 6), move(7, 0)] } } } } });
 
 /** A floor in the deep with one thing that moves beside it. */
 const with_ = (object: string, more = {}): GameMap => readMap({
@@ -30,20 +36,12 @@ test("a drifting slab takes you along, all the way there and back", () => {
 });
 
 test("a lift goes up and down with you, and you stay on your feet", () => {
-  const g = new Game(with_("liftSlab"), "explore");
+  const g = new Game(with_("testLift"), "explore");
   let high = 0;
   on(g);
   run(g, 0.2);
   run(g, 14, {}, () => { assert.ok(g.player.grounded); assert.ok(Math.abs(g.player.pos.y - middle(g).y) < 0.01); high = Math.max(high, g.player.pos.y); });
   assert.ok(high > 5.9);
-});
-
-test("the slabs of the wheel stay level and carry you over the top", () => {
-  const g = new Game(with_("wheelSlab"), "explore"), ys: number[] = [];
-  on(g);
-  run(g, 0.1);
-  run(g, 15, {}, () => { assert.ok(g.player.grounded); ys.push(g.player.pos.y); });
-  assert.ok(Math.max(...ys) > 4.9 && Math.min(...ys) < -4.9);
 });
 
 test("a jump keeps the speed of the slab, so you land on it again", () => {
@@ -54,6 +52,14 @@ test("a jump keeps the speed of the slab, so you land on it again", () => {
   assert.ok(!g.player.grounded && Math.abs(g.player.vel.x) > 1);
   run(g, 1);
   assert.ok(g.player.grounded && Math.abs(g.player.pos.y - middle(g).y) < 0.01);
+});
+
+test("a cooling module slides horizontally out of the wall and carries the player", () => {
+  const g = new Game(with_("coolingModule"), "explore"), xs: number[] = [];
+  on(g);
+  run(g, 0.2);
+  run(g, 8.5, {}, () => { assert.ok(g.player.grounded); xs.push(g.player.pos.x); });
+  assert.ok(Math.max(...xs) - Math.min(...xs) > 6.5, `cooling module extended and retracted cleanly (${(Math.max(...xs) - Math.min(...xs)).toFixed(2)}m)`);
 });
 
 test("a slab pushes you aside, and never ends up inside you", () => {

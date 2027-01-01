@@ -1,0 +1,44 @@
+{
+  "id": "coolingModule",
+  "order": 84,
+  "name": "Cooling block platform",
+  "class": "machine",
+  "about": "Big cooling block that slides out of the canyon wall while venting steam, and goes all the way back into the rock. Its opening is a cooling port.",
+  "parts": [
+    { "id": "block-body", "type": "box", "tone": "base", "color": "#CFD7DC", "pos": [3.45, -1.2, 0], "scale": [11.5, 2.4, 4.4], "group": "module" },
+    { "id": "block-lip", "type": "box", "tone": "mullion", "pos": [-2.28, -1.2, 0], "scale": [0.16, 2.15, 4.1], "group": "module" },
+    { "id": "vent-n", "type": "box", "tone": "base", "color": "#3A444A", "pos": [1.6, -1.2, -2.21], "scale": [5.4, 0.7, 0.08], "group": "module" },
+    { "id": "vent-s", "type": "box", "tone": "base", "color": "#3A444A", "pos": [1.6, -1.2, 2.21], "scale": [5.4, 0.7, 0.08], "group": "module" },
+    { "id": "steam-hole-1", "type": "sphere", "tone": "base", "color": "#F2FAFF", "opacity": 0.28, "pos": [6.2, -0.4, -2.4], "scale": [2.8, 2.4, 2.4], "group": "steam" },
+    { "id": "steam-hole-2", "type": "sphere", "tone": "base", "color": "#F2FAFF", "opacity": 0.28, "pos": [6.2, -0.4, 2.4], "scale": [2.8, 2.4, 2.4], "group": "steam" },
+    { "id": "steam-hole-top", "type": "sphere", "tone": "base", "color": "#FFFFFF", "opacity": 0.22, "pos": [5.9, 0.85, 0], "scale": [3.2, 2.2, 4.2], "group": "steam" },
+    { "id": "steam-side-n", "type": "sphere", "tone": "base", "color": "#EBF7FF", "opacity": 0.22, "pos": [1.2, 0.1, -3.1], "scale": [3.1, 2.3, 2.4], "group": "steam" },
+    { "id": "steam-side-s", "type": "sphere", "tone": "base", "color": "#EBF7FF", "opacity": 0.22, "pos": [1.2, 0.1, 3.1], "scale": [3.1, 2.3, 2.4], "group": "steam" }
+  ],
+  "solids": [
+    { "id": "module", "pos": [3.45, -1.2, 0], "size": [11.5, 2.4, 4.4], "surface": "base", "group": "module" }
+  ],
+  "joints": { "module": { "at": [0, 0, 0], "hum": "small", "reach": 2 }, "steam": { "parent": "module", "at": [0, 0, 0] } },
+  "clips": {
+    "idle": {
+      "length": 8.4,
+      "tracks": {
+        "module": [
+          { "at": 0, "move": [11.8, 0, 0] },
+          { "at": 1.4, "move": [0, 0, 0], "ease": "out" },
+          { "at": 5.2, "move": [0, 0, 0] },
+          { "at": 6.6, "move": [11.8, 0, 0], "ease": "in" },
+          { "at": 8.4, "move": [11.8, 0, 0] }
+        ],
+        "steam": [
+          { "at": 0, "move": [0, 0, 0], "size": [0.05, 0.05, 0.05] },
+          { "at": 0.9, "move": [0, 0, 0], "size": [0.2, 0.2, 0.2] },
+          { "at": 1.6, "move": [0, 0.35, 0], "size": [1.05, 1, 1.05], "ease": "out" },
+          { "at": 4.9, "move": [0, 2.1, 0], "size": [1.4, 1.45, 1.4] },
+          { "at": 6.2, "move": [0, 2.9, 0], "size": [0.08, 0.08, 0.08], "ease": "in" },
+          { "at": 8.4, "move": [0, 0, 0], "size": [0.05, 0.05, 0.05] }
+        ]
+      }
+    }
+  }
+}

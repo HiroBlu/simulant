@@ -82,16 +82,22 @@ test("each area can be crossed by walkers and has clear places to appear", () =>
   }
 });
 
-test("falling puts you back on the last platform for a fifth of your health", () => {
+test("falling triggers the default death animation and revives you at the checkpoint", () => {
   const g = new Game(SPIRE, "mission", seeded(5));
   g.player.teleport({ x: -33.5, y: 4.51, z: 34 });
   run(g, 0.3);
   assert.equal(g.deck.id, "A.2");
-  for (let i = 0; i < 4 / LOOP.step && g.health === HEALTH.max; i++) g.step(LOOP.step, { ...idle, forward: 1 });
-  run(g, 0.2, {}, false);
-  assert.equal(g.health, 80);
-  assert.equal(g.deck.id, "A.2");
-  assert.equal(g.player.grounded, true);
+  g.events.length = 0;
+  for (let i = 0; i < 4 / LOOP.step && !g.down; i++) g.step(LOOP.step, { ...idle, forward: 1 });
+  assert.ok(g.down > 0, "falling enters the death/revive sequence");
+  assert.equal(g.health, 0);
+  assert.equal(g.deaths, 1);
+  const types = g.events.map((e) => e.type);
+  assert.ok(types.includes("fell") && types.includes("lost"), `events: ${types.join(", ")}`);
+  run(g, FIGHT.respawn + 0.1, {}, false);
+  assert.equal(g.down, 0);
+  assert.equal(g.health, HEALTH.max);
+  assert.ok(Math.hypot(g.player.pos.x - g.home.x, g.player.pos.z - g.home.z) < 0.5, "respawned at checkpoint");
 });
 
 test("a fight locks its doors, and dying returns you to its checkpoint with full health and ammo", () => {
@@ -154,15 +160,17 @@ test("enemies stay inside the area while the player runs around", () => {
   }
 });
 
-test("Torus: its shield has no hole, from any side or from above, and phase two calls helpers", () => {
+test("Torus: its shield wraps all sides with an open top, and phase two calls helpers", () => {
   const { g, e } = torusFight(), aim = e.pointOn("hull", [0, 4.4, 0.7]);
   for (let turn = 0; turn < 12; turn++) {
     e.age = turn * 1.7;
-    for (let a = 0; a < 6.28; a += 0.2) for (const y of [0.6, 1.65, 5, 9, 16]) {
+    for (let a = 0; a < 6.28; a += 0.2) for (const y of [0.6, 1.65, 5]) {
       const eye = { x: e.pos.x + Math.sin(a) * 14, y: e.pos.y + y, z: e.pos.z + Math.cos(a) * 14 };
       assert.equal(e.hit(eye, unit(sub(aim, eye)))?.zone, "shield", `${a} ${y}`);
     }
   }
+  const above = { x: e.pos.x, y: e.pos.y + 18, z: e.pos.z + 0.5 };
+  assert.notEqual(e.hit(above, unit(sub(aim, above)))?.zone, "shield", "open top lets high shots bypass the shield");
   g.damageEnemy(e, 99999, "head", e.pos);
   assert.equal(e.hp, ENEMIES.torus.hp * 0.66, "one blow can't skip a phase");
   g.damageEnemy(e, 500, "head", e.pos);

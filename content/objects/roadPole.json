@@ -1,0 +1,16 @@
+{
+  "id": "roadPole",
+  "order": 69,
+  "name": "Road pylon",
+  "class": "decoration",
+  "about": "A weathered desert utility pole marking the road to the solar plant.",
+  "parts": [
+    { "id": "base", "type": "tube", "tone": "deep", "color": "#A77E54", "pos": [0, 0.25, 0], "radiusBottom": 0.42, "radiusTop": 0.34, "height": 0.5, "segments": 6 },
+    { "id": "post", "type": "tube", "tone": "base", "color": "#D6C09C", "pos": [0, 3.8, 0], "radiusBottom": 0.22, "radiusTop": 0.14, "height": 6.8, "segments": 6 },
+    { "id": "arm", "type": "box", "tone": "mullion", "pos": [0, 6.7, 0], "scale": [2.2, 0.16, 0.2] },
+    { "id": "lamp", "type": "box", "tone": "green", "pos": [0, 7.35, 0], "scale": [0.22, 0.3, 0.22] }
+  ],
+  "solids": [
+    { "id": "post", "pos": [0, 3.6, 0], "size": [0.5, 7.2, 0.5], "surface": "base", "keepWidth": true }
+  ]
+}

@@ -151,5 +151,5 @@ export class Objects extends Tab {
   override get timeline() { return this.mode === "alive" && OBJECTS[this.id] ? this.time : null; }
   override below() { return this.timeline?.el ?? null; }
   override picked() { this.timeline?.draw(); }
-  play() { return `/?map=arena&object=${this.id}`; }
+  play() { return `/test/?map=arena&object=${this.id}`; }
 }

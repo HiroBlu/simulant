@@ -1,20 +1,34 @@
 import { BALANCE, gainOf, hall, type Mixer } from "./mixer.ts";
+import { SCORES, type Score, type ScoreMood } from "./scores.ts";
 
 // The score. It is played live, note by note, so it never repeats exactly and can follow the mission:
 // each mood has its own channel, and moods hand over on a beat. Everything is in D, so any two can overlap.
 
-export type Mood = "menu" | "field" | "under" | "climb" | "summit" | "fight" | "fightUnder" | "boss" | "won";
-export const MOODS: Mood[] = ["menu", "field", "under", "climb", "summit", "fight", "fightUnder", "boss", "won"];
+type Place = "menu" | "field" | "desert" | "reactor" | "jungle" | "arctic" | "servers" | "under" | "climb" | "summit" | "fight" | "fightUnder" | "boss" | "won";
+/** A place, or what a mission outside the Spire plays in its fights, at its end and when it is won. */
+export type Mood = Place | ScoreMood;
+const scored = (mood: Mood): Score | null => (mood in SCORES ? SCORES[mood as ScoreMood] : null);
+export const MOODS: Mood[] = [...(Object.keys(SCORES) as ScoreMood[]), "menu", "field", "desert", "reactor", "jungle", "arctic", "servers", "under", "climb", "summit", "fight", "fightUnder", "boss", "won"];
 
-const STEP = 60 / 84 / 4; // a sixteenth note at 84 beats a minute
-const BAR = STEP * 16;
+/** Seconds of a sixteenth note. The Dunes are slower than the rest, and the Falls run faster. */
+const stepOf = (mood: Mood) => 15 / (mood.startsWith("desert") ? 72 : mood.startsWith("reactor") ? 96 : mood.startsWith("jungle") ? 88 : mood.startsWith("arctic") || mood === "servers" ? 78 : 84);
+const HOT = /^(fight|boss)|(Fight|Final)$/;
 const hz = (note: number) => 440 * 2 ** ((note - 69) / 12);
 
 /** Chords as MIDI notes, low to high, two bars each. */
-const CHORDS: Record<Mood, number[][]> = {
+const CHORDS: Record<Place, number[][]> = {
   menu: [[38, 57, 60, 64, 65], [34, 57, 60, 62, 65], [41, 55, 60, 64, 69], [36, 55, 59, 62, 64]],
   // Wide and lonely: D minor 9, B flat major 7, F major 9, C.
   field: [[38, 57, 60, 64, 65], [34, 57, 60, 62, 65], [41, 55, 60, 64, 69], [36, 55, 59, 62, 64], [38, 57, 60, 64, 65], [43, 57, 58, 62, 65], [34, 53, 57, 60, 62], [45, 55, 57, 62, 64]],
+  // Slower, distant and serene: wide chords on the scale of the desert's fight, so that one can turn into the other.
+  desert: [[38, 50, 57, 62, 69], [39, 51, 58, 63, 67], [38, 50, 57, 62, 66], [36, 48, 55, 63, 67]],
+  // Industrial-modern nuclear plant: brooding D Phrygian/suspended chords with tense low pulse.
+  reactor: [[38, 50, 57, 63, 69], [34, 46, 53, 62, 65], [39, 51, 55, 62, 67], [33, 45, 52, 61, 64]],
+  // Lush tropical jungle trail: warm verdant D Dorian / major-7th chords with plucked wooden marimba arpeggios.
+  jungle: [[38, 50, 57, 62, 65], [43, 55, 59, 62, 69], [45, 57, 60, 64, 69], [36, 48, 55, 62, 64]],
+  // Cold and clear: a minor scale whose seventh step, C sharp, always wants back to D. The fights of this map use it too.
+  arctic: [[38, 57, 62, 64, 65], [34, 53, 58, 62, 69], [31, 55, 58, 62, 64], [33, 57, 61, 64, 69]],
+  servers: [[38, 50, 57, 61, 64], [34, 50, 57, 58, 65], [38, 50, 55, 58, 64], [33, 49, 55, 57, 64]],
   // Hardly moves. The E flat rubs against the D.
   under: [[26, 45, 50, 51], [26, 45, 50, 53], [26, 44, 50, 51], [25, 44, 49, 52]],
   // Rises a little with every chord.
@@ -25,7 +39,7 @@ const CHORDS: Record<Mood, number[][]> = {
   boss: [[26, 50, 53, 57], [27, 51, 54, 58], [26, 50, 56, 62], [25, 49, 55, 61], [22, 46, 53, 58], [24, 48, 55, 60], [26, 50, 53, 62], [33, 49, 55, 64]],
   won: [[38, 57, 62, 66, 69], [31, 55, 59, 62, 69], [38, 57, 62, 66, 76], [33, 57, 61, 64, 71]],
 };
-const LEVEL: Record<Mood, number> = { menu: 0.7, field: 0.8, under: 0.68, climb: 0.9, summit: 0.85, fight: 0.78, fightUnder: 0.78, boss: 0.85, won: 1 };
+const LEVEL: Record<Place, number> = { menu: 0.7, field: 0.8, desert: 0.85, reactor: 0.76, jungle: 0.78, arctic: 0.84, servers: 0.78, under: 0.68, climb: 0.9, summit: 0.85, fight: 0.78, fightUnder: 0.78, boss: 0.85, won: 1 };
 /** Low strings, in steps above the root. Null rests. */
 const AREA_LINE = [0, null, null, null, 0, null, null, 3, null, null, 0, null, null, null, 1, null];
 /** Added when the enemies lose patience. */
@@ -39,13 +53,18 @@ export class Music {
   private veil!: BiquadFilterNode;
   private room!: GainNode;
   private repeat!: GainNode;
+  private delay!: DelayNode;
   private buses = new Map<Mood, GainNode>();
+  /** What each mood sends to the hall and to the repeats. It fades with its channel, or held chords would go on sounding in there, right through a fight. */
+  private halls = new Map<Mood, GainNode>();
+  private echoes = new Map<Mood, GainNode>();
   private volume = 0.6;
   private mood: Mood = "menu";
   private wanted: Mood = "menu";
   /** 0 to 1: how hard a fight presses. */
   private heat = 0;
   private muffled = false;
+  private hushed = false;
   private step = 0;
   private since = 0;
   private next = 0;
@@ -66,7 +85,7 @@ export class Music {
     const lows = new BiquadFilterNode(ctx, { type: "lowshelf", frequency: 140, gain: -4 }), highs = new BiquadFilterNode(ctx, { type: "highshelf", frequency: 900, gain: 7 });
     this.veil.connect(lows).connect(highs).connect(this.out).connect(mixer.output);
     // Notes come back three sixteenths later, softer and duller each time.
-    const delay = new DelayNode(ctx, { delayTime: STEP * 3, maxDelayTime: 2 }), dull = new BiquadFilterNode(ctx, { type: "lowpass", frequency: 1500, Q: 0.3 });
+    const delay = (this.delay = new DelayNode(ctx, { delayTime: stepOf(this.wanted) * 3, maxDelayTime: 2 })), dull = new BiquadFilterNode(ctx, { type: "lowpass", frequency: 1500, Q: 0.3 });
     this.repeat.connect(delay).connect(dull).connect(new GainNode(ctx, { gain: 0.45 })).connect(delay);
     dull.connect(this.veil);
     dull.connect(this.room);
@@ -79,6 +98,11 @@ export class Music {
       const bus = new GainNode(ctx, { gain: 0 });
       bus.connect(this.veil);
       this.buses.set(m, bus);
+      for (const [sends, to] of [[this.halls, this.room], [this.echoes, this.repeat]] as const) {
+        const send = new GainNode(ctx, { gain: 0 });
+        send.connect(to);
+        sends.set(m, send);
+      }
     }
     this.next = ctx.currentTime + 0.1;
     this.setVolume(this.volume);
@@ -88,7 +112,15 @@ export class Music {
 
   setVolume(v: number) {
     this.volume = v;
-    if (this.ctx) this.out.gain.setTargetAtTime(gainOf(v, BALANCE.music) * 0.5, this.ctx.currentTime, 0.05);
+    this.level(0.05);
+  }
+  private level(tau: number) { if (this.ctx) this.out.gain.setTargetAtTime(this.hushed ? 0 : gainOf(this.volume, BALANCE.music) * 0.5, this.ctx.currentTime, tau); }
+
+  /** No music at all, for test maps. */
+  hush(on: boolean) {
+    if (on === this.hushed) return;
+    this.hushed = on;
+    this.level(0.15);
   }
 
   /** What should be playing. It changes on the next beat for a fight, or the next bar for a place. */
@@ -109,10 +141,19 @@ export class Music {
     if (mood !== this.mood) {
       old.gain.cancelScheduledValues(t);
       old.gain.setTargetAtTime(0, t, tau);
+      for (const send of [this.halls.get(this.mood)!, this.echoes.get(this.mood)!]) {
+        send.gain.cancelScheduledValues(t);
+        send.gain.setTargetAtTime(0, t, tau);
+      }
       this.fading.set(this.mood, t + tau * 3);
     }
     bus.gain.cancelScheduledValues(t);
-    bus.gain.setTargetAtTime(LEVEL[mood], t, tau * 0.6);
+    bus.gain.setTargetAtTime(scored(mood)?.level ?? LEVEL[mood as Place], t, tau * 0.6);
+    for (const send of [this.halls.get(mood)!, this.echoes.get(mood)!]) {
+      send.gain.cancelScheduledValues(t);
+      send.gain.setTargetAtTime(1, t, 0.02);
+    }
+    if (stepOf(mood) !== stepOf(this.mood)) this.delay.delayTime.setValueAtTime(stepOf(mood) * 3, t);
     this.mood = mood;
     this.since = 0;
   }
@@ -120,27 +161,55 @@ export class Music {
   /** Writes every note that starts before `until`. */
   tick(until: number) {
     const { ctx } = this;
-    if (!ctx) return;
+    if (!ctx || this.hushed) return;
     // After a sleep, carry on from now and don't rush through what was missed.
     if (this.next < ctx.currentTime - 0.2) this.next = ctx.currentTime + 0.05;
     while (this.next < until) {
-      const beat = this.step % 16, hot = (m: Mood) => m === "fight" || m === "fightUnder" || m === "boss";
-      if (this.wanted !== this.mood && beat % (hot(this.wanted) ? 4 : 16) === 0) {
+      const beat = this.step % 16, hot = (m: Mood) => HOT.test(m);
+      // Out of the menu, a mission starts with its own music at once.
+      const fresh = this.mood === "menu";
+      if (this.wanted !== this.mood && (fresh || beat % (hot(this.wanted) ? 4 : 16) === 0)) {
         const before = this.mood;
-        this.enter(this.wanted, this.next, hot(this.wanted) ? 0.35 : hot(before) ? 2.2 : 1.6);
+        this.enter(this.wanted, this.next, hot(this.wanted) ? 0.3 : fresh ? 0.5 : hot(before) ? 2.2 : 1.6);
         // The new mood begins at its first chord.
         this.step = 0;
-        if (hot(this.mood)) { const boss = this.mood === "boss"; this.hit("drumBig", this.next, boss ? 1 : 0.55); this.brass(CHORDS[this.mood][0], this.next, BAR * 0.8, boss ? 0.8 : 0.4); }
+        if (hot(this.mood)) { const last = /boss|Final/.test(this.mood); this.hit("drumBig", this.next, last ? 1 : 0.55); this.brass((scored(this.mood)?.chords ?? CHORDS[this.mood as Place])[0], this.next, stepOf(this.mood) * 13, last ? 0.8 : 0.4); }
       }
-      this.write(this.mood, this.step, this.next);
+      const score = scored(this.mood);
+      if (score) this.perform(score, this.step, this.next, stepOf(this.mood));
+      else this.write(this.mood as Place, this.step, this.next);
       this.step++;
       this.since++;
-      this.next += STEP;
+      this.next += stepOf(this.mood);
     }
   }
 
   // ---------- The parts ----------
-  private write(mood: Mood, step: number, t: number) {
+  /** Plays a score from scores.ts. */
+  private perform(score: Score, step: number, t: number, sixteenth: number) {
+    const s = step % 16, bar = Math.floor(step / 16), chord = score.chords[(bar >> 1) % score.chords.length], long = sixteenth * 32, { heat, random } = this;
+    if (s === 0 && bar % 2 === 0) {
+      if (score.choir) this.choir(chord.slice(1), t, long, score.choir * (0.75 + 0.6 * heat));
+      if (score.pad) this.pad(chord.slice(1), t, long, score.pad, score.bright);
+      this.low(chord[0], t, long, score.low);
+    }
+    // Every root is brought into the same octave, so a figure stays in its range.
+    const root = chord[0] < 34 ? chord[0] + 12 : chord[0];
+    for (const { by, notes, gain, from = 0, chance = 1 } of score.lines) {
+      const n = notes[s];
+      if (n === null || heat < from || (chance < 1 && random() > chance)) continue;
+      const loud = gain * (s % 4 ? 0.8 : 1);
+      if (by === "strings") this.strings(root + n, t, loud);
+      else if (by === "pulse") this.pulse(root + n, t, loud, 340 + 420 * heat, s % 2 ? 0.4 : -0.4);
+      else this.marimba(root + n, t, loud, s % 2 ? 0.45 : -0.45);
+    }
+    for (const [at, from, note, held] of score.melody) if (at === bar % score.every && from === s) this.bow(note, t, held * sixteenth, score.bow);
+    if (score.drum?.includes(s) && (s === 0 || bar % 2)) this.hit("drumLow", t, s ? 0.28 : 0.42);
+    if (score.brass && s === 0 && this.since > 8 && bar % (heat >= score.brass.often ? 2 : 8) === 0) this.brass(chord, t, sixteenth * 14, score.brass.gain * (0.6 + 0.4 * heat));
+  }
+
+  private write(mood: Place, step: number, t: number) {
+    const STEP = stepOf(mood), BAR = STEP * 16;
     const s = step % 16, bar = Math.floor(step / 16), list = CHORDS[mood], chord = list[(bar >> 1) % list.length], open = s === 0 && bar % 2 === 0;
     const { random } = this, chance = (p: number) => random() < p;
     switch (mood) {
@@ -156,6 +225,55 @@ export class Music {
         if (bar % 8 === 5 && s === 8) this.bow(chord[3] + 12, t, BAR * 1.4, 0.16);
         if (s % 6 === 0 && chance(0.12)) this.glass(chord[1 + Math.floor(random() * 4)] + 24, t, 0.05);
         break;
+      case "desert": {
+        // Half the pace: each wide, soft chord stays for four bars, with a lonely melody over it.
+        const slow = list[(bar >> 2) % list.length];
+        if (open) {
+          this.pad(slow.slice(1), t, BAR * 2, 0.42, 720 + 340 * random());
+          this.low(slow[0], t, BAR * 2, 0.3);
+        }
+        // The melody of the desert, which its fights and its end take up again. It opens the mission.
+        const at = (bar % 16) * 16 + s;
+        for (const [from, note, held] of [[0, 69, 12], [12, 70, 4], [16, 69, 20], [80, 67, 16], [96, 67, 8], [104, 63, 8], [112, 62, 20], [176, 66, 20]]) if (at === from) this.bow(note, t, STEP * held, 0.15);
+        if (s === 0 && bar % 2 === 1 && chance(0.28)) this.glass(slow[1 + Math.floor(random() * 4)] + 24, t, 0.032);
+        break;
+      }
+      case "reactor": {
+        if (open) { this.pad(chord.slice(1), t, BAR * 2, 0.48, 840); this.low(chord[0], t, BAR * 2, 0.65); }
+        // Steady muted industrial turbine pulse + sparse Cherenkov glass harmonic pings.
+        if (s === 0 || s === 8) this.pulse(chord[0] + 12, t, s ? 0.09 : 0.13, 300, s ? 0.3 : -0.3);
+        if (s === 12 && chance(0.28)) this.glass(chord[2 + (bar % 3)] + 24, t, 0.048);
+        if ((bar % 6 === 4 || !bar) && s === 0) this.bow(chord[bar ? 3 : 1] + 12, t, BAR * 1.4, 0.14);
+        break;
+      }
+      case "jungle": {
+        if (open) { this.pad(chord.slice(1), t, BAR * 2, 0.52, 1450); this.low(chord[0], t, BAR * 2, 0.34); }
+        // Warm wooden marimba pentatonic ripples.
+        const pattern = [0, 3, 6, 10, 12];
+        const idx = pattern.indexOf(s);
+        if (idx >= 0 && (idx === 0 || chance(0.72))) {
+          const note = chord[1 + ((idx + bar) % 4)] + (idx >= 3 ? 12 : 0);
+          this.marimba(note, t, idx === 0 ? 0.16 : 0.11, (idx % 2 ? 0.45 : -0.45) * (0.5 + random() * 0.5));
+        }
+        if (bar % 4 === 0 && bar % 16 !== 8 && s === 0) this.bow(chord[bar % 16 ? 4 : 2] + 12, t, BAR * 1.3, 0.14);
+        break;
+      }
+      case "arctic": {
+        // Long chords that swell like wind, and one far voice with much silence after it.
+        if (open) { this.pad(chord.slice(1), t, BAR * 2, 0.5, 900 + 500 * random()); this.low(chord[0], t, BAR * 2, 0.42); }
+        const at = (bar % 16) * 16 + s;
+        for (const [from, note, held] of [[16, 69, 14], [32, 70, 6], [38, 69, 20], [96, 65, 12], [108, 64, 4], [112, 61, 10], [122, 62, 22], [192, 69, 24]]) if (at === from) this.bow(note, t, STEP * held, 0.16);
+        if (s === 8 && chance(0.18)) this.glass(chord[1 + Math.floor(random() * 4)] + 12, t, 0.035);
+        break;
+      }
+      case "servers": {
+        // Cold machinery: soft short notes that count through the chord, each bar a little differently.
+        if (open) { this.pad(chord.slice(1), t, BAR * 2, 0.4, 760); this.low(chord[0], t, BAR * 2, 0.6); }
+        const n = [0, 3, 6, 8, 11, 14].indexOf(s);
+        if (n >= 0 && (n % 3 === 0 || chance(0.6))) this.pulse(chord[1 + ((n + bar) % 4)], t, n ? 0.08 : 0.12, 320 + 160 * Math.sin(step / 40), n % 2 ? 0.45 : -0.45);
+        if (bar % 8 === 3 && s === 0) this.bow(chord[3] + 12, t, BAR * 1.3, 0.13);
+        break;
+      }
       case "under":
         if (open) { this.pad(chord.slice(1), t, BAR * 2, 0.55, 650); this.low(chord[0], t, BAR * 2, 0.8); }
         // A slow pulse, like something breathing in the walls.
@@ -225,9 +343,9 @@ export class Music {
     g.gain.setValueAtTime(gain, t + a + hold);
     g.gain.setTargetAtTime(0, t + a + hold, r / 4);
     g.connect(bus);
-    // The hall keeps ringing when a channel fades, so moods melt into each other.
-    if (hallShare) g.connect(new GainNode(this.ctx!, { gain: hallShare })).connect(this.room);
-    if (repeats) g.connect(new GainNode(this.ctx!, { gain: repeats })).connect(this.repeat);
+    // Only what is already in the hall rings on when a channel fades.
+    if (hallShare) g.connect(new GainNode(this.ctx!, { gain: hallShare })).connect(this.halls.get(this.mood)!);
+    if (repeats) g.connect(new GainNode(this.ctx!, { gain: repeats })).connect(this.echoes.get(this.mood)!);
     return g;
   }
 
@@ -241,7 +359,8 @@ export class Music {
 
   /** Slow, warm and wide: the ground everything stands on. */
   private pad(notes: number[], t: number, time: number, gain: number, bright: number) {
-    const a = time * 0.4, r = time * 0.7, end = t + time + r * 1.4, { ctx } = this;
+    // The first chord of a place is there quickly.
+    const a = this.since ? time * 0.4 : Math.min(1, time * 0.4), r = time * 0.7, end = t + time + r * 1.4, { ctx } = this;
     const g = this.shape(t, a, time - a, r, gain * 0.075, 0.55);
     const f = new BiquadFilterNode(ctx!, { type: "lowpass", frequency: bright * 0.4, Q: 0.5 });
     f.frequency.setValueAtTime(bright * 0.4, t);
@@ -285,6 +404,17 @@ export class Music {
   private glass(note: number, t: number, gain: number) {
     const g = this.shape(t, 0.02, 0, 1.6, gain * 0.4, 2, 0.8);
     this.tone("sine", note, 0, t, t + 2.4, g, this.random() * 1.4 - 0.7);
+  }
+
+  /** Warm wooden marimba pluck for the lush jungle theme. */
+  private marimba(note: number, t: number, gain: number, pan: number) {
+    const g = this.shape(t, 0.005, 0.02, 0.55, gain * 0.42, 0.75, 0.45);
+    const f = new BiquadFilterNode(this.ctx!, { type: "lowpass", frequency: 2400, Q: 0.7 });
+    f.connect(g);
+    this.tone("triangle", note, 0, t, t + 0.9, f, pan);
+    const over = new GainNode(this.ctx!, { gain: 0.22 });
+    over.connect(f);
+    this.tone("sine", note + 12, 3, t, t + 0.45, over, pan);
   }
 
   /** The heartbeat of the climb: short, dark and repeating. */
@@ -347,7 +477,7 @@ export class Music {
     const source = new AudioBufferSourceNode(ctx!, { buffer, playbackRate: rate * (0.98 + 0.04 * this.random()) });
     const g = new GainNode(ctx!, { gain });
     source.connect(g).connect(this.buses.get(this.mood)!);
-    g.connect(new GainNode(ctx!, { gain: 0.25 })).connect(this.room);
+    g.connect(new GainNode(ctx!, { gain: 0.25 })).connect(this.halls.get(this.mood)!);
     source.start(t);
   }
 }

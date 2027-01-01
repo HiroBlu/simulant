@@ -1,0 +1,17 @@
+{
+  "id": "desertWall",
+  "order": 60,
+  "name": "Desert wall",
+  "class": "wall",
+  "about": "Sun-bleached fortification wall of an AI desert outpost.",
+  "grid": 4,
+  "parts": [
+    { "id": "wall", "type": "box", "tone": "base", "color": "#D9C39E", "pos": [0, 2, 0], "scale": [4, 4, 0.8] },
+    { "id": "foot", "type": "box", "tone": "deep", "color": "#A77E54", "pos": [0, 0.35, 0], "scale": [4, 0.7, 0.96] },
+    { "id": "band", "type": "box", "tone": "green", "pos": [0, 3.35, 0], "scale": [4, 0.14, 0.88] },
+    { "id": "cap", "type": "box", "tone": "mullion", "pos": [0, 4.08, 0], "scale": [4, 0.16, 0.92] }
+  ],
+  "solids": [
+    { "id": "wall", "pos": [0, 2.08, 0], "size": [4, 4.16, 0.92], "surface": "mid" }
+  ]
+}

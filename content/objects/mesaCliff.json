@@ -1,0 +1,29 @@
+{
+  "id": "mesaCliff",
+  "order": 58,
+  "name": "Mesa cliff",
+  "class": "wall",
+  "about": "Stepped red sandstone columns with sun-bleached caps, 8 metres wide.",
+  "grid": 4,
+  "parts": [
+    { "id": "col-1", "type": "tube", "tone": "deep", "color": "#B56D43", "pos": [-3, 7.2, -1.2], "radiusBottom": 1.45, "radiusTop": 1.32, "height": 14.4, "segments": 6 },
+    { "id": "col-2", "type": "tube", "tone": "deep", "color": "#C98153", "pos": [-1, 6.4, -1.7], "radiusBottom": 1.45, "radiusTop": 1.32, "height": 12.8, "segments": 6 },
+    { "id": "col-3", "type": "tube", "tone": "deep", "color": "#A35C37", "pos": [1, 7.8, -1.2], "radiusBottom": 1.45, "radiusTop": 1.32, "height": 15.6, "segments": 6 },
+    { "id": "col-4", "type": "tube", "tone": "deep", "color": "#BE764A", "pos": [3, 6.8, -1.7], "radiusBottom": 1.45, "radiusTop": 1.32, "height": 13.6, "segments": 6 },
+    { "id": "cap-1", "type": "tube", "tone": "base", "color": "#DFBD88", "pos": [-3, 14.55, -1.2], "radiusBottom": 1.36, "radiusTop": 1.32, "height": 0.3, "segments": 6 },
+    { "id": "cap-2", "type": "tube", "tone": "base", "color": "#DFBD88", "pos": [-1, 12.95, -1.7], "radiusBottom": 1.36, "radiusTop": 1.32, "height": 0.3, "segments": 6 },
+    { "id": "cap-3", "type": "tube", "tone": "base", "color": "#DFBD88", "pos": [1, 15.75, -1.2], "radiusBottom": 1.36, "radiusTop": 1.32, "height": 0.3, "segments": 6 },
+    { "id": "cap-4", "type": "tube", "tone": "base", "color": "#DFBD88", "pos": [3, 13.75, -1.7], "radiusBottom": 1.36, "radiusTop": 1.32, "height": 0.3, "segments": 6 },
+    { "id": "back-1", "type": "tube", "tone": "deep", "color": "#A35C37", "pos": [-3, 9, -3.7], "radiusBottom": 1.5, "radiusTop": 1.38, "height": 18, "segments": 6 },
+    { "id": "back-2", "type": "tube", "tone": "deep", "color": "#B56D43", "pos": [-1, 9.6, -4.1], "radiusBottom": 1.5, "radiusTop": 1.38, "height": 19.2, "segments": 6 },
+    { "id": "back-3", "type": "tube", "tone": "deep", "color": "#C98153", "pos": [1, 8.6, -3.7], "radiusBottom": 1.5, "radiusTop": 1.38, "height": 17.2, "segments": 6 },
+    { "id": "back-4", "type": "tube", "tone": "deep", "color": "#9B5633", "pos": [3, 9.2, -4.1], "radiusBottom": 1.5, "radiusTop": 1.38, "height": 18.4, "segments": 6 },
+    { "id": "top-1", "type": "tube", "tone": "base", "color": "#DEC08D", "pos": [-3, 18.15, -3.7], "radiusBottom": 1.42, "radiusTop": 1.38, "height": 0.3, "segments": 6 },
+    { "id": "top-2", "type": "tube", "tone": "base", "color": "#DEC08D", "pos": [-1, 19.35, -4.1], "radiusBottom": 1.42, "radiusTop": 1.38, "height": 0.3, "segments": 6 },
+    { "id": "top-3", "type": "tube", "tone": "base", "color": "#DEC08D", "pos": [1, 17.35, -3.7], "radiusBottom": 1.42, "radiusTop": 1.38, "height": 0.3, "segments": 6 },
+    { "id": "top-4", "type": "tube", "tone": "base", "color": "#DEC08D", "pos": [3, 18.55, -4.1], "radiusBottom": 1.42, "radiusTop": 1.38, "height": 0.3, "segments": 6 }
+  ],
+  "solids": [
+    { "id": "rock", "pos": [0, 8.5, -2.4], "size": [8, 17, 4.8], "surface": "deep" }
+  ]
+}

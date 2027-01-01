@@ -13,13 +13,15 @@ export class Body {
   /** Height climbed or dropped on steps this tick, for smoothing the camera. */
   stepped = 0;
   protected colliders: Box[];
+  protected ground?: (x: number, z: number) => number;
   readonly halfWidth: number;
   height: number;
   private stepHeight: number;
   private gravity: number;
 
-  constructor(colliders: Box[], at: Vec, shape: { halfWidth: number; height: number; stepHeight: number; gravity: number }) {
+  constructor(colliders: Box[], at: Vec, shape: { halfWidth: number; height: number; stepHeight: number; gravity: number }, ground?: (x: number, z: number) => number) {
     this.colliders = colliders;
+    this.ground = ground;
     this.pos = { x: at.x, y: at.y, z: at.z };
     this.halfWidth = shape.halfWidth;
     this.height = shape.height;
@@ -67,13 +69,30 @@ export class Body {
     }
     if (hitX) this.vel.x = 0;
     if (hitZ) this.vel.z = 0;
+    if (this.ground) {
+      const floor = this.ground(this.pos.x, this.pos.z);
+      if (this.pos.y < floor && floor - this.pos.y <= this.stepHeight) {
+        const up = { ...this.pos, y: floor };
+        if (!this.overlaps(up)) this.pos.y = floor;
+      }
+    }
   }
 
   private moveVertically(dt: number) {
     const wasGrounded = this.grounded;
     this.vel.y -= this.gravity * dt;
     const falling = this.vel.y <= 0;
-    const hit = this.slide(this.pos, "y", this.vel.y * dt);
+    let hit = this.slide(this.pos, "y", this.vel.y * dt);
+    if (this.ground) {
+      const floor = this.ground(this.pos.x, this.pos.z);
+      if (this.pos.y <= floor) {
+        this.pos.y = floor;
+        hit = true;
+      } else if (wasGrounded && !hit && falling && this.pos.y - floor <= this.stepHeight) {
+        this.pos.y = floor;
+        hit = true;
+      }
+    }
     this.grounded = hit && falling;
     if (hit) this.vel.y = 0;
 

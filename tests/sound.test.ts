@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Sound, surfaceAt, type Soundscape } from "../src/audio.ts";
+import { SURFACES } from "../src/surfaces.ts";
 import { SPIRE } from "../src/map.ts";
 import { BANK, SOUND_IDS, ingredients, type SoundId } from "../src/sound/bank.ts";
 import { readFileSync } from "node:fs";
@@ -60,6 +61,8 @@ test("game events reach the right sounds", () => {
   };
   sound.update(world, 0, 0.016);
   assert.deepEqual(kept, ["fieldLoop", "windLoop", "slideLoopGrass", "lowHealthLoop"]);
+  const hover = (gliding: boolean) => { kept.length = 0; sound.update({ ...world, player: { ...world.player, gliding } }, 0, 0.1); return kept.includes("glideLoop"); };
+  assert.deepEqual([hover(false), hover(true), hover(false), hover(false)], [false, true, true, false], "the jet engine winds down after a hover");
   assert.equal(says({ type: "launch", at, heavy: false }), "heavyShot");
   assert.equal(says({ type: "launch", at, heavy: true }), "heavyShot");
   assert.equal(says({ type: "lob", at }), "heavyLob");
@@ -137,6 +140,15 @@ test("the place, the machines and the score follow the player", () => {
   assert.equal(go(-12, 200, { checkpoint: 1, fight: { wave: 0 } }), "fightUnder 0.35: underLoop");
   assert.equal(go(20, 200, { checkpoint: 2 }), "climb: spireLoop");
   assert.equal(go(50, 200, { checkpoint: 2, area: { scene: "summit", music: "boss", boss: {} }, boss: { phase: 1 } }), "boss 0.70: summitLoop");
+  // Every other mission has fights, an end and a victory of its own.
+  for (const start of ["desert", "reactor", "jungle"] as const) {
+    const own = { map: { sound: { start } } }, last = { fight: { wave: 0 }, area: { bomb: { fuse: 80 } } };
+    assert.equal(go(0, 0, { ...own, fight: { wave: 1 } }), `${start}Fight 0.70: ${start}Loop`);
+    assert.equal(go(0, 0, { ...own, ...last, bomb: { state: "planted", left: 40 } }), `${start}Final 0.65: ${start}Loop`);
+    assert.equal(go(0, 0, { ...own, fight: { wave: 0 }, area: { laser: {}, music: "boss" }, laser: { destroyed: 0, required: 9 } }), `${start}Final 0.30: ${start}Loop`);
+    sound.play({ type: "won" });
+    assert.equal(asked.at(-1), `${start}Won`);
+  }
   assert.equal(go(0, 30), "field: fieldLoop machine wheel");
   const far = kept.get("machine wheel")!.near!;
   go(0, 10);
@@ -165,6 +177,35 @@ test("the ground under the player is known on every floor of the map", () => {
   for (const p of SPIRE.platforms) assert.ok(on(p.id), `${p.id} has no surface`);
   assert.deepEqual(["field", "court", "A.1", "bridge.1", "porch", "crown"].map(on), ["Grass", "Stone", "Metal", "Metal", "Metal", "Glass"]);
   assert.equal(surfaceAt({ x: 0, y: 0, z: 212 }, SPIRE), "Stone", "the landing circle is bare");
+});
+
+test("test maps have no music, and missions do", () => {
+  const mixer = { play() {}, keep() {}, cut() {}, listen() {}, setRoom() {} } as unknown as Mixer, sound = new Sound(mixer), at = { x: 0, y: 0, z: 0 };
+  let quiet: boolean | null = null;
+  sound.music.hush = (on) => { quiet = on; };
+  for (const test of [true, false]) {
+    sound.update({ player: { pos: at, vel: at, grounded: true }, health: 100, enemies: [], map: { ...SPIRE, test }, fight: { wave: 0 } } as never, 0, 0.02);
+    assert.equal(quiet, test);
+  }
+});
+
+test("every kind of ground has steps, landings and slides of its own", () => {
+  const at = { x: 0, y: 1, z: 0 }, sounds = new Set<SoundId>();
+  for (const steps of SURFACES) {
+    let heard: SoundId[] = [];
+    const mixer = { play: (id: SoundId) => heard.push(id), keep: (id: SoundId) => heard.push(id), cut() {}, listen() {}, setRoom() {} } as unknown as Mixer;
+    const sound = new Sound(mixer), player = { pos: at, vel: { x: 9, y: 0, z: 0 }, grounded: true, sliding: 1 };
+    // Thin and in the role of metal, so only its own word can tell. A bed of grass beside it doesn't count.
+    const map = { blocks: [{ x: 0, y: 0.5, z: 0, w: 4, h: 1, d: 4, role: "mid", solid: true, steps }], grass: [{ x: 0, y: 1, z: 0, w: 9, d: 9 }] };
+    sound.update({ player, health: 100, enemies: [], map } as never, 0, 0.02);
+    const slide = heard.find((id) => id.startsWith("slideLoop"))!;
+    heard = [];
+    sound.play({ type: "step", sprint: false });
+    sound.play({ type: "step", sprint: true });
+    sound.play({ type: "land", speed: 8 });
+    assert.equal(heard.length, 3, steps);
+    for (const id of [slide, ...heard]) { assert.ok(id in BANK && !sounds.has(id), `${steps}: ${id}`); sounds.add(id); }
+  }
 });
 
 test("every recording belongs to a sound and lies inside the file", () => {

@@ -22,11 +22,16 @@ import type { Game } from "./game.ts";
 import { BUILT, ENEMIES, SHELLS, VISORS, type BuiltPart, type EnemyDef, type WeaponName } from "./models.ts";
 import { raySlab } from "./slabhit.mjs";
 import { SHIELD_JOINT } from "./hexShield.ts";
+import { limbAt, makeup, PLATING, type Makeup } from "./plating.ts";
 import { Rig } from "./rig.ts";
-import { canSee, rayBox, sub, unit } from "./ray.ts";
+import { canSee, rayBox, sub, unit, type Walls } from "./ray.ts";
 
 /** The visor is the small pane of energy over the cameras. */
 export type Zone = "head" | "body" | "shield" | "visor";
+/** What a shot met. `part` is missing for shields. */
+export interface Hit { distance: number; zone: Zone; part?: BuiltPart }
+/** The part that was hit, or a blast all around it. Without either, only its health counts. */
+export type Struck = BuiltPart | "blast";
 
 export type State = "arrive" | "move" | "windup" | "fire" | "recover" | "slash" | "leave" | "stunned" | "spray" | "cloak" | "rest" | "dying";
 
@@ -60,6 +65,8 @@ function reach(parts: BuiltPart[]): Reach {
 export class Enemy extends Body {
   readonly kind: EnemyKind;
   readonly def: EnemyDef;
+  /** Whose colours it wears. */
+  faction: string;
   readonly behaviours: readonly Behaviour<unknown>[];
   /** Jumping between heights, for the behaviours that need it. */
   readonly jump = new Jump(this);
@@ -67,13 +74,23 @@ export class Enemy extends Body {
   readonly rail = new Rail(this);
   /** The pose that shots, muzzles and the picture share. */
   readonly rig: Rig;
-  readonly walls: Box[];
+  readonly walls: Walls;
   readonly dice: () => number;
 
   hp: number;
   headHp: number;
   /** The head is gone, so it drops its tactics and rushes. */
   molted = false;
+  /** Parts that are gone: plates, limbs and the head. */
+  readonly lost = new Set<BuiltPart>();
+  /** What came off in the last hit, for the game to drop on the floor. */
+  fallen: { parts: BuiltPart[]; limb: boolean }[] = [];
+  /** How many arms and legs it has lost. */
+  arms = 0;
+  legs = 0;
+  private made: Makeup;
+  /** What its plates and limbs have taken so far. */
+  private worn = new Map<string, number>();
   /** 0 faces +z. */
   yaw = 0;
   state: State = "arrive";
@@ -83,7 +100,7 @@ export class Enemy extends Body {
   age = 0;
   /** Distance walked, which drives the leg swing. */
   stride = 0;
-  /** Seconds left of the hit flash. */
+  /** Seconds left in which a hit shows a cloaked one, and upsets its tentacles. */
   flash = 0;
   sees = false;
   /** Seconds left in which nothing hurts it, and in which it can do nothing. */
@@ -104,16 +121,20 @@ export class Enemy extends Body {
   private untilShock = 0;
   /** Seconds it takes to teleport in, and where to. */
   private appear: number;
-  private destination: Vec | null = null;
+  destination: Vec | null = null;
   /** 0 to 1: how long the player has let this area last. */
   private hurry = 0;
   private wait = 1;
 
-  constructor(kind: EnemyKind, walls: Box[], at: Vec, random: () => number) {
+  constructor(kind: EnemyKind, walls: Walls, at: Vec, random: () => number, ground?: (x: number, z: number) => number) {
     const def = ENEMIES[kind];
-    super(walls, at, { halfWidth: def.halfWidth, height: def.height, stepHeight: 0.4, gravity: def.fly ? 0 : 22 });
+    super(walls, at, { halfWidth: def.halfWidth, height: def.height, stepHeight: 0.4, gravity: def.fly ? 0 : 22 }, def.fly ? undefined : ground);
     this.kind = kind;
     this.def = def;
+    this.faction = def.faction;
+    this.made = makeup(kind);
+    const trunk = BUILT[kind].find((p) => p.from === "chest" || p.from === "body" || p.from === "column")!;
+    this.chest = { bone: trunk?.bone, pos: trunk?.pos ?? [0, def.height / 2, 0] };
     this.rig = new Rig(def.rig, def.clips);
     this.dice = random;
     this.walls = walls;
@@ -143,6 +164,31 @@ export class Enemy extends Body {
     return 1;
   }
 
+  /** Without its head it only rushes at the player. */
+  get wild() { return this.molted; }
+  /** Whether the limb with this joint is still on. */
+  holds(bone: string) {
+    const l = this.arms ? this.made.limbs.get(limbAt(this.kind, bone)) : undefined;
+    return !l || !this.lost.has(l.parts[0]);
+  }
+  /** It had guns, and all of them are gone with its arms. Then it walks up to the player and strikes. */
+  get unarmed() {
+    const { attack, muzzleBones, extras, mortar } = this.def;
+    return this.arms > 0 && !!attack && ![...muzzleBones, ...(extras ?? []).flatMap((x) => x.bones), ...(mortar?.bones ?? [])].some((b) => this.holds(b));
+  }
+  /** Where smoke comes out of it: the middle of its trunk. */
+  readonly chest: { bone: string | undefined; pos: [number, number, number] };
+  /** Without a leg it drags itself along. */
+  get crawls() { return this.legs > 0; }
+  /** Too broken to sneak, climb or jump. */
+  get crippled() { return this.wild || this.crawls || this.unarmed; }
+  /** The side it leans to because legs are missing there: 1, -1, or 0. */
+  get limps() {
+    let side = 0;
+    if (this.crawls) for (const [name, l] of this.made.limbs) if (l.what === "leg" && this.lost.has(l.parts[0])) side += name.endsWith(".R") ? 1 : -1;
+    return Math.sign(side);
+  }
+
   /** There, but not awake yet. */
   get asleep() { return this.state === "arrive" && this.presence < 1; }
 
@@ -155,7 +201,7 @@ export class Enemy extends Body {
   }
 
   /** It comes and goes under its cloak: only the sound tells. */
-  get unseen() { return !!this.veil?.arrives && !this.molted; }
+  get unseen() { return !!this.veil?.arrives && !this.crippled; }
 
   /** Seconds until it is there and wakes up. */
   get arrivesIn() { return Math.max(0, SOLID * this.appear - this.time); }
@@ -221,7 +267,7 @@ export class Enemy extends Body {
   /** Shorter pauses late in a boss fight, and when the player takes too long. */
   get pace() { return (this.rules?.cooldownScale ?? 1) * this.wait * (1 - 0.4 * this.hurry); }
   /** Its speed on foot, in metres a second. */
-  get walk() { return this.def.walk * (1 + 0.2 * this.hurry); }
+  get walk() { return this.def.walk * (1 + 0.2 * this.hurry) * (this.crawls ? (this.def.rig.kind === "biped" ? PLATING.crawl.two : PLATING.crawl.four) : 1); }
 
   toWorld(p: [number, number, number]): Vec {
     const s = Math.sin(this.yaw), c = Math.cos(this.yaw);
@@ -233,15 +279,21 @@ export class Enemy extends Body {
     return this.toWorld(this.rig.place(bone, p));
   }
 
-  middle(): Vec { return { x: this.pos.x, y: this.pos.y + this.height / 2, z: this.pos.z }; }
+  /** How far up it reaches now. One that crawls is flat on the floor. */
+  get tall() { return this.height * (this.crawls && this.def.rig.kind === "biped" ? 0.42 : 1); }
+
+  middle(): Vec { return { x: this.pos.x, y: this.pos.y + this.tall / 2, z: this.pos.z }; }
 
   /** Where it looks from, as a share of its height. */
-  private eye(share: number): Vec { return this.find(Climb)?.eye(share) ?? { ...this.pos, y: this.pos.y + this.height * share }; }
+  private eye(share: number): Vec {
+    if (this.crawls && this.def.rig.kind === "biped") share *= 0.35;
+    return this.find(Climb)?.eye(share) ?? { ...this.pos, y: this.pos.y + this.height * share };
+  }
 
   // ---------- Being hit ----------
 
   /** Closest hit on this enemy along a ray. */
-  hit(o: Vec, d: Vec): { distance: number; zone: Zone } | null {
+  hit(o: Vec, d: Vec): Hit | null {
     if (this.presence < 1 || this.state === "dying") return null;
     const s = Math.sin(this.yaw), c = Math.cos(this.yaw);
     const x = o.x - this.pos.x, z = o.z - this.pos.z;
@@ -261,17 +313,18 @@ export class Enemy extends Body {
       moved.set(bone, r);
       return r;
     };
-    let best: { distance: number; zone: Zone } | null = null;
+    let best: Hit | null = null, armor: Hit | null = null;
     const wall = this.shieldHit(lo, ld, against);
     // Through the front of a held shield nothing can be hit, not even a gun that sticks out of it.
     if (wall < Infinity && (this.def.hex!.pane || this.def.hex!.arc) && against(SHIELD_JOINT).d.z < 0) return { distance: wall, zone: "shield" };
-    let gun = Infinity;
+    let gun = Infinity, gunPart: BuiltPart | undefined;
+    const { plateOf, limbOf } = this.made;
     const around = reach(BUILT[this.kind]), along = -(lo.x * ld.x + lo.y * ld.y + lo.z * ld.z), far = around.far * 1.4 + 1;
     // It goes by too far away, however the body bends.
     if (Math.hypot(lo.x + ld.x * along, lo.y + ld.y * along, lo.z + ld.z * along) > far) return wall < Infinity ? { distance: wall, zone: "shield" } : null;
     const near = new Map<string | undefined, boolean>();
     for (const p of BUILT[this.kind]) {
-      if (p.ghost || (this.molted && (p.zone === "head" || p.molt === "remove"))) continue;
+      if (p.ghost || this.lost.has(p) || (this.molted && (p.zone === "head" || p.molt === "remove"))) continue;
       let close = near.get(p.bone);
       if (close === undefined) near.set(p.bone, (close = rayBox(against(p.bone).o, against(p.bone).d, around.boxes.get(p.bone)!, ROUGH) < Infinity));
       if (!close) continue;
@@ -281,11 +334,18 @@ export class Enemy extends Body {
       // A spider's legs lie at an angle, so a box around them would fill the empty air between them.
       const limb = (this.def.rig.kind === "spider" || this.def.rig.kind === "climber") && p.zone !== "head";
       const distance = p.shape === "slab" && (p.zone === "head" || limb || p.plate) ? this.slabHit(p, ray.o, ray.d, limb ? 0.05 : 0.03) : rayBox(ray.o, ray.d, p.bounds, 0.08);
-      if (p.aim) gun = Math.min(gun, distance);
-      else if (distance < (best?.distance ?? Infinity)) best = { distance, zone: p.zone === "head" ? "head" : "body" };
+      if (p.aim) {
+        if (distance < gun) [gun, gunPart] = [distance, p];
+        continue;
+      }
+      const zone = p.zone === "head" ? "head" : "body";
+      if (distance < (best?.distance ?? Infinity)) best = { distance, zone, part: p };
+      if (distance < (armor?.distance ?? Infinity) && plateOf.has(p)) armor = { distance, zone, part: p };
     }
     // A gun that swings about never covers the head.
-    if (gun < (best?.distance ?? Infinity) && best?.zone !== "head") best = { distance: gun, zone: "body" };
+    if (gun < (best?.distance ?? Infinity) && best?.zone !== "head") best = { distance: gun, zone: "body", part: gunPart };
+    // The bones are tested as boxes that stick out of the plates around them, so a plate right behind one was hit first.
+    else if (best?.part && armor && !plateOf.has(best.part) && armor.zone === best.zone && limbOf.get(armor.part!) === limbOf.get(best.part) && armor.distance < best.distance + 0.07 * this.height) best.part = armor.part;
     // The visor only covers the head behind it, and only from the front. A gun held up before it is hit as usual.
     if (best?.zone === "head" && this.find(Visor)?.up) {
       const ray = against("head"), pane = VISORS[this.kind]!.hit(ray.o, ray.d);
@@ -320,7 +380,7 @@ export class Enemy extends Body {
   flinch(from: Vec, random: () => number): boolean { return this.find(Dodge)?.flinch(from, random) ?? false; }
 
   /** Returns true if this killed it. */
-  damage(amount: number, zone: Zone): boolean {
+  damage(amount: number, zone: Zone, on?: Struck, at?: Vec): boolean {
     if (this.state === "dying" || this.invulnerable > 0) return false;
     this.flash = 0.07;
     this.sinceDamage = 0;
@@ -335,13 +395,14 @@ export class Enemy extends Body {
       return false;
     }
     // A hit on the head is critical, and enough of them take it off. Without its head, every hit does as much.
-    const onHead = zone === "head" && !this.molted, phases = this.find(Phases);
-    this.hp -= amount * (onHead ? this.def.mult.head : this.molted ? this.def.mult.headless : this.def.mult.body);
+    const onHead = zone === "head" && !this.molted, phases = this.find(Phases), open = phases?.headOpen ?? true, broken = on ? this.wear(amount, on, !this.def.stand, at) : null;
+    this.hp -= (broken?.through ?? amount) * (onHead ? this.def.mult.head : this.molted ? this.def.mult.headless : this.def.mult.body);
     if (phases?.crossed()) return false;
-    if (onHead && (phases?.headOpen ?? true) && this.hp > 0) {
+    if (onHead && open && this.hp > 0) {
       this.headHp -= amount;
       if (this.headHp <= 0) this.molt();
     }
+    if (broken?.limb && this.hp > 0) this.sever(broken.limb);
     return this.hp <= 0;
   }
 
@@ -354,8 +415,12 @@ export class Enemy extends Body {
       seconds *= SHOCK.bossShare;
     }
     for (const b of this.behaviours) b.noticed();
+    this.electric = true;
     return this.halt(seconds);
   }
+
+  /** What stopped it was a grenade or a blast of the arm, so sparks crawl over it. */
+  electric = false;
 
   /** Whatever it was doing is lost. */
   halt(seconds: number): number {
@@ -369,8 +434,68 @@ export class Enemy extends Body {
     return seconds;
   }
 
+  /** Wears down what a shot meets. Returns how much of it gets through to the robot, and a limb that has taken all it can. */
+  private wear(amount: number, on: Struck, open: boolean, at?: Vec): { through: number; limb: string | null } {
+    const { plates, plateOf, limbOf, limbs, bare } = this.made, { damp, blast } = PLATING;
+    let limb: string | null = null;
+    const take = (key: string, hp: number, much: number) => {
+      const left = hp - (this.worn.get(key) ?? 0);
+      this.worn.set(key, hp - left + much);
+      return Math.min(much, Math.max(0, left));
+    };
+    const strain = (name: string, much: number) => {
+      const l = limbs.get(name);
+      if (!l || !open || this.lost.has(l.parts[0])) return;
+      if (take(name, l.hp, much) < much || this.worn.get(name)! >= l.hp) limb = name;
+    };
+    const chip = (key: string, much: number) => {
+      const plate = plates.get(key)!, stopped = take("+" + key, plate.hp, much);
+      if (this.worn.get("+" + key)! >= plate.hp) this.shed(plate.parts, false);
+      return stopped;
+    };
+    if (on !== "blast") {
+      const key = plateOf.get(on), through = key ? amount - chip(key, amount) * (on.zone === "head" ? 0 : damp) : bare.has(on) ? amount * PLATING.bare : amount;
+      strain(limbOf.get(on)!, through);
+      return { through, limb };
+    }
+    const left = [...plates].filter(([, p]) => !this.lost.has(p.parts[0])), share = left.length / (plates.size || 1);
+    if (at) {
+      const far = (p: BuiltPart) => { const q = this.pointOn(p.bone, p.pos); return Math.hypot(q.x - at.x, q.y - at.y, q.z - at.z); };
+      for (const [key] of left.map(([key, p]) => [key, far(p.parts[0])] as const).sort((a, b) => a[1] - b[1]).slice(0, blast.plates)) chip(key, amount * blast.plate);
+      const near = [...limbs].filter(([, l]) => !this.lost.has(l.parts[0])).map(([name, l]) => [name, Math.min(...l.parts.map(far))] as const).sort((a, b) => a[1] - b[1])[0];
+      if (near) strain(near[0], amount * blast.limb);
+    }
+    return { through: amount * (1 - damp * share + (PLATING.bare - 1) * (1 - share)), limb };
+  }
+
+  /** The arm that carries its shield is still on. */
+  get holdsShield() { return !this.def.hex?.pane || this.holds("upFore.L"); }
+
+  /** These parts are gone from the body. */
+  private shed(parts: BuiltPart[], limb: boolean) {
+    const now = parts.filter((p) => !this.lost.has(p));
+    for (const p of now) this.lost.add(p);
+    if (now.length) this.fallen.push({ parts: now.filter((p) => (p.phase ?? 1) <= this.phase + 1), limb });
+  }
+
+  /** A limb comes off. With an arm goes the weapon on it, without a leg it crawls, and without a rotor it falls out of the sky. */
+  sever(name: string) {
+    const l = this.made.limbs.get(name)!;
+    this.shed(l.parts, true);
+    if (l.what === "rotor") {
+      this.hp = 0;
+      return;
+    }
+    if (l.what === "arm") this.arms++;
+    else this.legs++;
+    this.stopWeapons();
+    if (this.crawls || !this.holdsShield) this.find(Shield)?.lose();
+    this.halt(l.what === "arm" ? 0.3 : 0.6);
+  }
+
   private molt() {
     this.molted = true;
+    this.shed(BUILT[this.kind].filter((p) => p.zone === "head" || p.molt), true);
     this.stopWeapons();
     this.cooldown = 0.5;
     this.find(Shield)?.lose();
@@ -400,7 +525,7 @@ export class Enemy extends Body {
     this.hurry = game.pressure;
     this.wait = game.rules.wait;
     this.act(dt, game);
-    this.rig.update(dt, this, game.playerChest());
+    this.rig.update(dt, this, game.prey());
   }
 
   private act(dt: number, game: Game) {
@@ -420,7 +545,7 @@ export class Enemy extends Body {
     this.untilShock -= dt;
     if (this.shocked > 0) return this.hang(dt);
 
-    const target = game.playerChest(), to = sub(target, this.eye(0.7)), s: Sight = { game, target, to, flat: Math.hypot(to.x, to.z) };
+    const target = game.prey(), to = sub(target, this.eye(0.7)), s: Sight = { game, target, to, flat: Math.hypot(to.x, to.z) };
     this.lookTimer -= dt;
     if (this.lookTimer <= 0) {
       this.lookTimer = 0.1;
@@ -469,13 +594,7 @@ export class Enemy extends Body {
       return still;
     }
     if (this.state === "leave") {
-      if (this.time >= VANISH) {
-        this.teleport(this.destination!);
-        this.sinceBlink = this.sinceSeen = 0;
-        this.appear = REAPPEAR;
-        this.enter("arrive");
-        game.emit({ type: "teleport", at: { ...this.pos }, kind: this.kind, time: this.arrivesIn });
-      }
+      this.vanish(game);
       return still;
     }
     for (const b of this.behaviours) b.react(dt, s);
@@ -529,6 +648,7 @@ export class Enemy extends Body {
   /** Shocked: no thinking, only sliding to a halt and falling. */
   private hang(dt: number) {
     this.shocked = Math.max(0, this.shocked - dt);
+    if (!this.shocked) this.electric = false;
     this.time -= dt; // the current state waits
     const k = Math.exp(-6 * dt);
     if (this.def.stand) return;
@@ -559,7 +679,7 @@ export class Enemy extends Body {
   turnTo(yaw: number, dt: number) {
     const diff = wrap(yaw - this.yaw), pane = this.shield > 0 ? this.def.hex!.pane ?? this.def.hex!.arc : undefined;
     // Behind a held shield it turns slowly, so you can get around it.
-    const max = (pane ? pane.turn : this.def.turn * (this.molted ? 2 : 1)) * dt;
+    const max = (pane ? pane.turn : this.def.turn * (this.crawls ? 0.6 : this.wild ? 2 : 1)) * dt;
     this.yaw += Math.max(-max, Math.min(max, diff));
   }
 
@@ -567,7 +687,8 @@ export class Enemy extends Body {
 
   /** Where it wants to go. Without its head it only rushes at the player. */
   private manoeuvre(dt: number, s: Sight): Wish {
-    if (this.molted) return this.walkTowards(s, this.def.brokenSpeed * (1 + 0.2 * this.hurry), 1.1);
+    if (this.wild && !this.def.fly) return this.walkTowards(s, this.def.brokenSpeed * (1 + 0.2 * this.hurry) * (this.crawls ? PLATING.crawl.rush : 1), 1.1);
+    if (this.crawls || (this.unarmed && !this.def.fly)) return this.walkTowards(s, this.walk, 1.4);
     for (const b of this.behaviours) {
       const wish = b.wish(dt, s);
       if (wish) return wish;
@@ -600,31 +721,52 @@ export class Enemy extends Body {
     for (const b of this.behaviours) if (b.decide(s)) return;
     if (this.def.stand) return;
     // Teleport when it has no way to reach the player.
-    const { game } = s, { fly, cloak } = this.def, sly = !!cloak && !this.molted;
-    if (this.sinceSeen <= (sly ? 14 : 6) && !(this.molted && this.sinceBlink > 7 && this.time > 7)) return;
+    const { game } = s, { fly, cloak } = this.def, sly = !!cloak && !this.crippled;
+    if (this.sinceSeen <= (sly ? 14 : 6) && !(this.wild && !fly && this.sinceBlink > 7 && this.time > 7)) return;
     const top = sly && !cloak!.wait ? this.jump.tops(game, [0, Infinity])[0] : undefined;
     const spot = top ?? game.spotNearPlayer(this, fly ? fly.orbit as [number, number] : sly ? [14, 30] : [5, 11]);
     if (!spot) {
       this.sinceBlink = this.sinceSeen = 0;
       return;
     }
+    this.leaveFor(spot, game);
+  }
+
+  /** Starts to teleport. */
+  leaveFor(spot: Vec, game: Game) {
     this.destination = spot;
-    game.emit({ type: "blink", at: { ...this.pos }, height: this.height });
+    game.emit({ type: "blink", at: { ...this.pos }, height: this.height, kind: this.kind });
     this.enter("leave");
+  }
+
+  /** While it is leaving. Then it comes back where it wanted to go. */
+  vanish(game: Game) {
+    if (this.time < VANISH) return;
+    this.teleport(this.destination!);
+    this.sinceBlink = this.sinceSeen = 0;
+    this.appear = REAPPEAR;
+    this.enter("arrive");
+    game.emit({ type: "teleport", at: { ...this.pos }, kind: this.kind, time: this.arrivesIn });
   }
 
   // ---------- Its guns ----------
 
   /** The tip of a gun, counting through the guns that take turns. */
   muzzle(n = 0): Vec {
-    const { muzzles, muzzleBones } = this.def, i = n % muzzles.length;
+    const { muzzles, muzzleBones } = this.def, i = this.turn(n, muzzleBones);
     return this.pointOn(muzzleBones[i], this.aimed(muzzles[i]));
+  }
+
+  /** Which gun is next of those that are still on. */
+  turn(n: number, bones: string[]): number {
+    const left = this.arms ? bones.map((_, i) => i).filter((i) => this.holds(bones[i])) : [];
+    return left.length ? left[n % left.length] : n % bones.length;
   }
 
   /** Throws a gun back after its shot. */
   kick(n: number, strength: number) {
     const { muzzleBones } = this.def;
-    this.rig.recoil(muzzleBones[n % muzzleBones.length], strength);
+    this.rig.recoil(muzzleBones[this.turn(n, muzzleBones)], strength);
   }
 
   fireBolt(game: Game, from: Vec, at: Vec, { speed, damage, spread, splash, homing, weapon, near }: { speed: number; damage: number; spread: number; splash: number; homing: number; weapon: WeaponName; near?: number }) {

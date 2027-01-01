@@ -1,0 +1,18 @@
+{
+  "id": "jungleFern",
+  "order": 81,
+  "name": "Jungle fern cluster",
+  "class": "plant",
+  "about": "Broad tropical ferns and dense rainforest undergrowth lining the mountain trail.",
+  "parts": [
+    { "id": "heart", "type": "leaves", "tone": "base", "color": "#2D7A47", "pos": [0, 0.7, 0], "scale": [2.2, 1.2, 2.2], "seed": 71, "group": "fronds" },
+    { "id": "frond-0", "type": "plate", "tone": "base", "color": "#286D40", "pos": [0, 0.35, 0.5], "points": [[0, 0], [1.4, 0.85], [2.6, 0.55], [1.6, 0.2], [0, -0.1]], "depth": 0.55, "bevel": 0.05, "group": "fronds" },
+    { "id": "frond-1", "type": "plate", "tone": "base", "color": "#3E9654", "pos": [0.433, 0.35, 0.25], "rot": [0, 1.047, 0], "points": [[0, 0], [1.4, 0.85], [2.6, 0.55], [1.6, 0.2], [0, -0.1]], "depth": 0.55, "bevel": 0.05, "group": "fronds" },
+    { "id": "frond-2", "type": "plate", "tone": "base", "color": "#286D40", "pos": [0.433, 0.35, -0.25], "rot": [0, 2.094, 0], "points": [[0, 0], [1.4, 0.85], [2.6, 0.55], [1.6, 0.2], [0, -0.1]], "depth": 0.55, "bevel": 0.05, "group": "fronds" },
+    { "id": "frond-3", "type": "plate", "tone": "base", "color": "#3E9654", "pos": [0, 0.35, -0.5], "rot": [0, 3.142, 0], "points": [[0, 0], [1.4, 0.85], [2.6, 0.55], [1.6, 0.2], [0, -0.1]], "depth": 0.55, "bevel": 0.05, "group": "fronds" },
+    { "id": "frond-4", "type": "plate", "tone": "base", "color": "#286D40", "pos": [-0.433, 0.35, -0.25], "rot": [0, -2.094, 0], "points": [[0, 0], [1.4, 0.85], [2.6, 0.55], [1.6, 0.2], [0, -0.1]], "depth": 0.55, "bevel": 0.05, "group": "fronds" },
+    { "id": "frond-5", "type": "plate", "tone": "base", "color": "#3E9654", "pos": [-0.433, 0.35, 0.25], "rot": [0, -1.047, 0], "points": [[0, 0], [1.4, 0.85], [2.6, 0.55], [1.6, 0.2], [0, -0.1]], "depth": 0.55, "bevel": 0.05, "group": "fronds" }
+  ],
+  "solids": [],
+  "joints": { "fronds": { "at": [0, 0.2, 0], "sway": 4.5 } }
+}

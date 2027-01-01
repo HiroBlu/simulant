@@ -1,0 +1,13 @@
+{
+  "id": "snowBoulder",
+  "order": 98,
+  "name": "Loose boulder",
+  "class": "cover",
+  "about": "Stone that broke off a mountain. Stands at any angle.",
+  "parts": [
+    { "id": "stone", "type": "taper", "tone": "deep", "color": "#56646E", "pos": [0, 0, 0], "foot": [3.25, 2.5], "head": [1.75, 1.25], "height": 3.75 }
+  ],
+  "solids": [
+    { "id": "stone", "pos": [0, 0, 0], "size": [2.3, 3.2, 1.8], "surface": "deep", "steps": "Stone" }
+  ]
+}

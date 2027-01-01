@@ -11,7 +11,7 @@ const FLOOR: Box = { minX: -50, maxX: 50, minY: -1, maxY: 0, minZ: -50, maxZ: 50
 
 function robot(x: number, z: number, y = 0) {
   return {
-    kind: "trooper", pos: { x, y, z }, hp: 100, shield: 0, covers: () => false, presence: 1, lift: 0, height: 2, halfWidth: 0.4, def: { solid: 0 }, stunned: 0, hurt: 0,
+    kind: "trooper", pos: { x, y, z }, hp: 100, shield: 0, covers: () => false, presence: 1, lift: 0, height: 2, tall: 2, halfWidth: 0.4, def: { solid: 0 }, stunned: 0, hurt: 0,
     nearMiss: () => false, hit: () => null as { distance: number; zone: string } | null,
     shock(seconds: number) { this.stunned = Math.max(this.stunned, seconds); return seconds; },
   };

@@ -1,7 +1,6 @@
 import type { Game } from "../game.ts";
 import type { WeaponName } from "../models.ts";
 import { Behaviour, type Sight, type Wish } from "./behaviour.ts";
-import { Climb } from "./climb.ts";
 import { Cloak } from "./cloak.ts";
 import { Mortar } from "./mortar.ts";
 import { Prowl } from "./prowl.ts";
@@ -51,7 +50,7 @@ export class Slash extends Behaviour<SlashData> {
   override react(dt: number, { game, to, flat }: Sight) {
     this.until -= dt;
     const { e, d } = this, { attack } = e.def;
-    if (!d.weapon || this.until > 0 || e.find(Mortar)?.left || e.jump.now || !e.sees || flat > d.range || Math.abs(to.y) > 2.5) return;
+    if (!d.weapon || (d.weapon === "blade" && !e.unarmed && !e.holds("arcBlade")) || this.until > 0 || e.find(Mortar)?.left || e.jump.now || !e.sees || flat > d.range || Math.abs(to.y) > 2.5) return;
     const charging = e.state === "windup" && !!attack && e.time < attack.windup * 0.6;
     const hiding = e.state === "cloak" && e.time > 0.6 && e.grounded; // whoever finds a cloaked stalker gets the blade
     if (e.state !== "move" && e.state !== "recover" && !charging && !hiding) return;
@@ -64,7 +63,7 @@ export class Slash extends Behaviour<SlashData> {
 
   override decide({ game, to, flat }: Sight) {
     const { e, d } = this;
-    if (!(e.molted || d.always) || d.weapon || e.cooldown > 0 || e.def.stand || flat >= d.range || Math.abs(to.y) >= 2.5) return false;
+    if (!(e.crippled || d.always || e.find(Prowl)?.hunting) || d.weapon || e.cooldown > 0 || e.def.stand || flat >= d.range || Math.abs(to.y) >= 2.5) return false;
     if (e.def.leap) game.emit({ type: "windup", kind: e.kind, at: { ...e.pos }, weapon: "blade", time: d.windup });
     e.enter("slash");
     return true;
@@ -75,7 +74,7 @@ export class Slash extends Behaviour<SlashData> {
     let wish = { x: 0, z: 0 };
     // Runners keep coming while they swing, so stepping back is not enough.
     if (e.def.leap && flat > 1.8) {
-      const v = (e.def.walk * 0.85) / flat;
+      const v = (Math.min(e.walk, e.def.walk) * 0.85) / flat;
       wish = { x: to.x * v, z: to.z * v };
     }
     if (d.step && flat > d.range * 0.7 && e.time < d.windup) wish = { x: (to.x / flat) * d.step, z: (to.z / flat) * d.step };
@@ -97,9 +96,17 @@ export class Slash extends Behaviour<SlashData> {
     const off = Math.atan2(to.x, to.z) - e.yaw, turn = Math.abs(Math.atan2(Math.sin(off), Math.cos(off)));
     if (flat < d.range + 0.3 && (turn < (d.arcDeg! * Math.PI) / 180 || flat < 0.6) && Math.abs(to.y) < 2.5 && e.sees && this.wound(game)) game.emit({ type: "meleeHit", at, kind });
     if (d.weapon === "smash") game.emit({ type: "smash", at: { x: at.x + Math.sin(e.yaw) * d.range * 0.6, y: at.y, z: at.z + Math.cos(e.yaw) * d.range * 0.6 }, kind });
-    this.until = e.molted ? d.moltCooldown! : d.cooldown;
+    this.until = e.wild ? d.moltCooldown! : d.cooldown;
     e.cooldown = Math.max(e.cooldown, 0.7);
     e.enter("move");
+  }
+
+  /** The blades land in the middle of a jump. */
+  land(game: Game) {
+    const { e } = this;
+    this.wound(game);
+    game.emit({ type: "slash", at: { ...e.pos }, kind: e.kind, weapon: "blade" });
+    e.rig.strike();
   }
 
   /** Returns whether it reached the player. */
@@ -117,12 +124,10 @@ export class Slash extends Behaviour<SlashData> {
   private cut({ game, to, flat }: Sight) {
     const { e, d } = this;
     if (e.time < d.windup) return;
-    const hit = flat < d.range + 0.4 && Math.abs(to.y) < 2.5 && this.wound(game);
+    if (flat < d.range + 0.4 && Math.abs(to.y) < 2.5) this.wound(game);
     game.emit({ type: "slash", at: { ...e.pos }, kind: e.kind, weapon: e.def.leap ? "blade" : undefined });
     e.rig.strike();
     e.cooldown = d.cooldown;
     e.enter("move");
-    if (hit) e.find(Climb)?.afterBlow();
-    if (hit) e.find(Prowl)?.afterBlow(game);
   }
 }

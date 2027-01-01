@@ -3,6 +3,7 @@ import type { Vec } from "./body.ts";
 import type { Box, Role } from "./map.ts";
 import type { Placed, Solid } from "./objects.ts";
 import type { Player } from "./player.ts";
+import type { Surface } from "./surfaces.ts";
 
 // Solid boxes that move with their object, such as a floating slab or a lift. They go by the time of the game, always along the same
 // way, and take along who stands on them.
@@ -15,6 +16,7 @@ class Carrier {
   /** The same box for as long as the game lasts, so that everything that stops at walls stops here too. */
   readonly box: Box = { minX: 0, maxX: 0, minY: 0, maxY: 0, minZ: 0, maxZ: 0 };
   readonly surface: Role;
+  readonly steps?: Surface;
   private placed: Placed;
   private solid: Solid;
 
@@ -22,6 +24,7 @@ class Carrier {
     this.placed = placed;
     this.solid = solid;
     this.surface = solid.surface ?? "base";
+    this.steps = solid.steps;
   }
   place(pose: Map<string, Matrix4>) { this.placed.moveBox(this.solid, pose, this.box); }
 }

@@ -1,0 +1,12 @@
+{
+  "id": "landingPad",
+  "order": 127,
+  "name": "Landing pad",
+  "class": "decoration",
+  "about": "Where you land. Flat enough to walk over.",
+  "parts": [
+    { "id": "column", "type": "tube", "radiusBottom": 5, "radiusTop": 5, "height": 0.16, "segments": 6, "tone": "mullion", "pos": [0, -0.02, 0], "rot": [0, -0.5236, 0] },
+    { "id": "ring", "type": "hoop", "around": 4.4, "thick": 0.08, "segments": 6, "tone": "green", "pos": [0, 0.1, 0] }
+  ],
+  "solids": []
+}

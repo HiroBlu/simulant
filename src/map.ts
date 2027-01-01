@@ -7,6 +7,7 @@ import type { Scene, Soundscape } from "./audio.ts";
 import type { EnemyKind } from "./config.ts";
 import { MAP_FILES, OBJECT_FILES } from "../content/index.ts";
 import { MapObject, placeObjects, type Machine, type ObjectFile, type Placed, type Placement } from "./objects.ts";
+import type { Surface } from "./surfaces.ts";
 import { expand } from "./variants.ts";
 
 export type Role = "base" | "mid" | "deep" | "mullion" | "glass" | "green" | "leafA" | "leafB" | "leafC" | "water"
@@ -19,17 +20,27 @@ export interface Block {
   x: number; y: number; z: number;
   w: number; h: number; d: number;
   role: Role;
+  /** A colour of its own, which every theme leaves alone. */
+  color?: string;
   /** Thin trim has no collision. */
   solid: boolean;
   /** Only collides. A shape or an object is drawn in its place. */
   hidden?: boolean;
+  /** The player can run along its sides. */
+  run?: boolean;
+  /** What it is made of underfoot. Left out, the sound goes by its role and thickness. */
+  steps?: Surface;
+  /** Throws no shadow: the roof and the walls of a room, so that it has light inside. */
+  open?: boolean;
 }
 
-/** Ground around the map, only drawn: heights on a grid, row by row along x, then z. */
-export interface Terrain { x0: number; z0: number; step: number; cols: number; rows: number; heights: number[] }
+/** Ground around or under the map: heights on a grid, row by row along x, then z. When `solid` is true, players and walkers move directly over its slopes. */
+export interface Terrain { x0: number; z0: number; step: number; cols: number; rows: number; heights: number[]; solid?: boolean; surface?: "Sand" | "Grass" | "Stone" | "Snow" }
 
 /** Decoration without collision. Rotations are XYZ Euler angles in degrees. */
-export type Shape = { x: number; y: number; z: number; rot?: Spot; role: Role } & (
+export type Shape = { x: number; y: number; z: number; rot?: Spot; role: Role;
+  /** A colour of its own, whether it shines, and whether it is a roof or a wall that lets the sun in, so that a room has light and shadow. */
+  color?: string; glow?: boolean; open?: boolean } & (
   /** A box with its own width and depth at each end. */
   | { kind: "frustum"; h: number; bottom: [number, number]; top: [number, number] }
   | { kind: "prism"; h: number; rBottom: number; rTop: number; sides: number }
@@ -41,6 +52,7 @@ export type Shape = { x: number; y: number; z: number; rot?: Spot; role: Role } 
 export interface Box {
   minX: number; minY: number; minZ: number;
   maxX: number; maxY: number; maxZ: number;
+  run?: boolean;
 }
 
 type Spot = [number, number, number];
@@ -83,26 +95,118 @@ export interface BombSite {
   /** How far the explosion reaches, and the percentage of your health it costs in there. It never kills. */
   blast: number;
   hurts: number;
+  /** What the bomb is planted on, for messages. A generator unless it says so. */
+  target?: string;
+  /** "meltdown" disables a reactor cooling system from a control panel instead of planting a bomb. */
+  kind?: "bomb" | "meltdown";
+  /** When true, waves spawn one at a time with a breather after each wave is cleared instead of stacking on a timer. */
+  paced?: boolean;
 }
+
+/** A capturable anti-air defense tower used to defend its control room and destroy targets (such as solar mirrors). */
+export interface LaserSite {
+  /** Control console position and interaction reach. */
+  at: Spot;
+  reach: number;
+  /** Seconds to hold Use to capture the tower. */
+  capture: number;
+  /** Elevated camera vantage atop the tower looking over the target field. */
+  vantage: Spot;
+  /** Object file id of destructible targets (e.g. "heliostat"). */
+  target: string;
+  /** Share of targets that must be destroyed to win (e.g. 0.9 for 90%). */
+  goal: number;
+  /** Seconds between defense waves while operating the turret, and active enemy cap. */
+  every: number;
+  most: number;
+  /** Control-room barrier gate ids sealed while operating the defense gun (opened if breached). */
+  barriers?: string[];
+  /** Barrier durability before breaching. */
+  barrierHp?: number;
+  /** Seconds for the control-room barrier to recharge after breaching. */
+  barrierRecharge?: number;
+  /** Range in metres at which the uncaptured defense tower shoots at the approaching player. */
+  defenseRange?: number;
+}
+
+/** Machines to destroy with your own guns, such as servers. The waves of the area defend them, and it is won once all are destroyed and nobody is left. */
+export interface RackSite {
+  /** Which objects in the area, what they are called in messages, and how much damage each takes. */
+  object: string;
+  name: string;
+  hp: number;
+  /** Seconds after which the next wave comes even if the last one is still there, unless more than `most` enemies are left. */
+  every: number;
+  most: number;
+  /** How much of them must go to win, from 0 to 1. All of them without this. */
+  share?: number;
+  /** What else must go there, each with its own name and strength. Without `objects` it is the small robots on the shelves. */
+  also?: { name: string; hp: number; objects?: string[] }[];
+  /** Warning lights that turn once the gas is on, orange unless `lampColor` says otherwise, and where the gas comes out. */
+  lampColor?: string;
+  lamps?: Spot[];
+  vents?: Spot[];
+}
+
+/** A row of shelves along z with small robots that carry glass plates on its front. `x` is the front, which faces `nx`. */
+export interface ShelfRow {
+  x: number; y: number; z0: number; z1: number; nx: 1 | -1;
+  /** Height of the middle of each shelf above `y`, and where the robots can move up and down. */
+  levels: number[];
+  posts: number[];
+  /** Each keeps to its own part, and serves a box where glass comes in, one where it goes out, or both. */
+  bots: { z0: number; z1: number; in?: number; out?: number }[];
+}
+
+/** A room with six flat walls and a sloping roof, coated with six-sided plates. `r` is from the middle to each wall. */
+export interface HexRoom { x: number; y: number; z: number; r: number; wall: number; top: number; cap: number; size: number; door: [number, number] }
+
+/** Covers that rise from the floor and sink again, and send power to the boss of the area until you destroy them all. */
+export interface PortSite {
+  at: Spot[];
+  /** How wide and high each is, how much damage it takes, and seconds between two steps of the pattern. */
+  width: number; height: number; hp: number; every: number;
+  /** Which are up in each step, by their place in `at`. */
+  pattern: number[][];
+}
+
+/** What falls from the sky, blown by the wind in metres a second. Only where z is above `until`, because the rest is under a roof. */
+export interface Snow { wind: Spot; until: number }
+
+/** A place with a light of its own, such as a cave or a white hall. Everything left out is as outside. */
+export interface Room { x0: number; x1: number; z0: number; z1: number; sun?: string; power?: number; ambient?: number; /** Colour of the light from everywhere. */ fill?: string; haze?: string; clear?: number; far?: number }
 
 /** The light of a map, on top of the colour theme. The night theme leaves it alone. */
 export interface Light {
+  /** The accent of this map in place of the green of every theme: trim, lamps, doors and the light of gates. */
+  accent?: { trim: string; lamp: string; glow: string };
   /** Colour and strength of the sun, and the strength of the light from everywhere else. */
   sun?: string;
   power?: number;
   ambient?: number;
-  /** Colour of the sky overhead, of the horizon and the haze, and how far you see before the haze begins. */
+  /** Colour of the sky overhead, of the horizon and the haze, how far you see before the haze begins, and where it becomes solid. */
   sky?: string;
   haze?: string;
   clear?: number;
+  far?: number;
+  /** Colour of distant mountains in the sky, and of level ground and steep rock in the surrounding terrain. */
+  mountain?: string;
+  /** One gray cover of cloud, with no sun or moons behind it. */
+  overcast?: boolean;
+  ground?: string;
+  rock?: string;
   /** A place under a roof, and the strength of the light from everywhere else in there. */
   cave?: { x0: number; x1: number; z0: number; z1: number; ambient: number };
+  /** Places with a light of their own. Where two meet, the later one wins. */
+  rooms?: Room[];
 }
 
 /** A floor where a fight takes place. */
 export interface Area {
   id: string;
   name: string;
+  /** What the player reads once this area is cleared, while another remains. */
+  cleared?: string;
   /** Gates that shut while the fight lasts, and gates that open once it is won. */
   shuts: string[];
   opens: string[];
@@ -110,8 +214,13 @@ export interface Area {
   lets?: string[];
   bounds: Deck;
   waves?: Squad[];
-  /** A bomb to plant here. The fight starts with it, and ends when it goes off. */
+  /** A bomb to plant here, or a reactor panel to melt down. The fight starts with it, and ends when it goes off. */
   bomb?: BombSite;
+  /** A capturable laser defense tower objective. */
+  laser?: LaserSite;
+  /** Servers to destroy. */
+  racks?: RackSite;
+  ports?: PortSite;
   boss?: { base: EnemyKind; at: Spot };
   pressure?: Pressure;
   /** What it sounds like in here, if not like the map around it, what is heard under that, and its own music for the fight. */
@@ -139,23 +248,39 @@ export function overBed(b: { x: number; z: number; w: number; d: number; turn?: 
 /** An upright flat side of a solid block. x, z is the middle of the face at its foot, nx, nz points out of it, w is how wide it can be used and y0 to y1 how high. */
 export interface Climb { x: number; z: number; nx: number; nz: number; w: number; y0: number; y1: number }
 
+/** A dark board with white words, which reads the same from both sides. `size` is how high it is, in metres, and its words say how wide it gets. It turns by radians, and 0 faces +z. */
+export interface Sign { text: string; x: number; y: number; z: number; size: number; turn?: number }
+
 export interface GameMap {
   /** For trying things out: no fights, and never part of the published game. */
   test?: boolean;
   /** A lit name on a wall: its middle, its size and which way it faces, in radians. */
   sign?: { x: number; y: number; z: number; scale: number; turn: number };
+  /** Boards with words, such as the name of a place. */
+  signs?: Sign[];
   id?: string;
   name?: string;
+  /** Every robot here belongs to this faction, by the name of a file in content/factions. Without it each has its own. */
+  faction?: string;
   /** What the player reads at the start and at the end, and what this map is about, for the menu. */
   goal?: string;
   won?: string;
+  /** Winning this map ends the game, with these words. No other mission is suggested after it. */
+  ending?: string;
   about?: string;
   sound?: Soundscape;
   light?: Light;
+  snow?: Snow;
+  shelves?: ShelfRow[];
+  hexRoom?: HexRoom;
   /** Who is sent when the player runs out of ammo, because they always leave some. A drone unless it says so. */
   helper?: EnemyKind;
   spawn: { x: number; y: number; z: number; yaw: number };
   fall: { below: number; damagePct: number };
+  /** A course to run against the clock. Each deck with a checkpoint's name is that checkpoint, and the last one ends it. Whoever drops below this height is back at the last one at once. */
+  course?: { below: number };
+  /** Invisible play-area boundary. Leaving it starts a countdown to return before killing the player. */
+  playArea?: { x0: number; x1: number; z0: number; z1: number; countdown: number };
   /** In the order you reach them. A checkpoint named after an area belongs to its fight. */
   checkpoints: Checkpoint[];
   /** In the order you climb them. */
@@ -197,10 +322,11 @@ export function readMap(file: object): GameMap {
 export const MAPS = Object.fromEntries(Object.entries(MAP_FILES).map(([id, file]) => [id, readMap(file)])) as Record<keyof typeof MAP_FILES, GameMap>;
 export const SPIRE = MAPS.spire;
 
-export const toBox = (b: { x: number; y: number; z: number; w: number; h: number; d: number }): Box => ({
+export const toBox = (b: { x: number; y: number; z: number; w: number; h: number; d: number; run?: boolean }): Box => ({
   minX: b.x - b.w / 2, maxX: b.x + b.w / 2,
   minY: b.y - b.h / 2, maxY: b.y + b.h / 2,
   minZ: b.z - b.d / 2, maxZ: b.z + b.d / 2,
+  ...(b.run && { run: true }),
 });
 
 /** Whether a point is over a deck, at least `inset` metres from its edges. */

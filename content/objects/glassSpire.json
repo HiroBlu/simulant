@@ -1,0 +1,14 @@
+{
+  "id": "glassSpire",
+  "order": 119,
+  "name": "Glass spire",
+  "class": "wall",
+  "about": "A six-sided pillar of glass with a point.",
+  "parts": [
+    { "id": "shaft", "type": "tube", "tone": "glass", "pos": [0, 6, 0], "rot": [0, -0.5236, 0], "radiusBottom": 1.5, "radiusTop": 1.2, "height": 12, "segments": 6 },
+    { "id": "tip", "type": "tube", "tone": "glass", "pos": [0, 13.35, 0], "rot": [0, -0.5236, 0], "radiusBottom": 1.2, "radiusTop": 0.05, "height": 2.7, "segments": 6 }
+  ],
+  "solids": [
+    { "id": "shaft", "pos": [0, 6, 0], "size": [2.4, 12, 2.4], "surface": "glass" }
+  ]
+}

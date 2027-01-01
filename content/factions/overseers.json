@@ -1,0 +1,36 @@
+{
+  "id": "overseers",
+  "order": 1,
+  "name": "Overseers",
+  "colors": {
+    "shell": "#4B5258",
+    "frame": "#0B0D10",
+    "plate": "#8D969D",
+    "glow": "#3DB2FF",
+    "lens": "#0A2C7A",
+    "moltCore": "#E4F4FF",
+    "shield": "#9AD8FF",
+    "shieldEdge": "#3FB4FF",
+    "tentacle": "#1B4C8F"
+  },
+  "voice": {
+    "aim": { "sound": "trooperAim", "gain": 1.5 },
+    "shot": { "sound": "trooperShot", "gain": 1.4 },
+    "lobAim": { "sound": "lobAim", "gain": 1.6, "fill": true },
+    "lob": { "sound": "heavyLob", "gain": 1.6 },
+    "blowAim": { "sound": "bladeAim", "gain": 1.6, "fill": true },
+    "blow": { "sound": "slash", "gain": 1.4 },
+    "smash": { "sound": "smashGround", "gain": 1.5 },
+    "leap": { "sound": "stalkerLeap", "gain": 1.7 },
+    "land": { "sound": "stalkerLand", "gain": 1.7 },
+    "charge": { "sound": "charge", "gain": 1.6 },
+    "dodge": { "sound": "droneDart", "gain": 1.4 },
+    "molt": { "sound": "tentacleBurst", "gain": 1.5 },
+    "writhe": { "sound": "tentacles", "gain": 1.6 },
+    "hexUp": { "sound": "hexUp", "gain": 1.6 },
+    "stunned": { "sound": "stunned", "gain": 1.7 },
+    "fuse": { "sound": "fuse", "gain": 1.6 },
+    "death": { "sound": "death", "gain": 1.4 },
+    "breaks": { "sound": "breakApart", "gain": 1.4 }
+  }
+}

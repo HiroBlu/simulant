@@ -1,0 +1,62 @@
+{
+  "id": "surfaces",
+  "order": 21,
+  "name": "Plastic",
+  "channel": "movement",
+  "sounds": {
+    "stepPlastic": {
+      "seed": 1101,
+      "about": "Footstep on plastic: a light, hollow knock with nothing ringing after it",
+      "takes": 8,
+      "level": -33,
+      "layers": [
+        { "name": "Hollow knock", "modes": [[430, 1, 0.02], [593.4, 0.6452, 0.0154], [881.5, 0.4762, 0.0125]], "gain": 0.9, "at": 0, "a": 0.003, "h": 0.014, "d": 0.018, "wide": true, "filter": ["low", 1900], "vary": { "pitch": 0.07 } },
+        { "name": "Panel gives", "noise": "pink", "gain": 0.3, "at": 0.004, "a": 0.006, "d": 0.026, "filter": ["band", 620, 2.4], "vary": { "pitch": 0.08 } },
+        { "name": "Sole sticks", "noise": "white", "gain": 0.12, "at": 0.02, "a": 0.01, "d": 0.014, "filter": ["band", ["glide", 1500, 2100, 0.03], 5], "vary": { "pitch": 0.14 } },
+        { "name": "Hollow knock", "modes": [[505, 1, 0.02], [696.9, 0.6452, 0.0154], [1035.25, 0.4762, 0.0125]], "gain": 0.45, "at": 0.08, "a": 0.003, "h": 0.014, "d": 0.018, "wide": true, "filter": ["low", 1900], "vary": { "pitch": 0.07, "time": 0.16, "gain": 0.25 } },
+        { "name": "Panel gives", "noise": "pink", "gain": 0.15, "at": 0.084, "a": 0.006, "d": 0.026, "filter": ["band", 620, 2.4], "vary": { "pitch": 0.08, "time": 0.16, "gain": 0.25 } },
+        { "name": "Sole sticks", "noise": "white", "gain": 0.06, "at": 0.1, "a": 0.01, "d": 0.014, "filter": ["band", ["glide", 1500, 2100, 0.03], 5], "vary": { "pitch": 0.14, "time": 0.16, "gain": 0.25 } }
+      ]
+    },
+    "sprintPlastic": {
+      "seed": 1102,
+      "about": "Sprint on plastic: harder and quicker, with a little of the armour",
+      "takes": 8,
+      "level": -30,
+      "layers": [
+        { "name": "Hollow knock", "modes": [[430, 1, 0.027], [593.4, 0.6452, 0.0208], [881.5, 0.4762, 0.0169]], "gain": 0.9, "at": 0, "a": 0.003, "h": 0.0189, "d": 0.0243, "wide": true, "filter": ["low", 1900], "vary": { "pitch": 0.07 } },
+        { "name": "Panel gives", "noise": "pink", "gain": 0.3, "at": 0.004, "a": 0.006, "d": 0.026, "filter": ["band", 620, 2.4], "vary": { "pitch": 0.08 } },
+        { "name": "Sole sticks", "noise": "white", "gain": 0.12, "at": 0.02, "a": 0.01, "d": 0.014, "filter": ["band", ["glide", 1500, 2100, 0.03], 5], "vary": { "pitch": 0.14 } },
+        { "name": "Hollow knock", "modes": [[505, 1, 0.027], [696.9, 0.6452, 0.0208], [1035.25, 0.4762, 0.0169]], "gain": 0.45, "at": 0.048, "a": 0.003, "h": 0.0189, "d": 0.0243, "wide": true, "filter": ["low", 1900], "vary": { "pitch": 0.07, "time": 0.16, "gain": 0.25 } },
+        { "name": "Panel gives", "noise": "pink", "gain": 0.15, "at": 0.052, "a": 0.006, "d": 0.026, "filter": ["band", 620, 2.4], "vary": { "pitch": 0.08, "time": 0.16, "gain": 0.25 } },
+        { "name": "Sole sticks", "noise": "white", "gain": 0.06, "at": 0.068, "a": 0.01, "d": 0.014, "filter": ["band", ["glide", 1500, 2100, 0.03], 5], "vary": { "pitch": 0.14, "time": 0.16, "gain": 0.25 } },
+        { "name": "Armour", "noise": "dust", "gain": 0.2, "at": 0.02, "a": 0.015, "d": 0.03, "filter": ["band", 1300, 0.8], "wide": true, "vary": { "pitch": 0.17 } }
+      ]
+    },
+    "landPlastic": {
+      "seed": 1103,
+      "about": "Landing on plastic: both feet come down, and the knees take the weight",
+      "takes": 4,
+      "level": -28,
+      "layers": [
+        { "name": "Hollow knock", "modes": [[430, 1, 0.034], [593.4, 0.6452, 0.0262], [881.5, 0.4762, 0.0213]], "gain": 0.9, "at": 0, "a": 0.003, "h": 0.0238, "d": 0.0306, "wide": true, "filter": ["low", 1900], "vary": { "pitch": 0.07 } },
+        { "name": "Panel gives", "noise": "pink", "gain": 0.3, "at": 0.004, "a": 0.006, "d": 0.026, "filter": ["band", 620, 2.4], "vary": { "pitch": 0.08 } },
+        { "name": "Sole sticks", "noise": "white", "gain": 0.12, "at": 0.02, "a": 0.01, "d": 0.014, "filter": ["band", ["glide", 1500, 2100, 0.03], 5], "vary": { "pitch": 0.14 } },
+        { "name": "Hollow knock", "modes": [[505, 1, 0.034], [696.9, 0.6452, 0.0262], [1035.25, 0.4762, 0.0213]], "gain": 0.675, "at": 0.03, "a": 0.003, "h": 0.0238, "d": 0.0306, "wide": true, "filter": ["low", 1900], "vary": { "pitch": 0.07, "time": 0.3, "gain": 0.25 } },
+        { "name": "Panel gives", "noise": "pink", "gain": 0.225, "at": 0.034, "a": 0.006, "d": 0.026, "filter": ["band", 620, 2.4], "vary": { "pitch": 0.08, "time": 0.3, "gain": 0.25 } },
+        { "name": "Sole sticks", "noise": "white", "gain": 0.09, "at": 0.05, "a": 0.01, "d": 0.014, "filter": ["band", ["glide", 1500, 2100, 0.03], 5], "vary": { "pitch": 0.14, "time": 0.3, "gain": 0.25 } },
+        { "name": "Body", "noise": "pink", "gain": 0.45, "at": 0, "a": 0.004, "d": 0.05, "filter": ["band", 210, 0.7], "vary": { "pitch": 0.1 } }
+      ]
+    },
+    "slideLoopPlastic": {
+      "seed": 1104,
+      "about": "Sliding on plastic (repeats while you slide)",
+      "level": -34,
+      "loop": 2,
+      "layers": [
+        { "noise": "pink", "gain": 0.9, "d": 1, "wide": true, "rough": [36, 0.5], "filter": ["band", ["wobble", 620, 90, 1.5, 0], 1.8] },
+        { "noise": "white", "gain": 0.18, "d": 1, "wide": true, "rough": [90, 0.7], "filter": ["band", ["wobble", 1900, 260, 1, 0], 5] }
+      ]
+    }
+  }
+}

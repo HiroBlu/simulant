@@ -1,9 +1,11 @@
 import { Feed } from "./feed.ts";
-import "./style.css";
 import { PLAYER_FILE } from "../content/index.ts";
 import { ArmDisplay, LOW_HEALTH } from "./armDisplay.ts";
 import { BulletView } from "./bulletView.ts";
 import { BombView } from "./bombView.ts";
+import { LaserView } from "./laserView.ts";
+import { PortView } from "./portView.ts";
+import { RackView } from "./rackView.ts";
 import { CombatView } from "./combatView.ts";
 import { edgesOn, setEdges } from "./edges.ts";
 import { Sound } from "./audio.ts";
@@ -16,24 +18,45 @@ import { DEFAULT_DIFFICULTY, DIFFICULTY, FIGHT, HEALTH, LOOP, PLAYER, SHIELD, ty
 import type { BombEvent } from "./bomb.ts";
 import { Game, type GameEvent, type Mode } from "./game.ts";
 import { Input } from "./input.ts";
+import { isUnlocked, markCompleted, nextMissionId, parseCompleted, parseOpened, pickMissionId } from "./campaign.ts";
 import { MAPS, type GameMap } from "./map.ts";
 import { DEFAULT_PALETTE, PALETTES, type Palette, type PaletteKey } from "./palettes.ts";
+import { PREVIEWS } from "./previews.ts";
 import { placeCamera, ReviveOrb, RevivePath } from "./revive.ts";
 import { MapView } from "./scene.ts";
+import { showTitle, skipTitleOnce, titleWanted } from "./title.ts";
 import { WeaponView } from "./weaponView.ts";
 import { LoadoutScreen } from "./loadout.ts";
 import { readLoadout, type Loadout } from "./weapons.ts";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
-// Settings are a convenience only, so carry on if storage is blocked.
-const store = {
-  get(key: string) { try { return localStorage.getItem(`simulant.${key}`); } catch { return null; } },
-  set(key: string, value: string) { try { localStorage.setItem(`simulant.${key}`, value); } catch { /* blocked */ } },
-};
+/** The test version, which the dev server has at /test/. A build is always the base game, and holds nothing of it. */
+const TESTING = import.meta.env.DEV && location.pathname.startsWith("/test/");
 
-/** Test maps and tools. They are only there when the game runs from its source, never in a published build. */
+// Settings are a convenience only, so carry on if storage is blocked. The test version shares them, but keeps its own progress and scores.
+const keyOf = (key: string) => `simulant.${TESTING && /^(completed|opened|map|unlockAll|best)/.test(key) ? "test." : ""}${key}`;
+const store = {
+  get(key: string) { try { return localStorage.getItem(keyOf(key)); } catch { return null; } },
+  set(key: string, value: string) { try { localStorage.setItem(keyOf(key), value); } catch { /* blocked */ } },
+};
+/** Every mission is open in the test version, until you switch that off. */
+const readUnlockAll = () => (store.get("unlockAll") ?? (TESTING ? "1" : "0")) === "1";
+
+/** The missions that are open to this player, also after the order changed. */
+function readOpened(ids: readonly string[]): string[] {
+  const played = ["completed", "map", "loadout"].some((k) => store.get(k) !== null);
+  const opened = parseOpened(store.get("opened"), ids, parseCompleted(store.get("completed"), ids), played);
+  store.set("opened", JSON.stringify(opened));
+  return opened;
+}
+
+/** What only the test version has: test maps, exploring without enemies, and tools. */
 export interface Tools {
+  /** The test maps, by id. */
+  maps: Record<string, GameMap>;
+  /** Adds its own buttons to the menu. */
+  menu(map: GameMap, explore: () => void): void;
   loadout: Partial<Loadout>;
   watch(game: Game): void;
   /** After each frame of play, and how fast time runs. */
@@ -51,6 +74,9 @@ function start(map: GameMap, tools?: Tools) {
   gun.armMount.add(arm.root);
   const orb = new ReviveOrb(view.scene);
   const bomb = new BombView(view.scene);
+  const laser = new LaserView(view.scene);
+  const racks = new RackView(view.scene, map);
+  const ports = new PortView(view.scene, map);
   let path: RevivePath | null = null;
   const mixer = new Mixer(true, () => new SoundWorker());
   void mixer.addRecordings(reloads);
@@ -81,20 +107,59 @@ function start(map: GameMap, tools?: Tools) {
     enter();
   };
 
-  // ---------- Settings ----------
-  // With one map there is nothing to choose.
-  const mapSelect = $<HTMLSelectElement>("map");
-  mapSelect.append(...Object.entries(MAPS).map(([id, m]) => new Option(m.name, id)));
-  const listed = Object.values<GameMap>(MAPS).includes(map);
-  if (!listed) mapSelect.append(new Option(map.name, map.id));
-  mapSelect.value = map.id ?? "";
-  $("mapChoice").hidden = mapSelect.options.length < 2;
-  $("mapNote").textContent = $("mapAbout").textContent = map.about ?? "";
-  mapSelect.addEventListener("change", () => {
-    store.set("map", mapSelect.value);
-    // A test map in the address would win over this.
-    location.search = "";
-    location.reload();
+  // ---------- Campaign & Settings ----------
+  const campaignIds = Object.keys(MAPS);
+  const readCompleted = () => parseCompleted(store.get("completed"), campaignIds);
+  const listed = !!map.id && campaignIds.includes(map.id);
+  const goToMap = (id: string) => {
+    store.set("map", id);
+    skipTitleOnce();
+    if (tools) location.assign(`?map=${id}`);
+    else location.reload();
+  };
+  /** A tile of the map view: a picture of the map, its name and where you stand with it. */
+  const tile = (id: string, name: string, status: string, open: boolean) => {
+    const li = document.createElement("li"), btn = document.createElement("button"), title = document.createElement("span"), state = document.createElement("span");
+    const picture = PREVIEWS[id] ? Object.assign(new Image(), { src: PREVIEWS[id], alt: "" }) : Object.assign(document.createElement("span"), { className: "blank" });
+    btn.type = "button";
+    btn.className = "mission";
+    btn.disabled = !open;
+    btn.setAttribute("aria-current", String(id === map.id));
+    title.className = "title";
+    title.textContent = name;
+    state.className = "state";
+    state.textContent = status;
+    btn.append(picture, title, state);
+    btn.addEventListener("click", () => { if (id !== map.id) goToMap(id); });
+    li.append(btn);
+    return li;
+  };
+  const drawCampaign = () => {
+    const completed = readCompleted(), unlockAll = readUnlockAll(), opened = readOpened(campaignIds);
+    $("mapGoal").textContent = map.goal ?? "";
+    const tiles = Object.entries<GameMap>(MAPS).map(([id, m]) => {
+      const open = isUnlocked(id, campaignIds, completed, unlockAll, opened);
+      return tile(id, m.name ?? id, completed.includes(id) ? "Completed" : open ? "Not completed" : "Locked", open);
+    });
+    for (const [id, m] of Object.entries(tools?.maps ?? {})) tiles.push(tile(id, m.name ?? id, "Test map", true));
+    $("missions").replaceChildren(...tiles);
+  };
+  drawCampaign();
+
+  const unlockAllBox = $<HTMLInputElement>("unlockAll");
+  unlockAllBox.checked = readUnlockAll();
+  unlockAllBox.addEventListener("change", () => {
+    store.set("unlockAll", unlockAllBox.checked ? "1" : "0");
+    $("progressNote").textContent = unlockAllBox.checked ? "All missions are unlocked." : "Missions unlock in story order.";
+    drawCampaign();
+  });
+  $("resetProgress").addEventListener("click", () => {
+    store.set("completed", "[]");
+    store.set("opened", "[]");
+    store.set("unlockAll", "0");
+    unlockAllBox.checked = false;
+    $("progressNote").textContent = "Campaign progress cleared.";
+    drawCampaign();
   });
   const paletteSelect = $<HTMLSelectElement>("palette");
   for (const [key, p] of Object.entries(PALETTES)) paletteSelect.add(new Option(p.label, key));
@@ -106,6 +171,8 @@ function start(map: GameMap, tools?: Tools) {
     arm.applyPalette(p);
     orb.applyPalette(p);
     bomb.applyPalette(p);
+    laser.applyPalette(p);
+    racks.applyPalette(p);
     setup.applyPalette(p);
     for (const name of ["ink", "mint", "accent", "core", "hudText", "plate", "threatPeak"] as const) document.documentElement.style.setProperty(`--${name}`, p[name]);
     paletteSelect.value = key;
@@ -196,9 +263,10 @@ function start(map: GameMap, tools?: Tools) {
     $("bindings").querySelector("tbody")!.replaceChildren(...rows);
     // The short list in the menu shows the keys in use.
     const b = input.bindings, key = (...actions: Action[]) => actions.map((a) => label(b[a][0] || b[a][1])).join(" ");
+    const useLabel = map.areas.some((a) => a.laser) ? "Use the tower gun" : map.areas.some((a) => a.bomb?.kind === "meltdown") ? "Disable cooling" : "Plant the bomb";
     const list: [string, string][] = [
       [key("forward", "left", "back", "right"), "Move"], [key("jump"), "Jump, twice in the air, hold to float"], [key("sprint"), "Sprint"],
-      [key("dash"), "Dash"], [key("slide"), "Slide"], [key("fire"), "Fire"], [key("reload"), "Reload"], [key("aim"), "Aim"], ...(map.areas.some((a) => a.bomb) ? [[key("use"), "Plant the bomb"] as [string, string]] : []), ...ABILITY_IDS.map((id): [string, string] => [key(id), ABILITIES[id].name]), [key("primary", "secondary", "heavy"), "Weapons"], ["Esc", "Pause"],
+      [key("dash"), "Dash"], [key("slide"), "Slide"], [key("fire"), "Fire"], [key("reload"), "Reload"], [key("aim"), "Aim"], ...(map.areas.some((a) => a.bomb || a.laser) ? [[key("use"), useLabel] as [string, string]] : []), ...ABILITY_IDS.map((id): [string, string] => [key(id), ABILITIES[id].name]), [key("primary", "secondary", "heavy"), "Weapons"], ["Esc", "Pause"],
     ];
     $("keys").replaceChildren(...list.flatMap(([k, what]) => {
       const dt = document.createElement("dt"), dd = document.createElement("dd");
@@ -283,6 +351,7 @@ function start(map: GameMap, tools?: Tools) {
   openTab(tabs[0]);
   $("openSettings").addEventListener("click", () => {
     note();
+    $("progressNote").textContent = "";
     settings.showModal();
   });
   $("closeSettings").addEventListener("click", () => settings.close());
@@ -294,8 +363,9 @@ function start(map: GameMap, tools?: Tools) {
   drawKeys();
 
   /** The words in the middle of the screen, and how many seconds they stay. */
-  const message = { words: "", left: 0 };
-  const say = (words: string, seconds = 2.2) => Object.assign(message, { words, left: seconds });
+  const message = { words: "", left: 0, small: false };
+  /** `small` is for numbers you keep an eye on while you aim: they stay at the top, out of the view. */
+  const say = (words: string, seconds = 2.2, small = false) => Object.assign(message, { words, left: seconds, small });
 
   // ---------- Menu ----------
   document.addEventListener("click", (e) => {
@@ -303,7 +373,7 @@ function start(map: GameMap, tools?: Tools) {
     if (!button) return;
     sound.start();
     // The setup screen makes its own sounds.
-    if (!button.dataset.bind && !button.closest("#menu[hidden], .loadout, #loadout")) sound.ui(button.id === "closeSettings" ? "uiBack" : "uiClick");
+    if (!button.dataset.bind && !button.closest("#menu[hidden], .loadout, #loadout")) sound.ui(button.id === "closeSettings" || button.id === "backToMenu" ? "uiBack" : "uiClick");
   }, true);
   document.addEventListener("pointerover", (e) => {
     const button = (e.target as Element).closest?.("button");
@@ -317,6 +387,9 @@ function start(map: GameMap, tools?: Tools) {
     combat.reset();
     bullets.reset();
     bomb.reset();
+    laser.reset();
+    racks.reset();
+    ports.reset();
     previous = { ...game.player.pos };
     input.yaw = map.spawn.yaw;
     input.pitch = 0;
@@ -324,6 +397,7 @@ function start(map: GameMap, tools?: Tools) {
     path = null;
     pending = eyeOffset = hurtGlow = freeze = 0;
     started = true;
+    promptedWin = false;
     endTimer = 1.6;
     message.left = 0;
     if (map.goal && (mode === "mission" || map.test)) say(map.goal, 6);
@@ -336,12 +410,9 @@ function start(map: GameMap, tools?: Tools) {
     if (!started || game.over) choose(first);
     else enter();
   });
-  $("explore").addEventListener("click", () => {
-    settings.close();
-    choose("explore");
-  });
+  tools?.menu(map, () => choose("explore"));
   $("restart").addEventListener("click", () => {
-    choose(first);
+    choose(game.mode);
   });
   $("drag").addEventListener("click", () => {
     sound.start();
@@ -350,18 +421,81 @@ function start(map: GameMap, tools?: Tools) {
   input.onLockRefused = () => { $("refused").hidden = false; };
   /** Each map has its own best score. */
   const bestKey = map.id === "spire" || !map.id ? "best" : `best.${map.id}`;
+  const missionComplete = $<HTMLDialogElement>("missionComplete");
+  let promptedWin = false;
+  $("nextMission").addEventListener("click", () => {
+    const next = map.id ? nextMissionId(map.id, campaignIds, readCompleted()) : null;
+    missionComplete.close();
+    if (next) goToMap(next);
+  });
+  $("replayMission").addEventListener("click", () => {
+    missionComplete.close();
+    choose(first);
+  });
+  $("backToMenu").addEventListener("click", () => {
+    missionComplete.close();
+  });
   const showMenu = () => {
     const over = game.over;
     play.textContent = over ? "Play again" : "Resume";
     $("restart").hidden = !!over;
-    $("result").hidden = !over;
+    // A finished mission shows its result in its own window.
+    $("result").hidden = !over || listed;
     if (!over) return;
-    $("resultTitle").textContent = map.won ?? "You made it";
+    const title = map.won ?? "You made it";
+    $("resultTitle").textContent = title;
+    if (map.course) {
+      const key = `${bestKey}.time`, best = Math.min(Number(store.get(key)) || Infinity, game.time);
+      store.set(key, String(best));
+      $("resultStats").textContent = `${clock(game.time)} (best ${clock(best)}), ${game.deaths} ${game.deaths === 1 ? "fall" : "falls"}.`;
+      return;
+    }
     const accuracy = game.arms.fired ? Math.round((game.arms.landed / game.arms.fired) * 100) : 0;
-    const best = Math.max(Number(store.get(bestKey)) || 0, game.score);
+    const before = Number(store.get(bestKey)) || 0, best = Math.max(before, game.score);
     store.set(bestKey, String(best));
-    $("resultStats").textContent = `Score ${game.score.toLocaleString("en")} (best ${best.toLocaleString("en")}). `
+    const stats = `Score ${game.score.toLocaleString("en")} (best ${best.toLocaleString("en")}). `
       + `${game.kills} ${game.kills === 1 ? "kill" : "kills"}, ${accuracy}% accuracy, ${game.deaths} ${game.deaths === 1 ? "death" : "deaths"}, ${clock(game.time)}, on ${DIFFICULTY[game.difficulty].name.toLowerCase()}.`;
+    $("resultStats").textContent = stats;
+    if (!listed || map.test) return;
+    const updated = markCompleted(map.id!, campaignIds, readCompleted());
+    store.set("completed", JSON.stringify(updated));
+    drawCampaign();
+    if (promptedWin) return;
+    promptedWin = true;
+    // The map that ends the game suggests nothing after it, even if an earlier mission isn't completed.
+    const nextId = map.ending ? null : nextMissionId(map.id!, campaignIds, updated);
+    missionComplete.classList.toggle("ending", !!map.ending);
+    $("completeKicker").textContent = map.ending ? "The end" : "Mission complete";
+    $("completeTitle").textContent = map.ending ?? title;
+    $("completeLine").textContent = map.ending ? title : "";
+    missionComplete.querySelector("#completeScore strong")!.textContent = game.score.toLocaleString("en");
+    missionComplete.querySelector<HTMLElement>("#completeScore em")!.hidden = game.score <= before;
+    $("completeStats").replaceChildren(...Object.entries({
+      "Best score": best.toLocaleString("en"), Time: clock(game.time), Difficulty: DIFFICULTY[game.difficulty].name,
+      Kills: String(game.kills), Accuracy: `${accuracy}%`, Deaths: String(game.deaths),
+    }).map(([name, value]) => {
+      const box = document.createElement("div");
+      box.append(Object.assign(document.createElement("dt"), { textContent: name }), Object.assign(document.createElement("dd"), { textContent: value }));
+      return box;
+    }));
+    $("nextBox").hidden = !!map.ending;
+    $("nextPicture").hidden = !nextId;
+    const nextBtn = $<HTMLButtonElement>("nextMission"), replayBtn = $<HTMLButtonElement>("replayMission");
+    if (nextId) {
+      const next: GameMap = MAPS[nextId as keyof typeof MAPS];
+      $("nextTitle").textContent = `Next: ${next.name ?? nextId}`;
+      $("nextGoal").textContent = next.goal ?? "";
+      $<HTMLImageElement>("nextPicture").src = PREVIEWS[nextId] ?? "";
+      nextBtn.hidden = false;
+      nextBtn.textContent = "Continue";
+      replayBtn.className = "secondary";
+    } else {
+      $("nextTitle").textContent = "All missions completed";
+      $("nextGoal").textContent = "";
+      nextBtn.hidden = true;
+      replayBtn.className = "primary";
+    }
+    if (!missionComplete.open) missionComplete.showModal();
   };
   input.onPlayingChange = (playing) => {
     $("menu").hidden = playing;
@@ -388,14 +522,43 @@ function start(map: GameMap, tools?: Tools) {
   $("hud").style.setProperty("--crosshair", PLAYER_FILE.crosshair.color);
   $("hud").style.setProperty("--crosshairSize", String(PLAYER_FILE.crosshair.scale));
   $("phases").innerHTML = "<i></i>".repeat(2);
+  /** Until the player has run along a wall once, the game says how when one is close. */
+  const runWalls = map.blocks.filter((b) => b.run);
+  let wallRan = !!store.get("wallRan");
   const drawMessage = () => {
-    const { boss } = game;
+    const { boss } = game, useKey = label(input.bindings.use[0] || input.bindings.use[1]);
+    const meltdown = game.bomb.area?.bomb?.kind === "meltdown";
     // What to do here stays for as long as you can do it.
-    if (game.bomb.planting) say("Planting the bomb", 0.1);
-    else if (game.bomb.near) say(`Hold ${label(input.bindings.use[0] || input.bindings.use[1])} to plant the bomb`, 0.1);
+    if (game.outOfBounds > 0) say(`Return to the mission area (${Math.ceil(game.outOfBounds)})`, 0.15);
+    else if (game.laser.controlling) {
+      const waveNote = game.laser.waveCooldown > 0
+        ? `Next wave: ${Math.ceil(game.laser.waveCooldown)}s`
+        : `Wave ${game.laser.waveNow}: ${game.enemiesLeft} left`;
+      say(`Mirrors: ${game.laser.destroyed}/${game.laser.required} · ${waveNote} · ${useKey} exit`, 0.12, true);
+    } else if (game.laser.barrierDown > 0) {
+      say(game.laser.overheated ? `Gun overheated, barrier down. Hold them off (${Math.ceil(game.laser.barrierDown)})` : `Barrier broken. Hold them off (${Math.ceil(game.laser.barrierDown)})`, 0.12, true);
+    } else if (game.laser.capturing) say("Sealing the control room", 0.1);
+    else if (game.laser.near) say(game.laser.state === "captured" ? `Press ${useKey} to use the gun` : `Hold ${useKey} to use the gun`, 0.1);
+    else if (game.bomb.planting) say(meltdown ? "Disabling cooling system" : "Planting the bomb", 0.1);
+    else if (game.bomb.near) say(meltdown ? `Hold ${useKey} to disable the cooling` : `Hold ${useKey} to plant the bomb`, 0.1);
+    else if (!wallRan && !game.fight && game.player.grounded && message.left <= 0.1 && runWalls.some((b) => Math.hypot(b.x - game.player.pos.x, b.z - game.player.pos.z) < 14 && Math.abs(b.y - game.player.pos.y) < 6)) say("Jump along the arrows to run on the wall", 0.1, true);
+    else if (game.racks.task && (message.left <= 0 || message.small)) {
+      const { site, left, of, parts } = game.racks.task, big = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
+      say(left ? (parts.length > 1 ? parts.map((p) => `${big(p.name)} ${p.of - p.left}/${p.of}`).join(" · ") : `${big(site.name)} ${of - left}/${of}`) : `${big(parts.length > 1 ? "all" : site.name)} down. ${game.enemiesLeft} left`, 0.12, true);
+    }
     // The words stay in place while they fade.
     if (message.left > 0) text("message", message.words);
     $("message").classList.toggle("show", message.left > 0);
+    if (message.left > 0) $("message").classList.toggle("small", message.small);
+    const tower = game.laser, manned = tower.controlling || (tower.barrierDown > 0 && tower.overheated);
+    $("gun").hidden = !manned;
+    if (manned) {
+      text("gunHeatName", tower.overheated ? "Overheated, cooling down" : "Gun heat");
+      $("gunHeatBar").style.transform = `scaleX(${tower.heat})`;
+      $("gunHeat").classList.toggle("hot", tower.heat > 0.75 && !tower.overheated);
+      $("gunBarrierBar").style.transform = `scaleX(${tower.barrierShare})`;
+      $("gunBarrier").classList.toggle("low", tower.barrierShare < 0.3);
+    }
     $("boss").hidden = !boss;
     if (boss) {
       text("bossName", boss.def.name);
@@ -449,6 +612,9 @@ function start(map: GameMap, tools?: Tools) {
 
   const react = (e: GameEvent) => {
     combat.handle(e, gun.muzzle(view.camera));
+    racks.event(e);
+    ports.event(e);
+    if (e.type === "portBreak") say(e.left ? `Power coil down. ${e.left} left` : "The Overseer has lost its power", e.left ? 2 : 3.5);
     const p = game.player.pos;
     sound.play(e);
     if (e.type.startsWith("bomb")) bomb.handle(e as BombEvent);
@@ -464,15 +630,30 @@ function start(map: GameMap, tools?: Tools) {
       const angle = Math.atan2(e.from.x - p.x, e.from.z - p.z) - input.yaw;
       $("hurtFrom").style.transform = `rotate(${Math.PI - angle}rad)`;
       flash("hurtFrom");
-    } else if (e.type === "fight") { if (!e.area.bomb) say(e.area.name); }
+    } else if (e.type === "wallRun") { if (!wallRan) store.set("wallRan", "1"); wallRan = true; }
+    else if (e.type === "fight") { if (e.area.racks) say(`Destroy the ${e.area.racks.name}`, 3.5); else if (!e.area.bomb && !e.area.laser) say(e.area.name); }
+    else if (e.type === "checkpoint") { if (map.course && !game.over) say(clock(game.time), 1.6, true); }
     else if (e.type === "backup") say("Backup incoming");
     else if (e.type === "boss") say(e.name);
-    else if (e.type === "cleared" && game.goal) say(e.area.boss ? "Shields down" : "Area clear");
-    else if (e.type === "won") { if (!map.areas.at(-1)?.bomb) say("Sentry destroyed"); }
-    else if (e.type === "bombSite") say("Plant the bomb at the generator", 4);
-    else if (e.type === "bombPlanted") say("Hold them off until it explodes", 3.5);
-    else if (e.type === "bombTime") say(e.last ? "Get away from the generator" : `${e.left} seconds`, e.last ? 3.5 : 1.8);
-    else if (e.type === "bombBlast") say("Generator destroyed", 4);
+    else if (e.type === "cleared" && game.goal) say(e.area.cleared ?? (e.area.boss ? "Shields down" : "Area clear"));
+    else if (e.type === "won") { if (!map.areas.at(-1)?.bomb) say(map.won ?? "Sentry destroyed"); }
+    else if (e.type === "laserSite") say("Take control of the tower gun", 4);
+    else if (e.type === "laserCapture") say("Destroy the solar mirrors", 4.5);
+    else if (e.type === "barrierReady") say("Barrier recharged. Return to the gun", 4);
+    else if (e.type === "bombSite") {
+      const site = game.bomb.area?.bomb;
+      say(site?.kind === "meltdown" ? "Disable the reactor cooling" : `Plant the bomb at the ${site?.target ?? "generator"}`, 4);
+    } else if (e.type === "bombPlanted") {
+      const meltdown = game.bomb.area?.bomb?.kind === "meltdown";
+      say(meltdown ? "Hold them off until meltdown" : "Hold them off until it explodes", 3.5);
+    } else if (e.type === "bombWave") say(`Wave ${e.wave} of ${e.of}`);
+    else if (e.type === "bombTime") {
+      const site = game.bomb.area?.bomb;
+      say(e.last ? (site?.kind === "meltdown" ? "Get away from the reactor" : `Get away from the ${site?.target ?? "generator"}`) : `${e.left} seconds`, e.last ? 3.5 : 1.8);
+    } else if (e.type === "bombBlast") {
+      const site = game.bomb.area?.bomb, what = site?.target ?? "generator";
+      say(site?.kind === "meltdown" ? "Reactor melted down" : `${what.charAt(0).toUpperCase()}${what.slice(1)} destroyed`, 4);
+    }
     else if (e.type === "lost") {
       say("You died");
       path = new RevivePath(p, input.yaw, game.home, game.walls);
@@ -539,31 +720,41 @@ function start(map: GameMap, tools?: Tools) {
     const p = game.player, across = p.vel.x * Math.cos(input.yaw) - p.vel.z * Math.sin(input.yaw);
     const settle = 1 - Math.exp(-10 * dt);
     // Lean into sideways dashes and slides, and widen the view with speed.
-    lean += ((p.sliding !== null ? 0.05 : 0) - (p.dashing > 0 ? across * 0.0016 : 0) - lean) * settle;
-    rush += ((p.dashing > 0 ? 1 : p.sliding !== null ? 0.6 : 0) - rush) * settle;
+    const wall = p.wallRunning, tilt = wall ? -0.15 * (wall.x * Math.cos(input.yaw) - wall.z * Math.sin(input.yaw)) : 0;
+    lean += ((p.sliding !== null ? 0.05 : 0) + tilt - (p.dashing > 0 ? across * 0.0016 : 0) - lean) * settle;
+    rush += ((p.dashing > 0 ? 1 : p.sliding !== null ? 0.6 : wall ? 0.5 : 0) - rush) * settle;
     const { arms } = game;
     input.zoom = 1 + (arms.now.zoom - 1) * arms.aim;
     view.setRush(rush, input.zoom);
     const quake = bomb.shake * 0.05, wave = now / 1000;
-    view.camera.rotation.set(input.pitch + arms.kick.pitch + quake * Math.sin(wave * 71), input.yaw + arms.kick.yaw + quake * Math.sin(wave * 57 + 1), lean + quake * Math.sin(wave * 43 + 2));
+    if (game.laser.controlling) {
+      const v = game.laser.vantage;
+      view.camera.position.set(v.x, v.y, v.z);
+      view.camera.rotation.set(input.pitch, input.yaw, 0);
+    } else {
+      view.camera.rotation.set(input.pitch + arms.kick.pitch + quake * Math.sin(wave * 71), input.yaw + arms.kick.yaw + quake * Math.sin(wave * 57 + 1), lean + quake * Math.sin(wave * 43 + 2));
+    }
     if (revive) placeCamera(view.camera, revive);
     view.camera.updateMatrixWorld();
     orb.update(revive, view.camera, now / 1000);
     // The gun is posed first, because your shots are drawn from its muzzle.
-    if (input.playing && !revive) {
+    if (input.playing && !revive && !game.laser.controlling) {
       const { vel, grounded, climbing } = game.player;
       arm.update(armReading(), moving);
       arm.slide(arms.now.look.armForward ? arms.aim : 0);
-      gun.update(arms, moving || 0.001, input.yaw, input.pitch, { speed: Math.hypot(vel.x, vel.z), grounded, climb: climbing ? climbing.time / PLAYER.climbTime : 0, daze: game.player.daze });
+      gun.update(arms, moving || 0.001, input.yaw, input.pitch, { speed: Math.hypot(vel.x, vel.z), grounded: grounded || !!wall, climb: climbing ? climbing.time / PLAYER.climbTime : 0, daze: game.player.daze });
     }
     combat.update(game, moving, now / 1000, view.camera, gun.muzzle(view.camera));
     bullets.update(arms.bullets.list, moving, gun.muzzle(view.camera), view.camera.position);
     bomb.update(game, moving, now / 1000, view.camera.position);
+    laser.update(game, now / 1000);
+    racks.update(game, view.camera.position, game.time, moving);
+    ports.update(game, view.camera.position, game.time, moving);
     view.update(game, moving);
     view.render(now / 1000, game.time - LOOP.step * (1 - t));
     const calls = view.renderer.info.render.calls;
     message.left -= moving;
-    if (input.playing && !revive && (!arms.now.scope || arms.aim < 0.9)) gun.render(view.renderer);
+    if (input.playing && !revive && !game.laser.controlling && (!arms.now.scope || arms.aim < 0.9)) gun.render(view.renderer);
     feed.render(view.renderer);
 
     $("veil").style.opacity = String(revive?.veil ?? 0);
@@ -586,14 +777,30 @@ function clock(seconds: number): string {
   return `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${(seconds % 60).toFixed(2).padStart(5, "0")}`;
 }
 
-/** The map picked in the menu, or the first one. */
+/** The map picked in the menu, or the current mission in the story. */
 function savedMap(): GameMap {
-  const maps: Record<string, GameMap> = MAPS;
-  return maps[store.get("map") ?? ""] ?? Object.values(maps)[0];
+  const maps: Record<string, GameMap> = MAPS, ids = Object.keys(maps);
+  const completed = parseCompleted(store.get("completed"), ids), unlockAll = readUnlockAll();
+  return maps[pickMissionId(store.get("map"), ids, completed, unlockAll, readOpened(ids))] ?? Object.values(maps)[0];
 }
 
+/** The title comes first. The game is made behind it once the player goes on, and then it fades away. */
+async function title(): Promise<() => void> {
+  const away = () => $("title").remove();
+  if (!titleWanted()) return away;
+  const saved = store.get("palette");
+  try {
+    return await showTitle(PALETTES[saved && saved in PALETTES ? (saved as PaletteKey) : DEFAULT_PALETTE]);
+  } catch (error) { // the game itself says what is wrong
+    console.error(error);
+    return away;
+  }
+}
+
+let leaveTitle = () => $("title").remove();
 try {
-  if (import.meta.env.DEV) {
+  leaveTitle = await title();
+  if (TESTING) {
     const { tools, chosenMap } = await import("./dev.ts");
     start(chosenMap() ?? savedMap(), tools);
   } else start(savedMap());
@@ -602,3 +809,4 @@ try {
   $("menu").innerHTML = "<h1>SIMULANT</h1><p>The game could not start. It needs WebGL 2, so try a current browser with hardware acceleration turned on.</p>";
   if (import.meta.env.DEV) $("menu").lastElementChild!.textContent = String(error);
 }
+leaveTitle();

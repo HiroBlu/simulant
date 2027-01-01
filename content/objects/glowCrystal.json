@@ -1,0 +1,11 @@
+{
+  "id": "glowCrystal",
+  "order": 109,
+  "name": "Glowing crystal",
+  "class": "decoration",
+  "about": "Lights up the dark corners of the ice cave.",
+  "parts": [
+    { "id": "ice", "type": "tube", "tone": "deep", "color": "#9BE4FF", "pos": [0, 0, 0], "rot": [0, -0.62832, 0], "radiusBottom": 0.325, "radiusTop": 0.03, "height": 2.5, "segments": 5, "lit": true }
+  ],
+  "solids": []
+}

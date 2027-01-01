@@ -1,0 +1,56 @@
+{
+  "id": "relayTower",
+  "order": 62,
+  "name": "Relay tower",
+  "class": "machine",
+  "about": "An AI signal tower with a sky beacon. Its beacon shuts off and its dish collapses when the outpost falls.",
+  "parts": [
+    { "id": "base", "type": "tube", "tone": "deep", "color": "#A77B50", "pos": [0, 0.35, 0], "radiusBottom": 4.2, "radiusTop": 3.8, "height": 0.7, "segments": 6 },
+    { "id": "pad", "type": "tube", "tone": "base", "color": "#D9C39E", "pos": [0, 0.9, 0], "radiusBottom": 3.2, "radiusTop": 3, "height": 0.4, "segments": 6 },
+    { "id": "leg-1", "type": "taper", "tone": "base", "color": "#D9C39E", "pos": [1.7, 4.6, 1.7], "foot": [0.75, 0.75], "head": [0.42, 0.42], "height": 7.6, "rot": [-0.12, 0, 0.12] },
+    { "id": "leg-2", "type": "taper", "tone": "base", "color": "#D9C39E", "pos": [-1.7, 4.6, 1.7], "foot": [0.75, 0.75], "head": [0.42, 0.42], "height": 7.6, "rot": [-0.12, 0, -0.12] },
+    { "id": "leg-3", "type": "taper", "tone": "base", "color": "#D9C39E", "pos": [-1.7, 4.6, -1.7], "foot": [0.75, 0.75], "head": [0.42, 0.42], "height": 7.6, "rot": [0.12, 0, -0.12] },
+    { "id": "leg-4", "type": "taper", "tone": "base", "color": "#D9C39E", "pos": [1.7, 4.6, -1.7], "foot": [0.75, 0.75], "head": [0.42, 0.42], "height": 7.6, "rot": [0.12, 0, 0.12] },
+    { "id": "mast", "type": "tube", "tone": "mullion", "pos": [0, 7.5, 0], "radiusBottom": 0.55, "radiusTop": 0.38, "height": 13, "segments": 6 },
+    { "id": "collar", "type": "tube", "tone": "mid", "color": "#C9B38B", "pos": [0, 8.6, 0], "radiusBottom": 2.1, "radiusTop": 1.8, "height": 0.9, "segments": 6 },
+    { "id": "ring-1", "type": "hoop", "tone": "green", "pos": [0, 10.6, 0], "around": 2.8, "thick": 0.22, "segments": 8, "group": "ring-1" },
+    { "id": "ring-2", "type": "hoop", "tone": "mid", "color": "#D9C39E", "pos": [0, 12.6, 0], "around": 2.2, "thick": 0.18, "segments": 8, "group": "ring-2" },
+    { "id": "dish", "type": "tube", "tone": "mullion", "pos": [0, 14.4, 0], "radiusBottom": 0.6, "radiusTop": 2.6, "height": 1.4, "segments": 8, "group": "head" },
+    { "id": "core", "type": "octahedron", "tone": "green", "pos": [0, 15.6, 0], "scale": [1.5, 3, 1.5], "group": "beacon" },
+    { "id": "beam", "type": "tube", "tone": "base", "color": "#57F2AF", "opacity": 0.15, "pos": [0, 44, 0], "radiusBottom": 0.95, "radiusTop": 0.35, "height": 58, "segments": 6, "group": "beacon" }
+  ],
+  "solids": [
+    { "id": "base", "pos": [0, 0.55, 0], "size": [7.2, 1.1, 7.2], "surface": "mid" },
+    { "id": "tower", "pos": [0, 5.1, 0], "size": [4.4, 8, 4.4], "surface": "mid" },
+    { "id": "array", "pos": [0, 12.5, 0], "size": [4.4, 6.4, 4.4], "surface": "mid", "gate": true }
+  ],
+  "joints": {
+    "ring-1": { "at": [0, 10.6, 0], "spin": 42, "hum": "small", "reach": 6 },
+    "ring-2": { "at": [0, 12.6, 0], "spin": -58 },
+    "head": { "at": [0, 13.8, 0] },
+    "beacon": { "at": [0, 15.6, 0], "spin": 60 }
+  },
+  "clips": {
+    "open": {
+      "length": 1.2,
+      "tracks": {
+        "beacon": [
+          { "at": 0 },
+          { "at": 0.25, "size": [0.01, 0.01, 0.01], "ease": "out" }
+        ],
+        "ring-1": [
+          { "at": 0 },
+          { "at": 0.7, "move": [0, -1.6, 0], "turn": [22, 0, -16], "ease": "in" }
+        ],
+        "ring-2": [
+          { "at": 0 },
+          { "at": 0.85, "move": [0, -2.2, 0], "turn": [-18, 0, 24], "ease": "in" }
+        ],
+        "head": [
+          { "at": 0 },
+          { "at": 1, "turn": [42, 0, 25], "ease": "in" }
+        ]
+      }
+    }
+  }
+}

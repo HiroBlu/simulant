@@ -51,5 +51,5 @@ export class Abilities extends Tab {
   override get timeline() { return this.hands ? this.time : null; }
   override below() { return this.timeline?.el ?? null; }
   override over() { return this.hands ? eyes(() => this.hands, () => GUN) : null; }
-  play() { return "/?map=arena"; }
+  play() { return "/test/?map=arena"; }
 }

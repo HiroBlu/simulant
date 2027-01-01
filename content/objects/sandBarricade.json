@@ -1,0 +1,16 @@
+{
+  "id": "sandBarricade",
+  "order": 61,
+  "name": "Desert barricade",
+  "class": "cover",
+  "about": "Low concrete cover reinforced for open-field firefights.",
+  "parts": [
+    { "id": "body", "type": "box", "tone": "base", "color": "#CCB38B", "pos": [0, 0.7, 0], "scale": [5, 1.4, 1.1] },
+    { "id": "rib-1", "type": "box", "tone": "mullion", "pos": [-1.8, 0.7, 0], "scale": [0.28, 1.44, 1.24] },
+    { "id": "rib-2", "type": "box", "tone": "mullion", "pos": [1.8, 0.7, 0], "scale": [0.28, 1.44, 1.24] },
+    { "id": "stripe", "type": "box", "tone": "green", "pos": [0, 1.15, 0], "scale": [3.2, 0.1, 1.16] }
+  ],
+  "solids": [
+    { "id": "body", "pos": [0, 0.72, 0], "size": [5, 1.44, 1.24], "surface": "mid" }
+  ]
+}

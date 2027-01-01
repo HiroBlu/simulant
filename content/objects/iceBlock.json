@@ -1,0 +1,8 @@
+{
+  "id": "iceBlock",
+  "order": 101,
+  "name": "Snowy ice block",
+  "basedOn": "snowRock",
+  "about": "An upright block of ice with snow on top.",
+  "parts": { "rock": { "color": "#BBDCEA" } }
+}

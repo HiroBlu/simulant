@@ -3,6 +3,7 @@ import { length, sub, canSee } from "../ray.ts";
 import type { Enemy } from "../enemy.ts";
 import type { Game } from "../game.ts";
 import { Climb } from "./climb.ts";
+import { Cloak } from "./cloak.ts";
 import { Leap } from "./leap.ts";
 import type { Sight } from "./behaviour.ts";
 
@@ -74,7 +75,7 @@ export class Jump {
     e.vel.x = e.vel.z = 0;
     e.find(Leap)?.rest();
     game.emit({ type: "land", at: { ...e.pos }, kind: e.kind });
-    if (e.state === "cloak") {
+    if (e.state === "cloak" && !e.find(Cloak)?.onward(game)) {
       e.cooldown = 0.2;
       e.enter("move");
     }

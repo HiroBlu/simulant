@@ -15,9 +15,9 @@
     { "id": "moss-4", "type": "tube", "tone": "leafB", "pos": [0.1, 0.93, 2], "radiusBottom": 0.84, "radiusTop": 0.84, "height": 0.06, "segments": 6 }
   ],
   "solids": [
-    { "id": "column-1", "pos": [0, 1.35, 0], "size": [2.07, 2.7, 2.001], "surface": "deep" },
-    { "id": "column-2", "pos": [1.75, 0.75, 1], "size": [2.07, 1.5, 2.001], "surface": "deep" },
-    { "id": "column-3", "pos": [-1.7, 1, 0.95], "size": [1.89, 2, 1.827], "surface": "deep" },
-    { "id": "column-4", "pos": [0.1, 0.45, 2], "size": [1.89, 0.9, 1.827], "surface": "deep" }
+    { "id": "column-1", "pos": [0, 1.35, 0], "size": [2.07, 2.7, 2.001], "surface": "deep", "steps": "Stone" },
+    { "id": "column-2", "pos": [1.75, 0.75, 1], "size": [2.07, 1.5, 2.001], "surface": "deep", "steps": "Stone" },
+    { "id": "column-3", "pos": [-1.7, 1, 0.95], "size": [1.89, 2, 1.827], "surface": "deep", "steps": "Stone" },
+    { "id": "column-4", "pos": [0.1, 0.45, 2], "size": [1.89, 0.9, 1.827], "surface": "deep", "steps": "Stone" }
   ]
 }

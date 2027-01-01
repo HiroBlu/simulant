@@ -1,0 +1,36 @@
+{
+  "id": "palmTree",
+  "order": 85,
+  "name": "Tropical palm tree",
+  "class": "plant",
+  "about": "Mid-height arching jungle palm with ringed trunk and broad starburst palm fronds.",
+  "parts": [
+    { "id": "trunk-1", "type": "tube", "tone": "base", "color": "#6B523B", "pos": [0, 1.1, 0], "rot": [0.06, 0, 0.04], "radiusBottom": 0.44, "radiusTop": 0.36, "height": 2.3, "segments": 6 },
+    { "id": "trunk-2", "type": "tube", "tone": "base", "color": "#765B42", "pos": [0.12, 3.25, 0.16], "rot": [0.1, 0, 0.06], "radiusBottom": 0.36, "radiusTop": 0.3, "height": 2.3, "segments": 6 },
+    { "id": "trunk-3", "type": "tube", "tone": "base", "color": "#6F553E", "pos": [0.3, 5.4, 0.4], "rot": [0.14, 0, 0.07], "radiusBottom": 0.3, "radiusTop": 0.25, "height": 2.3, "segments": 6 },
+    { "id": "trunk-4", "type": "tube", "tone": "base", "color": "#7A5F45", "pos": [0.52, 7.5, 0.72], "rot": [0.16, 0, 0.08], "radiusBottom": 0.25, "radiusTop": 0.2, "height": 2.2, "segments": 6 },
+    { "id": "crown-heart", "type": "tube", "tone": "base", "color": "#4C6A36", "pos": [0.68, 8.6, 0.92], "radiusBottom": 0.28, "radiusTop": 0.34, "height": 0.65, "segments": 6, "group": "crown" },
+    { "id": "nut-1", "type": "sphere", "tone": "base", "color": "#5C4026", "pos": [0.42, 8.2, 0.85], "scale": [0.42, 0.48, 0.42], "group": "crown" },
+    { "id": "nut-2", "type": "sphere", "tone": "base", "color": "#674A2C", "pos": [0.92, 8.22, 0.76], "scale": [0.4, 0.45, 0.4], "group": "crown" },
+    { "id": "nut-3", "type": "sphere", "tone": "base", "color": "#523821", "pos": [0.7, 8.15, 1.22], "scale": [0.42, 0.46, 0.42], "group": "crown" },
+    { "id": "frond-0", "type": "plate", "tone": "base", "color": "#38944C", "pos": [0.68, 8.85, 0.92], "points": [[0, 0], [1.2, 1.15], [2.8, 1.1], [4.3, -0.15], [3.5, -0.45], [2.1, 0.45], [0.8, 0.45], [0, -0.2]], "depth": 0.72, "bevel": 0.05, "group": "crown" },
+    { "id": "frond-1", "type": "plate", "tone": "base", "color": "#4EAE59", "pos": [0.68, 8.85, 0.92], "rot": [0, 0.785, 0], "points": [[0, 0], [1.2, 1.15], [2.8, 1.1], [4.3, -0.15], [3.5, -0.45], [2.1, 0.45], [0.8, 0.45], [0, -0.2]], "depth": 0.72, "bevel": 0.05, "group": "crown" },
+    { "id": "frond-2", "type": "plate", "tone": "base", "color": "#38944C", "pos": [0.68, 8.85, 0.92], "rot": [0, 1.571, 0], "points": [[0, 0], [1.2, 1.15], [2.8, 1.1], [4.3, -0.15], [3.5, -0.45], [2.1, 0.45], [0.8, 0.45], [0, -0.2]], "depth": 0.72, "bevel": 0.05, "group": "crown" },
+    { "id": "frond-3", "type": "plate", "tone": "base", "color": "#4EAE59", "pos": [0.68, 8.85, 0.92], "rot": [0, 2.356, 0], "points": [[0, 0], [1.2, 1.15], [2.8, 1.1], [4.3, -0.15], [3.5, -0.45], [2.1, 0.45], [0.8, 0.45], [0, -0.2]], "depth": 0.72, "bevel": 0.05, "group": "crown" },
+    { "id": "frond-4", "type": "plate", "tone": "base", "color": "#38944C", "pos": [0.68, 8.85, 0.92], "rot": [0, 3.142, 0], "points": [[0, 0], [1.2, 1.15], [2.8, 1.1], [4.3, -0.15], [3.5, -0.45], [2.1, 0.45], [0.8, 0.45], [0, -0.2]], "depth": 0.72, "bevel": 0.05, "group": "crown" },
+    { "id": "frond-5", "type": "plate", "tone": "base", "color": "#4EAE59", "pos": [0.68, 8.85, 0.92], "rot": [0, -2.356, 0], "points": [[0, 0], [1.2, 1.15], [2.8, 1.1], [4.3, -0.15], [3.5, -0.45], [2.1, 0.45], [0.8, 0.45], [0, -0.2]], "depth": 0.72, "bevel": 0.05, "group": "crown" },
+    { "id": "frond-6", "type": "plate", "tone": "base", "color": "#38944C", "pos": [0.68, 8.85, 0.92], "rot": [0, -1.571, 0], "points": [[0, 0], [1.2, 1.15], [2.8, 1.1], [4.3, -0.15], [3.5, -0.45], [2.1, 0.45], [0.8, 0.45], [0, -0.2]], "depth": 0.72, "bevel": 0.05, "group": "crown" },
+    { "id": "frond-7", "type": "plate", "tone": "base", "color": "#4EAE59", "pos": [0.68, 8.85, 0.92], "rot": [0, -0.785, 0], "points": [[0, 0], [1.2, 1.15], [2.8, 1.1], [4.3, -0.15], [3.5, -0.45], [2.1, 0.45], [0.8, 0.45], [0, -0.2]], "depth": 0.72, "bevel": 0.05, "group": "crown" },
+    { "id": "shoot-0", "type": "plate", "tone": "base", "color": "#5EC062", "pos": [0.68, 9, 0.92], "rot": [0, 0.785, 0], "points": [[0, 0], [0.9, 1.45], [2.1, 1.65], [2.9, 1.05], [1.7, 1], [0.6, 0.7], [0, -0.1]], "depth": 0.55, "bevel": 0.04, "group": "crown" },
+    { "id": "shoot-1", "type": "plate", "tone": "base", "color": "#5EC062", "pos": [0.68, 9, 0.92], "rot": [0, 2.356, 0], "points": [[0, 0], [0.9, 1.45], [2.1, 1.65], [2.9, 1.05], [1.7, 1], [0.6, 0.7], [0, -0.1]], "depth": 0.55, "bevel": 0.04, "group": "crown" },
+    { "id": "shoot-2", "type": "plate", "tone": "base", "color": "#5EC062", "pos": [0.68, 9, 0.92], "rot": [0, -2.356, 0], "points": [[0, 0], [0.9, 1.45], [2.1, 1.65], [2.9, 1.05], [1.7, 1], [0.6, 0.7], [0, -0.1]], "depth": 0.55, "bevel": 0.04, "group": "crown" },
+    { "id": "shoot-3", "type": "plate", "tone": "base", "color": "#5EC062", "pos": [0.68, 9, 0.92], "rot": [0, -0.785, 0], "points": [[0, 0], [0.9, 1.45], [2.1, 1.65], [2.9, 1.05], [1.7, 1], [0.6, 0.7], [0, -0.1]], "depth": 0.55, "bevel": 0.04, "group": "crown" }
+  ],
+  "solids": [
+    { "id": "trunk-1", "pos": [0, 1.1, 0], "size": [0.8, 2.35, 0.69], "surface": "base", "keepWidth": true },
+    { "id": "trunk-2", "pos": [0.12, 3.25, 0.16], "size": [0.66, 2.36, 0.58], "surface": "base", "keepWidth": true },
+    { "id": "trunk-3", "pos": [0.3, 5.4, 0.4], "size": [0.55, 2.36, 0.48], "surface": "base", "keepWidth": true },
+    { "id": "trunk-4", "pos": [0.52, 7.5, 0.72], "size": [0.45, 2.24, 0.4], "surface": "base", "keepWidth": true }
+  ],
+  "joints": { "crown": { "at": [0.68, 8.6, 0.92], "sway": 3.6 } }
+}

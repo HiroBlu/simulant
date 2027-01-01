@@ -1,0 +1,8 @@
+{
+  "id": "darkNozzle",
+  "order": 116,
+  "name": "Dark gas nozzle",
+  "basedOn": "gasNozzle",
+  "about": "The same in dark steel.",
+  "parts": { "column": { "color": "#5A6167" }, "column-2": { "color": "#1D2023" }, "taper": { "color": "#5A6167" } }
+}

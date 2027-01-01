@@ -1,0 +1,8 @@
+{
+  "id": "icePillar",
+  "order": 103,
+  "name": "Ice pillar",
+  "basedOn": "rockPillar",
+  "about": "A pillar of old ice.",
+  "parts": { "rock": { "color": "#A3CCE0" } }
+}

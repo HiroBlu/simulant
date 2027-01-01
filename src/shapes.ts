@@ -16,6 +16,8 @@ export interface Piece {
   tone?: string;
   color?: string;
   opacity?: number;
+  /** Shines by itself, so that no light or shadow changes it. Only with a colour of its own. */
+  lit?: boolean;
   pos: V3;
   rot?: V3;
   scale?: V3;

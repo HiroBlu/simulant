@@ -1,0 +1,31 @@
+{
+  "id": "hexPortal",
+  "order": 74,
+  "name": "Hex hub portal",
+  "class": "wall",
+  "about": "Wide chamfered near-future archway forming the single entrance into the solar tower control room.",
+  "parts": [
+    { "id": "corner-l", "type": "tube", "tone": "base", "color": "#4D575E", "pos": [-10, 4.5, 0], "radiusBottom": 1.75, "radiusTop": 1.45, "height": 9, "segments": 6 },
+    { "id": "corner-r", "type": "tube", "tone": "base", "color": "#4D575E", "pos": [10, 4.5, 0], "radiusBottom": 1.75, "radiusTop": 1.45, "height": 9, "segments": 6 },
+    { "id": "pier-l-base", "type": "taper", "tone": "base", "color": "#434E54", "pos": [-7.4, 0.7, 0], "foot": [5.4, 3.1], "head": [5, 2.6], "height": 1.4 },
+    { "id": "pier-r-base", "type": "taper", "tone": "base", "color": "#434E54", "pos": [7.4, 0.7, 0], "foot": [5.4, 3.1], "head": [5, 2.6], "height": 1.4 },
+    { "id": "pier-l", "type": "taper", "tone": "base", "color": "#E5EAEB", "pos": [-7.4, 4.2, 0], "foot": [4.8, 2.5], "head": [3.9, 2.3], "height": 5.6 },
+    { "id": "pier-r", "type": "taper", "tone": "base", "color": "#E5EAEB", "pos": [7.4, 4.2, 0], "foot": [4.8, 2.5], "head": [3.9, 2.3], "height": 5.6 },
+    { "id": "arch-brace-l", "type": "bar", "pos": [-3.8, 5.85, 0], "from": [-4.9, 4.6, 0], "to": [-2.7, 7.1, 0], "thick": 0.65, "tone": "mullion" },
+    { "id": "arch-brace-r", "type": "bar", "pos": [3.8, 5.85, 0], "from": [4.9, 4.6, 0], "to": [2.7, 7.1, 0], "thick": 0.65, "tone": "mullion" },
+    { "id": "slit-l", "type": "box", "tone": "thickGlass", "pos": [-7.4, 4.3, 1.24], "scale": [1.5, 4.2, 0.14] },
+    { "id": "slit-r", "type": "box", "tone": "thickGlass", "pos": [7.4, 4.3, 1.24], "scale": [1.5, 4.2, 0.14] },
+    { "id": "beacon-l", "type": "box", "tone": "base", "color": "#E5A952", "pos": [-5.35, 3.8, 1.28], "scale": [0.22, 4.4, 0.16] },
+    { "id": "beacon-r", "type": "box", "tone": "base", "color": "#E5A952", "pos": [5.35, 3.8, 1.28], "scale": [0.22, 4.4, 0.16] },
+    { "id": "canopy-portal", "type": "plate", "tone": "base", "color": "#EDF1F2", "pos": [0, 7.2, 0], "points": [[-3.5, 0.65], [1.9, -0.15], [2.4, 0.9], [0.4, 1.9], [-2.8, 2.15], [-3.8, 1.25]], "depth": 20.6, "bevel": 0.14 },
+    { "id": "lintel-dark", "type": "box", "tone": "mullion", "pos": [0, 7.15, 1.5], "scale": [13.5, 0.55, 1.4] },
+    { "id": "crest-led", "type": "box", "tone": "base", "color": "#E5A952", "pos": [0, 7.65, 2.25], "scale": [5.4, 0.2, 0.16] },
+    { "id": "crest-gem", "type": "octahedron", "tone": "base", "color": "#E5A952", "pos": [0, 8.7, 2.1], "scale": [1.1, 0.75, 0.75] },
+    { "id": "vtruss-l", "type": "bar", "pos": [-2.4, 8.2, 2.1], "from": [-4.8, 7.3, 2], "to": [0, 9.1, 2.2], "thick": 0.26, "tone": "mullion" },
+    { "id": "vtruss-r", "type": "bar", "pos": [2.4, 8.2, 2.1], "from": [4.8, 7.3, 2], "to": [0, 9.1, 2.2], "thick": 0.26, "tone": "mullion" }
+  ],
+  "solids": [
+    { "id": "pier-l", "pos": [-8.15, 4.4, 0], "size": [6.7, 8.8, 2.6], "surface": "mid" },
+    { "id": "pier-r", "pos": [8.15, 4.4, 0], "size": [6.7, 8.8, 2.6], "surface": "mid" }
+  ]
+}

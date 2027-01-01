@@ -30,26 +30,23 @@ const broken = (kind: EnemyKind, seed = 4) => {
   return { g, e };
 };
 
-test("a destroyed robot falls into a few large pieces that come to rest on the ground", () => {
-  const want: [EnemyKind, string[]][] = [
-    ["drone", ["gun", "head", "rotorB.L", "rotorB.R", "rotorF.L", "rotorF.R", "torso"]],
-    ["trooper", ["arm.L", "arm.R", "head", "thigh.L", "thigh.R", "torso"]],
-    ["rusher", ["arm.L", "arm.R", "femurB.L", "femurB.R", "femurF.L", "femurF.R", "head", "tail", "torso"]],
-    ["brute", ["back.L", "back.R", "head", "low.L", "low.R", "thigh.L", "thigh.R", "torso", "up.L", "up.R"]],
-    ["lurker", ["femurB.L", "femurB.R", "femurF.L", "femurF.R", "head", "tail1", "torso"]],
-    ["sniper", ["arms", "back.L", "back.R", "head", "thigh.L", "thigh.R", "torso"]],
-    ["torus", ["fan.L", "fan.R", "head", "podLow.L", "podLow.R", "podUp.L", "podUp.R", "rail.L", "rail.R", "tail", "torso"]],
-  ];
-  for (const [kind, names] of want) for (let seed = 1; seed < 4; seed++) {
-    const { g, e } = broken(kind, seed), w = g.wrecks.list[0];
+test("a destroyed robot collapses in one piece and comes to rest on the ground", () => {
+  for (const kind of ["drone", "trooper", "rusher", "brute", "lurker", "sniper", "giant", "torus"]) for (let seed = 1; seed < 4; seed++) {
+    const { g, e } = broken(kind, seed), w = g.wrecks.list.find((w) => w.whole)!;
     assert.equal(g.enemies.includes(e), false, kind);
-    assert.deepEqual(w.pieces.map((p) => p.name).sort(), names, kind);
+    assert.equal(w.links.length, w.pieces.length - 1, `${kind} hangs together`);
+    assert.equal(w.fragile, kind === "drone");
     const said = run(g, WRECK.settle + 1).filter((v) => v.type === "debris");
-    assert.ok(said.length >= 3 && said.length <= names.length * 2, `${kind}: ${said.length} knocks`);
+    assert.ok(said.length >= 1 && said.length <= 5, `${kind}: ${said.length} knocks`);
     assert.ok(w.resting, `${kind} lies still`);
+    for (const { a, b, onA, onB } of w.links) {
+      const gap = onA.clone().applyQuaternion(a.quat).add(a.pos).distanceTo(onB.clone().applyQuaternion(b.quat).add(b.pos));
+      assert.ok(gap < 0.06 * Math.max(1, e.height), `${kind}: ${a.name} and ${b.name} are ${gap} apart`);
+    }
+    const top = Math.max(...w.pieces.map((p) => p.pos.y));
+    assert.ok(top < e.height * 0.62 || kind === "drone", `${kind} is down: ${top}`);
     for (const p of w.pieces) {
-      assert.ok(p.pos.y > -0.05 && p.pos.y < p.radius + 0.1, `${kind} ${p.name} at ${p.pos.y}`);
-      assert.ok(Math.hypot(p.pos.x - w.at.x, p.pos.z - w.at.z) < 9, `${kind} ${p.name} stays close`);
+      assert.ok(p.pos.y > -0.1 * e.height && Math.hypot(p.pos.x - w.at.x, p.pos.z - w.at.z) < (kind === "drone" ? 6 : 3) + e.height, `${kind} ${p.name} at ${p.pos.y}`);
     }
   }
 });

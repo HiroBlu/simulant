@@ -43,7 +43,7 @@ class Line {
   private shown = 0;
 
   constructor(e: Enemy, red: THREE.Color) {
-    this.mesh = new THREE.Mesh(shape, material(red, tonesOf(e.kind).frame));
+    this.mesh = new THREE.Mesh(shape, material(red, tonesOf(e.kind, e.faction).frame));
     this.hp = e.hp;
     this.mesh.renderOrder = 5; // over energy shields, which are see-through
     this.mesh.visible = false;
@@ -55,10 +55,10 @@ class Line {
     this.hp = e.hp;
     if (this.since > 0.3) this.trace = Math.max(share, this.trace - 1.2 * dt);
 
-    const at = this.mesh.position.set(e.pos.x, e.pos.y + e.lift + e.height * 0.6, e.pos.z);
+    const at = this.mesh.position.set(e.pos.x, e.pos.y + e.lift + e.tall * 0.6, e.pos.z);
     const away = at.distanceTo(camera.position), toward = at.clone().sub(camera.position).divideScalar(away || 1);
     // A big robot up close fills more than a few degrees, so widen the cone with its size.
-    const pointed = away < FAR && toward.dot(forward) > Math.min(POINT, Math.cos(Math.atan((e.height * 0.4) / away)));
+    const pointed = away < FAR && toward.dot(forward) > Math.min(POINT, Math.cos(Math.atan((e.tall * 0.4) / away)));
     // The cloak would be useless if its line stayed.
     const wanted = e.presence === 1 && e.state !== "dying" && e.cloaked < 0.5 && (this.since < LINGER || pointed || (share < 1 && away < NEAR));
     this.shown += ((wanted ? 1 : 0) - this.shown) * (1 - Math.exp(-(wanted ? 25 : 8) * dt));
@@ -67,7 +67,7 @@ class Line {
 
     const tall = 2 * Math.tan((camera.fov * Math.PI) / 360) * away;
     const half = Math.max(0.35 + e.halfWidth * 0.35, (MIN_SIZE * tall) / 2);
-    at.y = e.pos.y + e.lift + e.height + 0.14 + half * 0.1;
+    at.y = e.pos.y + e.lift + e.tall + 0.14 + half * 0.1;
     this.mesh.scale.setScalar(half);
     this.mesh.quaternion.copy(camera.quaternion);
     u.share.value = share;

@@ -37,6 +37,7 @@ export class ArriveView {
   readonly curtain: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>;
   private uniforms = { level: { value: 0 }, base: { value: 0 }, tall: { value: 1 }, light: { value: new THREE.Color() } };
   private enemy: Enemy;
+  private get key() { return this.enemy.faction + this.enemy.kind; }
   /** Flyers are drawn larger than the box they collide with. */
   private get height() { return this.enemy.def.fly ? 1.5 : this.enemy.height; }
 
@@ -44,14 +45,14 @@ export class ArriveView {
   private static spare = new Map<string, ArriveView[]>();
 
   static take(enemy: Enemy, look: Looks): ArriveView {
-    const view = ArriveView.spare.get(enemy.kind)?.pop() ?? new ArriveView(enemy, look);
+    const view = ArriveView.spare.get(enemy.faction + enemy.kind)?.pop() ?? new ArriveView(enemy, look);
     view.enemy = enemy;
     return view;
   }
 
   private constructor(enemy: Enemy, look: Looks) {
     this.enemy = enemy;
-    this.uniforms.light.value.set(tonesOf(enemy.kind).glow);
+    this.uniforms.light.value.set(tonesOf(enemy.kind, enemy.faction).glow);
     this.body = built(look.body, this.uniforms);
     this.glow = built(look.off, this.uniforms); // its lights are out until it wakes up
     this.lines = edgeInk(built(look.edge, this.uniforms, true));
@@ -107,7 +108,7 @@ export class ArriveView {
 
   release() {
     this.curtain.removeFromParent();
-    const list = ArriveView.spare.get(this.enemy.kind) ?? [];
-    ArriveView.spare.set(this.enemy.kind, [...list, this]);
+    const list = ArriveView.spare.get(this.key) ?? [];
+    ArriveView.spare.set(this.key, [...list, this]);
   }
 }

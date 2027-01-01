@@ -5,11 +5,11 @@
   "faction": "robots",
   "basedOn": "brute",
   "scale": 1.5,
-  "hp": 3600,
+  "hp": 4600,
   "headHp": 500,
   "score": 2000,
   "ultimate": 0.1,
-  "drops": { "secondary": 0.7, "heavy": 0.8, "regen": 0.8 },
+  "drops": { "secondary": 1, "heavy": 1, "regen": 0.8 },
   "solid": 0.9,
   "appears": { "time": 2.4 },
   "voice": {

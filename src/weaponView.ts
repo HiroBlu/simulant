@@ -8,6 +8,7 @@ import { Offsets, type Clips, type HAND_MOMENTS } from "./clips.ts";
 import { GunDisplay } from "./gunDisplay.ts";
 import { COUNTER, GUN_PARTS, GUNS, Kit, buildBlaster, buildHand, type Blaster, type Gun, type Look, type P3, type Part, type Tone } from "./gunModels.ts";
 import { GRENADE, MELEE } from "./abilities/index.ts";
+import { orbModel } from "./shotView.ts";
 import type { Palette } from "./palettes.ts";
 import type { Piece } from "./shapes.ts";
 import { toneColors } from "./tones.ts";
@@ -103,10 +104,12 @@ function buildSide({ reserve: { at: [x, y, f], width, lean = 0, plate } }: Gun, 
 }
 
 /** The grenade, as held in the left hand. */
-function buildGrenade(look: Look): THREE.Group {
-  const k = new Kit();
-  k.tube("dark", 0.04, 0.1, [0, 0.07, 0.02], 3).tube("glow", 0.043, 0.012, [0, 0.07, 0.045], 3).tube("glow", 0.043, 0.012, [0, 0.07, 0.08], 3).dart([0.18, 0.088], [-0.01, 0.088], 0.05, 0.03, { rise: 0.012, thick: 0.005, jaw: 0 });
-  return k.finish(look).body;
+function buildGrenade(): THREE.Group {
+  const orb = orbModel(), held = new THREE.Group();
+  orb.position.set(0, 0.085, 0.06);
+  orb.scale.setScalar(0.2);
+  held.add(orb);
+  return held;
 }
 
 const handClips = () => (PLAYER_FILE as { clips?: Clips<keyof typeof HAND_MOMENTS> }).clips ?? {};
@@ -127,7 +130,7 @@ class Kick {
   }
 }
 
-/** A spark of heat from the vents. */
+/** A white fleck from the vents. */
 interface Spark { mesh: THREE.Mesh; vel: THREE.Vector3; life: number }
 interface Motion {
   speed: number;
@@ -198,7 +201,7 @@ export class WeaponView {
     for (const g of Object.values(this.guns)) for (const band of g.lights) band.material = new THREE.MeshBasicMaterial();
     this.armMount = this.left.getObjectByName("armMount") as THREE.Group;
     this.glove = this.left.children.filter((c) => c.name !== "arm");
-    this.grenade = buildGrenade(this.look);
+    this.grenade = buildGrenade();
     this.blaster = buildBlaster(look);
     this.left.add(this.grenade, this.blaster.root);
     const kit = new Kit();
@@ -214,7 +217,7 @@ export class WeaponView {
     this.flash.add(new THREE.Mesh(new THREE.OctahedronGeometry(0.03), this.flashInner));
     this.rig.add(this.right, this.left, this.shell, this.flash);
     for (let i = 0; i < 14; i++) {
-      const mesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.006), look.tones.glow);
+      const mesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.006), look.tones.shell);
       mesh.visible = false;
       this.sparks.push({ mesh, vel: new THREE.Vector3(), life: 0 });
     }
@@ -241,7 +244,7 @@ export class WeaponView {
     if (!w.cycle) this.vent(id);
   }
 
-  /** Bullets leave an empty case behind, and energy a few sparks. */
+  /** Bullets leave an empty case behind, and energy a few white flecks. */
   private vent(id: WeaponId, sparks = 1) {
     const { set, look: { casing } } = weapon(id), [x, y, f] = GUNS[id].vent;
     if (casing) this.casings.eject(casing, new THREE.Vector3(x, y, -f).applyMatrix4(this.rig.matrixWorld), this.rig.quaternion);

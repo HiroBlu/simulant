@@ -2,12 +2,18 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { VIEW } from "./config.ts";
 import { Grass } from "./foliage.ts";
+import type { LaserTower } from "./laserTower.ts";
 import type { Game } from "./game.ts";
-import { terrainFaces } from "./terrain.ts";
+import { terrainFaces, terrainHeight } from "./terrain.ts";
 import type { Block, Deck, GameMap, Light, Role, Shape, Terrain } from "./map.ts";
 import { FLAT, MapLook, panelled } from "./mapLook.ts";
 import { ObjectsView } from "./objectView.ts";
-import type { Palette } from "./palettes.ts";
+import { themeOf, type Palette } from "./palettes.ts";
+import { hexRoom } from "./hexRoom.ts";
+import { ShelfBots } from "./shelfBots.ts";
+import type { ShelfCrew } from "./shelfCrew.ts";
+import { SnowView } from "./snowView.ts";
+import { signs } from "./signs.ts";
 import { Sky, SUN } from "./sky.ts";
 
 /** Box whose texture repeats by world size, so panels line up on every surface. */
@@ -44,13 +50,14 @@ function shapeGeometry(s: Shape): THREE.BufferGeometry {
   return g;
 }
 
-/** The ground in two pieces: moss where it is nearly level, and bare rock. */
+/** The ground in two pieces: level ground/crests and steeper slopes. */
 function terrainGeometry(terrain: Terrain, platforms: Deck[]): Record<"leafA" | "deep", THREE.BufferGeometry> {
   const points = { leafA: [] as number[], deep: [] as number[] };
   const normal = new THREE.Vector3(), side = new THREE.Vector3();
+  const flat = terrain.solid ? 0.94 : 0.8;
   const face = (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3) => {
     normal.subVectors(b, a).cross(side.subVectors(c, a)).normalize();
-    const level = normal.y > 0.8 && (a.y + b.y + c.y) / 3 > -3;
+    const level = normal.y > flat && (terrain.solid || (a.y + b.y + c.y) / 3 > -3);
     points[level ? "leafA" : "deep"].push(...a, ...b, ...c);
   };
   for (const f of terrainFaces(terrain, platforms)) face(...(f.map((p) => new THREE.Vector3(...p)) as [THREE.Vector3, THREE.Vector3, THREE.Vector3]));
@@ -67,25 +74,38 @@ function terrainGeometry(terrain: Terrain, platforms: Deck[]): Record<"leafA" | 
 /** Half the width of the area around you that has shadows, and the size of the shadow picture. */
 const SHADE = 50, SHADE_PIXELS = 3072;
 
+/** Light from everywhere. */
+const FILL = { above: "#f4ffff", below: "#cfe0dd" };
+
 /** Everything that stands in a map, without the sky, the sun or a camera. */
 export class MapModel {
   readonly root = new THREE.Group();
   private look = new MapLook();
+  private light: Light;
+  private terrainMat: Partial<Record<"ground" | "rock", THREE.MeshStandardMaterial>> = {};
   private chevrons = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.85, ...FLAT });
   private sign: THREE.CanvasTexture;
-  /** How far each door and shield is open, from 0 to 1. */
-  private opened = new Map<string, { seconds: number; much: number }>();
+  private signs: ReturnType<typeof signs>;
+  /** How far each door, shield, or destructible object is open, from 0 to 1. */
+  private opened = new Map<string, { seconds: number; much: number; target?: boolean }>();
   private objects: ObjectsView;
   private grass: Grass;
+  private bots: ShelfBots | null = null;
 
   constructor(map: GameMap) {
-    this.grass = new Grass(map.grass);
+    this.light = map.light ?? {};
+    const ground = map.terrain?.solid ? (x: number, z: number) => terrainHeight(map.terrain!, x, z) : undefined;
+    this.grass = new Grass(map.grass, ground);
     this.buildBlocks(map);
     this.objects = new ObjectsView(map.objects, this.look);
-    for (const o of map.objects) if (o.object.gate) this.opened.set(o.name, { seconds: o.object.opening, much: 0 });
+    for (const o of map.objects) if (o.object.gate || o.object.file.clips?.open) this.opened.set(o.name, { seconds: o.object.opening || 0.5, much: 0, target: !o.object.gate });
     this.buildArrows(map);
     this.sign = this.buildSign(map);
+    this.signs = signs(map);
+    if (this.signs) this.root.add(this.signs);
     this.root.add(this.objects.root, this.grass.group);
+    if (map.hexRoom) this.root.add(hexRoom(map.hexRoom));
+    if (map.shelves) this.root.add((this.bots = new ShelfBots(map.shelves)).root);
   }
 
   dispose() {
@@ -93,6 +113,7 @@ export class MapModel {
     this.root.traverse((o) => (o as THREE.Mesh).geometry?.dispose());
     this.look.dispose();
     this.sign.dispose();
+    this.signs?.material.map?.dispose();
   }
 
   private buildBlocks(map: GameMap) {
@@ -103,36 +124,41 @@ export class MapModel {
       if (b.hidden) continue;
       // The glass you look through is clearer than the glass you hide behind.
       const clear = b.role === "glass" && (b.id === "crown" || b.id === "roof"), hide = b.role === "glass" && (b.id === "cover" || b.id === "glassPillar");
-      const key = `${b.role} ${clear} ${hide}`;
+      const key = `${b.role} ${clear} ${hide} ${!!b.open} ${b.color}`;
       groups.set(key, [...(groups.get(key) ?? []), b]);
     }
     const seams: THREE.BufferGeometry[] = [], outlines: THREE.BufferGeometry[] = [];
     for (const list of groups.values()) {
-      const { role, id } = list[0], shapes = list.map((b) => worldBox(b.w, b.h, b.d, b.x, b.y, b.z));
-      const mesh = new THREE.Mesh(mergeGeometries(shapes), id === "crown" || id === "roof" ? look.clearGlass : role === "glass" && (id === "cover" || id === "glassPillar") ? look.thickGlass : look.material(role));
-      mesh.castShadow = role !== "glass";
+      const { role, id, color } = list[0], shapes = list.map((b) => worldBox(b.w, b.h, b.d, b.x, b.y, b.z));
+      const mesh = new THREE.Mesh(mergeGeometries(shapes), id === "crown" || id === "roof" ? look.clearGlass : role === "glass" && (id === "cover" || id === "glassPillar") ? look.thickGlass : color ? look.painting(color) : look.material(role));
+      mesh.castShadow = role !== "glass" && !list[0].open;
       mesh.receiveShadow = role !== "glass";
       this.root.add(mesh);
       (role === "green" || (role === "glass" && (id === "cover" || id === "glassPillar")) ? outlines : seams).push(...shapes.map((g) => new THREE.EdgesGeometry(g)));
     }
-    const shapes = new Map<Role, THREE.BufferGeometry[]>();
+    const shapes = new Map<string, { of: Shape; list: THREE.BufferGeometry[] }>();
     for (const s of map.shapes ?? []) {
       const g = shapeGeometry(s);
-      shapes.set(s.role, [...(shapes.get(s.role) ?? []), g]);
-      seams.push(new THREE.EdgesGeometry(g, 20));
+      const key = `${s.role} ${s.color} ${!!s.glow} ${!!s.open}`, kin = shapes.get(key);
+      if (kin) kin.list.push(g); else shapes.set(key, { of: s, list: [g] });
+      if (!s.glow) seams.push(new THREE.EdgesGeometry(g, 20));
     }
-    for (const [role, list] of shapes) {
-      const mesh = new THREE.Mesh(mergeGeometries(list), look.smooth(role));
-      mesh.castShadow = mesh.receiveShadow = true;
+    for (const { of: { role, color, glow, open }, list } of shapes.values()) {
+      const mesh = new THREE.Mesh(mergeGeometries(list), glow ? new THREE.MeshBasicMaterial({ color, fog: false }) : color ? new THREE.MeshStandardMaterial({ color, roughness: 1 }) : look.smooth(role));
+      mesh.castShadow = !glow && !open;
+      mesh.receiveShadow = !glow;
       this.root.add(mesh);
     }
     if (map.terrain) for (const [role, g] of Object.entries(terrainGeometry(map.terrain, map.platforms))) {
-      const mesh = new THREE.Mesh(g, look.smooth(role as Role));
+      const kind = role === "leafA" ? "ground" : "rock";
+      const custom = this.light[kind];
+      const mat = custom ? (this.terrainMat[kind] = new THREE.MeshStandardMaterial({ color: custom, roughness: 1 })) : look.smooth(role as Role);
+      const mesh = new THREE.Mesh(g, mat);
       mesh.receiveShadow = true;
       this.root.add(mesh);
     }
-    // Soil under the grass, so the gaps between tufts are green too.
-    const soil = map.grass.map((b) => new THREE.PlaneGeometry(b.w, b.d).rotateX(-Math.PI / 2).rotateY(b.turn ?? 0).translate(b.x, b.y + 0.012, b.z));
+    // Soil under flat grass beds, so the gaps between tufts are green too (sloped solid terrain already provides soil).
+    const soil = map.terrain?.solid ? [] : map.grass.map((b) => new THREE.PlaneGeometry(b.w, b.d).rotateX(-Math.PI / 2).rotateY(b.turn ?? 0).translate(b.x, b.y + 0.012, b.z));
     if (soil.length) {
       const ground = new THREE.Mesh(mergeGeometries(soil), look.soil);
       ground.receiveShadow = true;
@@ -188,10 +214,20 @@ export class MapModel {
     return t;
   }
 
-  applyPalette(p: Palette) {
+  /** The small robots on the shelves are those of the game, and no longer only for show. */
+  carriers(crew: ShelfCrew) { if (this.bots) this.bots.crew = crew; }
+
+  applyPalette(theme: Palette) {
+    const p = themeOf(theme, this.light.accent);
     this.look.paint(p);
     this.grass.applyPalette(p);
     this.chevrons.color.set(p.accent);
+    for (const kind of ["ground", "rock"] as const) {
+      const m = this.terrainMat[kind], hex = this.light[kind];
+      if (!m || !hex) continue;
+      m.color.set(hex);
+      if (p.sky.stars) m.color.lerp(new THREE.Color(p.ink), 0.72);
+    }
 
     const s = (this.sign.image as HTMLCanvasElement).getContext("2d")!;
     s.clearRect(0, 0, 1024, 256);
@@ -204,16 +240,31 @@ export class MapModel {
     this.sign.needsUpdate = true;
   }
 
-  /** Doors open and close over a moment after the rules say so. */
-  update(isClosed: (gate: string) => boolean, dt: number) {
-    for (const [name, g] of this.opened) g.much = Math.max(0, Math.min(1, g.much + (isClosed(name) ? -dt : dt) / g.seconds));
+  /** Doors open and close over a moment after the rules say so, and destroyed targets play their open animation. */
+  update(isClosed: (gate: string) => boolean, dt: number, isBroken?: (name: string) => boolean | number) {
+    for (const [name, g] of this.opened) {
+      // Some targets come apart in steps.
+      const goal = g.target ? Number(isBroken?.(name) ?? 0) : isClosed(name) ? 0 : 1, pace = dt / g.seconds;
+      g.much += Math.max(-pace, Math.min(pace, goal - g.much));
+    }
   }
   /** Opens one this far, from 0 to 1. For the editor. */
   open(name: string, much: number) { this.opened.get(name)!.much = much; }
 
+  /** From the gun of the solar tower its own light and turret are not drawn, since you look out from the middle of them. */
+  inTower(on: boolean) { this.objects.show("solarTower", ["blaze", "turret", "turretGun", "turretBarrels"], !on); }
+  /** Turns the gun of the tower. Its eye is red while it hunts you, flares when it has you, and is calm once it is yours. */
+  tower({ turret, hostile, controlling }: LaserTower) {
+    this.objects.aims.solarTower = turret.aims;
+    this.objects.show("solarTower", ["eyeHostile"], hostile);
+    this.objects.show("solarTower", ["eyeFlare"], hostile && (turret.state === "lock" || turret.state === "burst"));
+    this.objects.show("solarTower", ["eyeCalm"], !hostile && !controlling);
+  }
+
   animate(time: number, eye: THREE.Vector3, played = time) {
     this.objects.update(time, eye, (name) => this.opened.get(name)?.much ?? 0, played);
     this.grass.update(time, eye);
+    this.bots?.update(played, eye);
     this.look.water.animate(time);
     this.look.energy.opacity = 0.4 + 0.1 * Math.sin(time * 3);
   }
@@ -221,6 +272,7 @@ export class MapModel {
 
 /** The world as the player sees it. */
 export class MapView {
+  private snow: SnowView | null = null;
   readonly renderer: THREE.WebGLRenderer;
   readonly camera = new THREE.PerspectiveCamera(VIEW.fov, 1, 0.1, 900);
   readonly scene = new THREE.Scene();
@@ -231,7 +283,7 @@ export class MapView {
   private sun = new THREE.DirectionalLight("#ecfffb", 1.9);
   private fog = new THREE.Fog("#fff", 80, 640);
   private sky = new Sky();
-  private ambient = new THREE.HemisphereLight("#f4ffff", "#cfe0dd", 1.75);
+  private ambient = new THREE.HemisphereLight(FILL.above, FILL.below, 1.75);
   private light: Light;
 
   constructor(canvas: HTMLCanvasElement, map: GameMap) {
@@ -244,10 +296,25 @@ export class MapView {
 
     this.model = new MapModel(map);
     this.scene.add(this.model.root);
+    this.setSnow(map);
     this.buildLights();
 
     this.resize();
-    addEventListener("resize", () => this.resize());
+    addEventListener("resize", this.resized);
+  }
+  private resized = () => this.resize();
+
+  /** Gives the graphics card back what this took, for a view that isn't the only one. */
+  dispose() {
+    removeEventListener("resize", this.resized);
+    this.model.dispose();
+    this.renderer.dispose();
+    this.renderer.forceContextLoss();
+  }
+
+  private setSnow(map: GameMap) {
+    this.snow?.dispose();
+    this.snow = map.snow ? new SnowView(this.scene, map.snow) : null;
   }
 
   private buildLights() {
@@ -278,16 +345,42 @@ export class MapView {
     this.ambient.intensity = cave.ambient + (ambient - cave.ambient) * k;
   }
 
+  /** Light and haze of the room you are in, over the last few metres to it. */
+  private enterRooms() {
+    const { rooms, sun = "#ecfffb", power = 1.9, ambient = 1.75, haze = this.palette?.fog ?? "#fff", clear = 80, far = 640 } = this.light, { x, z } = this.camera.position;
+    if (!rooms || this.palette?.sky.stars) return;
+    this.sun.color.set(sun);
+    this.fog.color.set(haze);
+    Object.assign(this.fog, { near: clear, far });
+    this.sun.intensity = power;
+    this.ambient.intensity = ambient;
+    this.ambient.color.set(FILL.above);
+    this.ambient.groundColor.set(FILL.below);
+    for (const r of rooms) {
+      const k = 1 - Math.hypot(Math.max(r.x0 - x, 0, x - r.x1), Math.max(r.z0 - z, 0, z - r.z1)) / 8;
+      if (k <= 0) continue;
+      const mix = (from: number, to: number) => from + (to - from) * k;
+      if (r.sun) this.sun.color.lerp(new THREE.Color(r.sun), k);
+      if (r.fill) { this.ambient.color.lerp(new THREE.Color(r.fill), k); this.ambient.groundColor.lerp(new THREE.Color(r.fill), k); }
+      if (r.haze) this.fog.color.lerp(new THREE.Color(r.haze), k);
+      this.sun.intensity = mix(this.sun.intensity, r.power ?? power);
+      this.ambient.intensity = mix(this.ambient.intensity, r.ambient ?? ambient);
+      this.fog.near = mix(this.fog.near, r.clear ?? clear);
+      this.fog.far = mix(this.fog.far, r.far ?? far);
+    }
+  }
+
   applyPalette(p: Palette) {
     this.palette = p;
     // A sunny map is still dark at night.
-    const { sun = "#ecfffb", power = 1.9, ambient = 1.75, sky = p.skyTop, haze = p.fog, clear = 80 }: Light = p.sky.stars ? {} : this.light;
+    const { sun = "#ecfffb", power = 1.9, ambient = 1.75, sky = p.skyTop, haze = p.fog, clear = 80, far = 640, mountain = p.sky.mountain, overcast }: Light = p.sky.stars ? {} : this.light;
     this.sun.color.set(sun);
     this.sun.intensity = power;
     this.ambient.intensity = ambient;
     this.fog.color.set(haze);
     this.fog.near = clear;
-    this.scene.background = this.sky.paint(this.renderer, { ...p, skyTop: sky, fog: haze });
+    this.fog.far = far;
+    this.scene.background = this.sky.paint(this.renderer, { ...p, skyTop: sky, fog: haze, sky: { ...p.sky, mountain, ...(overcast && { cloud: haze, shade: sky, sun: haze, moon: sky }) } });
     this.model.applyPalette(p);
   }
 
@@ -305,7 +398,12 @@ export class MapView {
     this.camera.updateProjectionMatrix();
   }
 
-  update(game: Game, dt: number) { this.model.update((id) => game.isClosed(id), dt); }
+  update(game: Game, dt: number) {
+    this.model.update((id) => game.isClosed(id), dt, (id) => game.laser.isBroken(id) || game.racks.gone(id));
+    this.model.carriers(game.racks.crew);
+    this.model.inTower(game.laser.controlling);
+    this.model.tower(game.laser);
+  }
 
   /** Shows another map, or this one after a change in the editor. */
   show(map: GameMap) {
@@ -313,6 +411,7 @@ export class MapView {
     this.model = new MapModel(map);
     this.scene.add(this.model.root);
     this.light = map.light ?? {};
+    this.setSnow(map);
     if (this.palette) this.applyPalette(this.palette);
   }
 
@@ -320,6 +419,8 @@ export class MapView {
   render(time: number, played = time) {
     this.model.animate(time, this.camera.position, played);
     this.dim();
+    this.enterRooms();
+    this.snow?.update(time, this.camera);
     this.moveSun();
     this.renderer.render(this.scene, this.camera);
   }

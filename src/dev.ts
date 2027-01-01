@@ -1,11 +1,15 @@
 import type { Game } from "./game.ts";
 import type { Tools } from "./main.ts";
 import { MAPS, OBJECTS, readMap, readObjects, type GameMap } from "./map.ts";
+import { FACTIONS } from "./factions.ts";
 import { ENEMIES } from "./models.ts";
+import { PREVIEWS } from "./previews.ts";
+import { clear, jump, stops } from "./skip.ts";
 import { WEAPONS, type WeaponId } from "./weapons.ts";
 
-// Only for playing from the source: any map by its file name (?map=arena), any weapon (?weapon=tilida), and a panel to try
-// things out with. On a test map it is always there. ?enemy=brute calls that one at the start, and ?object=tree puts that in front of you. Add ?tools to get it on any other map. A build leaves this file out.
+// Only for the test version, which the dev server has at /test/: the test maps, exploring without enemies, any map by its file name (?map=arena), any weapon (?weapon=tilida), and a panel to try
+// things out with. On a test map it is always there. ?enemy=brute calls that one at the start, ?faction=overseers picks a faction, and ?object=tree puts that in front of you. Add ?tools to get it on any other map.
+// On a mission without that panel, Alt+M shows a small menu to skip parts of it. A build leaves this file out.
 
 const { files } = await (await fetch("/__editor/content")).json() as { files: Record<string, string> };
 const asked = new URLSearchParams(location.search);
@@ -37,6 +41,9 @@ class Playtest {
   safe = false;
   endless = false;
   slow = false;
+  /** The faction you picked. The first one leaves every robot in its own colours. */
+  private picked = asked.get("faction");
+  get faction() { return this.game?.faction ?? Object.keys(FACTIONS)[0]; }
   shut = false;
   /** Called once the game runs. */
   first = asked.get("enemy");
@@ -50,9 +57,16 @@ class Playtest {
 
   watch(game: Game) {
     this.game = game;
+    if (this.picked) this.side(this.picked);
     this.shut = false;
     this.hits = [];
     this.left.clear();
+  }
+
+  /** Chooses the faction of those that come next. Until you do, it is the one of the map. */
+  side(id: string) {
+    this.picked = id;
+    if (this.game && id in FACTIONS) this.game.faction = id === Object.keys(FACTIONS)[0] ? null : id;
   }
 
   /** After each frame of the game. */
@@ -86,15 +100,15 @@ class Playtest {
     return `last hit ${Math.round(this.hits.at(-1)?.amount ?? 0)}, ${Math.round(sum / time)} a second, ${game.enemies.length} here`;
   }
 
-  /** Puts an enemy this far ahead of the player, and to the side. */
-  call(kind: string, ahead = 12, aside = 0) {
+  /** Puts an enemy this far ahead of the player, and to the side. The big ones that stand get more room. */
+  call(kind: string, ahead = ENEMIES[kind].stand ? 22 : 12, aside = 0) {
     const { game } = this;
     if (!game?.area) return;
     const { x0, x1, z0, z1, top } = game.area.bounds, { x, z } = game.player.pos, yaw = game.facing, inside = (v: number, a: number, b: number) => Math.max(a + 5, Math.min(b - 5, v));
     game.place(kind, {
       x: inside(x - Math.sin(yaw) * ahead + Math.cos(yaw) * aside, x0, x1), y: top + (ENEMIES[kind].fly ? 3.2 : 0),
       z: inside(z - Math.cos(yaw) * ahead - Math.sin(yaw) * aside, z0, z1),
-    });
+    }, !game.peace); // one that stands still stands on the ground
   }
 
   everyone() {
@@ -110,15 +124,70 @@ class Playtest {
   }
 }
 
-const testing = !!chosenMap()?.test || asked.has("tools"), play = new Playtest(!!chosenMap()?.test);
+const testing = (!!chosenMap()?.test && !chosenMap()?.course) || asked.has("tools"), play = new Playtest(!!chosenMap()?.test);
+// The pictures of the test maps are in a folder of their own, so that a build leaves them out too.
+for (const [path, url] of Object.entries(import.meta.glob<string>("./previews/test/*.jpg", { eager: true, query: "?inline", import: "default" }))) PREVIEWS[path.slice("./previews/test/".length, -".jpg".length)] = url;
+
 export const tools: Tools = {
+  maps: Object.fromEntries(Object.entries(all).filter(([, m]) => m.test).sort(([a], [b]) => a.localeCompare(b))),
+  menu(map, explore) {
+    document.title = "Simulant test version";
+    const mark = document.createElement("p");
+    mark.append("Test version. ", Object.assign(document.createElement("a"), { href: "/dev/", textContent: "Dev menu", style: "color: inherit" }));
+    document.querySelector("#menu h1")!.after(mark);
+    if (map.test) return; // there are no fights to leave out
+    const b = document.createElement("button");
+    b.className = "secondary";
+    b.textContent = "Explore without enemies";
+    b.addEventListener("click", explore);
+    document.getElementById("play")!.after(b);
+  },
   loadout: weapon ? { [WEAPONS[weapon].slot]: weapon } : {},
-  watch(game) { play.watch(game); },
+  watch(game) { play.watch(game); cheats(game); },
   update(game) { if (testing) play.update(game); },
   get speed() { return play.speed; },
 };
 
+/** The hidden menu of a mission: Alt+M shows it, and its keys also work while it is hidden. */
+let cheats = (_: Game) => {};
+if (!testing) {
+  let game: Game | null = null, drawn = "";
+  const hud = document.getElementById("hud")!, box = document.createElement("div");
+  box.id = "cheats";
+  box.style.cssText = "position:fixed;left:16px;top:16px;display:grid;grid-template-columns:auto 1fr auto;gap:4px 14px;padding:12px 16px;background:rgb(12 20 19 / .82);color:#fff;font-size:14px;pointer-events:none";
+  box.hidden = true;
+  box.style.display = "none";
+  document.body.append(box);
+  const show = (on: boolean) => { box.hidden = !on; drawn = ""; draw(); };
+  const draw = () => {
+    box.style.display = box.hidden || hud.hidden || !game || game.map.test ? "none" : "grid";
+    if (box.style.display === "none" || !game) return;
+    const { cleared, map, area } = game, now = game.fight?.area ?? area;
+    const rows = [["Alt+K", "Kill all and finish this area", ""], ...stops(map).slice(0, 10).map((s, i) => [`Alt+${i}`, s.name, s.area && cleared.has(s.area.id) ? "done" : s.area && s.area === now ? "here" : ""]), ["Alt+M", "Hide this menu", ""]];
+    if (drawn === String(rows)) return;
+    drawn = String(rows);
+    box.replaceChildren(...rows.flat().map((words, i) => Object.assign(document.createElement(i % 3 ? "span" : "b"), { textContent: words })));
+  };
+  cheats = (g) => { game = g; draw(); };
+  setInterval(draw, 200);
+  const ours = (e: KeyboardEvent) => { e.preventDefault(); e.stopImmediatePropagation(); };
+  for (const type of ["keydown", "keyup"] as const) addEventListener(type, (e) => {
+    if (hud.hidden || !game || game.map.test) return;
+    // Alone, this key would take you out of the game and into the menu of the browser.
+    if (e.key === "Alt") return e.preventDefault();
+    const n = /^(?:Digit|Numpad)(\d)$/.exec(e.code);
+    if (type === "keyup" || !e.altKey || !(n || e.code === "KeyK" || e.code === "KeyM")) return;
+    ours(e);
+    if (e.repeat) return;
+    if (e.code === "KeyM") show(!!box.hidden);
+    else if (n) jump(game, Number(n[1]));
+    else clear(game);
+    draw();
+  }, true);
+}
+
 if (testing) {
+  const doors = chosenMap()?.objects.filter((o) => o.gate && o.object.file.class === "door") ?? [];
   const controls: Control[] = [
     { key: "KeyH", words: () => "Stand still", on: () => play.still, act: () => { play.still = !play.still; } },
     { key: "KeyO", words: () => "Can't be hurt", on: () => play.safe, act: () => { play.safe = !play.safe; } },
@@ -126,11 +195,11 @@ if (testing) {
     { key: "KeyL", words: () => "Slow motion", on: () => play.slow, act: () => { play.slow = !play.slow; } },
     { key: "KeyU", words: () => "Fill ultimate", act: () => { if (play.game) play.game.charge = 1; } },
     { key: "KeyJ", words: () => "One of each", act: () => play.everyone() },
-    ...(chosenMap()?.gates.length ? [{ key: "KeyG", words: () => "Doors shut", on: () => play.shut, act: () => { play.shut = !play.shut; for (const g of play.game?.map.gates ?? []) play.game!.setGate(g.id, play.shut); } }] : []),
+    ...(doors.length ? [{ key: "KeyG", words: () => "Doors shut", on: () => play.shut, act: () => { play.shut = !play.shut; for (const d of doors) play.game?.setGate(d.name, play.shut); } }] : []),
     { key: "KeyK", words: () => "Clear", act: () => play.clear() },
   ];
   const kinds = Object.keys(ENEMIES);
-  const box = document.createElement("div"), rows = [document.createElement("div"), document.createElement("div")], said = document.createElement("small");
+  const box = document.createElement("div"), rows = [0, 1, 2].map(() => document.createElement("div")), said = document.createElement("small");
   box.style.cssText = "position:fixed;left:12px;bottom:12px;display:grid;gap:6px;max-width:46vw;padding:8px 10px;background:rgb(12 20 19 / .72);color:#fff;font-size:13px";
   for (const r of rows) r.style.cssText = "display:flex;flex-wrap:wrap;gap:6px";
   box.append(...rows, said);
@@ -138,14 +207,21 @@ if (testing) {
   const button = (row: number, c: Control, hint: string) => {
     const b = document.createElement("button");
     b.style.cssText = "padding:4px 9px;border:1px solid rgb(255 255 255 / .35);background:none;font-size:13px";
-    b.textContent = `${hint} ${c.words()}`;
+    b.textContent = `${hint} ${c.words()}`.trim();
     b.addEventListener("click", () => { c.act(); redraw(); });
     if (c.on) draw.push(() => { b.setAttribute("aria-pressed", String(c.on!())); b.style.background = c.on!() ? "rgb(87 242 175 / .35)" : "none"; });
     rows[row].append(b);
   };
   const redraw = () => draw.forEach((d) => d());
   for (const c of controls) button(0, c, c.key!.slice(3));
-  kinds.forEach((kind, i) => button(1, { words: () => ENEMIES[kind].name, act: () => play.call(kind) }, `Alt+${i + 1}`));
+  const sides = Object.keys(FACTIONS), faction = document.createElement("span");
+  faction.textContent = "Faction";
+  faction.style.cssText = "align-self:center;margin-right:2px";
+  rows[1].append(faction);
+  sides.forEach((id) => button(1, { words: () => FACTIONS[id].name, on: () => play.faction === id, act: () => play.side(id) }, ""));
+  controls.push({ key: "KeyN", words: () => "Next faction", act: () => play.side(sides[(sides.indexOf(play.faction) + 1) % sides.length]) });
+  button(1, controls.at(-1)!, "N");
+  kinds.forEach((kind, i) => button(2, { words: () => ENEMIES[kind].name, act: () => play.call(kind) }, `Alt+${i + 1}`));
   redraw();
   document.body.append(box);
   setInterval(() => { said.textContent = play.readout; }, 200);

@@ -2,6 +2,7 @@ import { HUMS, OBJECT_CLASSES } from "../src/objects.ts";
 import { expand } from "../src/variants.ts";
 import { PLATE_NAMES } from "../src/armor.ts";
 import { PIECE_TYPES } from "../src/shapes.ts";
+import { SURFACES } from "../src/surfaces.ts";
 
 // Finds what is wrong in the asset files: a sound that does not exist, a part on an unknown bone, a number in the wrong unit.
 // The editor runs this before it saves, `npm test` and the build run it too, and the dev server shows it on the page.
@@ -17,14 +18,14 @@ export const CLASSES: readonly string[] = OBJECT_CLASSES;
 export const ENEMY_TONES = ["shell", "frame", "plate", "glow", "lens", "moltCore", "shield", "shieldEdge"];
 // The names in src/fire/index.ts and src/behaviours/index.ts. This file can't read those, because it also has to work while content/index.ts is out of date.
 export const FIRE_MODES = ["repeat", "charge", "spin"], SHOTS = ["ray", "bullet", "shell"];
-export const BEHAVIOURS = ["phases", "stand", "prowl", "leap", "climb", "dash", "slash", "mortar", "attack", "extras", "dodge", "fly", "cloak", "hex", "visor", "pulse"];
+export const BEHAVIOURS = ["phases", "stand", "teleport", "prowl", "leap", "climb", "dash", "slash", "mortar", "attack", "extras", "dodge", "fly", "cloak", "hex", "visor", "pulse"];
 // From src/clips.ts.
 export const MOMENTS_OF = { gun: ["idle", "run", "shot", "reload", "draw"], hands: ["idle", "run", "grenade", "melee"], enemy: ["idle", "run", "aim", "shot", "blow", "stunned"], object: ["idle", "open"] };
 export const TARGETS_OF = { gun: ["all", "gun", "slide", "lid", "mag", "right", "left"], hands: ["all", "right", "left"] };
 export const EASES = ["smooth", "linear", "in", "out"];
 export const PLACES = ["ground", "air", "perch", "hidden"];
 export const MOMENTS = ["loop", "step", "awake", "aim", "shot", "spray", "lobAim", "lob", "blowAim", "blow", "blowHit", "smash", "leap", "land", "charge", "dodge", "molt", "writhe", "hexUp", "stunned", "fuse", "death", "breaks"];
-export const SCENES = ["field", "under", "spire", "summit"];
+export const SCENES = ["field", "desert", "reactor", "chamber", "jungle", "under", "spire", "summit", "arctic", "ice", "servers"];
 export const STEPS = ["open", "magOut", "magIn", "shell", "close", "rack"];
 const HEX = /^#[0-9a-fA-F]{6}$/;
 
@@ -106,6 +107,7 @@ function pieces(r: Report, parts: any[], groups: string[], tones = TONES, far = 
     if (p.rot) { r.point(`${at} rot`, p.rot); if (p.rot.some((a: number) => Math.abs(a) > 6.3)) r.say(`${at} rot`, "is in radians, so it can't be more than 6.3"); }
     if (p.scale) { r.point(`${at} scale`, p.scale); if (p.scale.some((s: number) => s <= 0)) r.say(`${at} scale`, "must be above 0"); }
     if (p.opacity !== undefined) r.number(`${at} opacity`, p.opacity, 0, 1);
+    if (p.lit !== undefined && (typeof p.lit !== "boolean" || !p.color)) r.say(`${at} lit`, "must be yes or no, and needs a colour");
     if (p.pulse !== undefined) { r.number(`${at} pulse`, p.pulse, 0); if (p.group && p.group !== "body") r.say(`${at} pulse`, "only works on the body"); }
     const sizes = { tube: ["radiusBottom", "radiusTop", "height"], dart: ["length", "width", "height"], plate: ["depth"], bar: ["thick"], taper: ["height"], hoop: ["around", "thick"] }[p.type as string] ?? [];
     for (const k of sizes) r.number(`${at} ${k}`, p[k], 0, far, "metres");
@@ -222,6 +224,7 @@ function voice(r: Report, v: any, complete: boolean) {
 
 function faction(r: Report, f: any) {
   for (const t of ENEMY_TONES) if (!HEX.test(f.colors?.[t])) r.say(`colors.${t}`, `is ${JSON.stringify(f.colors?.[t])}, and should look like #57f2af`);
+  if (f.colors?.tentacle !== undefined && !HEX.test(f.colors.tentacle)) r.say("colors.tentacle", `is ${JSON.stringify(f.colors.tentacle)}, and should look like #57f2af`);
   voice(r, f.voice, true);
 }
 
@@ -293,8 +296,10 @@ function object(r: Report, o: any) {
     r.point(`${at} size`, s.size, 3, FAR);
     if (s.size?.some((v: number) => v <= 0)) r.say(`${at} size`, "must be above 0");
     if (s.surface !== undefined) r.one(`${at} surface`, s.surface, ROLES, "a surface");
+    if (s.steps !== undefined) r.one(`${at} steps`, s.steps, [...SURFACES], "a kind of ground");
     if (s.group !== undefined) r.one(`${at} group`, s.group, names, "a joint of this object");
     if (s.group && s.gate) r.say(at, "can open or move, but not both");
+    if (s.run && (s.group || s.gate)) r.say(at, "can't be for wall runs, because it moves");
   }
   const gates = o.solids.filter((s: any) => s.gate).length;
   if (gates > 1) r.say("solids", "can have only one that opens");
@@ -306,6 +311,7 @@ function object(r: Report, o: any) {
     if (j.axis !== undefined) r.one(`${at} axis`, j.axis, ["x", "y", "z"], "an axis");
     if (j.hum !== undefined) r.one(`${at} hum`, j.hum, HUMS, "a hum");
     for (const k of ["spin", "sway", "reach"]) if (j[k] !== undefined) r.number(`${at} ${k}`, j[k]);
+    if (j.aimed !== undefined && typeof j.aimed !== "boolean") r.say(`${at} aimed`, "must be yes or no");
     if (j.parent !== undefined) r.one(`${at} parent`, j.parent, names, "a joint of this object");
     for (let p = j.parent, n = 0; p; p = joints[p]?.parent) if (p === name || n++ > names.length) { r.say(`${at} parent`, "leads back to itself"); break; }
   }
@@ -327,8 +333,11 @@ function map(r: Report, m: any, all: Content) {
   }
   for (const [i, b] of m.blocks.entries()) {
     r.one(`blocks[${i}] ${b.id ?? ""}: role`, b.role, ROLES, "a surface");
+    if (b.steps !== undefined) r.one(`blocks[${i}] ${b.id ?? ""}: steps`, b.steps, [...SURFACES], "a kind of ground");
+    if (b.color !== undefined && !/^#[0-9a-f]{6}$/i.test(b.color)) r.say(`blocks[${i}] ${b.id ?? ""}: color`, "must be a colour");
   }
   const carriers = new Set(Object.values(all.objects).filter((o) => whole(o, all)?.solids?.some((x: any) => x.group)).map((o) => o.id));
+  const runs = new Set(Object.values(all.objects).filter((o) => whole(o, all)?.solids?.some((x: any) => x.run)).map((o) => o.id));
   const doors = new Set(Object.values(all.objects).filter((o) => whole(o, all)?.solids?.some((x: any) => x.gate)).map((o) => o.id)), gates: string[] = [];
   for (const [i, o] of m.objects.entries()) {
     const at = `objects[${i}] ${o.id ?? o.object}:`;
@@ -338,7 +347,9 @@ function map(r: Report, m: any, all: Content) {
     if (o.scale) { r.point(`${at} scale`, o.scale); if (o.scale.some((v: number) => v <= 0)) r.say(`${at} scale`, "must be above 0"); }
     if (o.speed !== undefined) r.number(`${at} speed`, o.speed);
     if (o.ahead !== undefined) r.number(`${at} ahead`, o.ahead);
+    if (o.plate !== undefined && typeof o.plate !== "boolean") r.say(`${at} plate`, "should be true or false");
     if (carriers.has(o.object) && o.rot && (o.rot[0] || o.rot[2] || o.rot[1] % 90)) r.say(`${at} rot`, "must be a quarter turn, because it carries the player");
+    if (runs.has(o.object) && o.rot && (o.rot[0] || o.rot[2] || o.rot[1] % 90)) r.say(`${at} rot`, "must be a quarter turn, because the player runs along it");
     if (!doors.has(o.object)) continue;
     if (!o.id) r.say(at, "opens and closes, so it needs an id");
     else if (gates.includes(o.id)) r.say(at, "has the same id as another door");
@@ -361,10 +372,62 @@ function map(r: Report, m: any, all: Content) {
       r.point(`${at} bomb.at`, a.bomb.at);
       for (const k of ["reach", "plant", "fuse", "every", "most", "blast"]) r.number(`${at} bomb.${k}`, a.bomb[k], 0.1);
       r.number(`${at} bomb.hurts`, a.bomb.hurts, 0, 100, "percent");
+      if (a.bomb.kind !== undefined) r.one(`${at} bomb.kind`, a.bomb.kind, ["bomb", "meltdown"], "a countdown kind");
+      if (a.bomb.paced !== undefined && typeof a.bomb.paced !== "boolean") r.say(`${at} bomb.paced`, "should be true or false");
+    }
+    if (a.laser) {
+      r.point(`${at} laser.at`, a.laser.at);
+      r.point(`${at} laser.vantage`, a.laser.vantage);
+      for (const k of ["reach", "capture", "every", "most"]) r.number(`${at} laser.${k}`, a.laser[k], 0.1);
+      r.number(`${at} laser.goal`, a.laser.goal, 0.05, 1, "share of targets");
+      r.one(`${at} laser.target`, a.laser.target, Object.keys(all.objects), "an object");
+      for (const g of a.laser.barriers ?? []) r.one(`${at} laser.barriers`, g, gates, "a gate");
+      if (a.laser.barrierHp !== undefined) r.number(`${at} laser.barrierHp`, a.laser.barrierHp, 10);
+      if (a.laser.barrierRecharge !== undefined) r.number(`${at} laser.barrierRecharge`, a.laser.barrierRecharge, 1);
+      if (a.laser.defenseRange !== undefined) r.number(`${at} laser.defenseRange`, a.laser.defenseRange, 10);
+    }
+    if (a.ports) {
+      for (const k of ["width", "height", "hp", "every"]) r.number(`${at} ports.${k}`, a.ports[k], 0.1);
+      for (const p of a.ports.at ?? []) r.point(`${at} ports.at`, p);
+      if (!a.ports.at?.length || !a.ports.pattern?.length || a.ports.pattern.flat().some((i: number) => !a.ports.at[i])) r.say(`${at} ports.pattern`, "needs steps with the numbers of covers that exist");
+    }
+    if (a.racks) {
+      if (a.racks.lampColor !== undefined && !/^#[0-9a-f]{6}$/i.test(a.racks.lampColor)) r.say(`${at} racks.lampColor`, "must be a colour");
+      r.one(`${at} racks.object`, a.racks.object, Object.keys(all.objects), "an object");
+      for (const k of ["hp", "every", "most"]) r.number(`${at} racks.${k}`, a.racks[k], 1);
+      if (a.racks.share !== undefined) r.number(`${at} racks.share`, a.racks.share, 0.05, 1, "share of them");
+      for (const also of a.racks.also ?? []) {
+        r.number(`${at} racks.also "${also.name}" hp`, also.hp, 1);
+        for (const o of also.objects ?? []) r.one(`${at} racks.also "${also.name}"`, o, Object.keys(all.objects), "an object");
+        if (!also.objects && !m.shelves?.length) r.say(`${at} racks.also "${also.name}"`, "needs objects, or shelves with robots");
+      }
+      for (const k of ["lamps", "vents"]) for (const s of a.racks[k] ?? []) for (const v of s) r.number(`${at} racks.${k}`, v);
     }
     if (!a.ground?.length) r.say(at, "needs at least one place on the ground where enemies appear");
   }
-  for (const [k, v] of Object.entries(m.light ?? {})) if (k === "cave") for (const e of ["x0", "x1", "z0", "z1", "ambient"]) r.number(`light.cave.${e}`, (v as any)?.[e]); else if (["sun", "sky", "haze"].includes(k)) { if (!HEX.test(v as string)) r.say(`light.${k}`, `is ${JSON.stringify(v)}, and should look like #57f2af`); } else r.number(`light.${k}`, v, 0);
+  if (m.course) {
+    r.number("course.below", m.course.below);
+    for (const c of m.checkpoints) r.one(`checkpoint "${c.id}"`, c.id, decks, "a floor, which a course needs for every checkpoint");
+  }
+  for (const [i, s] of (m.signs ?? []).entries()) {
+    if (typeof s.text !== "string" || !s.text) r.say(`signs[${i}] text`, "is missing");
+    for (const k of ["x", "y", "z"]) r.number(`signs[${i}] ${k}`, s[k]);
+    r.number(`signs[${i}] size`, s.size, 0.1, 20, "metres");
+    if (s.turn !== undefined) r.number(`signs[${i}] turn`, s.turn);
+  }
+  for (const s of m.shelves ?? []) {
+    for (const k of ["x", "y", "z0", "z1", "nx"]) r.number(`shelves.${k}`, s[k]);
+    if (!s.levels?.length || !s.posts?.length) r.say("shelves", "need levels and posts");
+    for (const b of s.bots ?? []) if (b.in === undefined && b.out === undefined) r.say("shelves.bots", "need a box where glass comes in or goes out");
+  }
+  if (m.hexRoom) for (const k of ["x", "y", "z", "r", "wall", "top", "cap", "size"]) r.number(`hexRoom.${k}`, m.hexRoom[k]);
+  if (m.playArea) {
+    for (const k of ["x0", "x1", "z0", "z1"]) r.number(`playArea.${k}`, m.playArea[k]);
+    if (!(m.playArea.x0 < m.playArea.x1 && m.playArea.z0 < m.playArea.z1)) r.say("playArea", "must go from low to high");
+    r.number("playArea.countdown", m.playArea.countdown, 0.5, 60, "seconds");
+  }
+  for (const [k, v] of Object.entries(m.light ?? {})) if (k === "cave") for (const e of ["x0", "x1", "z0", "z1", "ambient"]) r.number(`light.cave.${e}`, (v as any)?.[e]); else if (k === "rooms") for (const room of v as any[]) for (const e of ["x0", "x1", "z0", "z1"]) r.number(`light.rooms.${e}`, room?.[e]); else if (k === "accent") { for (const e of ["trim", "lamp", "glow"]) if (!/^#[0-9a-f]{6}$/i.test((v as any)?.[e])) r.say(`light.accent.${e}`, "must be a colour"); } else if (k === "overcast") { if (typeof v !== "boolean") r.say("light.overcast", "must be yes or no"); } else if (["sun", "sky", "haze", "mountain", "ground", "rock"].includes(k)) { if (!HEX.test(v as string)) r.say(`light.${k}`, `is ${JSON.stringify(v)}, and should look like #57f2af`); } else r.number(`light.${k}`, v, 0);
+  if (m.faction !== undefined) r.one("faction", m.faction, Object.keys(all.factions), "a faction");
   if (!m.test && !m.areas.length) r.say("areas", "need at least one, or the map can't be won");
   for (const c of m.climbDrones) { r.one("climbDrones", c.on, decks, "a platform"); if (c.kind) r.one("climbDrones", c.kind, kinds, "an enemy"); for (const w of c.walls ?? []) for (const k of ["x", "z", "nx", "nz", "w", "y0", "y1"]) r.number(`climbDrones walls ${k}`, w[k]); }
 }

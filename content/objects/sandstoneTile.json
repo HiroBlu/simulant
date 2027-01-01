@@ -1,0 +1,16 @@
+{
+  "id": "sandstoneTile",
+  "order": 57,
+  "name": "Sandstone pad",
+  "class": "ground",
+  "about": "Sun-baked paved sandstone for desert outposts.",
+  "grid": 4,
+  "parts": [
+    { "id": "slab", "type": "box", "tone": "base", "color": "#D4AE78", "pos": [0, -0.25, 0], "scale": [4, 0.5, 4] },
+    { "id": "trim-1", "type": "box", "tone": "mid", "color": "#B38552", "pos": [0, 0.01, 1.9], "scale": [4, 0.04, 0.14] },
+    { "id": "trim-2", "type": "box", "tone": "mid", "color": "#B38552", "pos": [0, 0.01, -1.9], "scale": [4, 0.04, 0.14] }
+  ],
+  "solids": [
+    { "id": "slab", "pos": [0, -0.25, 0], "size": [4, 0.5, 4], "surface": "base", "steps": "Stone" }
+  ]
+}

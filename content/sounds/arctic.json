@@ -1,0 +1,214 @@
+{
+  "id": "arctic",
+  "order": 19,
+  "name": "Arctic",
+  "channel": "ambience",
+  "sounds": {
+    "arcticLoop": {
+      "about": "A snowstorm on open ice: wind that leans on everything and never stops",
+      "seed": 901,
+      "level": -27,
+      "loop": 16,
+      "layers": [
+        { "noise": "pink", "gain": 1, "d": 1, "wide": true, "am": [0.1875, 0.4], "filter": ["band", ["wobble", 380, 150, 0.125, 0], 0.6] },
+        { "noise": "pink", "gain": 0.5, "d": 1, "wide": true, "am": [0.3125, 0.55], "filter": ["band", ["wobble", 820, 260, 0.1875, 1.1], 1] },
+        { "noise": "dust", "gain": 0.2, "d": 1, "wide": true, "rough": [14, 0.6], "am": [0.25, 0.6], "filter": ["band", 3200, 0.7] },
+        { "noise": "pink", "gain": 0.6, "d": 1, "wide": true, "filter": ["low", 110] }
+      ]
+    },
+    "iceLoop": {
+      "about": "Inside the ice: still, cold air, and the storm far behind",
+      "seed": 902,
+      "level": -33,
+      "loop": 16,
+      "layers": [
+        { "noise": "pink", "gain": 0.9, "d": 1, "wide": true, "am": [0.125, 0.4], "filter": ["low", ["wobble", 230, 60, 0.125, 0], 0.7] },
+        { "noise": "pink", "gain": 0.3, "d": 1, "wide": true, "am": [0.0625, 0.7], "filter": ["band", ["wobble", 620, 140, 0.0625, 0.8], 1.1] }
+      ]
+    },
+    "serversLoop": {
+      "about": "A hall full of servers: many soft fans and cool air under the floor",
+      "seed": 903,
+      "level": -32,
+      "loop": 16,
+      "layers": [
+        { "noise": "pink", "gain": 1, "d": 1, "wide": true, "am": [0.125, 0.15], "filter": ["band", 340, 0.7] },
+        { "noise": "pink", "gain": 0.35, "d": 1, "wide": true, "am": [0.1875, 0.25], "filter": ["band", ["wobble", 980, 70, 0.125, 0.4], 1] },
+        { "modes": [[73.4, 1, 8], [110, 0.5, 8], [146.8, 0.22, 6]], "gain": 0.35, "d": 1, "wide": true, "am": [0.25, 0.12], "filter": ["low", 300] }
+      ]
+    },
+    "blizzardGust": {
+      "about": "A hard gust that throws snow past you",
+      "takes": 4,
+      "seed": 904,
+      "level": -26,
+      "layers": [
+        { "noise": "pink", "gain": 1, "a": 1.1, "h": 0.5, "d": 1, "wide": true, "rough": [6, 0.4], "filter": ["band", ["wobble", 520, 190, 0.35, 0.9], 0.6], "vary": { "pitch": 0.16 } },
+        { "noise": "dust", "gain": 0.3, "a": 1.25, "h": 0.4, "d": 0.8, "wide": true, "rough": [20, 0.7], "filter": ["band", 3400, 0.7], "vary": { "pitch": 0.16 } }
+      ]
+    },
+    "snowDrift": {
+      "about": "Loose snow hissing over the crust",
+      "takes": 5,
+      "seed": 905,
+      "level": -33,
+      "layers": [
+        { "noise": "dust", "gain": 0.9, "a": 0.6, "h": 0.5, "d": 0.7, "wide": true, "rough": [26, 0.75], "filter": ["band", ["wobble", 4200, 700, 0.5, 0.4], 0.7], "vary": { "pitch": 0.16 } }
+      ]
+    },
+    "iceGroan": {
+      "about": "The ice sheet moves a little, deep and slow",
+      "takes": 4,
+      "seed": 906,
+      "level": -31,
+      "slaps": [[0.31, 0.3, 600], [0.7, 0.16, 420]],
+      "layers": [
+        { "noise": "pink", "gain": 1, "a": 0.7, "h": 0.5, "d": 1.1, "wide": true, "rough": [11, 0.8], "filter": ["band", ["wobble", 190, 40, 0.5, 0], 3], "vary": { "pitch": 0.2 } },
+        { "noise": "pink", "gain": 0.4, "a": 0.9, "h": 0.3, "d": 0.8, "wide": true, "rough": [17, 0.85], "filter": ["band", 430, 4], "vary": { "pitch": 0.2 } }
+      ]
+    },
+    "iceCrack": {
+      "about": "A crack runs through the ice somewhere in the dark",
+      "takes": 5,
+      "seed": 907,
+      "level": -30,
+      "slaps": [[0.19, 0.35, 1800], [0.43, 0.2, 1100]],
+      "layers": [
+        { "noise": "white", "gain": 0.9, "a": 0.002, "h": 0.01, "d": 0.07, "wide": true, "filter": ["band", 1900, 1.2], "vary": { "pitch": 0.25 } },
+        { "noise": "dust", "gain": 0.7, "at": 0.03, "a": 0.01, "h": 0.08, "d": 0.3, "wide": true, "rough": [38, 0.95], "filter": ["band", 2600, 0.8], "vary": { "pitch": 0.25 } }
+      ]
+    },
+    "fanRack": {
+      "about": "A row of fans speeds up for a moment and settles",
+      "takes": 4,
+      "seed": 908,
+      "level": -33,
+      "layers": [
+        { "noise": "pink", "gain": 1, "a": 0.8, "h": 0.6, "d": 1, "wide": true, "filter": ["band", ["wobble", 620, 90, 0.4, 0], 1.6], "vary": { "pitch": 0.14 } }
+      ]
+    },
+    "relayChatter": {
+      "about": "Disks and relays work through a batch of data",
+      "takes": 5,
+      "seed": 909,
+      "level": -36,
+      "layers": [
+        { "noise": "dust", "gain": 1, "a": 0.05, "h": 0.5, "d": 0.3, "wide": true, "rough": [15, 0.98], "filter": ["band", 1500, 1.4], "vary": { "pitch": 0.2, "time": 0.25 } }
+      ]
+    },
+    "serverBreak": {
+      "about": "A server rack torn open: sheet metal, loose boards and a short crackle as it goes dark",
+      "takes": 5,
+      "seed": 910,
+      "level": -15,
+      "layers": [
+        { "modes": [[310, 1, 0.16], [523, 0.8, 0.13], [890, 0.6, 0.1], [1430, 0.35, 0.08]], "gain": 0.8, "a": 0.003, "d": 0.16, "wide": true, "vary": { "pitch": 0.16 } },
+        { "noise": "white", "gain": 0.7, "a": 0.003, "h": 0.03, "d": 0.16, "wide": true, "filter": ["band", 1700, 0.7], "vary": { "pitch": 0.16 } },
+        { "noise": "dust", "gain": 0.9, "at": 0.05, "a": 0.01, "h": 0.14, "d": 0.34, "wide": true, "rough": [44, 0.95], "filter": ["high", 2400], "vary": { "pitch": 0.18 } },
+        { "noise": "pink", "gain": 0.6, "at": 0.16, "a": 0.02, "h": 0.06, "d": 0.24, "wide": true, "rough": [21, 0.8], "filter": ["band", 700, 0.8], "vary": { "pitch": 0.2 } }
+      ]
+    },
+    "plateOff": {
+      "about": "The plate of a server is knocked off: a short dull snap of thin metal",
+      "takes": 5,
+      "seed": 913,
+      "level": -21,
+      "layers": [
+        { "noise": "white", "gain": 0.8, "a": 0.002, "h": 0.01, "d": 0.07, "wide": true, "filter": ["band", 2100, 0.8], "vary": { "pitch": 0.2 } },
+        { "modes": [[390, 1, 0.07], [710, 0.7, 0.05], [1180, 0.4, 0.04]], "gain": 0.45, "a": 0.002, "d": 0.08, "wide": true, "vary": { "pitch": 0.2 } }
+      ]
+    },
+    "plateLand": {
+      "about": "A plate or a piece of a server lands and lies still: a light metal clatter",
+      "takes": 6,
+      "seed": 914,
+      "level": -25,
+      "layers": [
+        { "modes": [[430, 1, 0.08], [820, 0.7, 0.06], [1310, 0.35, 0.04]], "gain": 0.5, "a": 0.003, "d": 0.09, "wide": true, "vary": { "pitch": 0.24 } },
+        { "noise": "pink", "gain": 0.7, "a": 0.003, "h": 0.03, "d": 0.14, "wide": true, "rough": [31, 0.9], "filter": ["band", 1500, 0.8], "vary": { "pitch": 0.24 } }
+      ]
+    },
+    "boxCrack": {
+      "about": "A server breaks apart: torn sheet metal, loose boards and a little static",
+      "takes": 6,
+      "seed": 915,
+      "level": -18,
+      "layers": [
+        { "noise": "white", "gain": 0.8, "a": 0.003, "h": 0.03, "d": 0.12, "wide": true, "rough": [58, 0.8], "filter": ["band", 1500, 0.7], "vary": { "pitch": 0.2 } },
+        { "modes": [[340, 1, 0.1], [610, 0.7, 0.08], [1020, 0.5, 0.06]], "gain": 0.5, "a": 0.003, "d": 0.11, "wide": true, "vary": { "pitch": 0.2 } },
+        { "noise": "dust", "gain": 0.7, "at": 0.05, "a": 0.005, "h": 0.05, "d": 0.2, "wide": true, "rough": [46, 0.95], "filter": ["high", 2500], "vary": { "pitch": 0.2 } }
+      ]
+    },
+    "carrierBreak": {
+      "about": "A small shelf robot goes down: light parts come loose over a short fizz",
+      "takes": 5,
+      "seed": 916,
+      "level": -18,
+      "layers": [
+        { "noise": "dust", "gain": 1, "a": 0.003, "h": 0.06, "d": 0.22, "wide": true, "rough": [64, 0.95], "filter": ["high", 2200], "vary": { "pitch": 0.2 } },
+        { "modes": [[520, 1, 0.07], [930, 0.7, 0.05], [1490, 0.3, 0.04]], "gain": 0.5, "a": 0.003, "d": 0.09, "wide": true, "vary": { "pitch": 0.2 } },
+        { "noise": "pink", "gain": 0.6, "at": 0.08, "a": 0.01, "h": 0.05, "d": 0.18, "wide": true, "rough": [27, 0.85], "filter": ["band", 1100, 0.8], "vary": { "pitch": 0.2 } }
+      ]
+    },
+    "glassRow": {
+      "about": "A row of glass plates bursts: many thin splinters, short and soft",
+      "takes": 6,
+      "seed": 917,
+      "level": -18,
+      "layers": [
+        { "noise": "white", "gain": 0.8, "a": 0.002, "h": 0.02, "d": 0.12, "wide": true, "filter": ["band", 3200, 0.7], "vary": { "pitch": 0.2 } },
+        { "noise": "dust", "gain": 1, "at": 0.03, "a": 0.004, "h": 0.16, "d": 0.36, "wide": true, "rough": [72, 0.95], "filter": ["band", 3800, 0.7], "vary": { "pitch": 0.2 } }
+      ]
+    },
+    "portMove": {
+      "about": "A cover slides out of the floor or back: pressed air and a soft motor",
+      "takes": 4,
+      "seed": 918,
+      "level": -23,
+      "layers": [
+        { "noise": "pink", "gain": 0.9, "a": 0.12, "h": 0.9, "d": 0.5, "wide": true, "filter": ["band", 620, 0.8], "vary": { "pitch": 0.14 } },
+        { "noise": "white", "gain": 0.35, "a": 0.04, "h": 0.25, "d": 0.5, "wide": true, "filter": ["high", 2400], "vary": { "pitch": 0.14 } }
+      ]
+    },
+    "portHit": {
+      "about": "A shot strikes the glass over a coil: a short dry crack",
+      "takes": 5,
+      "seed": 919,
+      "level": -25,
+      "layers": [
+        { "noise": "white", "gain": 0.9, "a": 0.002, "h": 0.01, "d": 0.06, "wide": true, "filter": ["band", 2900, 0.8], "vary": { "pitch": 0.2 } }
+      ]
+    },
+    "portBreak": {
+      "about": "A power cover is destroyed: glass bursts and the coil dies with a burst of static",
+      "takes": 4,
+      "seed": 920,
+      "level": -14,
+      "layers": [
+        { "noise": "white", "gain": 0.9, "a": 0.002, "h": 0.04, "d": 0.2, "wide": true, "filter": ["band", 2600, 0.7], "vary": { "pitch": 0.14 } },
+        { "noise": "dust", "gain": 1, "at": 0.04, "a": 0.004, "h": 0.3, "d": 0.6, "wide": true, "rough": [58, 0.95], "filter": ["high", 1900], "vary": { "pitch": 0.16 } },
+        { "noise": "pink", "gain": 0.8, "at": 0.02, "a": 0.01, "h": 0.12, "d": 0.5, "wide": true, "rough": [38, 0.9], "filter": ["band", 900, 0.8], "vary": { "pitch": 0.16 } }
+      ]
+    },
+    "rackSpark": {
+      "about": "Something in a rack gives way: a small electric crackle and a loose plate",
+      "takes": 5,
+      "seed": 911,
+      "level": -23,
+      "layers": [
+        { "noise": "dust", "gain": 1, "a": 0.003, "h": 0.06, "d": 0.22, "wide": true, "rough": [52, 0.95], "filter": ["high", 2600], "vary": { "pitch": 0.2 } },
+        { "modes": [[420, 1, 0.07], [760, 0.6, 0.05]], "gain": 0.35, "a": 0.003, "d": 0.08, "wide": true, "vary": { "pitch": 0.2 } }
+      ]
+    },
+    "gasRelease": {
+      "about": "Nitrogen pours out of the ceiling to put out the fires: a long, soft rush of gas",
+      "takes": 2,
+      "seed": 912,
+      "level": -22,
+      "layers": [
+        { "noise": "white", "gain": 0.8, "a": 0.5, "h": 2.2, "d": 4, "wide": true, "filter": ["band", ["wobble", 2300, 300, 0.25, 0], 0.7] },
+        { "noise": "pink", "gain": 0.9, "a": 0.35, "h": 1.8, "d": 3.6, "wide": true, "filter": ["band", ["wobble", 700, 120, 0.25, 0.5], 0.7] }
+      ]
+    }
+  }
+}

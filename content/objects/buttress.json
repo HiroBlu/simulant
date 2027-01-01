@@ -1,0 +1,11 @@
+{
+  "id": "buttress",
+  "order": 124,
+  "name": "Leaning fin",
+  "class": "decoration",
+  "about": "Leans against a wall from outside. Its middle is where it is placed.",
+  "parts": [
+    { "id": "fin", "type": "taper", "tone": "base", "pos": [0, 0, 0], "foot": [2, 1.4], "head": [0.5, 0.5], "height": 17 }
+  ],
+  "solids": []
+}

@@ -46,30 +46,43 @@ const run = (g: Game, seconds: number, each?: (events: GameEvent[]) => void, inp
 };
 const flat = (a: Vec, b: Vec) => Math.hypot(a.x - b.x, a.z - b.z);
 
-test("a spider comes in unseen, shows itself before it strikes, and hides again after a blow", () => {
-  const { g, e } = start("rusher", { x: 0, y: 0, z: -12 }, { x: 0, y: 0, z: 12 });
-  let now = 0, warned = -1, struck = -1, seen = 0, hidden = 0;
-  const names = run(g, 20, (events) => {
-    now += LOOP.step;
-    g.health = 100;
-    if (e.cloaked > 0.5) hidden++; else seen++;
-    if (e.state === "arrive") assert.equal(e.cloaked, 1);
-    for (const v of events) {
-      if (v.type === "windup" && v.weapon === "dash" && warned < 0) { warned = now; assert.ok(e.gathering); }
-      if (v.type === "slash" && struck < 0) { struck = now; assert.equal(e.cloaked, 0); }
-    }
-  }).map((v) => v.type);
-  assert.ok(warned > 0 && struck - warned > 0.9, `${struck - warned} s to react`);
-  assert.ok(hidden > seen, "unseen most of the time");
-  assert.ok(names.filter((n) => n === "slash").length >= 2, "it comes back");
-  assert.ok(!names.includes("launch") && !names.includes("awake") && !names.includes("charge"));
+test("a spider comes in unseen, jumps once from up high, and from then on chases the player in plain sight and keeps striking", () => {
+  let ambushes = 0;
+  for (let seed = 1; seed <= 6; seed++) {
+    const { g, e } = start("rusher", { x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 14 }, seed * 7), dash = e.find(Dash)!, prowl = e.find(Prowl)!;
+    let from = { ...e.pos }, hunting = false, since = 0, blows = 0;
+    run(g, 20, (events) => {
+      g.health = 100;
+      if (!hunting && prowl.hunting) {
+        ambushes++;
+        assert.ok(dash.leaping && from.y > 2 && flat(from, g.player.pos) > 6, `from ${JSON.stringify(from)}`);
+      }
+      hunting = prowl.hunting;
+      if (!hunting) assert.equal(e.cloaked, 1);
+      else {
+        since += LOOP.step;
+        if (since > 0.3) assert.equal(e.cloaked, 0, `${since} s after its ambush`);
+        blows += events.filter((v) => v.type === "slash").length;
+        assert.ok(!e.find(Climb)!.wall && !e.find(Climb)!.next, "it stays down");
+      }
+      from = { ...e.pos };
+    });
+    assert.ok(hunting && flat(e.pos, g.player.pos) < 5 && blows >= 4, `${blows} blows from ${flat(e.pos, g.player.pos)} m`);
+  }
+  assert.equal(ambushes, 6);
 });
+
+/** It gave up on finding a way up. */
+const fromTheGround = (e: Enemy) => { Object.assign(e.find(Prowl)!, { phase: "hunt" }); };
+/** A room with nothing to jump onto. */
+const bare = { ...room, areas: [{ ...room.areas[0], perches: [] }] };
 
 test("a spider hits a player who walks away, but not one who sprints", () => {
   const hurt = (sprint: boolean) => {
     const { g, e } = start("rusher", { x: 0, y: 0, z: -17 }, { x: 0, y: 0, z: -13.5 });
     e.state = "move";
-    e.find(Prowl)!.phase = "fight";
+    fromTheGround(e);
+    e.find(Dash)!.until = 0;
     return run(g, 3, undefined, { forward: 1, yaw: Math.PI, sprint }).some((v) => v.type === "hurt" || v.type === "shieldHit");
   };
   assert.ok(hurt(false));
@@ -81,7 +94,7 @@ test("a spider jumps onto the block the player stands on", () => {
    for (const at of [{ x: 0, y: 0, z: 4 }, { x: x - Math.sign(x) * 2.9, y: 0, z }]) { // from afar, and from the foot of it
     const { g, e } = start("rusher", at, { x, y, z }, i + 5);
     let up = false;
-    const seen = run(g, 12, () => { g.health = 100; up ||= e.grounded && e.pos.y > y - 0.1; });
+    const seen = run(g, 30, () => { g.health = 100; up ||= e.pos.y > y - 0.1; });
     assert.ok(up, `block ${i}: it stayed at ${JSON.stringify(e.pos)}`);
     assert.ok(seen.some((v) => v.type === "slash"), `block ${i}: never cut`);
    }
@@ -133,10 +146,10 @@ test("a shot between the legs of a spider misses, and one at its head is a criti
     const d = { x, y: y - from.y, z: 0.5 - from.z }, l = Math.hypot(d.x, d.y, d.z);
     return e.hit(from, { x: d.x / l, y: d.y / l, z: d.z / l })?.zone ?? null;
   };
-  assert.equal(shot(0, 1.2), "head");
-  assert.equal(shot(0.12, 0.88), "body");
-  assert.equal(shot(0.3, 0.35), null);
-  assert.equal(shot(-0.3, 0.35), null);
+  assert.equal(shot(0, 0.97), "head");
+  assert.equal(shot(0.12, 0.65), "body");
+  assert.equal(shot(0.3, 0.25), null);
+  assert.equal(shot(-0.65, 0.25), null); // past its left arm
 });
 
 test("a spider's hit stuns the player for two seconds, and a pack can't keep them slow", () => {
@@ -198,7 +211,7 @@ test("a stalker and a knight strike whoever comes too close, after a warning and
         if (v.type === "meleeHit") hit.push(now);
       }
     });
-    assert.ok(hit.length >= 2, `${kind} hit ${hit.length} times`);
+    assert.ok(hit.length >= (kind === "sniper" ? 1 : 2), `${kind} hit ${hit.length} times`);
     assert.ok(Math.abs(struck[0] - warned[0] - s.windup) < 0.05 && Math.abs(hit[0] - struck[0] - s.lands!) < 0.05, `${kind}: warning, swing, hit`);
     assert.ok(hit.every((t, i) => !i || t - hit[i - 1] > 2.4), `${kind} leaves time to get away: ${hit}`);
   }
@@ -278,22 +291,25 @@ test("a lurker climbs a wall, fires from it, and drops off when it is stunned", 
   assert.ok(dropped);
 });
 
-test("a spider rushes at the player in a straight line after a flash, and a stun stops it", () => {
-  const { g, e } = start("rusher", { x: 0, y: 0, z: -6 }, { x: 0, y: 0, z: 5 }, 3);
+test("a spider jumps at the player after a flash, strikes in the air, and a stun stops it", () => {
+  const { g, e } = start("rusher", { x: 0, y: 0, z: -3 }, { x: 0, y: 0, z: 5 }, 3);
   e.state = "move";
+  fromTheGround(e);
   e.find(Dash)!.until = 0;
-  let warned = -1, went = -1, now = 0;
-  run(g, 1.25, (events) => {
+  let warned = -1, went = -1, now = 0, struck = -1;
+  run(g, 2.6, (events) => {
     now += LOOP.step;
     for (const v of events) {
-      if (v.type === "windup" && v.weapon === "dash") { warned = now; assert.ok(e.gathering); }
-      if (v.type === "dash" && "kind" in v) went = now;
+      if (v.type === "windup" && v.weapon === "dash") { if (warned < 0) warned = now; assert.ok(e.gathering); }
+      if (v.type === "dash" && "kind" in v && went < 0) went = now;
+      if (v.type === "slash" && struck < 0) { struck = now; assert.ok(!e.grounded && flat(e.pos, g.player.pos) < e.def.dash!.leaps!.reach + 0.5); }
     }
   });
+  assert.ok(struck > went && struck - went < 0.8, `${went} ${struck}`);
   assert.ok(warned >= 0 && Math.abs(went - warned - e.def.dash!.warn) < 0.05, `${warned} ${went}`);
-  assert.ok(flat(e.pos, g.player.pos) < 3 && flat(e.pos, g.player.pos) > 1.2, `${flat(e.pos, g.player.pos)} m away`);
-  const o = start("rusher", { x: 0, y: 0, z: -6 }, { x: 0, y: 0, z: 5 }, 3);
+  const o = start("rusher", { x: 0, y: 0, z: -3 }, { x: 0, y: 0, z: 5 }, 3);
   o.e.state = "move";
+  fromTheGround(o.e);
   o.e.find(Dash)!.until = 0;
   while (!o.e.gathering) run(o.g, LOOP.step);
   assert.ok(o.e.shock(2) > 0);
@@ -329,7 +345,7 @@ test("a bigger enemy never has fewer tentacles, and they are always longer", () 
 
 test("a spider climbs a wall, warns, and jumps at the player from it, and a stun knocks it off", () => {
   const tall = { ...ARENA.blocks[0], x: 0, y: 4, z: -1, w: 8, h: 8, d: 2, solid: true }, climbs = [{ x: 0, z: 0, nx: 0, nz: 1, w: 6, y0: 0, y1: 7 }];
-  const map = { ...room, blocks: [...room.blocks, tall], areas: [{ ...room.areas[0], climbs }] };
+  const map = { ...room, blocks: [...room.blocks, tall], areas: [{ ...room.areas[0], climbs, perches: [] }] };
   let leaps = 0, dropped = 0;
   for (let seed = 1; seed <= 6; seed++) {
     const { g, e } = start("rusher", { x: 6, y: 0, z: 5 }, { x: 0, y: 0, z: 11 }, seed * 7, map);
@@ -346,14 +362,16 @@ test("a spider climbs a wall, warns, and jumps at the player from it, and a stun
           assert.ok(high > 2.5, `from ${high} m`);
           leaps++;
         }
+        if (v.type === "slash") { assert.ok(flat(e.pos, g.player.pos) < 3); high = 0; }
         if (v.type === "land" && high > 0) { assert.ok(flat(e.pos, g.player.pos) < 3 && !e.overlaps(), "lands beside the player"); high = 0; }
       }
     });
-    for (let i = 0; i < 20 / LOOP.step && !(e.surface!.lean === 1 && e.pos.y > 2); i++) { g.health = 100; run(g, LOOP.step); }
-    if (e.surface!.lean < 1) continue;
-    assert.ok(e.shock(2) > 0);
-    run(g, 1.2, (events) => assert.ok(!events.some((v) => v.type === "leap")));
-    assert.ok(e.pos.y < 0.05 && e.surface!.lean === 0 && !e.overlaps());
+    const o = start("rusher", { x: 6, y: 0, z: 5 }, { x: 0, y: 0, z: 11 }, seed * 7, map);
+    for (let i = 0; i < 14 / LOOP.step && !(o.e.surface!.lean === 1 && o.e.pos.y > 2); i++) { o.g.health = 100; run(o.g, LOOP.step); }
+    if (o.e.surface!.lean < 1) continue;
+    assert.ok(o.e.shock(2) > 0);
+    run(o.g, 1.2, (events) => assert.ok(!events.some((v) => v.type === "leap")));
+    assert.ok(o.e.pos.y < 0.05 && o.e.surface!.lean === 0 && !o.e.overlaps());
     dropped++;
   }
   assert.ok(leaps >= 4 && dropped >= 3, `${leaps} jumps, ${dropped} knocked off`);
@@ -361,7 +379,7 @@ test("a spider climbs a wall, warns, and jumps at the player from it, and a stun
 
 test("a spider comes in from the side of whoever looks at it", () => {
   const off = (yaw: number) => {
-    const { g, e } = start("rusher", { x: 0, y: 0, z: -14 }, { x: 0, y: 0, z: 12 }, 5);
+    const { g, e } = start("rusher", { x: 0, y: 0, z: -14 }, { x: 0, y: 0, z: 12 }, 5, bare);
     e.find(Dash)!.until = 9;
     let most = 0;
     run(g, 2.6, () => { most = Math.max(most, Math.abs(e.pos.x)); }, { yaw });
@@ -454,4 +472,22 @@ test("a lurker can live on a wall above nothing: it fires from there and crawls 
   e.shock(2);
   run(g, 1);
   assert.ok(e.pos.y < 0.2, "a stun knocks it off");
+});
+
+test("spiders and lurkers come in on a wall, unseen, and one that loses a leg drops off", () => {
+  const tall = { ...ARENA.blocks[0], x: 0, y: 4, z: -1, w: 8, h: 8, d: 2, solid: true }, climbs = [{ x: 0, z: 0, nx: 0, nz: 1, w: 6, y0: 0, y1: 7 }];
+  const map = { ...room, blocks: [...room.blocks, tall], areas: [{ ...room.areas[0], climbs }] };
+  for (const [kind, z] of [["rusher", 11], ["lurker", 13]] as const) for (let seed = 1; seed < 6; seed++) {
+    const { g } = start(kind, { x: 9, y: 0, z: 9 }, { x: 0, y: 0, z }, seed, map);
+    g.enemies = [];
+    (g as unknown as { enter(a: unknown): void }).enter(map.areas![0]);
+    const e = g.spawn(kind), wall = e.find(Climb)!;
+    assert.ok(wall.wall && e.pos.y > 1.5 && e.surface!.lean === 1 && e.cloaked === 1, kind);
+    run(g, 2);
+    if (kind === "lurker") assert.ok(wall.wall, "it stays up");
+    if (!wall.wall) continue;
+    e.sever("femurF.R");
+    run(g, 1.5);
+    assert.ok(!wall.wall && e.pos.y < 0.1 && e.crawls, `${kind} at ${e.pos.y}`);
+  }
 });

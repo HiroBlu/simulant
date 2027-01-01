@@ -15,16 +15,16 @@ export interface HexDef {
   /** Seconds to raise it. Then it stays up until it is broken, and this is the wait after that. */
   raise: number;
   recharge: number;
+  /** Strength a second that each raised energy port gives back. A shield with this needs the ports: once all are broken it never comes back. */
+  feed?: number;
   /** Seconds it is stunned when the shield is shot away. */
   stagger: number;
   /** Held in one hand: where its middle is on the unposed body, and how strongly it bends back. `turn` is how fast its owner can follow the player behind it, in radians a second. */
   pane?: { at: [number, number, number]; height: number; bend: number; turn: number };
   /** Stands on its own in front of its owner, as half a cylinder with a top that bends back over it. */
   arc?: ArcDef & { y: [number, number]; turn: number };
-  /** It heals behind a shield that is not being hit: after this long, this much a second, and never more than `most` behind one shield. All as shares of its health. */
-  heals?: { after: number; rate: number; most: number };
-  /** Turning walls all around it. A gap of 0 has no hole and gets a roof. */
-  rings?: { r: number; y: [number, number]; gapDeg: number; secondsPerTurn: number; fromPhase?: number }[];
+  /** Turning walls all around it. A gap of 0 has no hole and gets a roof unless `openTop` is set. */
+  rings?: { r: number; y: [number, number]; gapDeg: number; secondsPerTurn: number; fromPhase?: number; openTop?: boolean }[];
 }
 
 /** A piece of a cylinder that faces +z: how far around it goes, and how far its top bends inward. */
@@ -126,28 +126,30 @@ function against(cells: Cell[]): Shell["hit"] {
   };
 }
 
-/** A wall all around without any hole, and a low roof over it. */
-function closed(r: number, low: number, high: number, secondsPerTurn: number, fromPhase: number): Shell {
+/** A wall all around without any hole, with an optional low roof over it. */
+function closed(r: number, low: number, high: number, secondsPerTurn: number, fromPhase: number, openTop = false): Shell {
   const columns = Math.round((2 * Math.PI * r) / 1.15), w = (2 * Math.PI * r) / columns, rows = Math.max(2, Math.round((high - low) / (w * 0.87))), s = (high - low) / (1.5 * rows - 0.5);
   const at = (along: number, y: number, q = r) => new Vector3(Math.sin(along / r) * q, y, Math.cos(along / r) * q), cells: Cell[] = [];
   for (let j = 0; j < rows; j++) for (let i = 0; i < columns; i++) {
     const u = (i + (j % 2) / 2) * w, v = low + s * (0.5 + 1.5 * j), y = (k: number) => Math.max(low, Math.min(high, v + k * s));
     cells.push({ center: at(u, (y(1) + y(-1)) / 2), rim: [[0, 1], [0.5, 0.5], [0.5, -0.5], [0, -1], [-0.5, -0.5], [-0.5, 0.5]].map(([x, k]) => at(u + x * w, y(k))), order: j / rows });
   }
-  // The roof: rings of plates up to its middle.
-  const levels = 4, rise = r * 0.22, top = (q: number) => high + rise * (1 - (q / r) ** 2);
-  for (let j = 0; j < levels; j++) {
-    const a = r * (1 - j / levels), b = r * (1 - (j + 1) / levels), n = columns;
-    for (let i = 0; i < n; i++) {
-      const p = (k: number, q: number) => at((k / n) * 2 * Math.PI * r, top(q), q);
-      cells.push({ center: p(i + 0.5, (a + b) / 2), rim: [p(i, a), p(i + 0.5, a), p(i + 1, a), ...(b > 0.01 ? [p(i + 1, b), p(i, b)] : [p(i, 0)])], order: 1 });
+  if (!openTop) {
+    // The roof: rings of plates up to its middle.
+    const levels = 4, rise = r * 0.22, top = (q: number) => high + rise * (1 - (q / r) ** 2);
+    for (let j = 0; j < levels; j++) {
+      const a = r * (1 - j / levels), b = r * (1 - (j + 1) / levels), n = columns;
+      for (let i = 0; i < n; i++) {
+        const p = (k: number, q: number) => at((k / n) * 2 * Math.PI * r, top(q), q);
+        cells.push({ center: p(i + 0.5, (a + b) / 2), rim: [p(i, a), p(i + 0.5, a), p(i + 1, a), ...(b > 0.01 ? [p(i + 1, b), p(i, b)] : [p(i, 0)])], order: 1 });
+      }
     }
   }
   return { cells, spin: (2 * Math.PI) / secondsPerTurn, fromPhase, hit: against(cells) };
 }
 
-function ring({ r, y: [low, high], gapDeg, secondsPerTurn, fromPhase = 1 }: NonNullable<HexDef["rings"]>[number]): Shell {
-  if (!gapDeg) return closed(r, low, high, secondsPerTurn, fromPhase);
+function ring({ r, y: [low, high], gapDeg, secondsPerTurn, fromPhase = 1, openTop = false }: NonNullable<HexDef["rings"]>[number]): Shell {
+  if (!gapDeg) return closed(r, low, high, secondsPerTurn, fromPhase, openTop);
   const columns = Math.round((2 * Math.PI * r) / 1.15), w = (2 * Math.PI * r) / columns;
   const rows = Math.round(((high - low) / (w / Math.sqrt(3)) - 2) / 1.5) + 1, s = (high - low) / (1.5 * (rows - 1) + 2);
   const open = (gapDeg * Math.PI) / 360, flat: { along: number; y: number }[] = [];

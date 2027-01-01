@@ -19,12 +19,12 @@ export class Mortar extends Behaviour<MortarData> {
 
   override beside(dt: number, { game, to }: Sight) {
     const { e, d: m } = this, distance = length(to);
-    if (e.molted || e.presence < 1 || e.state === "arrive" || e.shocked > 0) return;
+    if (e.wild || (e.arms > 0 && !m.bones.some((b) => e.holds(b))) || e.presence < 1 || e.state === "arrive" || e.shocked > 0) return;
     this.until -= dt;
     if (this.left > 0) {
       this.left -= dt;
       if (this.left > 0) return;
-      const i = this.fired % m.muzzles.length;
+      const i = e.turn(this.fired, m.bones);
       game.lob(e.pointOn(m.bones[i], m.muzzles[i]), m);
       e.rig.recoil(m.bones[i], 1.2);
       // The next shell of the pair follows from the other shoulder.

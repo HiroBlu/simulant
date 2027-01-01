@@ -1,0 +1,17 @@
+{
+  "id": "roadTile",
+  "order": 67,
+  "name": "Desert road",
+  "class": "ground",
+  "about": "Sun-faded desert service road with sandy curbs and a pale centre stripe.",
+  "grid": 4,
+  "parts": [
+    { "id": "slab", "type": "box", "tone": "deep", "color": "#5B544C", "pos": [0, -0.25, 0], "scale": [4, 0.5, 4] },
+    { "id": "curb-l", "type": "box", "tone": "base", "color": "#CFA974", "pos": [-1.85, 0.01, 0], "scale": [0.3, 0.04, 4] },
+    { "id": "curb-r", "type": "box", "tone": "base", "color": "#CFA974", "pos": [1.85, 0.01, 0], "scale": [0.3, 0.04, 4] },
+    { "id": "dash", "type": "box", "tone": "base", "color": "#E8DDC5", "pos": [0, 0.012, 0], "scale": [0.18, 0.03, 1.8] }
+  ],
+  "solids": [
+    { "id": "slab", "pos": [0, -0.25, 0], "size": [4, 0.5, 4], "surface": "base", "steps": "Stone" }
+  ]
+}

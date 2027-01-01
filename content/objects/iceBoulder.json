@@ -1,0 +1,9 @@
+{
+  "id": "iceBoulder",
+  "order": 99,
+  "name": "Block of old ice",
+  "basedOn": "snowBoulder",
+  "about": "Ice that broke off a glacier. Stands at any angle.",
+  "parts": { "stone": { "color": "#BBDCEA" } },
+  "solids": { "stone": { "steps": "Snow" } }
+}

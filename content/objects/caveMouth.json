@@ -1,0 +1,25 @@
+{
+  "id": "caveMouth",
+  "order": 106,
+  "name": "Triangle gate",
+  "class": "wall",
+  "about": "Two leaning slabs with a rim of ice: the way into the ice cave.",
+  "parts": [
+    { "id": "taper", "type": "taper", "foot": [3, 5], "head": [3, 5], "height": 20.607, "tone": "deep", "color": "#3F4B54", "pos": [-6.723, 8.218, 0], "rot": [0, 0, -0.61718] },
+    { "id": "taper-2", "type": "taper", "foot": [0.9, 1.2], "head": [0.9, 1.2], "height": 21.688, "tone": "deep", "color": "#D5EAF3", "pos": [-6.167, 8.06, 3.1], "rot": [0, 0, -0.61561] },
+    { "id": "taper-3", "type": "taper", "foot": [3, 5], "head": [3, 5], "height": 20.607, "tone": "deep", "color": "#3F4B54", "pos": [6.723, 8.218, 0], "rot": [0, 0, 0.61718] },
+    { "id": "taper-4", "type": "taper", "foot": [0.9, 1.2], "head": [0.9, 1.2], "height": 21.688, "tone": "deep", "color": "#D5EAF3", "pos": [6.167, 8.06, 3.1], "rot": [0, 0, 0.61561] }
+  ],
+  "solids": [
+    { "id": "side-l1", "pos": [-11.9, 1.6, 0], "size": [3.4, 3.2, 5], "surface": "deep", "steps": "Stone" },
+    { "id": "side-l2", "pos": [-9.85, 4.8, 0], "size": [3.4, 3.2, 5], "surface": "deep", "steps": "Stone" },
+    { "id": "side-l3", "pos": [-7.8, 8, 0], "size": [3.4, 3.2, 5], "surface": "deep", "steps": "Stone" },
+    { "id": "side-l4", "pos": [-5.75, 11.2, 0], "size": [3.4, 3.2, 5], "surface": "deep", "steps": "Stone" },
+    { "id": "side-l5", "pos": [-3.7, 14.4, 0], "size": [3.4, 3.2, 5], "surface": "deep", "steps": "Stone" },
+    { "id": "side-r1", "pos": [11.9, 1.6, 0], "size": [3.4, 3.2, 5], "surface": "deep", "steps": "Stone" },
+    { "id": "side-r2", "pos": [9.85, 4.8, 0], "size": [3.4, 3.2, 5], "surface": "deep", "steps": "Stone" },
+    { "id": "side-r3", "pos": [7.8, 8, 0], "size": [3.4, 3.2, 5], "surface": "deep", "steps": "Stone" },
+    { "id": "side-r4", "pos": [5.75, 11.2, 0], "size": [3.4, 3.2, 5], "surface": "deep", "steps": "Stone" },
+    { "id": "side-r5", "pos": [3.7, 14.4, 0], "size": [3.4, 3.2, 5], "surface": "deep", "steps": "Stone" }
+  ]
+}

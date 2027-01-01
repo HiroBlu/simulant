@@ -1,0 +1,32 @@
+{
+  "id": "duneMound",
+  "order": 68,
+  "name": "Sand dune",
+  "class": "decoration",
+  "about": "A sweeping low ridge of wind-sculpted desert sand.",
+  "parts": [
+    { "id": "main", "type": "taper", "tone": "base", "color": "#E2BF88", "pos": [0, 1.8, 0], "foot": [22, 14], "head": [9, 3.2], "height": 3.6 },
+    { "id": "crest", "type": "taper", "tone": "base", "color": "#E8CA96", "pos": [1.8, 3.9, -0.4], "foot": [9.5, 3.4], "head": [4.5, 0.7], "height": 0.9 },
+    { "id": "drift", "type": "taper", "tone": "base", "color": "#D4AE76", "pos": [-7.5, 1.05, 2.2], "foot": [12, 9], "head": [5, 2], "height": 2.1 }
+  ],
+  "solids": [
+    { "id": "main-1", "pos": [0, 0.2, 0], "size": [21.28, 0.4, 13.4], "surface": "base", "steps": "Sand", "step": true },
+    { "id": "main-2", "pos": [0, 0.6, 0], "size": [19.83, 0.4, 12.2], "surface": "base", "steps": "Sand", "step": true },
+    { "id": "main-3", "pos": [0, 1, 0], "size": [18.39, 0.4, 11], "surface": "base", "steps": "Sand", "step": true },
+    { "id": "main-4", "pos": [0, 1.4, 0], "size": [16.94, 0.4, 9.8], "surface": "base", "steps": "Sand", "step": true },
+    { "id": "main-5", "pos": [0, 1.8, 0], "size": [15.5, 0.4, 8.6], "surface": "base", "steps": "Sand", "step": true },
+    { "id": "main-6", "pos": [0, 2.2, 0], "size": [14.06, 0.4, 7.4], "surface": "base", "steps": "Sand", "step": true },
+    { "id": "main-7", "pos": [0, 2.6, 0], "size": [12.61, 0.4, 6.2], "surface": "base", "steps": "Sand", "step": true },
+    { "id": "main-8", "pos": [0, 3, 0], "size": [11.17, 0.4, 5], "surface": "base", "steps": "Sand", "step": true },
+    { "id": "main-9", "pos": [0, 3.4, 0], "size": [9.72, 0.4, 3.8], "surface": "base", "steps": "Sand", "step": true },
+    { "id": "crest-1", "pos": [1.8, 3.72, -0.4], "size": [7.97, 0.25, 2.58], "surface": "base", "steps": "Sand", "step": true },
+    { "id": "crest-2", "pos": [1.8, 3.97, -0.4], "size": [6.58, 0.25, 1.83], "surface": "base", "steps": "Sand", "step": true },
+    { "id": "crest-3", "pos": [1.8, 4.22, -0.4], "size": [5.19, 0.25, 1.08], "surface": "base", "steps": "Sand", "step": true },
+    { "id": "drift-1", "pos": [-7.5, 0.18, 2.2], "size": [11.42, 0.35, 8.42], "surface": "base", "steps": "Sand", "step": true },
+    { "id": "drift-2", "pos": [-7.5, 0.53, 2.2], "size": [10.25, 0.35, 7.25], "surface": "base", "steps": "Sand", "step": true },
+    { "id": "drift-3", "pos": [-7.5, 0.87, 2.2], "size": [9.08, 0.35, 6.08], "surface": "base", "steps": "Sand", "step": true },
+    { "id": "drift-4", "pos": [-7.5, 1.22, 2.2], "size": [7.92, 0.35, 4.92], "surface": "base", "steps": "Sand", "step": true },
+    { "id": "drift-5", "pos": [-7.5, 1.57, 2.2], "size": [6.75, 0.35, 3.75], "surface": "base", "steps": "Sand", "step": true },
+    { "id": "drift-6", "pos": [-7.5, 1.92, 2.2], "size": [5.58, 0.35, 2.58], "surface": "base", "steps": "Sand", "step": true }
+  ]
+}

@@ -91,7 +91,7 @@ export class Maps extends Tab {
       });
     }
     const start = file.spawn, near = Object.keys(file.areas).length > 1 ? 60 : 32;
-    app.stage.show({ root, items, look: { from: [start.x + near * 0.6, start.y + near * 0.7, start.z + near * 0.9], at: [start.x, start.y, start.z - near * 0.3], step: 0.25 }, background: PALETTE.fog, fog: true, ground: model.root, level: start.y, tick: (_, camera) => model.animate(performance.now() / 1000, camera.position) }, stay);
+    app.stage.show({ root, items, look: { from: [start.x + near * 0.6, start.y + near * 0.7, start.z + near * 0.9], at: [start.x, start.y, start.z - near * 0.3], step: 0.25 }, background: file.light?.haze ?? PALETTE.fog, fog: true, ground: model.root, level: start.y, tick: (_, camera) => model.animate(performance.now() / 1000, camera.position) }, stay);
   }
   override leave() {
     this.model?.dispose();
@@ -106,7 +106,7 @@ export class Maps extends Tab {
   /** Which way a turned object faces, in degrees about the upright axis. */
   private turnOf(rot: THREE.Euler) { return round(new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromEuler(rot), "YXZ").y * DEG, 100); }
   /** Doors only fit a quarter turn. */
-  private upright(rot: THREE.Euler, id: string) { return OBJECTS[id].gate ? new THREE.Euler(0, (Math.round(this.turnOf(rot) / 90) * 90) / DEG, 0) : rot; }
+  private upright(rot: THREE.Euler, id: string) { return OBJECTS[id].gate || OBJECTS[id].file.solids.some((s) => s.run) ? new THREE.Euler(0, (Math.round(this.turnOf(rot) / 90) * 90) / DEG, 0) : rot; }
   /** Tiles land on their grid with their edges on it, however big they are. */
   private fit(id: string, x: number, z: number, scale: number[], turn: number): [number, number] {
     const { grid } = OBJECTS[id].file;
@@ -206,5 +206,5 @@ export class Maps extends Tab {
     ].filter((g) => g.rows.length || ("add" in g && g.add));
   }
   override tools() { return [button("Objects", () => { this.trayOn = !this.trayOn; if (!this.trayOn) this.hold(null); app.redraw(); }, { "aria-pressed": this.trayOn, title: "Pictures of everything you can place" }), button("Places", () => { this.places = !this.places; this.open(true); app.redraw(); }, { "aria-pressed": this.places, title: "Start, checkpoints and where enemies appear" })]; }
-  play() { return `/?map=${idOf(app.path)}`; }
+  play() { return `/test/?map=${idOf(app.path)}`; }
 }

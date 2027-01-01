@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulant dev menu</title>
+<style>
+@font-face { font-family: "Inter"; font-weight: 100 599; src: url("../src/fonts/inter-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 600 900; src: url("../src/fonts/inter-latin-700-normal.woff2") format("woff2"); }
+:root { --ink: #182422; --soft: #5d6f6b; --line: #dbe4e1; --back: #f1f5f4; --hover: #e8efed; --accent: #00a868; --on-ink: #00613c; --warn: #8a4b00; color-scheme: light; font: 15px/1.45 Inter, "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--back); }
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 720px; padding: clamp(24px, 8vh, 80px) 20px 40px; }
+h1 { font-size: 24px; margin: 0 0 20px; }
+ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+li { background: #fff; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+a { color: inherit; text-decoration: none; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.go { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; padding: 14px 18px; }
+.go:hover, .maps a:hover { background: var(--hover); }
+.go strong { font-size: 17px; }
+.go span { color: var(--soft); grid-column: 1; }
+.go::after { content: "→"; grid-area: 1 / 2 / span 3; align-self: center; font-size: 20px; color: var(--accent); }
+.go .state { color: var(--on-ink); }
+.go .state.behind { color: var(--warn); }
+.maps { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 18px 14px; }
+.maps a { border: 1px solid var(--line); border-radius: 6px; padding: 3px 10px; }
+.maps:empty { display: none; }
+</style>
+</head>
+<body>
+<h1>Simulant</h1>
+<ul>
+  <li><a class="go" id="public" href="https://hiroblu.github.io/simulant/"><strong>Public version</strong><span>What everyone can play, on GitHub Pages</span><span class="state" role="status">Checking…</span></a></li>
+  <li><a class="go" id="base" href="/"><strong>Base game</strong><span>The current main version on this computer</span><span class="state" role="status">Checking…</span></a></li>
+  <li><a class="go" id="test" href="/test/"><strong>Test version</strong><span>The newest changes, all missions open, and the test maps</span><span class="state" role="status">Checking…</span></a><div class="maps" id="maps"></div></li>
+  <li><a class="go" id="editor" href="/editor/"><strong>Editor</strong><span>Weapons, enemies, objects, maps and sounds. Play opens the test version</span></a></li>
+</ul>
+<script type="module" src="./main.ts"></script>
+</body>
+</html>

@@ -28,5 +28,5 @@ export class Factions extends Tab {
   }
   override leave() { for (const a of this.all) a.dispose(); this.all = []; }
   groups(): Group[] { return [{ name: "Members", rows: this.members.map((e) => ({ key: `@enemies/${e.id}.json`, label: store.files[`enemies/${e.id}.json`]?.name ?? e.name })) }]; }
-  play() { return "/?map=arena"; }
+  play() { return "/test/?map=arena"; }
 }

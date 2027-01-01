@@ -1,0 +1,18 @@
+{
+  "id": "duneRock",
+  "order": 59,
+  "name": "Sandstone outcrop",
+  "class": "cover",
+  "about": "Weathered desert sandstone boulders for cover or high ground.",
+  "parts": [
+    { "id": "main", "type": "box", "tone": "deep", "color": "#BA7247", "pos": [0, 1.3, 0], "scale": [3.8, 2.6, 3.2] },
+    { "id": "cap", "type": "box", "tone": "base", "color": "#D9B27D", "pos": [0, 2.68, 0], "scale": [3.6, 0.16, 3] },
+    { "id": "side-1", "type": "box", "tone": "mid", "color": "#CC8758", "pos": [2.2, 0.8, 0.7], "scale": [2.2, 1.6, 2] },
+    { "id": "side-2", "type": "box", "tone": "deep", "color": "#A35D38", "pos": [-2, 0.65, -0.5], "scale": [2, 1.3, 1.9] }
+  ],
+  "solids": [
+    { "id": "main", "pos": [0, 1.38, 0], "size": [3.8, 2.76, 3.2], "surface": "deep" },
+    { "id": "side-1", "pos": [2.2, 0.8, 0.7], "size": [2.2, 1.6, 2], "surface": "deep" },
+    { "id": "side-2", "pos": [-2, 0.65, -0.5], "size": [2, 1.3, 1.9], "surface": "deep" }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "lightPole",
+  "order": 105,
+  "name": "Light pole",
+  "class": "decoration",
+  "about": "Marks a path through the snow.",
+  "parts": [
+    { "id": "block", "type": "box", "tone": "mullion", "pos": [0, 1, 0], "scale": [0.18, 4, 0.18] },
+    { "id": "taper", "type": "taper", "foot": [0.3, 0.3], "head": [0.3, 0.3], "height": 0.34, "tone": "deep", "color": "#FF3540", "lit": true, "pos": [0, 3.1, 0] }
+  ],
+  "solids": [
+    { "id": "block", "pos": [0, 1, 0], "size": [0.18, 4, 0.18], "surface": "mullion" }
+  ]
+}

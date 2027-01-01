@@ -1,0 +1,11 @@
+{
+  "id": "gateHorn",
+  "order": 125,
+  "name": "Gate horn",
+  "class": "decoration",
+  "about": "Leans over a gate from both sides. Its middle is where it is placed.",
+  "parts": [
+    { "id": "horn", "type": "taper", "tone": "deep", "pos": [0, 0, 0], "foot": [1.6, 1.6], "head": [0.3, 0.3], "height": 14 }
+  ],
+  "solids": []
+}
