@@ -19,7 +19,7 @@
       "about": "Critical hit, your shot hits the head: a hard snap and a short ring of metal",
       "takes": 5,
       "seed": 106,
-      "level": -20,
+      "level": -23,
       "squash": 0.2,
       "layers": [
         { "noise": "white", "gain": 1.4, "at": 0, "a": 0.0003, "d": 0.012, "drive": 1.5, "filter": ["band", 3800, 0.6] },
@@ -56,7 +56,7 @@
       "about": "Kill confirmed: a short, hard crunch as the machine gives out",
       "takes": 5,
       "seed": 109,
-      "level": -20,
+      "level": -26,
       "squash": 0.2,
       "layers": [
         { "name": "Snap", "noise": "white", "gain": 1, "at": 0, "a": 0.0004, "d": 0.007, "wide": true, "drive": 2, "filter": ["band", 2600, 0.6], "vary": { "pitch": 0.08 } },
@@ -67,10 +67,10 @@
       ]
     },
     "killCore": {
-      "about": "Headshot kill: the kill's thud, with the head ringing as it bursts",
+      "about": "Headshot kill: the crunch of the kill, and the head bursts",
       "takes": 4,
       "seed": 110,
-      "level": -17,
+      "level": -25,
       "squash": 0.35,
       "drive": 1.2,
       "layers": [
@@ -80,8 +80,7 @@
         { "modes": [[382.636, 0.92889, 0.077], [611.785, 0.63719, 0.04813], [817.457, 0.34356, 0.035], [996.963, 0.36273, 0.0275], [1103.25, 0.247, 0.02265], [1351.5, 0.20379, 0.01925], [1576.72, 0.211, 0.01674], [1954.26, 0.1187, 0.01481]], "gain": 0.35, "at": 0.004, "a": 0.0004, "h": 0.11, "d": 0.088, "drive": 1.5, "filter": ["low", 5200], "vary": { "pitch": 0.05 } },
         { "noise": "pink", "gain": 0.63, "at": 0.004, "a": 0.0006, "d": 0.0395, "drive": 2, "filter": ["band", 338.474, 1.3], "vary": { "pitch": 0.05 } },
         { "noise": "white", "gain": 0.315, "at": 0.004, "a": 0.0003, "d": 0.002, "drive": 1.5, "filter": ["band", 3300, 0.6] },
-        { "noise": "white", "gain": 0.6, "a": 0.003, "d": 0.1, "wide": true, "rough": [70, 0.7], "filter": ["low", ["drop", 7000, 800, 0.08]] },
-        { "modes": [[147.498, 1, 6], [148.088, 0.8, 6], [295.438, 0.45, 6], [296.618, 0.3, 6], [441.018, 0.16, 6], [592.94, 0.1, 6]], "gain": 0.2, "at": 0.01, "a": 0.02, "h": 0.05, "d": 0.25, "wide": true, "am": [3.1, 0.18], "filter": ["low", 1300], "vary": { "pitch": 0.005 } }
+        { "noise": "white", "gain": 0.6, "a": 0.003, "d": 0.1, "wide": true, "rough": [70, 0.7], "filter": ["low", ["drop", 7000, 800, 0.08]] }
       ]
     },
     "hurt": {

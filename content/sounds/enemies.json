@@ -33,7 +33,7 @@
       "about": "Tentacles burst from a broken neck",
       "takes": 4,
       "seed": 116,
-      "level": -17,
+      "level": -25,
       "squash": 0.3,
       "layers": [
         { "noise": "pink", "gain": 0.9, "at": 0, "a": 0.004, "d": 0.055, "wide": true, "drive": 2, "rough": [80, 0.8], "filter": ["band", 587.526, 0.9], "vary": { "pitch": 0.22 } },
@@ -147,7 +147,7 @@
       "about": "Stalker is destroyed: the glass inside it gives way",
       "takes": 3,
       "seed": 123,
-      "level": -18,
+      "level": -26,
       "squash": 0.25,
       "layers": [
         { "noise": "white", "gain": 0.8, "at": 0, "a": 0.27, "h": 0.09, "d": 0.096, "wide": true, "rough": [11, 0.6], "filter": ["band", ["glide", 3200, 700, 0.6], 3.2] },
@@ -165,9 +165,9 @@
       "about": "A destroyed robot bursts into pieces",
       "takes": 3,
       "seed": 124,
-      "level": -18,
-      "squash": 0.2,
+      "level": -29,
       "recorded": [[31.1444, 0.809], [32.0135, 0.986], [33.0598, 0.915]],
+      "squash": 0.2,
       "layers": [
         { "modes": [[710.301, 0.84813, 0.21], [1062.17, 0.97865, 0.1918], [1558.57, 0.63875, 0.1736], [1862.24, 0.54867, 0.1554], [2450.62, 0.39519, 0.1372], [3050.14, 0.57194, 0.119], [4004.12, 0.35585, 0.1008], [4991.66, 0.44776, 0.0826]], "gain": 1, "at": 0, "a": 0.0003, "h": 0.112, "d": 0.112, "drive": 1.3, "wide": true, "filter": ["high", 480], "vary": { "pitch": 0.11 } },
         { "modes": [[734.582, 1.04658, 0.21], [1041.01, 0.59596, 0.1918], [1462.71, 0.62069, 0.1736], [1893.46, 0.52804, 0.1554], [2363.16, 0.64345, 0.1372], [3016.07, 0.39196, 0.119], [3824.29, 0.54692, 0.1008], [4787.43, 0.29394, 0.0826]], "gain": 0.45, "at": 0.0113, "a": 0.0003, "h": 0.112, "d": 0.112, "drive": 1.3, "wide": true, "filter": ["high", 480], "vary": { "pitch": 0.11, "time": 0.33 } },
@@ -191,7 +191,7 @@
       "about": "A small piece of a robot hits the ground",
       "takes": 4,
       "seed": 125,
-      "level": -26,
+      "level": -30,
       "recorded": [[34.0351, 0.166], [34.2609, 0.155], [34.4763, 0.308], [34.8443, 0.205]],
       "layers": [
         { "modes": [[1014.91, 1.27896, 0.1275], [1554.05, 0.85296, 0.11645], [2182.1, 0.6011, 0.1054], [2624.38, 0.54487, 0.09435], [3503.95, 0.6206, 0.0833], [4350.41, 0.45647, 0.07225], [5741.79, 0.34981, 0.0612], [7051.4, 0.42783, 0.05015]], "gain": 1, "at": 0, "a": 0.0003, "h": 0.068, "d": 0.068, "drive": 1.3, "wide": true, "filter": ["high", 480], "vary": { "pitch": 0.11 } },
@@ -204,7 +204,7 @@
       "about": "A limb of a robot hits the ground",
       "takes": 4,
       "seed": 126,
-      "level": -22,
+      "level": -28,
       "recorded": [[35.1095, 0.43], [35.5998, 0.464], [36.1234, 0.264], [36.4473, 0.459]],
       "layers": [
         { "modes": [[832.39, 0.88797, 0.1935], [1256.94, 0.90424, 0.17673], [1766.78, 0.81075, 0.15996], [2150.53, 0.76172, 0.14319], [2779.74, 0.37585, 0.12642], [3405.41, 0.48037, 0.10965], [4461.34, 0.53766, 0.09288], [5633.31, 0.44101, 0.07611]], "gain": 1, "at": 0, "a": 0.0003, "h": 0.1032, "d": 0.1032, "drive": 1.3, "wide": true, "filter": ["high", 480], "vary": { "pitch": 0.155 } },
@@ -217,7 +217,7 @@
       "about": "The body of a big robot hits the ground",
       "takes": 3,
       "seed": 127,
-      "level": -17,
+      "level": -25,
       "recorded": [[36.9664, 0.455], [37.4813, 0.757], [38.2985, 0.57]],
       "layers": [
         { "modes": [[617.655, 0.90977, 0.276], [942.024, 0.97753, 0.25208], [1284.63, 0.50178, 0.22816], [1573.64, 0.74994, 0.20424], [2011.8, 0.54222, 0.18032], [2545.19, 0.38173, 0.1564], [3364.31, 0.35298, 0.13248], [4125.89, 0.32639, 0.10856]], "gain": 1, "at": 0, "a": 0.0003, "h": 0.1472, "d": 0.1472, "drive": 1.3, "wide": true, "filter": ["high", 480], "vary": { "pitch": 0.065 } },
@@ -300,7 +300,7 @@
       "about": "The small one is destroyed: its field fails, it runs down and the shell cracks open",
       "takes": 3,
       "seed": 132,
-      "level": -19,
+      "level": -26,
       "squash": 0.25,
       "drive": 1.3,
       "layers": [
@@ -756,26 +756,22 @@
       ]
     },
     "enrage": {
-      "about": "Head gone: a broken enemy rushes you with a torn metal roar",
+      "about": "A limb breaks off: a short crack and a spit of electricity",
       "takes": 4,
       "seed": 166,
-      "level": -15,
-      "drive": 1.7,
-      "squash": 0.45,
+      "level": -28,
+      "squash": 0.1,
       "layers": [
-        { "modes": [[202.817, 0.74696, 0.042], [325.925, 0.45047, 0.02625], [424.731, 0.40461, 0.01909], [545.241, 0.33671, 0.015], [590.777, 0.15947, 0.01235], [702.121, 0.13567, 0.0105], [830.747, 0.23119, 0.00913], [1042.51, 0.15936, 0.00808]], "gain": 0.25, "at": 0, "a": 0.0004, "h": 0.06, "d": 0.048, "drive": 1.5, "filter": ["low", 5200], "vary": { "pitch": 0.025 } },
-        { "noise": "pink", "gain": 0.45, "at": 0, "a": 0.0006, "d": 0.027, "drive": 2, "filter": ["band", 179.899, 1.3], "vary": { "pitch": 0.03 } },
-        { "noise": "white", "gain": 0.225, "at": 0, "a": 0.0003, "d": 0.002, "drive": 1.5, "filter": ["band", 3300, 0.6] },
-        { "wave": "reese", "noise": "pink", "morph": ["wobble", 0.45, 0.35, 5.3, 0], "pitch": ["line", 64.6331, 77.5597, 0.65], "unison": 3, "spread": 40, "a": 0.05, "h": 0.4, "d": 0.2, "gain": 1, "at": 0.03, "wide": true, "rough": [38, 0.75], "drive": 2.6, "filter": ["band", ["wobble", 520, 160, 3.1, 0], 0.7], "comb": { "hz": 96.9497, "feedback": 0.5 }, "vary": { "pitch": 0.06 } },
-        { "wave": "reese", "noise": "pink", "morph": ["wobble", 0.45, 0.35, 5.3, 0], "pitch": ["line", 89.2039, 102.584, 0.56], "unison": 3, "spread": 40, "a": 0.08, "h": 0.3, "d": 0.18, "gain": 0.6, "at": 0.03, "wide": true, "rough": [38, 0.75], "drive": 2.6, "filter": ["band", ["wobble", 520, 160, 3.1, 0], 0.7], "comb": { "hz": 133.806, "feedback": 0.5 }, "vary": { "pitch": 0.06 } },
-        { "noise": "white", "gain": 0.4, "at": 0.04, "a": 0.08, "h": 0.2, "d": 0.14, "wide": true, "drive": 2, "rough": [65, 0.8], "filter": ["band", 1500, 0.5] }
+        { "name": "Snap", "noise": "white", "gain": 0.5, "at": 0, "a": 0.0004, "d": 0.006, "wide": true, "drive": 2, "filter": ["band", 2600, 0.6], "vary": { "pitch": 0.08 } },
+        { "name": "Joint cracks", "noise": "pink", "gain": 0.8, "a": 0.002, "d": 0.028, "wide": true, "filter": ["band", 780, 1], "vary": { "pitch": 0.12 } },
+        { "name": "Electricity", "noise": "dust", "gain": 0.45, "at": 0.02, "a": 0.01, "d": 0.07, "wide": true, "rough": [42, 0.9], "filter": ["band", 2700, 0.8], "vary": { "pitch": 0.1 } }
       ]
     },
     "death": {
       "about": "A machine is put down: a small digital cry that slides down and stutters out",
       "takes": 5,
       "seed": 167,
-      "level": -24,
+      "level": -26,
       "squash": 0.15,
       "layers": [
         { "name": "Snap", "noise": "white", "gain": 0.35, "at": 0, "a": 0.0004, "d": 0.006, "wide": true, "drive": 2, "filter": ["band", 2800, 0.6], "vary": { "pitch": 0.08 } },
@@ -785,29 +781,23 @@
       ]
     },
     "deathSmall": {
-      "about": "A drone breaks apart",
+      "about": "A drone is destroyed: a short, high digital cry and a few loose parts",
       "takes": 4,
       "seed": 168,
-      "level": -19,
-      "squash": 0.3,
-      "drive": 1.3,
+      "level": -26,
+      "squash": 0.15,
       "layers": [
-        { "pulse": 0.0025, "noise": "white", "gain": 1, "a": 0.0004, "d": 0.055, "drive": 3, "wide": true, "filter": ["low", ["drop", 6500, 500, 0.04]] },
-        { "name": "Weight", "noise": "pink", "gain": 0.8, "a": 0.001, "d": 0.048, "wide": true, "drive": 2.4, "rough": [70, 0.55], "filter": ["low", ["drop", 1132, 251.5, 0.032], 0.8], "vary": { "pitch": 0.08 } },
-        { "noise": "dust", "gain": 0.45, "at": 0.03, "a": 0.01, "d": 0.16, "wide": true, "rough": [30, 0.8], "filter": ["band", 2457.63, 0.7], "vary": { "pitch": 0.045 } },
-        { "modes": [[402.569, 0.59657, 0.021], [645.289, 0.62285, 0.01313], [868.253, 0.25357, 0.00955], [1054.77, 0.19085, 0.0075], [1130.01, 0.26174, 0.00618], [1400.16, 0.19634, 0.00525], [1582.75, 0.19071, 0.00457], [2079.9, 0.12564, 0.00404]], "gain": 0.175, "at": 0.14232, "a": 0.0004, "h": 0.03, "d": 0.024, "drive": 1.5, "filter": ["low", 5200], "vary": { "pitch": 0.08, "time": 0.185 } },
-        { "noise": "pink", "gain": 0.315, "at": 0.14232, "a": 0.0006, "d": 0.0195, "drive": 2, "filter": ["band", 352.066, 1.3], "vary": { "pitch": 0.075, "time": 0.185 } },
-        { "noise": "white", "gain": 0.1575, "at": 0.14232, "a": 0.0003, "d": 0.002, "drive": 1.5, "filter": ["band", 3300, 0.6], "vary": { "time": 0.185 } },
-        { "modes": [[408.576, 0.75392, 0.021], [657.045, 0.45411, 0.01313], [851.399, 0.28016, 0.00955], [1050.21, 0.20873, 0.0075], [1198.55, 0.2163, 0.00618], [1401.5, 0.1843, 0.00525], [1631.06, 0.19044, 0.00457], [2081.28, 0.16859, 0.00404]], "gain": 0.125, "at": 0.26229, "a": 0.0004, "h": 0.03, "d": 0.024, "drive": 1.5, "filter": ["low", 5200], "vary": { "pitch": 0.07, "time": 0.05 } },
-        { "noise": "pink", "gain": 0.225, "at": 0.26229, "a": 0.0006, "d": 0.0195, "drive": 2, "filter": ["band", 358.352, 1.3], "vary": { "pitch": 0.07, "time": 0.05 } },
-        { "noise": "white", "gain": 0.1125, "at": 0.26229, "a": 0.0003, "d": 0.002, "drive": 1.5, "filter": ["band", 3300, 0.6], "vary": { "time": 0.05 } }
+        { "name": "Snap", "noise": "white", "gain": 0.35, "at": 0, "a": 0.0004, "d": 0.006, "wide": true, "drive": 2, "filter": ["band", 3000, 0.6], "vary": { "pitch": 0.08 } },
+        { "name": "Cry, up", "wave": "sync", "morph": ["line", 0.15, 0.5, 0.05], "pitch": ["glide", 700, 1150, 0.05], "unison": 2, "spread": 14, "gain": 0.7, "at": 0.01, "a": 0.012, "h": 0.038, "d": 0.012, "wide": true, "drive": 1.3, "filter": ["band", ["glide", 1050, 1552.5, 0.05], 0.9], "vary": { "pitch": 0.09 } },
+        { "name": "Cry, down", "wave": "sync", "morph": ["line", 0.5, 0.1, 0.24], "pitch": ["glide", 1150, 460, 0.24], "unison": 2, "spread": 18, "gain": 1, "at": 0.06, "a": 0.01, "h": 0.132, "d": 0.0528, "wide": true, "drive": 1.3, "am": [["glide", 34, 15, 0.24], 0.7], "filter": ["band", ["glide", 1552.5, 782, 0.24], 0.9], "vary": { "pitch": 0.09 } },
+        { "name": "Loose parts", "noise": "dust", "gain": 0.3, "at": 0.05, "a": 0.02, "d": 0.13, "wide": true, "rough": [30, 0.8], "filter": ["band", 2500, 0.7], "vary": { "pitch": 0.06 } }
       ]
     },
     "deathHeavy": {
       "about": "A knight falls: a deeper digital cry, then its armor settles",
       "takes": 3,
       "seed": 169,
-      "level": -21,
+      "level": -24,
       "squash": 0.15,
       "layers": [
         { "name": "Snap", "noise": "white", "gain": 0.35, "at": 0, "a": 0.0004, "d": 0.008, "wide": true, "drive": 2, "filter": ["band", 2200, 0.6], "vary": { "pitch": 0.08 } },
