@@ -131,32 +131,34 @@
       ]
     },
     "doubleJump": {
-      "about": "Second jump: a burst of thrust",
+      "about": "Second jump: a short burst of the jet engine",
       "takes": 4,
       "seed": 9,
-      "level": -26,
+      "level": -27,
       "squash": 0.3,
       "layers": [
-        { "name": "Weight", "noise": "pink", "gain": 0.8, "a": 0.001, "d": 0.054, "wide": true, "drive": 2.4, "rough": [70, 0.55], "filter": ["low", ["drop", 977.5, 217.2, 0.036], 0.8], "vary": { "pitch": 0.08 } },
-        { "noise": "white", "gain": 0.7, "a": 0.004, "h": 0.02, "d": 0.075, "drive": 2, "wide": true, "rough": [60, 0.4], "filter": ["low", ["drop", 3200, 420, 0.07], 0.6] },
-        { "noise": "pink", "gain": 0.2, "at": 0.03, "a": 0.12, "h": 0.032, "d": 0.088, "wide": true, "filter": ["band", ["glide", 900, 420, 0.4], 0.7], "name": "Air after the burst" },
-        { "modes": [[146.511, 1, 6], [147.097, 0.8, 6], [293.461, 0.45, 6], [294.633, 0.3, 6], [438.067, 0.16, 6], [588.973, 0.1, 6]], "gain": 0.22, "at": 0.02, "a": 0.04, "h": 0.06, "d": 0.14, "wide": true, "am": [3.1, 0.18], "filter": ["low", 1200], "vary": { "pitch": 0.005 } }
-      ]
+        { "name": "Fire", "noise": "pink", "gain": 1, "a": 0.007, "h": 0.05, "d": 0.05, "drive": 3, "wide": true, "rough": [110, 0.45], "filter": ["low", ["drop", 1400, 280, 0.09], 0.7], "vary": { "pitch": 0.06 } },
+        { "name": "Tube", "noise": "pink", "gain": 0.75, "a": 0.01, "h": 0.06, "d": 0.06, "drive": 2, "wide": true, "filter": ["band", 250, 1.2], "comb": { "hz": ["drop", 138, 92, 0.1], "feedback": 0.78, "damp": 0.5 }, "vary": { "pitch": 0.05 } },
+        { "name": "Turbine", "wave": "saw", "morph": 0.1, "pitch": ["line", 440, 640, 0.14], "unison": 3, "spread": 12, "gain": 0.2, "a": 0.03, "h": 0.05, "d": 0.03, "wide": true, "filter": ["low", 1700], "vary": { "pitch": 0.03 } },
+        { "name": "Ignition", "noise": "white", "gain": 0.15, "a": 0.002, "d": 0.012, "wide": true, "filter": ["band", 2300, 0.7], "vary": { "pitch": 0.08 } },
+        { "name": "Burning out", "noise": "pink", "gain": 0.35, "at": 0.05, "a": 0.04, "d": 0.085, "drive": 2, "wide": true, "rough": [90, 0.5], "filter": ["low", ["drop", 520, 170, 0.15]], "vary": { "pitch": 0.06 } }
+      ],
+      "low": 70
     },
     "dash": {
-      "about": "Dash: the air is torn aside",
+      "about": "Dash: the jet engine on your body fires at full thrust",
       "takes": 4,
       "seed": 10,
       "level": -26,
-      "squash": 0.35,
-      "drive": 1.2,
+      "squash": 0.3,
       "layers": [
-        { "name": "Weight", "noise": "pink", "gain": 0.8, "a": 0.001, "d": 0.072, "wide": true, "drive": 2.4, "rough": [70, 0.55], "filter": ["low", ["drop", 851.4, 189.2, 0.048], 0.8], "vary": { "pitch": 0.08 } },
-        { "noise": "white", "gain": 0.9, "a": 0.008, "h": 0.035, "d": 0.085, "wide": true, "drive": 2, "rough": [80, 0.45], "filter": ["band", ["drop", 1921.57, 320, 0.09], 0.5], "vary": { "pitch": 0.105 } },
-        { "noise": "pink", "gain": 0.6, "at": 0, "a": 0.0006, "d": 0.05, "drive": 2, "filter": ["band", 180, 1.3] },
-        { "wave": "reese", "morph": ["wobble", 0.5, 0.4, 2.3, 0], "pitch": 49, "unison": 4, "spread": 34, "gain": 0.4, "at": 0, "a": 0.006, "h": 0.05, "d": 0.12, "wide": true, "rough": [46, 0.6], "drive": 2, "filter": ["low", 900, 0.9] },
-        { "noise": "pink", "gain": 0.35, "at": 0.05, "a": 0.02, "d": 0.22, "wide": true, "rough": [14, 0.55], "filter": ["low", ["drop", 700, 140, 0.176]] }
-      ]
+        { "name": "Fire", "noise": "pink", "gain": 1, "a": 0.007, "h": 0.1, "d": 0.065, "drive": 3, "wide": true, "rough": [110, 0.45], "filter": ["low", ["drop", 1900, 280, 0.09], 0.7], "vary": { "pitch": 0.06 } },
+        { "name": "Tube", "noise": "pink", "gain": 0.75, "a": 0.01, "h": 0.12, "d": 0.078, "drive": 2, "wide": true, "filter": ["band", 250, 1.2], "comb": { "hz": ["drop", 138, 92, 0.1], "feedback": 0.78, "damp": 0.5 }, "vary": { "pitch": 0.05 } },
+        { "name": "Turbine", "wave": "saw", "morph": 0.1, "pitch": ["line", 440, 760, 0.14], "unison": 3, "spread": 12, "gain": 0.2, "a": 0.03, "h": 0.1, "d": 0.039, "wide": true, "filter": ["low", 1700], "vary": { "pitch": 0.03 } },
+        { "name": "Ignition", "noise": "white", "gain": 0.22, "a": 0.002, "d": 0.012, "wide": true, "filter": ["band", 2300, 0.7], "vary": { "pitch": 0.08 } },
+        { "name": "Burning out", "noise": "pink", "gain": 0.4, "at": 0.1, "a": 0.04, "d": 0.1105, "drive": 2, "wide": true, "rough": [90, 0.5], "filter": ["low", ["drop", 520, 170, 0.15]], "vary": { "pitch": 0.06 } }
+      ],
+      "low": 70
     },
     "dashReady": {
       "about": "A dash has recharged",
