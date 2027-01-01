@@ -56,6 +56,6 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: cp dist/index.html "simulant-${GITHUB_REF_NAME}.html"
-      - run: gh release create "$GITHUB_REF_NAME" "simulant-${GITHUB_REF_NAME}.html" --title "Simulant $GITHUB_REF_NAME" --generate-notes
+      - run: gh release create "$GITHUB_REF_NAME" "simulant-${GITHUB_REF_NAME}.html" --title "SIMULANT // ERGO $GITHUB_REF_NAME" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}

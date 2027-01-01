@@ -853,7 +853,7 @@ try {
   } else start(intro ? firstMap : savedMap(), undefined, intro);
 } catch (error) {
   console.error(error);
-  $("menu").innerHTML = "<h1>SIMULANT</h1><p>The game could not start. It needs WebGL 2, so try a current browser with hardware acceleration turned on.</p>";
+  $("menu").innerHTML = "<h1>SIMULANT // ERGO</h1><p>The game could not start. It needs WebGL 2, so try a current browser with hardware acceleration turned on.</p>";
   if (import.meta.env.DEV) $("menu").lastElementChild!.textContent = String(error);
 }
 leaveTitle();

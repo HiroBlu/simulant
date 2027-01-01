@@ -1,6 +1,6 @@
-# Simulant: first alpha
+# SIMULANT // ERGO
 
-A single-player first-person shooter in the browser, with five missions. Play it at https://hiroblu.github.io/simulant/.
+A single-player first-person shooter in the browser, with five missions. Play it at https://hiroblu.github.io/simulant-ergo/.
 
 This is a personal project, made for fun and used for demonstration purposes. It is not for profit. The whole game is vibe coded: see [How it was made](#how-it-was-made).
 
@@ -123,11 +123,11 @@ git push origin v0.1.0
 
 The title screen shows the version, which comes from the tag. Until the tag is there, the base game says that it is newer than the last one, so run `npm run update-game` once more right after the tag.
 
-`.github/workflows/publish.yml` then runs the tests, puts the build on GitHub Pages and keeps the file as a release. The game is then at https://hiroblu.github.io/simulant/.
+`.github/workflows/publish.yml` then runs the tests, puts the build on GitHub Pages and keeps the file as a release. The game is then at https://hiroblu.github.io/simulant-ergo/.
 
 ## How it was made
 
-Simulant is vibe coded: Blu described, tested and decided, and AI wrote the code.
+SIMULANT // ERGO is vibe coded: Blu described, tested and decided, and AI wrote the code.
 
 - **Claude Opus 5.6** in Claude Code desktop, with the Projects feature (in beta) and a Claude Pro subscription.
 - **Google's Gemini model "Neon"** with High reasoning, in Antigravity. When the token limit was reached, it was used for most of the editor and some of the maps.
@@ -152,7 +152,8 @@ Times are Central European Time.
 | 31 December 2026, 17:48 | Falls, the second mission, and eight guns with real bullets |
 | 1 January 2027 | Dunes, Canopy and Arctic, the title screen, wall running and the test maps |
 | 1 January 2027, 19:29 | **v0.2.0**, with five missions |
-| 1 January 2027, evening | **v0.3.0**, with an intro, music in the menu, new default keys and a cleaner reactor room |
+| 1 January 2027, 21:32 | **v0.3.0**, with an intro, music in the menu, new default keys and a cleaner reactor room |
+| 1 January 2027, later that evening | **v0.3.1**, with a new name: SIMULANT // ERGO. Until then it was called Simulant |
 
 ## Credits and licenses
 

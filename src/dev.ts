@@ -134,7 +134,7 @@ for (const [path, url] of Object.entries(import.meta.glob<string>("./previews/te
 export const tools: Tools = {
   maps: Object.fromEntries(Object.entries(all).filter(([, m]) => m.test).sort(([a], [b]) => a.localeCompare(b))),
   menu(map, explore) {
-    document.title = "Simulant test version";
+    document.title = "SIMULANT // ERGO (test version)";
     const mark = document.createElement("p");
     mark.append("Test version. ", Object.assign(document.createElement("a"), { href: "/dev/", textContent: "Dev menu", style: "color: inherit" }));
     document.querySelector("#menu h1")!.after(mark);
